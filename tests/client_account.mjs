@@ -4643,9 +4643,143 @@ const T15 = {
   numeri: 'i numeri della Home al computer vengono dalla banca e dal motore',
   stati: 'la Home al computer tiene H1, HA, gli avvisi sopra il titolo e la banca non raggiungibile senza numeri inventati',
   documento: 'dalla Home al computer ad Allenati e Indietro: lo stesso documento, la carta via in Allenati e di nuovo nella Home, lo scorrimento tornato al pannello di prima',
+  // P-101: la Home a pannelli (volto §14), dal prototipo carta-corretta.
+  scatti: 'nessun pannello piu\' alto dello schermo, e con la rotella, con i tasti e con un tocco sul percorso lo scorrimento non si ferma mai a meta\' fra due pannelli',
+  vento: 'senza il movimento ridotto il vento si muove, e «Ferma le luci» ferma anche il vento',
+  costruzione: 'con il movimento ridotto la costruzione e\' gia\' intera alla prima vista: il carteggio con i suoi numeri, la rotta, la barca, e nessuna particella del vento che si muove',
+  carteggio: 'i numeri del triangolo delle velocita\' e dello scarroccio, nel testo che si vede sulla carta, sono quelli del calcolo del 2° problema delle correnti',
+  scorre: 'a 1280×1024, a meta\' dello scorrimento della costa fra un pannello e il successivo, ogni testo ha il contrasto minimo contro il pixel peggiore dietro di lui',
 };
-const PARTI_T15 = ['soglia', 'costa', 'velo', 'percorso', 'fuoco', 'luci', 'movimento', 'numeri', 'stati', 'documento'];
-const CHIAVI_T15 = { movimento: ['ridotto', 'ferma'] };
+const PARTI_T15 = ['soglia', 'costa', 'velo', 'percorso', 'fuoco', 'luci', 'movimento', 'numeri', 'stati', 'documento', 'scatti', 'carteggio'];
+const CHIAVI_T15 = { movimento: ['ridotto', 'ferma', 'vento', 'costruzione'], velo: ['velo', 'scorre'] };
+
+// --- Il 2° problema delle correnti della Home a pannelli: i dati da un posto solo ----------
+//
+// docs/volto-progetto.md §14.4. Il prototipo (docs/prototipi/stitch-2026-10/
+// carta-corretta/) ricava la prua da tenere da una rotta voluta, con la corrente
+// e lo scarroccio del vento. Qui ci sono i soli dati del caso; i risultati il
+// banco li ricalcola, e non li prende dalla pagina ne' dal prototipo. Quando le
+// correzioni al prototipo (P-100) cambiano un dato, si cambia questa riga e
+// basta: le scritte attese, i loro numeri e il controllo seguono.
+export const CORRENTI = { rv: 165, dc: 75, vc: 2.0, vp: 6.0, sc: -5 };
+/**
+ * Il 2° problema: corrente nota (Dc, Vc), rotta vera voluta Rv e velocita'
+ * propria Vp → rotta di superficie Rs e velocita' effettiva Ve; con lo
+ * scarroccio Sc la prua vera Pv = Rs − Sc. Si scompone la corrente lungo la Rv
+ * e di traverso: la Vp deve annullare il traverso, e cio' che ne resta piu' la
+ * corrente lungo la Rv e' la Ve. Null se la corrente di traverso supera la Vp.
+ */
+export function soluzioneCorrenti({ rv, dc, vc, vp, sc }) {
+  const r = (d) => d * Math.PI / 180;
+  const traverso = vc * Math.sin(r(dc - rv)), lungo = vc * Math.cos(r(dc - rv));
+  if (Math.abs(traverso) >= vp) return null;
+  const rs = rv + Math.asin(-traverso / vp) * 180 / Math.PI;
+  const ve = Math.sqrt(vp * vp - traverso * traverso) + lungo;
+  return { rs: ((rs % 360) + 360) % 360, ve, pv: (((rs - sc) % 360) + 360) % 360 };
+}
+const gradi3 = (n) => String(Math.round(((n % 360) + 360) % 360) % 360).padStart(3, '0');
+const nodi1 = (n) => n.toFixed(1).replace('.', ',');
+/** Le scritte che la carta deve dire, con il valore atteso e come riconoscere un valore diverso. */
+function scritteCorrenti(c = CORRENTI) {
+  const s = soluzioneCorrenti(c);
+  const segno = c.sc < 0 ? '[−-]' : '\\+?';
+  return [
+    { nome: 'Rv', atteso: `Rv ${gradi3(c.rv)}°`, re: `\\bRv\\s*(\\d{3})°`, val: gradi3(c.rv) },
+    { nome: 'Dc', atteso: `Dc ${gradi3(c.dc)}°`, re: `\\bDc\\s*(\\d{3})°`, val: gradi3(c.dc) },
+    { nome: 'Vc', atteso: `Vc ${nodi1(c.vc)} kn`, re: `\\bVc\\s*(\\d+,\\d)\\s*kn`, val: nodi1(c.vc) },
+    { nome: 'Vp', atteso: `Vp ${nodi1(c.vp)} kn`, re: `\\bVp\\s*(\\d+,\\d)\\s*kn`, val: nodi1(c.vp) },
+    { nome: 'Rs', atteso: `Rs ${gradi3(s.rs)}°`, re: `\\bRs\\s*(\\d{3})°`, val: gradi3(s.rs) },
+    { nome: 'Ve', atteso: `Ve ${nodi1(s.ve)} kn`, re: `\\bVe\\s*(\\d+,\\d)\\s*kn`, val: nodi1(s.ve) },
+    { nome: 'Sc', atteso: `Sc ${c.sc < 0 ? '−' : ''}${Math.abs(c.sc)}°`, re: `\\bSc\\s*(${segno}\\s*\\d+)°`, val: String(Math.abs(c.sc)), segno: c.sc < 0 ? -1 : 1 },
+    { nome: 'Pv', atteso: `Pv … ${gradi3(s.pv)}°`, re: `\\bPv\\b[^°\\n]{0,24}?(\\d{3})°`, val: gradi3(s.pv) },
+  ];
+}
+/** Il caso torna da se'? La Vp lungo Rs piu' la corrente cade sulla Rv con la Ve: una prova del calcolo, non della pagina. */
+function provaCorrenti(c = CORRENTI) {
+  const s = soluzioneCorrenti(c);
+  if (!s) return 'la corrente di traverso supera la Vp: il caso non ha soluzione';
+  const r = (d) => d * Math.PI / 180, v = (b, l) => [l * Math.sin(r(b)), l * Math.cos(r(b))];
+  const p = v(s.rs, c.vp), q = v(c.dc, c.vc), g = [p[0] + q[0], p[1] + q[1]], u = v(c.rv, 1);
+  const lungo = g[0] * u[0] + g[1] * u[1], traverso = g[0] * u[1] - g[1] * u[0];
+  if (Math.abs(traverso) > 1e-9 || Math.abs(lungo - s.ve) > 1e-9 || lungo <= 0) return `il calcolo non torna: traverso ${traverso}, lungo ${lungo} contro Ve ${s.ve}`;
+  return null;
+}
+
+/**
+ * I testi che si vedono nella Home, nel disegno compreso: ogni nodo di testo il
+ * cui elemento si vede (display, visibility, opacita' composta almeno 0,9) e sta
+ * nello schermo. Anche quelli della carta, che e' aria-hidden: qui conta che si
+ * leggano a occhio (§14.4); che manchi un equivalente per chi non vede e' fra le
+ * decisioni del progetto.
+ */
+function testiVistiT15(K) {
+  const W = innerWidth, H = innerHeight, home = document.querySelector('#v-home');
+  if (!home) return [];
+  const opac = (e) => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= Number(cs.opacity); } return o; };
+  const out = [];
+  const w = document.createTreeWalker(home, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const t = n.textContent.replace(/\s+/g, ' ').trim();
+    if (!t || !n.parentElement) continue;
+    const e = n.parentElement, r = e.getBoundingClientRect();
+    const dentro = r.width > 0 && r.height > 0 && r.left >= -1 && r.top >= -1 && r.right <= W + 1 && r.bottom <= H + 1;
+    out.push({ t, o: opac(e), dentro, svg: !!e.closest('svg') });
+  }
+  return out;
+}
+
+/** Lo scorrimento della Home a pannelli, in pagina: chi scorre, dove sta, e se e' fermo su un punto di scatto. */
+function scattiT15(K) {
+  const H = innerHeight, home = document.querySelector('#v-home');
+  const nav = home ? [...home.querySelectorAll('nav')].find(K.V) : null;
+  const pannelli = nav ? [...nav.querySelectorAll('a[href^="#"]')].map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean) : [];
+  // Chi scorre: il primo antenato del primo pannello che scorre davvero, o il documento.
+  let sc = null;
+  for (let p = pannelli[0] && pannelli[0].parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) { sc = p; break; }
+  }
+  const doc = !sc, el = sc || document.scrollingElement;
+  const top = doc ? scrollY : el.scrollTop, max = el.scrollHeight - el.clientHeight;
+  const base = doc ? 0 : el.getBoundingClientRect().top, alto = doc ? H : el.clientHeight;
+  const pad = parseFloat(getComputedStyle(el).scrollPaddingTop) || 0;
+  const porto = { t: base + pad, b: base + alto };
+  const alti = pannelli.map((p) => { const r = p.getBoundingClientRect(); return { id: p.id, t: r.top - porto.t, h: Math.max(r.height, p.scrollHeight) }; });
+  let fermo = null;
+  const i = alti.findIndex((x) => Math.abs(x.t) <= 2);
+  if (i >= 0) fermo = 'pannello ' + (i + 1);
+  else if (top <= 1) fermo = 'in cima';
+  else if (top >= max - 1) fermo = 'in fondo';
+  else {
+    for (const e of (doc ? document.body : el).querySelectorAll('*')) {
+      const a = getComputedStyle(e).scrollSnapAlign;
+      if (!a || a === 'none') continue;
+      const r = e.getBoundingClientRect(), y = a.split(' ')[0];
+      if ((y === 'start' && Math.abs(r.top - porto.t) <= 2) || (y === 'end' && Math.abs(r.bottom - porto.b) <= 2) || (y === 'center' && Math.abs((r.top + r.bottom) / 2 - (porto.t + porto.b) / 2) <= 2)) { fermo = K.nome(e); break; }
+    }
+  }
+  return { scorre: doc ? 'il documento' : K.nome(el), top, max, H: alto, indice: i, fermo, alti, pannelli: pannelli.length };
+}
+const statoScatti = (tab) => tab.valuta(inPagina(scattiT15, {}));
+/** Aspetta che lo scorrimento si fermi: due letture uguali a 120 ms, al piu' 4 s. */
+async function fermoScatti(tab) {
+  let prima = null;
+  for (let i = 0; i < 34; i++) {
+    await pausa(120);
+    const s = await statoScatti(tab);
+    if (prima && s.top === prima.top) return s;
+    prima = s;
+  }
+  return prima;
+}
+/** La firma di quello che si muove nella carta: i pixel dei canvas della Home, e le animazioni finite che girano nello strato fisso. */
+const FIRMA_CARTA = js(`const home = document.querySelector('#v-home'); if (!home) return null;
+  const cv = [...home.querySelectorAll('canvas')].filter(V);
+  let f = 0;
+  for (const c of cv) { try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 53) f = (f * 31 + d[i] + d[i - 1]) >>> 0; } catch { f = -1; } }
+  const fisso = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return true; return false; };
+  const anim = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && home.contains(a.effect.target) && fisso(a.effect.target) && !a.effect.target.closest('[data-luce]') && a.effect.getTiming().iterations === Infinity);
+  return { canvas: cv.length, f, anim: anim.map((a) => (a.animationName || 'animazione') + ' su ' + (a.effect.target.id || a.effect.target.tagName)) };`);
 const DIMS_U = [[1200, 700], [1280, 800], [1280, 1024], [1440, 900], [1920, 1080]];
 const SOTTO_U = [[1199, 800], [1440, 679]];
 // Le sigle che la scheda dice in testo vero (volto §10, da far verificare all'autore).
@@ -4857,6 +4991,65 @@ async function t15(b, ctx, v, parte) {
           if (!misurati) err.velo.push(`${dove} nessun testo misurato sopra la carta`);
           await tab.valuta('(scrollTo(0, 0), true)');
         }
+        // P-101, R-VOLTO-16: a 1280×1024, dove la costruzione sta piu' vicina alla
+        // colonna (volto §14.6), il contrasto anche a meta' dello scorrimento della
+        // costa. Senza il movimento ridotto: la carta passa da un pannello al
+        // successivo, e le sue animazioni finite si fermano a meta'; quelle fuori
+        // dalla carta (i testi che entrano) si portano alla fine.
+        if (vuole('velo') && w === 1280 && h === 1024) {
+          const ids = s.links.map((l) => (l.href.startsWith('#') ? l.href.slice(1) : null)).filter(Boolean);
+          await tab.movimento(false);
+          await pausa(200);
+          let peggiore = Infinity, misurati = 0, ferme = 0;
+          for (let k = 0; k + 1 < ids.length; k++) {
+            await tab.valuta(`(() => { document.documentElement.style.scrollBehavior = 'auto'; const e = document.getElementById(${q(ids[k])}); if (e) e.scrollIntoView({ block: 'start' }); return true; })()`);
+            await pausa(120);
+            await tab.valuta('(document.getAnimations().forEach((a) => { if (a.effect && a.effect.getTiming().iterations !== Infinity) a.finish(); }), true)');
+            await tab.valuta(`(() => { const e = document.getElementById(${q(ids[k + 1])}); if (e) e.scrollIntoView({ block: 'start' }); return true; })()`);
+            await pausa(60);
+            const n = await tab.valuta(js(`const home = document.querySelector('#v-home'); let n = 0;
+              const fisso = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return true; return false; };
+              // La carta, come la trova voltoT15: il primo strato fisso della Home che copre lo schermo.
+              const copre = (e) => { const r = e.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) >= 0.9 * innerWidth * innerHeight; };
+              const carta = home ? [...home.querySelectorAll('*')].find((e) => V(e) && getComputedStyle(e).position === 'fixed' && copre(e)) : null;
+              for (const a of document.getAnimations()) {
+                if (!a.effect || !a.effect.target || a.effect.getTiming().iterations === Infinity || a.playState === 'finished') continue;
+                if (home && home.contains(a.effect.target) && fisso(a.effect.target)) {
+                  const t = a.effect.getComputedTiming(); a.pause(); a.currentTime = (t.delay || 0) + t.activeDuration / 2;
+                  // La costa: un disegno della carta alto almeno lo schermo, non la barca ne' una scritta.
+                  if (carta && carta.contains(a.effect.target) && a.effect.target.getBoundingClientRect().height >= innerHeight) n++;
+                } else a.finish();
+              }
+              return n;`));
+            ferme += n;
+            if (!n) err.scorre.push(`${dove}, fra «${ids[k]}» e «${ids[k + 1]}»: la carta non scorre, la costa salta senza un'animazione da fermare a meta'`);
+            await pausa(40);
+            const st = await statoT15(tab, { trasparente: true });
+            await pausa(40);
+            const grezzo = await tab.schermata();
+            if (process.env.RG_T15_PNG) writeFileSync(join(process.env.RG_T15_PNG, `scorre-${w}x${h}-${ids[k]}.png`), grezzo);
+            const png = leggiPng(grezzo);
+            await statoT15(tab, { pulisci: true });
+            await tab.valuta('(document.getAnimations().forEach((a) => { if (a.effect && a.effect.getTiming().iterations !== Infinity) a.finish(); }), true)');
+            for (const t of st.righe || []) {
+              const fg = coloreCss(t.colore);
+              if (!fg) continue;
+              let min = Infinity;
+              for (const r of t.righe) for (let y = Math.floor(r.t); y < Math.ceil(r.b); y++) for (let x = Math.floor(r.l); x < Math.ceil(r.r); x++) {
+                const kk = rapportoPng(fg, png.pixel(x, y)); if (kk < min) min = kk;
+              }
+              misurati++;
+              peggiore = Math.min(peggiore, min);
+              const soglia = t.grande ? 3 : 4.5;
+              if (min < soglia) err.scorre.push(`${dove}, fra il pannello «${ids[k]}» e «${ids[k + 1]}», a meta' dello scorrimento: ${t.nome} ${min.toFixed(2)}:1 sotto ${soglia}:1`);
+            }
+          }
+          numeri.push(`scorre ${dove}: ${ferme} animazioni della carta fermate a meta', ${misurati} testi, il peggiore ${Number.isFinite(peggiore) ? peggiore.toFixed(2) : '—'}:1`);
+          if (!misurati) err.scorre.push(`${dove}: nessun testo misurato a meta' dello scorrimento`);
+          await tab.movimento(true);
+          await tab.valuta('(scrollTo(0, 0), true)');
+          await pausa(150);
+        }
         if (vuole('luci')) {
           for (const [nome, chi] of [['faro', 'faro'], ['boa', 'boa']]) {
             const x = s[chi];
@@ -4975,8 +5168,31 @@ async function t15(b, ctx, v, parte) {
         m.luci.forEach((o, i) => { if (o < 0.9) err.ridotto.push(`la luce ${i + 1} non e' accesa ferma (opacita' ${o.toFixed(2)})`); });
         if (!m.rotta.length) err.ridotto.push('nella Home non c\'e\' la rotta [data-rotta]');
         m.rotta.forEach((o, i) => { if (Math.abs(parseFloat(o) || 0) > 0.5) err.ridotto.push(`la rotta ${i + 1} non e' disegnata intera (stroke-dashoffset ${o})`); });
+        // P-101, R-VOLTO-14: la costruzione intera alla prima vista. Le scritte del
+        // carteggio si cercano subito, non dopo un'attesa: con il movimento
+        // ridotto non c'e' niente da aspettare.
+        {
+          const viste = await tab.valuta(inPagina(testiVistiT15, {}));
+          const tutto = viste.filter((x) => x.o >= 0.9 && x.dentro).map((x) => x.t).join('\n');
+          for (const x of scritteCorrenti()) if (!new RegExp(x.re).test(tutto)) err.costruzione.push(`con il movimento ridotto: la carta non mostra subito «${x.atteso}»`);
+          const barca = await tab.valuta(js(`const b = [...document.querySelectorAll('#v-home [data-barca]')]; if (!b.length) return null;
+            return b.map((e) => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) o *= Number(getComputedStyle(p).opacity); const r = e.getBoundingClientRect();
+              return { o, dentro: r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth }; });`));
+          if (!barca) err.costruzione.push('con il movimento ridotto: nella Home non c\'e\' la barca [data-barca]');
+          else if (!barca.some((x) => x.o >= 0.9 && x.dentro)) err.costruzione.push(`con il movimento ridotto: la barca non si vede alla prima vista (${JSON.stringify(barca).slice(0, 80)})`);
+          const f1 = await tab.valuta(FIRMA_CARTA); await pausa(400); const f2 = await tab.valuta(FIRMA_CARTA);
+          if (!f1 || !f1.canvas) err.costruzione.push('con il movimento ridotto: nella Home non c\'e\' il vento, nessun canvas nella carta');
+          else if (f1.f !== f2.f) err.costruzione.push('con il movimento ridotto: le particelle del vento si muovono');
+          if (f2 && f2.anim.length) err.costruzione.push(`con il movimento ridotto: nella carta gira ancora ${f2.anim.slice(0, 3).join(', ')}`);
+        }
         await tab.movimento(false);
         await pausa(800);
+        // P-101, R-VOLTO-13: senza il movimento ridotto il vento si muove.
+        const ventoPrima = [await tab.valuta(FIRMA_CARTA)];
+        await pausa(400);
+        ventoPrima.push(await tab.valuta(FIRMA_CARTA));
+        if (!ventoPrima[0] || !ventoPrima[0].canvas) err.vento.push('senza il movimento ridotto: nella Home non c\'e\' il vento, nessun canvas nella carta');
+        else if (ventoPrima[0].f === ventoPrima[1].f && !ventoPrima[1].anim.length) err.vento.push('senza il movimento ridotto: il vento non si muove');
         const luciMosse = () => tab.valuta(`[...document.querySelectorAll('#v-home [data-luce]')].flatMap((e) => e.getAnimations()).filter((a) => a.playState === 'running').length`);
         const prima = await luciMosse();
         if (!prima) err.ferma.push('senza il movimento ridotto le luci non lampeggiano');
@@ -4986,6 +5202,12 @@ async function t15(b, ctx, v, parte) {
         await pausa(400);
         if (!ferma) err.ferma.push('non c\'e\' un comando visibile «Ferma le luci», nemmeno con la scheda del faro aperta');
         else if (await luciMosse()) err.ferma.push('premuto «Ferma le luci», le luci lampeggiano ancora');
+        if (!ferma) err.vento.push('senza il movimento ridotto: non c\'e\' un comando visibile «Ferma le luci» che fermi il vento');
+        else {
+          const a = await tab.valuta(FIRMA_CARTA); await pausa(400); const b2 = await tab.valuta(FIRMA_CARTA);
+          if (a && b2 && a.f !== b2.f) err.vento.push('premuto «Ferma le luci»: le particelle del vento si muovono ancora');
+          if (b2 && b2.anim.length) err.vento.push(`premuto «Ferma le luci»: nella carta gira ancora ${b2.anim.slice(0, 3).join(', ')}`);
+        }
       }
     }
     // --- numeri ---------------------------------------------------------------------
@@ -5102,6 +5324,79 @@ async function t15(b, ctx, v, parte) {
               const top = await tab.valuta(`document.getElementById(${q(id)}).getBoundingClientRect().top`);
               if (Math.abs(top) > h.H / 4) err.documento.push(`tornati alla Home il pannello 5 sta a ${Math.round(top)} px dalla cima, non dov'era`);
             }
+          }
+        }
+      }
+    }
+    // --- scatti: alle cinque dimensioni (P-101, R-VOLTO-12) ---------------------------
+    // Nessun pannello piu' alto dello schermo; poi la rotella vera del browser
+    // (mezzo pannello meno e piu'), i tasti (con il fuoco a nessuno), un salto
+    // di scorrimento di meta' schermo e due tocchi sul percorso: dopo ognuno, a
+    // scorrimento fermo, un pannello o un punto di scatto allineato. I tasti
+    // devono portare al pannello dopo, il tocco al suo pannello. Misurato il 29
+    // ottobre 2026 sul prototipo: la rotella fino a meta' pannello torna dov'era,
+    // oltre va al dopo, e una rotella lunga puo' saltarne uno (scroll-snap-stop
+    // non ferma un delta solo): per questo non si pretende quale, solo che non
+    // si fermi a meta'.
+    if (vuole('scatti')) {
+      for (const [w, h] of DIMS_U) {
+        const { tab, pronta } = await apriT15(c, ctx, w, h);
+        const dove = `a ${w}×${h}`;
+        if (!pronta) { intoppi.push(`${dove} la pagina non si apre`); continue; }
+        let st = await statoScatti(tab);
+        if (!st.pannelli) { err.scatti.push(`${dove}: la Home non ha pannelli, nessun percorso con le sue destinazioni`); continue; }
+        for (const [i, x] of st.alti.entries()) if (x.h > st.H + 0.5) err.scatti.push(`${dove}: il pannello ${i + 1} («${x.id}») e' alto ${Math.round(x.h)} px, lo schermo ${st.H}`);
+        const passi = [];
+        const prova = async (nome, fa, atteso) => {
+          const prima = await statoScatti(tab);
+          await fa();
+          const dopo = await fermoScatti(tab);
+          passi.push(`${nome}: ${prima.indice + 1}→${dopo.indice + 1} (${dopo.fermo || Math.round(dopo.top)})`);
+          if (!dopo.fermo) err.scatti.push(`${dove}, ${nome}: lo scorrimento si ferma a ${Math.round(dopo.top)} px, a meta' fra due pannelli`);
+          else if (atteso !== undefined && dopo.indice !== atteso(prima.indice)) err.scatti.push(`${dove}, ${nome}: ${prima.indice >= 0 ? 'dal pannello ' + (prima.indice + 1) : 'da ' + Math.round(prima.top) + ' px'} si arriva ${dopo.indice >= 0 ? 'al pannello ' + (dopo.indice + 1) : 'a ' + dopo.fermo}, non al ${atteso(prima.indice) + 1}`);
+        };
+        const xr = Math.round(w * 0.3), yr = Math.round(h / 2);
+        await prova('rotella di 150 px', () => tab.rotella(xr, yr, 150));
+        await prova('rotella di mezzo schermo e 60 px', () => tab.rotella(xr, yr, Math.round(st.H / 2) + 60));
+        await prova('rotella di 150 px in su', () => tab.rotella(xr, yr, -150));
+        const sfuoca = () => tab.valuta('(document.activeElement && document.activeElement !== document.body && document.activeElement.blur(), true)');
+        await prova('freccia giu\'', async () => { await sfuoca(); await tab.tasto('ArrowDown'); }, (i) => i + 1);
+        await prova('pagina giu\'', async () => { await sfuoca(); await tab.tasto('PageDown'); }, (i) => i + 1);
+        await prova('spazio', async () => { await sfuoca(); await tab.tasto(' '); }, (i) => i + 1);
+        await prova('uno scorrimento di meta\' schermo', () => tab.valuta(js(`const s = document.scrollingElement; const n = ${q(st.scorre)};
+          if (n === 'il documento') scrollBy(0, innerHeight * 0.45); else { const e = [...document.querySelectorAll('*')].find((x) => getComputedStyle(x).overflowY === 'auto' && x.scrollHeight > x.clientHeight + 1); if (e) e.scrollBy(0, e.clientHeight * 0.45); } return true;`)));
+        // Due tocchi: la tappa di mezzo e l'ultima, quante che siano le tappe
+        // (11 nel prototipo; l'autore ne ha chieste al piu' 6 il 29 ottobre, §14.8).
+        for (const k of [Math.floor(st.pannelli / 2), st.pannelli - 1]) await prova(`un tocco sulla tappa ${k + 1}`, () => tab.valuta(`(() => { const a = [...document.querySelectorAll('#v-home nav a[href^="#"]')][${k}]; if (a) a.click(); return !!a; })()`), () => k);
+        numeri.push(`scatti ${dove} (${st.scorre}): ${passi.join('; ')}`);
+      }
+    }
+    // --- carteggio: i numeri del 2° problema, letti nel testo che si vede (R-VOLTO-15) ---
+    if (vuole('carteggio')) {
+      const prova = provaCorrenti();
+      if (prova) intoppi.push(`i dati del caso delle correnti non tornano: ${prova}`);
+      const attese = scritteCorrenti();
+      numeri.push(`carteggio: ${attese.map((x) => x.atteso).join(', ')}`);
+      for (const [w, h] of DIMS_U) {
+        const { tab, pronta } = await apriT15(c, ctx, w, h);
+        const dove = `a ${w}×${h}`;
+        if (!pronta) { intoppi.push(`${dove} la pagina non si apre`); continue; }
+        await tab.valuta('(scrollTo(0, 0), true)');
+        await pausa(150);
+        const viste = await tab.valuta(inPagina(testiVistiT15, {}));
+        const visto = viste.filter((x) => x.o >= 0.9 && x.dentro).map((x) => x.t);
+        const tutto = visto.join('\n'), ovunque = viste.map((x) => x.t).join('\n');
+        for (const x of attese) {
+          const re = new RegExp(x.re, 'g');
+          const trovati = [...tutto.matchAll(re)].map((m) => m[1]);
+          if (!trovati.length) {
+            err.carteggio.push(new RegExp(x.re).test(ovunque) ? `${dove}: «${x.atteso}» c'e' nella pagina ma non si vede` : `${dove}: la carta non dice «${x.atteso}»`);
+            continue;
+          }
+          for (const t of trovati) {
+            const pulito = t.replace(/[−+\-\s]/g, '');
+            const segnoOk = x.segno === undefined || (x.segno < 0) === /[−-]/.test(t);
+            if (pulito !== x.val || !segnoOk) err.carteggio.push(`${dove}: la carta dice ${x.nome} ${t}, il calcolo da' «${x.atteso}»`);
           }
         }
       }

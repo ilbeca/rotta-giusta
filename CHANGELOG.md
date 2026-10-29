@@ -29,6 +29,73 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   espone `Retry-After`. `/var/lib/rg/precedente` dice `v0.34.0`.
 - **Non guardato:** la Home al computer pubblicata, in un browser vero.
 
+### Test — P-101: la Home a pannelli, i controlli prima della pagina
+
+- **Perché adesso, e senza P-100.** L'autore ha approvato come nuova Home al
+  computer il prototipo `docs/prototipi/stitch-2026-10/carta-corretta/`, e il 29
+  ottobre ha fatto slittare le sue correzioni («ritocchi minimi»): i controlli
+  vengono prima della pagina, come nei giri A e B. Il progetto che la coda
+  dava a P-100 lo scrive P-101, nel §14 di `docs/volto-progetto.md`, sul
+  prototipo com'è; il prototipo non è stato toccato.
+- **Il prototipo, misurato servendolo** in Chrome headless alle cinque
+  dimensioni di T-15 e alle due sotto la soglia: pannelli alti esattamente lo
+  schermo, lo scorrimento che non si ferma mai a metà (la rotella fino a mezzo
+  pannello torna, oltre va al dopo; i tasti uno per volta; una rotella lunga
+  da 2.000 px salta un pannello, e non si pretende di no); la costa che salta
+  di 900 unità per pannello con una transizione, cioè da 700 a 1.200 px secondo
+  lo schermo; il vento che costa da 0,010 a 0,025 ms a fotogramma; il contrasto
+  sui pixel sopra la soglia ovunque. **Trovato:** nel prototipo i tasti
+  scorrono solo con il fuoco sul `<main>`, perché a scorrere non è il documento;
+  la terra arriva a x = 1500, oltre il disegno; con il movimento ridotto le luci
+  restano a 0,55 e la rotta si disegna solo fino al pannello in vista.
+- **Il 2° problema delle correnti, ricalcolato:** la corrente è al traverso
+  della rotta voluta, quindi sin(Rs − Rv) = 2/6 e Rs = 184,47°, Ve = √32 = 5,66
+  kn, Pv = Rs − Sc = 189,47°: tornano con il prototipo. Non è un esercizio della
+  banca — nessuno dei 52 di correnti ha Rv 165° o una corrente di 075° a 2 nodi,
+  nessuno dei 135 mette insieme corrente e scarroccio —, e i conteggi delle
+  incognite nell'analisi non tornano con il campo `incognita` (11, non 12, la
+  prua da tenere). **I dati stanno in una riga sola**, `CORRENTI` in
+  `tests/client_account.mjs`; il banco ricalcola Rs, Ve e Pv con un metodo suo e
+  si prova da sé: una correzione al prototipo cambia quella riga.
+- **T-15 si allarga di cinque verifiche**, R-VOLTO-12…16: `T-15:scatti` (la
+  rotella vera del browser, che `tests/browser.mjs` ora sa dare, i tasti, mezzo
+  schermo, due tocchi sul percorso); il vento che «Ferma le luci» ferma; la
+  costruzione intera subito con il movimento ridotto, con la barca
+  (`data-barca`, l'aggancio nuovo); `T-15:carteggio`, gli otto numeri nel testo
+  che si vede, e nessun altro valore per la stessa sigla; il contrasto a
+  1280×1024 a metà dello scorrimento della costa, che deve scorrere e non
+  saltare. **La pagina di riferimento prende i pannelli del prototipo** e passa
+  il banco intero, 715 verifiche dei suoi gruppi; per entrarci ha dovuto
+  stringere il primo pannello a 1200×700 (712 px su 700, trovato da
+  `T-15:scatti`), fermare la terra a 1440 (T-07 la vedeva uscire di 60 px),
+  dare 48 px alle sezioni dopo i pannelli (T-13:spazi) e togliere l'accento dal
+  fondo della testata (T-13:colori).
+- **Provato al contrario:** quattordici rotture nuove, ognuna rossa per il suo
+  motivo, e le difese tolte a mano una alla volta — l'altezza dei pannelli, il
+  confronto dopo «Ferma le luci», il valore del numero, l'opacità delle
+  scritte, la carta ferma a metà, la costa e non un'animazione qualunque: ogni
+  volta la rottura che la riguarda passa verde. La rotella, i tasti e il mezzo
+  schermo si coprono a vicenda sullo scatto di prossimità. **Due rotture della U
+  rifatte**: la terra non è più un riquadro, e «il velo in percentuale» passava
+  verde, perché nei pannelli sotto la colonna c'è il mare; diventa «gli
+  scandagli sotto la colonna, senza il velo».
+- **Sulla pagina vera** le cinque verifiche sono rosse per il motivo giusto
+  (la U: scatto di prossimità, primo pannello di 766 px a 1200×700, niente
+  carteggio, vento né barca, la carta ferma) e dichiarate in
+  `docs/eccezioni-interfaccia.md`: le chiude P-102. **Per l'autore**, nel §14.8:
+  dieci decisioni, fra cui quanti pannelli (l'autore ne vuole al più 6,
+  riferito dalla sessione dei testi: le verifiche nuove non li contano, `TAPPE_U`
+  sì), il comando che ferma il movimento («Ferma le luci»
+  nella scheda o «Ferma il movimento» nella testata), le luci accese con il
+  movimento ridotto, i numeri del carteggio che oggi stanno solo nel disegno
+  `aria-hidden`, il primo pannello in H1 e HA, e le miniature dei pannelli
+  p1–p10, proposte con la fonte di ogni numero.
+- Suite: interfaccia **5.131** (erano 4.866) in 6 min 37 s, con la 8620
+  guardata libera per 90 s; motore 215/219 con i quattro skip previsti; server
+  89/89 con Node di sistema (il server non è toccato, la LTS 24 non rifatta);
+  dati 225; specifica **1.158** (erano 1.138); guardiano verde. Nessun file di
+  `site/`, del motore, del server o dei dati.
+
 ## [0.35.0] — 2026-10-28
 
 **Il sito cambia faccia.** Su tutto il sito arrivano i colori della Regata e

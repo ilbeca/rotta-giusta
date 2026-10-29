@@ -70,7 +70,7 @@ body:has(> [data-preparazione]:not([hidden])) main {display:none}
 /* P-94: il riferimento usa la scala; non e' il disegno del sito. Valori fissati dal controllo. */
 @font-face{font-family:Manrope;src:url(/caratteri/manrope-latin-wght-normal.woff2);font-weight:200 800}
 :root{--t-12:12px;--t-14:14px;--t-16:16px;--t-20:20px;--t-24:24px;--t-32:32px;--t-44:44px;--t-56:56px;--s-4:4px;--s-8:8px;--s-12:12px;--s-16:16px;--s-24:24px;--s-32:32px;--s-48:48px;--s-64:64px;--w-400:400;--w-600:600;--w-700:700;--w-800:800;--lh-testo:1.45;--lh-titoli:1.2;--lh-titoli-grandi:1.05;--testo-max:480px;--acc:#0a4f6e;--ko:#b3261e;--warn:#765000;--ok:#12663a;--boa:#ff6a1a;--rotta:#b23f00;--terra:#f2e6cf;
-  --ink:#0b2530;--ink-3:#4d6772;--carta-2:#eef4f6;--costa:max(10vw,132px);--pannello:704px;--colonna:768px;}
+  --ink:#0b2530;--ink-3:#4d6772;--carta-2:#eef4f6;}
 *{box-sizing:border-box}
 body{font-family:Manrope,sans-serif;font-size:var(--t-16);font-weight:var(--w-400);line-height:var(--lh-testo);margin:var(--s-8);color:#111;background:#fff}
 button,input,select,textarea,summary{font:inherit;color:inherit;background:#fff;border:1px solid #444;padding:var(--s-4);margin:var(--s-4);vertical-align:middle}
@@ -89,32 +89,32 @@ header p:empty{display:none}header a,header button{margin:var(--s-4)}
 #v-home #home-anonima>h1{max-width:var(--testo-max)}
 #v-home #anteprime{margin-top:var(--s-48)}
 #v-home>#tappa-1{margin-top:0}
-/* P-97: la Home al computer «U — Terra beige» (docs/volto-progetto.md §5.2–§5.4),
-   solo sopra la soglia della decisione 9 e solo con la Home aperta: la classe
-   html[data-volto="carta"] la scrive aggiornaVolto(), mai un selettore globale.
+/* P-101: la Home al computer a pannelli (docs/volto-progetto.md §14), dal prototipo
+   docs/prototipi/stitch-2026-10/carta-corretta/: solo sopra la soglia della
+   decisione 9 e solo con la Home aperta. La classe html[data-volto="carta"] la
+   scrive aggiornaVolto(), mai un selettore globale. Undici pannelli alti uno
+   schermo, a scatti obbligati; la carta e' uno strato fisso dentro la Home, e la
+   costa scorre di un pannello per volta con transform, dentro lo strato.
    Sotto la soglia la Home e' quella di prima, e il volto non c'e'. */
 .solo-volto,#carta,#percorso,#luci{display:none}
 html[data-volto="carta"] .solo-volto{display:block}
-html[data-volto="carta"]{scroll-snap-type:y proximity}
+html[data-volto="carta"]{scroll-snap-type:y mandatory}
 html[data-volto="carta"] body{background:var(--acc);color:#fff;margin:0}
-html[data-volto="carta"] main{position:relative;z-index:1}
-html[data-volto="carta"] header{position:relative;z-index:2}
-html[data-volto="carta"] header{padding:var(--s-16) var(--s-64);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-16)}
+html[data-volto="carta"] main{position:relative;z-index:1;padding-bottom:0}
+html[data-volto="carta"] header{position:fixed;top:0;left:0;right:0;z-index:4;height:var(--s-64);box-sizing:border-box;padding:var(--s-8) var(--s-64);display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s-16);background:#062636}
 html[data-volto="carta"] header>*{margin:0}
 html[data-volto="carta"] header a,html[data-volto="carta"] main a,html[data-volto="carta"] footer a{color:#fff}
 html[data-volto="carta"] header button{color:var(--ink)}
-html[data-volto="carta"] footer{padding:var(--s-24) var(--s-64)}
-html[data-volto="carta"] #v-home>section{margin:0;padding:var(--s-64) 0 var(--s-64) var(--s-64);width:var(--pannello);min-height:100vh;scroll-snap-align:start;position:relative;left:var(--s-64)}
-html[data-volto="carta"] #v-home #home-anonima>h1{max-width:640px}
-/* La prima tappa sta sotto la testata: niente scatto li', se no la testata esce
-   dallo schermo; e il fondo della pagina e' un punto d'arrivo. */
-html[data-volto="carta"] #v-home>#tappa-1{scroll-snap-align:none;padding-top:var(--s-32)}
-html[data-volto="carta"] footer{scroll-snap-align:end}
-html[data-volto="carta"] #v-home h1{font-size:var(--t-56);font-weight:var(--w-800);line-height:var(--lh-titoli-grandi);max-width:640px;margin:0 0 var(--s-24)}
-html[data-volto="carta"] #v-home h2{font-size:var(--t-32);font-weight:var(--w-800);max-width:640px}
+html[data-volto="carta"] footer{padding:var(--s-24) var(--s-64);scroll-snap-align:end}
+html[data-volto="carta"] #v-home>section{margin:0;box-sizing:border-box;height:100vh;padding:var(--s-64) 0 var(--s-24) var(--s-64);width:calc(var(--s-64) + var(--testo-max) + var(--s-64));scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;position:relative}
+/* Il primo pannello cresce con H1 e HA (le attivita' della pagina, l'invito, la proposta): il prototipo non li disegna (volto §14.7). */
+html[data-volto="carta"] #v-home>#tappa-1{height:auto;min-height:100vh}
+html[data-volto="carta"] #v-home>#trovi,html[data-volto="carta"] #v-home>#anteprime,html[data-volto="carta"] #v-home>#non-torna{height:auto;min-height:0;scroll-snap-stop:normal;padding-top:var(--s-64);margin-top:var(--s-48)}
+html[data-volto="carta"] #v-home h1{font-size:var(--t-56);font-weight:var(--w-800);line-height:var(--lh-titoli-grandi);max-width:var(--testo-max);margin:0 0 var(--s-16)}
+html[data-volto="carta"] #v-home h2{font-size:var(--t-32);font-weight:var(--w-800);max-width:var(--testo-max)}
 html[data-volto="carta"] #v-home h2.grande{font-size:var(--t-44);line-height:var(--lh-titoli-grandi)}
-html[data-volto="carta"] #v-home section>p,html[data-volto="carta"] #v-home li,html[data-volto="carta"] #home-anonima>p{font-size:var(--t-20)}
-html[data-volto="carta"] .scheda{background:#fff;color:var(--ink);border-radius:14px;padding:var(--s-24);max-width:var(--testo-max);margin:var(--s-24) 0}
+html[data-volto="carta"] #v-home section>p,html[data-volto="carta"] #v-home li,html[data-volto="carta"] #home-anonima>p{font-size:var(--t-16)}
+html[data-volto="carta"] .scheda{background:#fff;color:var(--ink);border-radius:14px;padding:var(--s-24);max-width:var(--testo-max);margin:var(--s-16) 0 0}
 html[data-volto="carta"] #v-home button:not([data-ruolo="principale"]){color:var(--ink)}
 html[data-volto="carta"] .scandagli{display:flex}
 /* Sopra una preparazione o un'attivita' la carta non c'e' (main e' nascosto): il fondo torna chiaro. */
@@ -122,30 +122,37 @@ html[data-volto="carta"] body:has(> [data-preparazione]:not([hidden])),html[data
 html[data-volto="carta"]:has(body.in-attivita),html[data-volto="carta"]:has(body > [data-preparazione]:not([hidden])){scroll-snap-type:none}
 html[data-volto="carta"] #v-home .scheda h2{font-size:var(--t-16);font-weight:var(--w-700);margin:0 0 var(--s-8)}
 html[data-volto="carta"] .scheda p{font-size:var(--t-16)}
+/* A 700 px di altezza il primo pannello sta nello schermo solo stretto: la scheda perde un passo di spazio (volto §14.1). */
+@media (max-height: 760px){html[data-volto="carta"] .scheda{padding:var(--s-16)}html[data-volto="carta"] #v-home h1{margin-bottom:var(--s-8)}}
 .scandagli{gap:var(--s-24);margin:0 0 var(--s-16)}
 .scandagli b{display:block;font-size:var(--t-44);font-weight:var(--w-800);line-height:var(--lh-titoli)}
 .scandagli span{font-size:var(--t-14)}
-/* La carta: ferma dietro la pagina, larga quanto lo schermo, senza un posto dove
-   arrivi il fuoco (overflow:clip). La costa e' ancorata al bordo destro. */
-html[data-volto="carta"] #carta{display:block;position:fixed;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+/* La carta: uno strato fisso dentro la Home, largo quanto lo schermo, senza un
+   posto dove arrivi il fuoco (overflow:clip). Il disegno e' un SVG con la
+   costa ancorata al bordo destro (xMaxYMid slice); il vento e' un canvas. */
+html[data-volto="carta"] #carta{display:block;position:fixed;inset:0;z-index:-1;overflow:clip;pointer-events:none;background:#0b4a66}
+#carta>svg,#carta>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #carta .cifra{position:absolute;font-size:var(--t-14);font-style:italic;color:rgba(255,255,255,.8)}
-#velo{position:absolute;left:0;top:0;bottom:0;width:calc(var(--colonna) + 32px + 160px);background:linear-gradient(to right,rgba(10,79,110,.92) calc(100% - 160px),rgba(10,79,110,0))}
-#terra{position:absolute;top:0;bottom:0;right:0;width:var(--costa);background:var(--terra);border-left:2px solid var(--ink)}
-#faro-disegno{position:absolute;right:calc(var(--costa) - 12px);top:calc(22% - 12px);width:24px;height:24px}
-#settori{position:absolute;right:var(--costa);top:calc(22% - 80px);width:160px;height:160px}
-#boa-disegno{position:absolute;right:calc(var(--costa) + 160px);top:calc(58% - 22px);width:24px;height:44px}
-#rotta-disegno{position:absolute;right:calc(var(--costa) + 16px);top:22%;width:160px;height:36%}
-.lampo{position:absolute;width:56px;height:56px;border-radius:50%;background:radial-gradient(#fff,rgba(255,231,168,.9) 35%,rgba(255,231,168,0) 70%)}
-#lampo-faro{right:calc(var(--costa) - 28px);top:calc(22% - 28px)}
-#lampo-boa{right:calc(var(--costa) + 144px);top:calc(58% - 50px)}
-@keyframes lampeggio{0%,100%{opacity:.15}4%{opacity:1}8%{opacity:.15}12%{opacity:1}16%{opacity:.15}}
+#costa{transition:transform 700ms cubic-bezier(.22,.61,.36,1)}
+#velo{position:absolute;left:0;top:0;bottom:0;width:720px;background:linear-gradient(90deg,rgba(6,38,54,.92) 0,rgba(6,38,54,.86) 560px,rgba(6,38,54,0) 720px)}
+#carta .etichetta{font:600 14px Manrope,system-ui,sans-serif;fill:#f6efe0}
+#carta .etichetta.piccola{font-size:12px}
+#carta .etichetta.matita{fill:#fff;paint-order:stroke;stroke:rgba(8,58,82,.85);stroke-width:4px;stroke-linejoin:round}
+#carta .costr{opacity:0;transition:opacity 500ms ease-out;transition-delay:calc(var(--i) * 400ms)}
+#carta.costruita .costr{opacity:1}
+[data-barca]{transition:transform 900ms cubic-bezier(.22,.61,.36,1)}
+/* Le luci: il ritmo vero, Lam.(2) 10s e Sc.(3) 10s, non un cono che gira. */
+@keyframes lam2{0%{opacity:0}1%{opacity:1}6%{opacity:1}8%{opacity:0}17%{opacity:0}18%{opacity:1}23%{opacity:1}25%{opacity:0}100%{opacity:0}}
+@keyframes sc3{0%{opacity:0}.5%{opacity:1}3%{opacity:1}4%{opacity:0}10%{opacity:0}10.5%{opacity:1}13%{opacity:1}14%{opacity:0}20%{opacity:0}20.5%{opacity:1}23%{opacity:1}24%{opacity:0}100%{opacity:0}}
 @keyframes traccia{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-[data-luce]{animation:lampeggio 10s infinite}
+[data-luce]{animation:lam2 10s linear infinite}
+[data-luce="boa"]{animation-name:sc3}
 [data-rotta]{stroke-dasharray:1;stroke-dashoffset:0;animation:traccia 2s ease-out both}
 .luci-ferme [data-luce]{animation:none;opacity:1}
 @media (prefers-reduced-motion: reduce){[data-luce],[data-rotta]{animation:none}[data-luce]{opacity:1}}
+@media (prefers-reduced-motion: reduce){#costa,#luci-carta,[data-barca]{transition:none}#carta .costr{transition:none;opacity:1}}
 /* Il percorso: undici tappe sulla terra, una navigazione (volto §5.3). */
-html[data-volto="carta"] #percorso{display:flex;flex-direction:column;gap:var(--s-8);position:fixed;z-index:3;right:calc((var(--costa) - 44px) / 2);top:50%;transform:translateY(-50%)}
+html[data-volto="carta"] #percorso{display:flex;flex-direction:column;justify-content:center;gap:var(--s-8);position:fixed;z-index:3;right:var(--s-24);top:calc(var(--s-64) + var(--s-24));bottom:var(--s-24)}
 #percorso a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;position:relative}
 #percorso svg{width:13px;height:13px;overflow:visible}
 #percorso polygon{fill:none;stroke:var(--ink-3);stroke-width:2}
@@ -153,12 +160,11 @@ html[data-volto="carta"] #percorso{display:flex;flex-direction:column;gap:var(--
 #percorso a[aria-current] svg{transform:scale(1.4)}
 #percorso .nome{display:none}
 #percorso a:hover .nome,#percorso a:focus-visible .nome{display:block;position:absolute;right:52px;white-space:nowrap;background:#fff;color:var(--ink);font-size:var(--t-14);padding:var(--s-4) var(--s-8)}
-/* Le luci: due pulsanti sopra il faro e la boa, e la scheda con la sigla in testo vero. */
+/* Le luci: due pulsanti sopra il faro e la boa, che scorrono con la costa, e la scheda con la sigla in testo vero. */
 html[data-volto="carta"] #luci{display:block;position:fixed;inset:0;z-index:2;pointer-events:none}
+#luci-carta{position:absolute;inset:0;transition:transform 700ms cubic-bezier(.22,.61,.36,1)}
 #luci button{position:absolute;width:48px;height:48px;margin:0;padding:0;background:transparent;border:2px solid transparent;border-radius:50%;pointer-events:auto}
-#luce-faro{right:calc(var(--costa) - 24px);top:calc(22% - 24px)}
-#luce-boa{right:calc(var(--costa) + 148px);top:calc(58% - 24px)}
-#scheda-luce{position:absolute;right:calc(var(--costa) + 8px);bottom:var(--s-24);width:256px;pointer-events:auto}
+#scheda-luce{position:absolute;right:96px;bottom:var(--s-24);width:256px;pointer-events:auto}
 #scheda-luce>div{background:var(--carta-2);color:var(--ink);border-radius:14px;padding:var(--s-16)}
 #scheda-luce p{font-size:var(--t-16);margin:0 0 var(--s-8)}
 #scheda-luce button{position:static;width:auto;height:auto;min-height:44px;border-radius:0;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:var(--s-4) var(--s-12)}
@@ -198,28 +204,19 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
 <main>
 <section class="view on" id="v-home">
   <div id="carta" aria-hidden="true">
-    <span class="cifra" style="left:8%;top:20%">42</span>
-    <span class="cifra" style="left:22%;top:45%">37</span>
-    <span class="cifra" style="left:14%;top:70%">51</span>
-    <span class="cifra" style="left:30%;top:85%">28</span>
-    <span class="cifra" style="left:47%;top:19%">46</span>
-    <span class="cifra" style="left:49%;top:22%">23</span>
-    <span class="cifra" style="left:50%;top:26%">31</span>
-    <span class="cifra" style="left:46%;top:30%">17</span>
-    <span class="cifra" style="left:48%;top:62%">25</span>
-    <span class="cifra" style="left:55%;top:15%">14</span>
-    <span class="cifra" style="left:55%;top:25%">19</span>
-    <span class="cifra" style="left:66%;top:40%">33</span>
-    <span class="cifra" style="left:70%;top:75%">12</span>
-    <span class="cifra" style="left:62%;top:90%">9</span>
+    <svg id="carta-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <marker id="freccia1" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#fff" stroke-width="1.6"/></marker>
+        <marker id="freccia2" viewBox="0 0 20 12" refX="19" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11 M9 1 L19 6 L9 11" fill="none" stroke="#ff8a3d" stroke-width="1.6"/></marker>
+        <marker id="freccia3" viewBox="0 0 28 12" refX="27" refY="6" markerWidth="28" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11 M9 1 L19 6 L9 11 M17 1 L27 6 L17 11" fill="none" stroke="#bfe3f0" stroke-width="1.6"/></marker>
+        <radialGradient id="luce-acqua" gradientUnits="userSpaceOnUse" cx="1138" cy="318" r="300"><stop offset="0" stop-opacity=".32" stop-color="#fff"/><stop offset=".3" stop-opacity=".08" stop-color="#fff"/><stop offset="1" stop-opacity="0" stop-color="#fff"/></radialGradient>
+        <radialGradient id="alone"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".7"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+        <mask id="maschera-settori"><path id="spicchi" fill="#fff"/></mask>
+      </defs>
+      <g id="costa"><g id="fondali"></g><path id="terra" fill="#f2e6cf" stroke="#c8b48a" stroke-width="2"/><g id="sopra-terra"></g><g id="rotta-carta"></g><g id="carteggio"></g></g>
+    </svg>
+    <canvas id="vento"></canvas>
     <div id="velo"></div>
-    <div id="terra"></div>
-    <svg id="settori" viewBox="0 0 160 160"><path d="M160 80 L40 150 A140 140 0 0 1 20 110 Z" fill="#3dbe78" fill-opacity=".25"/><path d="M160 80 L20 110 A140 140 0 0 1 20 50 Z" fill="#fff" fill-opacity=".12"/><path d="M160 80 L20 50 A140 140 0 0 1 40 10 Z" fill="#ff5a55" fill-opacity=".25"/><text x="30" y="40" font-size="12" font-weight="700" fill="#fff">Lam.(2) BRV 10s</text></svg>
-    <svg id="rotta-disegno" viewBox="0 0 100 100" preserveAspectRatio="none"><path data-rotta pathLength="1" d="M8 100 L40 70 L30 32 L96 4" fill="none" stroke="#ff6a1a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
-    <svg id="faro-disegno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#0b2530"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg>
-    <div class="lampo" id="lampo-faro" data-luce></div>
-    <svg id="boa-disegno" viewBox="-12 -44 24 54"><path d="M-6-36 0-44 6-36Z M-6-34 0-26 6-34Z" fill="#0b2530"/><path d="M-9 8h18l-3-28h-12Z" fill="#f2c200" stroke="#0b2530"/><path d="M-9.7 8h19.4l-.9-8h-17.6Z M-8 -12h16l-1-8h-14Z" fill="#0b2530"/></svg>
-    <div class="lampo" id="lampo-boa" data-luce></div>
   </div>
   <section id="tappa-1">
     <p id="guasto" role="alert" hidden>Non siamo riusciti a salvare le ultime risposte su questo dispositivo. Scarica le risposte adesso.</p>
@@ -267,8 +264,10 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <a href="#tappa-11" aria-label="Con l'account, le risposte restano"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Con l'account, le risposte restano</span></a>
   </nav>
   <div id="luci">
+    <div id="luci-carta">
     <button id="luce-faro" data-luce-pulsante="faro" aria-expanded="false" aria-label="Il faro: leggi la sua sigla"></button>
     <button id="luce-boa" data-luce-pulsante="boa" aria-expanded="false" aria-label="La boa: leggi la sua sigla"></button>
+    </div>
     <div id="scheda-luce" aria-live="polite"></div>
   </div>
   <section id="tappa-2" class="solo-volto">
@@ -745,25 +744,32 @@ function mostraSezione(sezione, segmento) {
   aggiornaVolto();
 }
 
-// --- il volto: la Home al computer «U — Terra beige» (P-97, volto §5.2–§5.4) ------------
+// --- il volto: la Home al computer a pannelli (P-101, volto §14; prima la U di P-97) ------
 //
 // Sopra la soglia della decisione 9 (1.200 × 680 px) e solo con la Home aperta:
-// la carta ferma dietro, il percorso sulla terra, le luci. La classe sul
-// documento la scrive solo questa funzione, dalla sezione che c'e' (§5.2).
+// undici pannelli a scatti, la carta in uno strato fisso con una costa sola che
+// scorre di un pannello per volta, il faro a settori, la cardinale est, il vento,
+// il 2° problema delle correnti con lo scarroccio, la rotta con la barca. La
+// classe sul documento la scrive solo questa funzione, dalla sezione che c'e'.
 const VOLTO = matchMedia('(min-width: 1200px) and (min-height: 680px)');
+const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)');
 function aggiornaVolto() {
   const su = VOLTO.matches && !!S.tappa && S.tappa.sezione === 'home';
   if (su) document.documentElement.dataset.volto = 'carta'; else delete document.documentElement.dataset.volto;
+  if (su) { disegnaCarta(); misuraLuci(); }
   segnaTappa();
 }
 VOLTO.addEventListener('change', aggiornaVolto);
-/** La tappa del pannello in vista: aria-current="location", e le passate piene (§5.3). */
+addEventListener('resize', () => { if (document.documentElement.dataset.volto === 'carta') misuraLuci(); });
+/** La tappa del pannello in vista: aria-current="location", le passate piene, e la costa al suo pannello (§5.3, §14.2). */
+let PANNELLO = -1;
 function segnaTappa() {
   if (document.documentElement.dataset.volto !== 'carta') return;
   const as = [...document.querySelectorAll('#percorso a')];
   let k = 0;
   as.forEach((a, i) => { const p = document.getElementById(a.getAttribute('href').slice(1)); if (p && p.getBoundingClientRect().top <= innerHeight * 0.4) k = i; });
   as.forEach((a, i) => { if (i === k) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); a.classList.toggle('passata', i < k); });
+  if (k !== PANNELLO) { PANNELLO = k; portaCosta(k); }
 }
 addEventListener('scroll', segnaTappa, { passive: true });
 // Un tocco porta al pannello e al suo titolo; l'indirizzo e la cronologia non
@@ -779,7 +785,174 @@ document.getElementById('percorso').addEventListener('click', (e) => {
   if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
   segnaTappa();
 });
-// Le luci: la sigla in testo vero nella scheda, e un comando che le ferma (WCAG 2.2.2, decisione 10).
+
+// La carta: una costa sola, generata, lunga undici pannelli da 900 unita'.
+const NS = 'http://www.w3.org/2000/svg', HP = 900, NP = 11;
+const nodo = (tag, attr = {}, padre) => { const e = document.createElementNS(NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); if (padre) padre.appendChild(e); return e; };
+const rad = (d) => d * Math.PI / 180;
+const vet = (b, l) => [l * Math.sin(rad(b)), -l * Math.cos(rad(b))];
+function costaX(y) {
+  let x = 1225 + 38 * Math.sin(y / 430) + 18 * Math.sin(y / 170 + 1);
+  x -= 95 * Math.exp(-((y - 318) ** 2) / (2 * 55 ** 2));
+  x += 70 * Math.exp(-((y - 2350) ** 2) / (2 * 220 ** 2));
+  x -= 80 * Math.exp(-((y - 4950) ** 2) / (2 * 70 ** 2));
+  x += 55 * Math.exp(-((y - 7600) ** 2) / (2 * 160 ** 2));
+  return x;
+}
+// Il 2° problema delle correnti: Rv voluta, Vp, corrente nota → Rs, Ve; con lo
+// scarroccio del vento la prua Pv = Rs − Sc. I numeri si calcolano, non si scrivono.
+const CORRENTE = { rv: 165, dc: 75, vc: 2.0, vp: 6.0, sc: -5 };
+const FARO = [1138, 318], BOA = [928, 752];
+let CARTA = null;
+function disegnaCarta() {
+  if (CARTA) return;
+  const $s = (id) => document.getElementById(id);
+  // La terra si ferma al bordo destro del disegno (1440): oltre, uscirebbe dallo schermo (T-07).
+  let d = 'M1440 -300 ';
+  for (let y = -300; y <= HP * NP + 300; y += 12) d += `L${costaX(y).toFixed(1)} ${y} `;
+  $s('terra').setAttribute('d', d + `L1440 ${HP * NP + 300} Z`);
+  for (const off of [55, 130]) {
+    let q = '';
+    for (let y = -300; y <= HP * NP + 300; y += 24) q += `${q ? 'L' : 'M'}${(costaX(y) - off - 6 * Math.sin(y / 90)).toFixed(1)} ${y} `;
+    nodo('path', { d: q, fill: 'none', stroke: 'rgba(242,230,207,.28)', 'stroke-width': 1.2, 'stroke-dasharray': off === 55 ? '2 5' : '8 6' }, $s('fondali'));
+  }
+  let seme = 7; const caso = () => (seme = (seme * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 160; i++) {
+    const y = caso() * HP * NP, x = 940 + caso() * (costaX(y) - 960);
+    if (x > costaX(y) - 18) continue;
+    nodo('text', { x: x.toFixed(0), y: y.toFixed(0), class: 'etichetta piccola', opacity: .55 }, $s('fondali')).textContent = Math.round(4 + (costaX(y) - x) / 9);
+  }
+  // Il faro: settori a raggio fisso verso il mare, e due lampi ogni 10 s solo dentro i settori.
+  const sopra = $s('sopra-terra');
+  let spicchi = '';
+  for (const [lettera, da, a, col] of [['R', 30, 75, '#e5484d'], ['B', 75, 115, '#ffffff'], ['V', 115, 160, '#3fb27f']]) {
+    const a1 = (da + 180) % 360, a2 = (a + 180) % 360, l1 = vet(a1, 300), l2 = vet(a2, 300), r1 = vet(a1, 120), r2 = vet(a2, 120);
+    spicchi += `M${FARO[0]} ${FARO[1]} L${FARO[0] + l1[0]} ${FARO[1] + l1[1]} A300 300 0 0 1 ${FARO[0] + l2[0]} ${FARO[1] + l2[1]} Z `;
+    nodo('path', { d: `M${FARO[0]} ${FARO[1]} L${FARO[0] + l1[0]} ${FARO[1] + l1[1]}`, stroke: 'rgba(255,255,255,.45)', 'stroke-dasharray': '6 6' }, sopra);
+    nodo('path', { d: `M${FARO[0] + r1[0]} ${FARO[1] + r1[1]} A120 120 0 0 1 ${FARO[0] + r2[0]} ${FARO[1] + r2[1]}`, stroke: col, 'stroke-width': 4, fill: 'none' }, sopra);
+    const m = vet((a1 + a2) / 2, 140);
+    nodo('text', { x: FARO[0] + m[0], y: FARO[1] + m[1] + 5, 'text-anchor': 'middle', class: 'etichetta matita' }, sopra).textContent = lettera;
+  }
+  $s('spicchi').setAttribute('d', spicchi);
+  const acqua = nodo('g', { mask: 'url(#maschera-settori)' }, sopra);
+  nodo('circle', { cx: FARO[0], cy: FARO[1], r: 300, fill: 'url(#luce-acqua)', 'data-luce': 'faro' }, acqua);
+  nodo('circle', { cx: FARO[0], cy: FARO[1], r: 36, fill: 'url(#alone)', 'data-luce': 'faro' }, sopra);
+  nodo('path', { d: `M${FARO[0] - 7} ${FARO[1] + 16} L${FARO[0] - 4} ${FARO[1] - 8} L${FARO[0] + 4} ${FARO[1] - 8} L${FARO[0] + 7} ${FARO[1] + 16} Z`, fill: '#10202b' }, sopra);
+  nodo('text', { x: FARO[0] + 26, y: FARO[1] + 40, class: 'etichetta matita' }, sopra).textContent = 'Lam.(2) BRV 10s';
+  // La secca e la cardinale est: si passa a est.
+  const S0 = [BOA[0] - 50, BOA[1] + 8];
+  for (let i = 0; i < 9; i++) { const g = i * 40, r = 10 + (i % 3) * 7; nodo('text', { x: S0[0] + r * Math.cos(rad(g)), y: S0[1] + r * Math.sin(rad(g)), class: 'etichetta piccola', 'text-anchor': 'middle', opacity: .8 }, sopra).textContent = '+'; }
+  nodo('circle', { cx: S0[0], cy: S0[1], r: 30, fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-dasharray': '3 4' }, sopra);
+  nodo('circle', { cx: BOA[0], cy: BOA[1] - 12, r: 22, fill: 'url(#alone)', 'data-luce': 'boa' }, sopra);
+  nodo('rect', { x: BOA[0] - 5, y: BOA[1] - 4, width: 10, height: 16, fill: '#ffd200', stroke: '#10202b' }, sopra);
+  nodo('rect', { x: BOA[0] - 5, y: BOA[1] - 4, width: 10, height: 5, fill: '#10202b' }, sopra);
+  nodo('rect', { x: BOA[0] - 5, y: BOA[1] + 7, width: 10, height: 5, fill: '#10202b' }, sopra);
+  nodo('path', { d: `M${BOA[0]} ${BOA[1] - 22} L${BOA[0] + 6} ${BOA[1] - 14} L${BOA[0]} ${BOA[1] - 6} L${BOA[0] - 6} ${BOA[1] - 14} Z`, fill: '#10202b' }, sopra);
+  nodo('text', { x: BOA[0] + 18, y: BOA[1] + 6, class: 'etichetta matita' }, sopra).textContent = 'Sc.(3) 10s';
+  // La rosa.
+  const R0 = [1050, 600], rr = 62;
+  nodo('circle', { cx: R0[0], cy: R0[1], r: rr, fill: 'none', stroke: 'rgba(255,255,255,.6)' }, sopra);
+  for (let g = 0; g < 360; g += 10) { const p1 = vet(g, rr), p2 = vet(g, rr - (g % 30 ? 6 : 12)); nodo('line', { x1: R0[0] + p1[0], y1: R0[1] + p1[1], x2: R0[0] + p2[0], y2: R0[1] + p2[1], stroke: 'rgba(255,255,255,.6)' }, sopra); }
+  nodo('text', { x: R0[0], y: R0[1] - rr - 6, 'text-anchor': 'middle', class: 'etichetta piccola matita' }, sopra).textContent = 'N';
+  // Il carteggio, un'ora di moto a 55 unita' per miglio.
+  const { rv, dc, vc, vp, sc } = CORRENTE, K = 55;
+  const dRs = Math.asin(-(vc / vp) * Math.sin(rad(dc - rv))) * 180 / Math.PI;
+  const rs = rv + dRs, ve = vp * Math.cos(rad(dRs)) + vc * Math.cos(rad(dc - rv)), pv = rs - sc;
+  const g3 = (n) => String(Math.round(((n % 360) + 360) % 360)).padStart(3, '0') + '°';
+  const d1 = (n) => n.toFixed(1).replace('.', ',');
+  const A = [820, 170], C = [A[0] + vet(dc, vc * K)[0], A[1] + vet(dc, vc * K)[1]], B = [A[0] + vet(rv, ve * K)[0], A[1] + vet(rv, ve * K)[1]];
+  const fineRv = [A[0] + vet(rv, 740)[0], A[1] + vet(rv, 740)[1]];
+  const cg = $s('carteggio');
+  let i = 0;
+  const pezzo = (tag, attr) => { const e = nodo(tag, attr, cg); e.classList.add('costr'); e.style.setProperty('--i', i++); return e; };
+  const scritta = (p1, p2, testo, lato, f) => {
+    let ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    const mx = p1[0] + (p2[0] - p1[0]) * f, my = p1[1] + (p2[1] - p1[1]) * f;
+    pezzo('text', { class: 'etichetta matita', 'text-anchor': 'middle', transform: `translate(${mx} ${my}) rotate(${ang.toFixed(1)}) translate(0 ${lato * 10})` }).textContent = testo;
+  };
+  pezzo('circle', { cx: A[0], cy: A[1], r: 6, fill: 'none', stroke: '#fff', 'stroke-width': 1.6 });
+  pezzo('text', { x: A[0] - 12, y: A[1] + 5, 'text-anchor': 'end', class: 'etichetta matita' }).textContent = '10:00';
+  pezzo('line', { x1: A[0], y1: A[1], x2: fineRv[0], y2: fineRv[1], stroke: 'rgba(255,255,255,.82)', 'stroke-width': 1.4, 'stroke-dasharray': '10 6' });
+  scritta(A, fineRv, `Rv ${g3(rv)}`, -1, .78);
+  pezzo('line', { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: '#bfe3f0', 'stroke-width': 1.8, 'marker-end': 'url(#freccia3)' });
+  scritta(A, C, `Dc ${g3(dc)} · Vc ${d1(vc)} kn`, 1.8, .55);
+  pezzo('path', { d: `M${C[0] + vet(rs - 22, vp * K)[0]} ${C[1] + vet(rs - 22, vp * K)[1]} A${vp * K} ${vp * K} 0 0 1 ${C[0] + vet(rs + 14, vp * K)[0]} ${C[1] + vet(rs + 14, vp * K)[1]}`, fill: 'none', stroke: 'rgba(255,255,255,.75)', 'stroke-width': 1.2, 'stroke-dasharray': '3 4' });
+  pezzo('circle', { cx: B[0], cy: B[1], r: 6, fill: 'none', stroke: '#fff', 'stroke-width': 1.6 });
+  pezzo('text', { x: B[0] - 12, y: B[1] + 4, 'text-anchor': 'end', class: 'etichetta matita' }).textContent = '11:00';
+  pezzo('line', { x1: C[0], y1: C[1], x2: B[0], y2: B[1], stroke: '#fff', 'stroke-width': 1.8, 'marker-end': 'url(#freccia1)' });
+  scritta(C, B, `Rs ${g3(rs)} · Vp ${d1(vp)} kn`, -1, .42);
+  pezzo('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: '#ff8a3d', 'stroke-width': 2.6, 'marker-end': 'url(#freccia2)' });
+  scritta(A, B, `Ve ${d1(ve)} kn`, 1, .62);
+  const lp = vet(rs, rr + 14), lm = vet(rs + 180, rr + 14);
+  pezzo('line', { x1: R0[0] + lm[0], y1: R0[1] + lm[1], x2: R0[0] + lp[0], y2: R0[1] + lp[1], stroke: '#fff', 'stroke-width': 1.6 });
+  pezzo('text', { x: R0[0] + lp[0] + 8, y: R0[1] + lp[1] + 16, class: 'etichetta matita' }).textContent = g3(rs);
+  pezzo('text', { x: 914, y: 506, class: 'etichetta matita' }).textContent = `vento da W: Sc ${String(sc).replace('-', '−')}°`;
+  pezzo('text', { x: 914, y: 526, class: 'etichetta matita' }).textContent = `Pv = Rs − Sc = ${g3(pv)}`;
+  const pp = vet(pv, 70);
+  pezzo('line', { x1: B[0], y1: B[1], x2: B[0] + pp[0], y2: B[1] + pp[1], stroke: '#fff', 'stroke-width': 2, 'marker-end': 'url(#freccia1)' });
+  // La rotta lungo la costa, un tratto a pannello, e la barca.
+  const tappe = [B, fineRv];
+  for (let k = 1; k < NP; k++) { const y = k * HP + 450; tappe.push([costaX(y) - 250, y]); }
+  const rg = $s('rotta-carta');
+  nodo('path', { d: 'M' + tappe.map((p) => p.map((x) => x.toFixed(1)).join(' ')).join(' L'), fill: 'none', stroke: '#ff8a3d', 'stroke-width': 2.6, pathLength: 1, 'data-rotta': '' }, rg);
+  const barca = nodo('path', { d: 'M0 -12 C6 -4 6 6 4 12 L-4 12 C-6 6 -6 -4 0 -12 Z', fill: '#fff', stroke: '#10202b', 'stroke-width': 1.2, 'data-barca': '' }, rg);
+  CARTA = { tappe, barca };
+  // Un passo alla volta, dal fotogramma dopo: senza movimento ridotto le transizioni partono.
+  requestAnimationFrame(() => requestAnimationFrame(() => $s('carta').classList.add('costruita')));
+  vento();
+}
+/** La costa al pannello k: transform dentro lo strato fisso (§14.2), con la barca e le luci. */
+function portaCosta(k) {
+  if (!CARTA) return;
+  document.getElementById('costa').style.transform = `translateY(${-HP * k}px)`;
+  const t = CARTA.tappe, p = t[Math.min(k + 1, t.length - 1)], q = t[Math.min(k, t.length - 2)];
+  const ang = Math.atan2(p[0] - q[0], -(p[1] - q[1])) * 180 / Math.PI;
+  CARTA.barca.style.transform = `translate(${p[0]}px, ${p[1]}px) rotate(${ang}deg)`;
+  misuraLuci();
+}
+/** I pulsanti del faro e della boa sopra il disegno: dalla matrice dello schermo dell'SVG, e scorrono con la costa. */
+function misuraLuci() {
+  const svg = document.getElementById('carta-svg');
+  if (!svg || !svg.getScreenCTM()) return;
+  const m = svg.getScreenCTM(), punta = (x, y) => [m.a * x + m.e, m.d * y + m.f];
+  for (const [id, xy] of [['luce-faro', FARO], ['luce-boa', BOA]]) {
+    const [x, y] = punta(xy[0], xy[1]), b = document.getElementById(id);
+    b.style.left = `${x - 24}px`; b.style.top = `${y - 24}px`;
+  }
+  const k = Math.max(PANNELLO, 0);
+  document.getElementById('luci-carta').style.transform = `translateY(${-HP * k * m.d}px)`;
+  for (const b of document.querySelectorAll('[data-luce-pulsante]')) b.style.visibility = k ? 'hidden' : '';
+}
+// Il vento: particelle sul mare da W, mai sotto la colonna del testo. Si ferma con
+// «Ferma le luci», e con il movimento ridotto non parte (WCAG 2.2.2, 2.3.3).
+function vento() {
+  const cv = document.getElementById('vento'), cx = cv.getContext('2d');
+  const nuova = (W, H, x0, ovunque) => ({ x: x0 + (ovunque ? Math.random() * (W - x0) : 0), y: 64 + Math.random() * (H - 64), v: 28 + Math.random() * 22, l: 12 + Math.random() * 16, f: Math.random() * 6 });
+  let ps = null, t0 = performance.now();
+  const giro = (n) => {
+    const dt = Math.min(0.05, (n - t0) / 1000); t0 = n;
+    const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; ps = null; }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    const fermo = RIDOTTO.matches || document.documentElement.classList.contains('luci-ferme') || document.documentElement.dataset.volto !== 'carta';
+    const x0 = 600, x1 = W - 120;
+    if (!ps) ps = Array.from({ length: 70 }, () => nuova(x1, H, x0, true));
+    if (!fermo) {
+      cx.lineCap = 'round'; cx.lineWidth = 1.2;
+      for (const p of ps) {
+        p.x += p.v * dt; p.f += dt;
+        if (p.x > x1) Object.assign(p, nuova(x1, H, x0, false));
+        const y = p.y + Math.sin(p.f * 1.3) * 3, vita = Math.max(0, Math.min(1, (p.x - x0) / 60, (x1 - p.x) / 60));
+        cx.strokeStyle = `rgba(255,255,255,${(0.32 * vita).toFixed(3)})`;
+        cx.beginPath(); cx.moveTo(p.x - p.l, y - 1); cx.lineTo(p.x, y); cx.stroke();
+      }
+    }
+    requestAnimationFrame(giro);
+  };
+  requestAnimationFrame(giro);
+}
+// Le luci: la sigla in testo vero nella scheda, e un comando che le ferma insieme al vento (WCAG 2.2.2, decisione 10).
 const LUCI = {
   faro: ['Faro · Lam.(2) BRV 10s', 'Due lampi ravvicinati ogni 10 secondi. Il colore dice dove sei: nel settore bianco la rotta è libera, nel rosso e nel verde no.'],
   boa: ['Boa cardinale est · Sc.(3) 10s', 'Tre luci scintillanti ogni 10 secondi. Coni base contro base, nero giallo nero: si passa a est della boa.'],

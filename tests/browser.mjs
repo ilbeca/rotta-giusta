@@ -374,11 +374,21 @@ export async function avviaChrome({ attesaMs = 15000, nomi = [] } = {}) {
        * arriva a chi ce l'ha. `maiuscolo` e' Shift tenuto premuto.
        */
       async tasto(nome, { maiuscolo = false } = {}) {
-        const codici = { Tab: 9, Escape: 27, Enter: 13, ' ': 32 };
+        const codici = { Tab: 9, Escape: 27, Enter: 13, ' ': 32, PageDown: 34, PageUp: 33, ArrowDown: 40, ArrowUp: 38 };
         const base = { key: nome, code: nome === ' ' ? 'Space' : nome, windowsVirtualKeyCode: codici[nome] ?? 0, modifiers: maiuscolo ? 8 : 0 };
         await cmd('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base }, sessionId);
         if (nome === ' ' || nome === 'Enter') await cmd('Input.dispatchKeyEvent', { type: 'char', text: nome === 'Enter' ? '\r' : ' ', ...base }, sessionId);
         await cmd('Input.dispatchKeyEvent', { type: 'keyUp', ...base }, sessionId);
+      },
+      /**
+       * Una rotella vera, dal browser: `dy` pixel in giu' (positivo) o in su,
+       * nel punto (x, y) dello schermo. Lo scorrimento a scatti risponde a
+       * questa e non a uno `scrollBy` della pagina, che lo scavalca (T-15:scatti,
+       * P-101): e' la differenza fra provare la pagina e provare lo script.
+       */
+      async rotella(x, y, dy) {
+        await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, sessionId);
+        await cmd('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: dy }, sessionId);
       },
       /**
        * Come l'albero di accessibilita' del browser espone un elemento — quello

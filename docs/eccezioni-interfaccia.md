@@ -162,6 +162,13 @@ sulla pagina vera.
 
 | parte | verifica | perché è ancora qui |
 |---|---|---|
+| T-15:scatti | nessun pannello piu' alto dello schermo, e con la rotella, con i tasti e con un tocco sul percorso lo scorrimento non si ferma mai a meta' fra due pannelli | P-101, la Home a pannelli (`docs/volto-progetto.md` §14). Misurato il 29 ottobre 2026 su `site/index.html`: la U ha lo scatto di prossimità e un primo pannello di 766 px a 1200×700; la rotella di 150 px si ferma a 150 px alle cinque dimensioni, e a 1200×700 anche la freccia giù e la rotella di mezzo schermo si fermano a metà fra due pannelli. Lo chiude P-102 |
+| T-15:movimento | senza il movimento ridotto il vento si muove, e «Ferma le luci» ferma anche il vento | P-101: nella carta della U non c'è un vento, nessun canvas. Lo chiude P-102 |
+| T-15:movimento | con il movimento ridotto la costruzione e' gia' intera alla prima vista: il carteggio con i suoi numeri, la rotta, la barca, e nessuna particella del vento che si muove | P-101: la U non ha il carteggio del 2° problema delle correnti, né la barca `[data-barca]`, né il vento. Lo chiude P-102 |
+| T-15:carteggio | i numeri del triangolo delle velocita' e dello scarroccio, nel testo che si vede sulla carta, sono quelli del calcolo del 2° problema delle correnti | P-101: alle cinque dimensioni la carta della U non dice né «Rv 165°» né «Rs 184°» né «Pv … 189°», né le altre cinque scritte. Lo chiude P-102 |
+| T-15:velo | a 1280×1024, a meta' dello scorrimento della costa fra un pannello e il successivo, ogni testo ha il contrasto minimo contro il pixel peggiore dietro di lui | P-101: la carta della U è ferma, la costa non scorre fra un pannello e l'altro (nessuna animazione da fermare a metà). Il contrasto a riposo regge. Lo chiude P-102 |
+
+*P-101 (29 ottobre 2026) ha scritto i controlli della Home a pannelli prima della pagina: le righe qui sopra le toglie P-102, nello stesso commit della pagina.*
 
 *P-98 chiude i difetti del volto dichiarati da P-97: misure e schermate in [collaudo-p98/README.md](collaudo-p98/README.md).*
 
