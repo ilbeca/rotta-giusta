@@ -11,6 +11,39 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+### Corretto — le porte di Esame e del Carteggio, una riga per titolo
+
+- **Perché.** Un controllo rapido di Allenati, Esame e Progressi con la
+  procedura A di `docs/procedure-disegno.md` e UI UX Pro Max come archivio
+  degli standard. Progressi senza account passa: lo stato vuoto ha un messaggio
+  e un'azione, come chiede la regola «Empty States». Il difetto vero era nelle
+  quattro porte di Esame e nelle tre del Carteggio, già visto alla merge di P-95
+  e lasciato al giro 3: i pulsanti `.go` di quei due gruppi hanno titolo e
+  descrizione come figli diretti di un flex in riga, quindi a 375 px il titolo
+  stava in una colonna stretta e andava a capo una parola per riga — misurato,
+  «Quiz base e vela» in una colonna di 44 px su quattro righe, «Simula il quiz
+  vela» su tre. UI UX Pro Max lo chiama «Compact Label Overflow» (gravità High)
+  e «Text Reflow and Spacing» (Critical, WCAG 1.4.10).
+- **La correzione è solo CSS**, nelle due regole dei gruppi: le porte vanno in
+  colonna, il titolo sopra su una riga e la descrizione sotto, a 14 px nel
+  grigio delle altre porte della pagina (`.go .t span`), con uno spazio di 4 px
+  come lì; lo `span` vuoto di «Simula il quiz base» non lascia un buco.
+  Misurato dopo: a 375×812 e 375×667 i quattro titoli di Esame su una riga,
+  la prima porta entro lo schermo (264–337 px) con niente sopra, nessuno
+  sbordamento, console pulita; a 1280×800 la griglia a due colonne tiene.
+  Guardati Esame e Carteggio alle tre misure.
+- **E il sommario chiuso di Esame dice che cosa manca:** «Che cosa stai
+  preparando? Non l'hai detto», al posto del solo «Non l'hai detto» segnato
+  alla merge di P-93; con una scelta fatta resta «Stai preparando: …».
+- **Visto e non corretto**, perché è disegno e non un ritocco: al computer le
+  schede di Allenati stanno a tutta larghezza con il testo a 480 px (I-29); in
+  Allenati → Quiz la scheda «Scegli un argomento» e la voce «Segnalibri» hanno
+  un pulsante con lo stesso testo del titolo.
+- Suite nel worktree: interfaccia **4.923** in regime ridisegno, con la 8620
+  guardata libera per 90 s prima; dati 225; specifica 1.146; motore 215/219
+  con i quattro skip previsti; guardiano verde. Server non toccato, e non
+  rifatto. Versione invariata: la fonde e rilascia la regia.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
