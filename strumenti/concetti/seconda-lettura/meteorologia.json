@@ -1,0 +1,69 @@
+{
+  "tema": "METEOROLOGIA",
+  "data": "2026-11-19",
+  "stato": "Seconda lettura indipendente del 10%. Tag scritti da Claude leggendo testo e risposte dei quesiti estratti, sui concetti della prima lettura, senza aver visto i tag della prima lettura. Non entra nella composizione.",
+  "campione": {
+    "metodo": "random.seed(4719); random.sample degli id con t == 'METEOROLOGIA' in site/dati/quiz.json, nell'ordine della banca, 10% di 120 = 12",
+    "seme": 4719,
+    "quesiti": [
+      "base-855",
+      "base-858",
+      "base-859",
+      "base-860",
+      "base-865",
+      "base-882",
+      "base-901",
+      "base-905",
+      "base-906",
+      "base-931",
+      "base-950",
+      "base-952"
+    ]
+  },
+  "quesiti": {
+    "base-855": [
+      "maree_correnti_marine"
+    ],
+    "base-858": [
+      "pressione_tendenza"
+    ],
+    "base-859": [
+      "nubi_alte_cirri"
+    ],
+    "base-860": [
+      "aria_instabile_cumulonembi"
+    ],
+    "base-865": [
+      "vento_origine_gradiente"
+    ],
+    "base-882": [
+      "rosa_venti_quadranti"
+    ],
+    "base-901": [
+      "brezze_mare_terra"
+    ],
+    "base-905": [
+      "avvisi_burrasca"
+    ],
+    "base-906": [
+      "brezze_mare_terra"
+    ],
+    "base-931": [
+      "rosa_venti_quadranti"
+    ],
+    "base-950": [
+      "vento_teso_raffiche_foehn"
+    ],
+    "base-952": [
+      "moto_ondoso_tipi"
+    ]
+  },
+  "confronto": {
+    "uguali": 12,
+    "parziali": 0,
+    "diversi": 0,
+    "quesiti_senza_concetto": [],
+    "correzioni_alla_prima_lettura": [],
+    "nota": "Concordanza 12 su 12, tutti con un concetto solo. È un limite inferiore dell'errore, non una misura: la seconda lettura è dello stesso modello, e le descrizioni dei concetti («copre») sono state scritte dalla prima lettura sugli stessi quesiti, quindi guidano verso gli stessi tag. Il campione non contiene nessuno dei 27 quesiti che la prima lettura ha etichettato con due concetti, dove una divergenza sarebbe più probabile."
+  }
+}
