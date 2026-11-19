@@ -988,6 +988,46 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti COLREG
+
+- **Perché.** La prima lettura del tema COLREG e segnalamento marittimo — 44
+  concetti, 15 famiglie, 297 tag su 247 quesiti — l'aveva riletta solo chi
+  l'aveva scritta. Un'etichetta sbagliata consiglia male con l'aria di essere
+  giusta (I-32), e il controllo che la misura è una seconda lettura che non
+  vede la prima.
+- **Come.** 25 quesiti, il 10%, presi con `random.seed(147)` dagli id del tema
+  in ordine di banca: base-617 … base-841, fra i fanali di via, i segnali
+  sonori, le portate dei fari, le cardinali, i laterali e la navigazione
+  fluviale. Concetti e famiglie letti con uno script che stampa soltanto
+  quelli, mai i tag; testi, risposte e le figure 041, 076, 078 e 083 guardati.
+  I miei tag sono in `strumenti/concetti/seconda-lettura/`, scritti prima di
+  aprire la prima lettura; `componi.py` non li legge.
+- **Concordanza: 22 quesiti uguali, 3 parziali, 0 diversi**; 28 tag in comune
+  sui 29 della prima e i 31 della seconda. Nessun quesito senza un concetto
+  adatto, nessun concetto nuovo.
+- **Una correzione alla sorgente.** `base-706` (1.5.1-66) prende anche
+  `fanali_settori_portata`: la risposta giusta e il secondo distrattore
+  dicono la stessa cosa e cambiano soltanto «225 gradi» e «360 gradi», quindi
+  senza il settore del secondo fanale di testa d'albero non si sceglie. Il
+  gemello `base-637` ha lo stesso testo ma un distrattore rosso, e lì basta il
+  colore: resta com'è.
+- **Due divergenze dove aveva ragione la prima.** `base-646`, un fanale rosso
+  da solo: i distrattori sono tipi di unità, quindi serve `fanali_vela`, come
+  nei quesiti gemelli della figura, e non il colore dei fanali di via che
+  avevo messo io. `base-760`, «Fl (3) W 10s»: le tre risposte hanno lo stesso
+  colore e lo stesso periodo e cambiano solo il tipo di luce, quindi basta
+  `faro_tipi_luce`, come per `base-763` e `base-771`; il mio `faro_sigla` era
+  in più.
+- La sorgente porta il resoconto nel campo `seconda_lettura`, che
+  `componi.py` non pubblica. Rigenerati `site/dati/concetti.json` (un tag in
+  più) e la verifica di `meta.json`, che non cambia: i conti per concetto
+  stanno solo nel file composto. Nessuna risposta della banca sembra
+  sbagliata nel campione. `site/index.html`, la specifica e la banca non sono
+  stati toccati.
+- Suite: dati **268**, specifica **1.146**; `componi.py --verifica` e
+  guardiano verdi. Motore, server e interfaccia non rifatti: nessun file che
+  leggono è cambiato.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha

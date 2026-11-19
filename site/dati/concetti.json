@@ -2340,7 +2340,7 @@
    "copre": "Quanti gradi copre ogni fanale e verso dove (prora, poppa, dal traverso), la somma dei laterali, e quante miglia si devono vedere.",
    "tema": "COLREG E SEGNALAMENTO MARITTIMO",
    "famiglia": "fanali_di_via",
-   "quesiti": 9
+   "quesiti": 10
   },
   {
    "id": "fanali_colori_posizione",
@@ -8261,7 +8261,8 @@
    "fanali_nave_motore"
   ],
   "base-706": [
-   "fanali_nave_motore"
+   "fanali_nave_motore",
+   "fanali_settori_portata"
   ],
   "base-707": [
    "fanali_vela"

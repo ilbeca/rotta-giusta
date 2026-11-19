@@ -1,0 +1,108 @@
+{
+  "tema": "COLREG E SEGNALAMENTO MARITTIMO",
+  "data": "2026-11-19",
+  "stato": "seconda lettura indipendente del 10%: scritta senza aprire i tag della prima lettura, sui concetti della sorgente letti con uno script che stampa soltanto famiglie e concetti",
+  "campione": {
+    "metodo": "random.seed(147); random.sample(ids del tema in ordine di quiz.json, round(247 * 0.10))",
+    "quesiti": 25
+  },
+  "quesiti": {
+    "base-617": [
+      "fanali_rimorchio",
+      "colreg_fonte"
+    ],
+    "base-626": [
+      "fanali_obbligo_diporto"
+    ],
+    "base-638": [
+      "fanali_vela"
+    ],
+    "base-646": [
+      "aspetto_da_fanali",
+      "fanali_colori_posizione"
+    ],
+    "base-679": [
+      "vela_contro_vela"
+    ],
+    "base-690": [
+      "rischio_collisione"
+    ],
+    "base-700": [
+      "suoni_sorpasso"
+    ],
+    "base-706": [
+      "fanali_nave_motore",
+      "fanali_settori_portata"
+    ],
+    "base-712": [
+      "raggiungente"
+    ],
+    "base-714": [
+      "rischio_collisione"
+    ],
+    "base-717": [
+      "suoni_sorpasso"
+    ],
+    "base-718": [
+      "dotazioni_sonore"
+    ],
+    "base-754": [
+      "faro_portate"
+    ],
+    "base-757": [
+      "faro_portate"
+    ],
+    "base-760": [
+      "faro_tipi_luce",
+      "faro_sigla"
+    ],
+    "base-764": [
+      "faro_tipi_luce"
+    ],
+    "base-783": [
+      "segnalamento_tipi"
+    ],
+    "base-788": [
+      "segnalamento_tipi"
+    ],
+    "base-805": [
+      "faro_portate"
+    ],
+    "base-815": [
+      "faro_fase_periodo"
+    ],
+    "base-816": [
+      "segnalamento_tipi"
+    ],
+    "base-824": [
+      "cardinali_colori",
+      "segnalamento_simboli_carta"
+    ],
+    "base-826": [
+      "iala_speciali",
+      "segnalamento_simboli_carta"
+    ],
+    "base-837": [
+      "iala_laterali"
+    ],
+    "base-841": [
+      "fluviale_segnali"
+    ]
+  },
+  "confronto": {
+    "uguali": 22,
+    "parziali": [
+      "base-646",
+      "base-706",
+      "base-760"
+    ],
+    "diversi": [],
+    "tag": {
+      "prima_prima_della_correzione": 29,
+      "seconda": 31,
+      "in_comune": 28
+    },
+    "esito": "corretta la prima lettura su base-706 (+fanali_settori_portata); su base-646 e base-760 la prima aveva ragione, e la seconda aveva un tag in più o uno al posto di un altro che il quesito non chiede",
+    "scoperti": "nessun quesito del campione resta senza un concetto adatto; nessun concetto nuovo"
+  }
+}

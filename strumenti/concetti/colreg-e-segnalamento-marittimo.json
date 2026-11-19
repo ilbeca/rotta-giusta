@@ -1005,7 +1005,8 @@
    "fanali_nave_motore"
   ],
   "base-706": [
-   "fanali_nave_motore"
+   "fanali_nave_motore",
+   "fanali_settori_portata"
   ],
   "base-707": [
    "fanali_vela"
@@ -1498,6 +1499,34 @@
     "quesito": "base-743",
     "cambio": "+segnalamento_simboli_carta",
     "perche": "il quesito mostra il simbolo del racon con corno, da leggere sulla carta"
+   }
+  ]
+ },
+ "seconda_lettura": {
+  "data": "2026-11-19",
+  "file": "strumenti/concetti/seconda-lettura/colreg-e-segnalamento-marittimo.json",
+  "come": "random.seed(147); random.sample(ids del tema in ordine di quiz.json, round(247 * 0.10)); tag scritti prima di aprire quelli della prima lettura",
+  "concordanza": {
+   "quesiti": 25,
+   "uguali": 22,
+   "parziali": 3,
+   "diversi": 0
+  },
+  "cambi": [
+   {
+    "quesito": "base-706",
+    "cambio": "+fanali_settori_portata",
+    "perche": "la risposta giusta e il secondo distrattore differiscono solo per 225 e 360 gradi: senza il settore del secondo fanale di testa d'albero non si sceglie. Il gemello base-637 resta com'è: lì il distrattore è un fanale rosso, e basta il colore"
+   }
+  ],
+  "confermati": [
+   {
+    "quesito": "base-646",
+    "perche": "i distrattori sono tipi di unità (pesca, pilota, vela): serve fanali_vela, come nei quesiti gemelli della figura; il lato si legge già con aspetto_da_fanali"
+   },
+   {
+    "quesito": "base-760",
+    "perche": "i tre distrattori hanno gli stessi colore e periodo e cambiano solo il tipo di luce: basta faro_tipi_luce, come per base-763 e base-771"
    }
   ]
  }
