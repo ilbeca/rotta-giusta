@@ -1,0 +1,107 @@
+{
+ "tema": "VELA",
+ "data": "2026-11-19",
+ "stato": "Seconda lettura indipendente del 10%. Tag scritti da Claude leggendo i testi dei quesiti sui concetti della prima lettura, senza vedere i suoi tag; non ministeriali. Fuori dalla composizione.",
+ "campione": {
+  "come": "import random; random.seed(20261119); random.sample(id dei 250 quesiti vela ordinati per numero, 25)",
+  "seme": 20261119,
+  "quanti": 25,
+  "su": 250
+ },
+ "quesiti": {
+  "vela-6": [
+   "vela_andature"
+  ],
+  "vela-13": [
+   "vela_apparente_formazione"
+  ],
+  "vela-15": [
+   "vela_apparente_andature"
+  ],
+  "vela-47": [
+   "vela_scafo_zavorra"
+  ],
+  "vela-56": [
+   "vela_apparente_andature"
+  ],
+  "vela-66": [
+   "vela_centri"
+  ],
+  "vela-71": [
+   "vela_profilo"
+  ],
+  "vela-73": [
+   "vela_incidenza_portanza"
+  ],
+  "vela-93": [
+   "vela_inclinazione_albero",
+   "vela_orziera_poggiera"
+  ],
+  "vela-114": [
+   "vela_vele_prua",
+   "vela_andature"
+  ],
+  "vela-124": [
+   "vela_armi"
+  ],
+  "vela-133": [
+   "vela_vele_portanti"
+  ],
+  "vela-145": [
+   "vela_tessuti"
+  ],
+  "vela-156": [
+   "vela_nodi"
+  ],
+  "vela-157": [
+   "vela_nodi"
+  ],
+  "vela-171": [
+   "vela_fisse_correnti"
+  ],
+  "vela-174": [
+   "vela_fisse_correnti"
+  ],
+  "vela-178": [
+   "vela_ferramenta",
+   "vela_armare_randa"
+  ],
+  "vela-181": [
+   "vela_vele_prua"
+  ],
+  "vela-183": [
+   "vela_avvolgitori"
+  ],
+  "vela-186": [
+   "vela_sventare"
+  ],
+  "vela-198": [
+   "vela_armare_randa"
+  ],
+  "vela-204": [
+   "vela_armare_prua"
+  ],
+  "vela-217": [
+   "vela_messa_a_segno"
+  ],
+  "vela-221": [
+   "vela_vele_portanti"
+  ]
+ },
+ "concordanza": {
+  "uguali": 21,
+  "parziali": 4,
+  "diversi": 0,
+  "tag_prima": 30,
+  "tag_seconda": 29,
+  "tag_comuni": 27,
+  "quesiti_scoperti": [],
+  "revisione": {
+   "vela-93": "La seconda aggiungeva vela_orziera_poggiera. Resta la prima: tutti e quattro i quesiti sull'inclinazione dell'albero (vela-41, 42, 93, 94) hanno il solo vela_inclinazione_albero, e quel concetto copre già l'effetto orziero o poggiero. Aggiungerlo al solo vela-93 romperebbe la coerenza.",
+   "vela-114": "La seconda aggiungeva vela_andature. Resta la prima: il quesito chiede che cosa permette il fiocco, non che cos'è un'andatura; gli angoli sono il distrattore.",
+   "vela-171": "La prima ha anche vela_manovre_fisse, e ha ragione: per rispondere bisogna sapere che sartie e stralli stanno fuori dall'albero.",
+   "vela-183": "La prima ha anche vela_ridurre_vela, e ha ragione: il quesito dice a che cosa serve l'avvolgifiocco, cioè ridurre la vela di prua."
+  },
+  "correzioni_alla_prima": 0
+ }
+}
