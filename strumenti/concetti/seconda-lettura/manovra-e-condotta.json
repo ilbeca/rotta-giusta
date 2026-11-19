@@ -1,0 +1,73 @@
+{
+  "tema": "MANOVRA E CONDOTTA",
+  "data": "2026-11-19",
+  "stato": "Seconda lettura indipendente del 10%. Tag scritti da Claude leggendo testi, risposte e figure (024, 028), sui concetti della prima lettura, senza aprire i tag della prima lettura. Non ministeriale.",
+  "campione": {
+    "metodo": "random.seed(2047); random.sample(id del tema ordinati per numero, round(155 * 0.10))",
+    "dimensione": 16,
+    "quesiti_del_tema": 155
+  },
+  "quesiti": {
+    "base-454": [
+      "porto_limiti_velocita"
+    ],
+    "base-458": [
+      "porto_imboccatura_fanali"
+    ],
+    "base-459": [
+      "porto_precedenze_condotta"
+    ],
+    "base-467": [
+      "costa_distanze_rispetto"
+    ],
+    "base-473": [
+      "costa_subacquei_segnali"
+    ],
+    "base-479": [
+      "costa_subacquei_segnali"
+    ],
+    "base-485": [
+      "costa_unita_minori_limiti"
+    ],
+    "base-501": [
+      "ancoraggio_ruota"
+    ],
+    "base-519": [
+      "ancoraggio_due_ancore"
+    ],
+    "base-548": [
+      "ancoraggio_dare_fondo_salpare"
+    ],
+    "base-551": [
+      "ancoraggio_vento_corrente"
+    ],
+    "base-552": [
+      "ormeggio_boe_gavitelli"
+    ],
+    "base-559": [
+      "ormeggio_boe_gavitelli"
+    ],
+    "base-565": [
+      "ormeggio_ordine_cime_poppa"
+    ],
+    "base-582": [
+      "ormeggio_elica_fianco_elica_prua"
+    ],
+    "base-588": [
+      "ormeggio_trim_fuoribordo"
+    ]
+  },
+  "concordanza": {
+    "uguali": 16,
+    "parziali": 0,
+    "diversi": 0,
+    "correzioni_alla_prima_lettura": 0,
+    "quesiti_non_coperti": [],
+    "concetti_nuovi": [],
+    "limiti": [
+      "Nel campione nessun quesito ha due concetti nella prima lettura (in tutto il tema sono 8 su 155): il caso parziale, cioè quale secondo concetto mettere, non è stato messo alla prova.",
+      "La concordanza è gonfiata dalla forma della prova: il campo «copre» dei concetti è scritto dai quesiti e ne cita i fatti (i 500 m, i 100 m dal subacqueo, il suono prolungato in uscita, il miglio delle moto d'acqua), quindi chi legge i concetti trova il concetto quasi per riconoscimento. Misura che i concetti si distinguono fra loro, non che la tassonomia sia quella giusta.",
+      "Seconda lettura dello stesso modello che ha scritto la prima, in un'altra sessione: indipendente nei tag, non nel modo di leggere."
+    ]
+  }
+}
