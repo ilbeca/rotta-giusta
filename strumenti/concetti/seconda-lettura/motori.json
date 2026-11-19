@@ -1,0 +1,22 @@
+{
+  "tema": "MOTORI",
+  "data": "2026-11-19",
+  "stato": "Seconda lettura indipendente del 10%. Tag scritti da Claude sui concetti della prima lettura, letti senza i loro quesiti; la prima lettura aperta solo dopo. Non entra nella composizione.",
+  "campione": {
+    "metodo": "random.seed(20261119); random.sample(id del tema in ordine di numero, ceil(104 / 10)) = 11 quesiti",
+    "quesiti": ["base-128", "base-153", "base-158", "base-187", "base-192", "base-198", "base-204", "base-216", "base-217", "base-224", "base-227"]
+  },
+  "quesiti": {
+    "base-128": ["vano_motore_sicurezza"],
+    "base-153": ["fumo_scarico_motore"],
+    "base-158": ["consumo_motore_specifico", "autonomia_carburante_bordo"],
+    "base-187": ["alimentazione_diesel"],
+    "base-192": ["mancato_avviamento_motore"],
+    "base-198": ["fumo_scarico_motore"],
+    "base-204": ["carburante_acqua_alghe"],
+    "base-216": ["riserva_carburante_litri"],
+    "base-217": ["riserva_carburante_litri"],
+    "base-224": ["trasmissioni_ips_pod"],
+    "base-227": ["entrofuoribordo_sdrive"]
+  }
+}
