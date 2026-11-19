@@ -988,6 +988,35 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti di Manovra e condotta
+
+- **Perché.** I concetti di un tema li ha scritti una lettura sola, e una
+  etichetta sbagliata consiglia male con l'aria di essere giusta (I-32). La
+  seconda lettura indipendente del 10%, una sessione per tema, misura quanto
+  quella lettura regge (riga 47 della coda).
+- **Come.** 16 quesiti su 155, estratti con `random.seed(2047)` sugli id del
+  tema ordinati per numero. Letti testi, risposte e le figure 024 e 028; dei
+  concetti della prima lettura solo nomi, famiglie e il campo «copre», con uno
+  script che non stampava i tag. I miei tag in
+  `strumenti/concetti/seconda-lettura/manovra-e-condotta.json`, scritti prima
+  di aprire quelli della prima lettura; poi il confronto.
+- **Concordanza: 16 uguali, 0 parziali, 0 diversi.** Nessuna correzione alla
+  sorgente, nessun quesito che nessun concetto copra, nessun concetto nuovo:
+  `manovra-e-condotta.json`, `site/dati/concetti.json` e `meta.json` non sono
+  stati toccati. I concetti restano 37, le famiglie 17, i tag 163.
+- **Quanto vale il numero, ed è meno di quanto sembra.** Nel campione nessun
+  quesito ha due concetti nella prima lettura (nel tema sono 8 su 155), quindi
+  la scelta del secondo concetto, dove una lettura sbaglia più facilmente, non
+  è stata messa alla prova. E il campo «copre» dei concetti cita i fatti dei
+  quesiti (i 500 m, i 100 m dal subacqueo, il suono prolungato in uscita, il
+  miglio delle moto d'acqua): il concetto si trova quasi per riconoscimento.
+  La prova dice che i 37 concetti si distinguono fra loro, non che la
+  tassonomia sia quella giusta. E la seconda lettura è dello stesso modello
+  della prima, in un'altra sessione.
+- Suite: dati 268, specifica 1.146; guardiano verde. Motore, server e
+  interfaccia non rifatti: nessun file che leggono è cambiato. Niente di
+  `site/`, dei test o della specifica toccato.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
