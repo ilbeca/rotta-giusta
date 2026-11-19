@@ -1,0 +1,152 @@
+{
+  "tema": "NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA",
+  "data": "2026-11-19",
+  "stato": "Seconda lettura indipendente del 10%. Tag scritti da Claude leggendo testi, risposte e la figura 094, sui concetti della prima lettura letti senza i tag; non ministeriali.",
+  "campione": {
+    "come": "random.seed(247); random.sample(id del tema in ordine di numero, round(322 * 0.10))",
+    "quanti": 32
+  },
+  "quesiti": {
+    "base-971": [
+      "longitudine_definizione"
+    ],
+    "base-977": [
+      "miglio_e_primo_di_latitudine"
+    ],
+    "base-991": [
+      "latitudine_definizione"
+    ],
+    "base-993": [
+      "scale_ai_bordi_carta"
+    ],
+    "base-997": [
+      "latitudine_definizione"
+    ],
+    "base-1012": [
+      "pubblicazioni_nautiche_iimm"
+    ],
+    "base-1015": [
+      "mercatore_proprieta"
+    ],
+    "base-1017": [
+      "tipi_carte_per_scala"
+    ],
+    "base-1033": [
+      "tipi_carte_per_scala"
+    ],
+    "base-1037": [
+      "aggiornamento_carte_pubblicazioni"
+    ],
+    "base-1039": [
+      "mercatore_proprieta"
+    ],
+    "base-1053": [
+      "simboli_carta_pericoli"
+    ],
+    "base-1067": [
+      "lossodromia_ortodromia"
+    ],
+    "base-1072": [
+      "gps_principio"
+    ],
+    "base-1073": [
+      "gps_principio"
+    ],
+    "base-1103": [
+      "declinazione_magnetica"
+    ],
+    "base-1115": [
+      "tre_nord",
+      "deviazione_magnetica"
+    ],
+    "base-1116": [
+      "linea_di_fede"
+    ],
+    "base-1140": [
+      "errori_della_stima"
+    ],
+    "base-1145": [
+      "svt_formule"
+    ],
+    "base-1149": [
+      "miglio_e_primo_di_latitudine"
+    ],
+    "base-1150": [
+      "miglio_e_primo_di_latitudine"
+    ],
+    "base-1169": [
+      "luoghi_di_posizione"
+    ],
+    "base-1182": [
+      "miglio_e_primo_di_latitudine"
+    ],
+    "base-1183": [
+      "svt_tempo"
+    ],
+    "base-1192": [
+      "svt_velocita"
+    ],
+    "base-1201": [
+      "gps_e_carteggio_obbligo"
+    ],
+    "base-1208": [
+      "navigazione_costiera_punti_cospicui"
+    ],
+    "base-1242": [
+      "navigazione_costiera_punti_cospicui"
+    ],
+    "base-1252": [
+      "prora_e_rotta"
+    ],
+    "base-1279": [
+      "vento_corrente_convenzioni",
+      "scarroccio_effetto_vento",
+      "deriva_effetto_corrente"
+    ],
+    "base-1285": [
+      "vento_corrente_convenzioni",
+      "quadranti_e_direzioni"
+    ]
+  },
+  "confronto": {
+    "come": "i tag qui sopra sono stati scritti prima di aprire quelli della prima lettura; poi confrontati quesito per quesito",
+    "uguali": 29,
+    "parziali": 3,
+    "diversi": 0,
+    "parziali_elenco": {
+      "base-997": {
+        "prima": [
+          "coordinate_geografiche",
+          "latitudine_definizione"
+        ],
+        "seconda": [
+          "latitudine_definizione"
+        ],
+        "esito": "corretta la prima: coordinate_geografiche -> longitudine_definizione, che la seconda aveva mancato"
+      },
+      "base-1201": {
+        "prima": [
+          "gps_e_carteggio_obbligo",
+          "strumenti_carteggio"
+        ],
+        "seconda": [
+          "gps_e_carteggio_obbligo"
+        ],
+        "esito": "corretta la prima: tolto strumenti_carteggio"
+      },
+      "base-1285": {
+        "prima": [
+          "pubblicazioni_nautiche_iimm",
+          "vento_corrente_convenzioni"
+        ],
+        "seconda": [
+          "quadranti_e_direzioni",
+          "vento_corrente_convenzioni"
+        ],
+        "esito": "corretta la prima: pubblicazioni_nautiche_iimm -> quadranti_e_direzioni"
+      }
+    },
+    "scoperti": "nessun quesito del campione resta senza un concetto. Due coperti male: base-977 (che cos'è il grado) sta su miglio_e_primo_di_latitudine, che parla di gradi e primi solo per le miglia; i nomi dei venti (Levante, Scirocco, Ostro) compaiono in due soli quesiti del tema (base-1272, base-1285), sotto la soglia di tre per un concetto nuovo.",
+    "concetti_nuovi": 0
+  }
+}

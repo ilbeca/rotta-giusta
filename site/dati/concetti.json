@@ -1346,7 +1346,7 @@
    "copre": "Che cos'è la longitudine, come si misura (da 0° a 180° Est o Ovest), il simbolo λ.",
    "tema": "NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA",
    "famiglia": "latitudine_e_longitudine",
-   "quesiti": 9
+   "quesiti": 10
   },
   {
    "id": "coordinate_geografiche",
@@ -1359,7 +1359,7 @@
    "copre": "Le coordinate sono una coppia, latitudine e longitudine, e una sola non individua un punto.",
    "tema": "NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA",
    "famiglia": "latitudine_e_longitudine",
-   "quesiti": 4
+   "quesiti": 3
   },
   {
    "id": "rotte_meridiano_parallelo",
@@ -1583,7 +1583,7 @@
    "copre": "In quale quadrante cade una direzione in gradi, e verso dove punta sulla carta.",
    "tema": "NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA",
    "famiglia": "rosa_e_quadranti",
-   "quesiti": 7
+   "quesiti": 8
   },
   {
    "id": "punti_cardinali",
@@ -1841,7 +1841,7 @@
    "copre": "Che cosa si fa con squadrette, parallele e compasso sulla carta: angoli, rotte, rilevamenti, distanze.",
    "tema": "NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA",
    "famiglia": "strumenti_di_carteggio",
-   "quesiti": 7
+   "quesiti": 6
   },
   {
    "id": "navigazione_costiera_punti_cospicui",
@@ -2030,7 +2030,7 @@
    "copre": "Che cosa contengono il Portolano, l’Elenco dei fari, il catalogo, e quali aree coprono le carte dell’Istituto Idrografico.",
    "tema": "NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA",
    "famiglia": "pubblicazioni_e_aggiornamenti",
-   "quesiti": 7
+   "quesiti": 6
   },
   {
    "id": "aggiornamento_carte_pubblicazioni",
@@ -9190,8 +9190,8 @@
    "coordinate_geografiche"
   ],
   "base-997": [
-   "coordinate_geografiche",
-   "latitudine_definizione"
+   "latitudine_definizione",
+   "longitudine_definizione"
   ],
   "base-998": [
    "rotte_meridiano_parallelo",
@@ -9837,8 +9837,7 @@
    "svt_spazio"
   ],
   "base-1201": [
-   "gps_e_carteggio_obbligo",
-   "strumenti_carteggio"
+   "gps_e_carteggio_obbligo"
   ],
   "base-1202": [
    "punto_nave_costiero",
@@ -10107,7 +10106,7 @@
    "aggiornamento_carte_pubblicazioni"
   ],
   "base-1285": [
-   "pubblicazioni_nautiche_iimm",
+   "quadranti_e_direzioni",
    "vento_corrente_convenzioni"
   ],
   "base-1286": [
