@@ -988,6 +988,30 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti di Motori
+
+- **Perché.** La prima lettura dei concetti di Motori l'aveva scritta e
+  riletta lo stesso lettore (15 quesiti, nessun cambio): un limite inferiore
+  dell'errore, non una misura. Questa è la lettura indipendente del 10%.
+- **Come.** Campione con `random.seed(20261119)` e `random.sample` sugli id
+  del tema in ordine di numero: **11 quesiti su 104**. I concetti e le
+  famiglie letti con uno script che stampava solo quelli, senza i tag; i miei
+  tag scritti in `strumenti/concetti/seconda-lettura/motori.json`, che
+  `componi.py` non legge, e solo dopo aperti quelli della prima lettura.
+- **Concordanza:** **9 uguali, 2 parziali, 0 diversi.** I due parziali sono
+  `base-216` e `base-217`, la riserva da imbarcare dati miglia, nodi e
+  consumo: la prima lettura li tagga `riserva_carburante_litri` e
+  `carburante_da_distanza`, io solo il primo. **Non è un errore della prima
+  lettura, e la sorgente non cambia:** la scelta è la stessa su tutti e sette
+  i calcoli della riserva (`base-216`…`222`) e dice un passaggio vero del
+  conto, le ore da miglia e nodi prima del 30%. Da sapere per l'avviso sulle
+  lacune: sbagliare una riserva conta anche su `carburante_da_distanza`.
+- Nessun quesito del campione resta senza concetto, nessun concetto nuovo,
+  nessun quesito che sembri sbagliato. I conti di `base-216` (25 l) e
+  `base-217` (22 l) rifatti a mano: giusti.
+- Sorgente e file composto non toccati: `componi.py` rigenera lo stesso
+  `concetti.json`. Suite: dati 268, specifica 1.146; guardiano verde.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
