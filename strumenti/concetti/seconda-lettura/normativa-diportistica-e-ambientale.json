@@ -1,0 +1,91 @@
+{
+  "tema": "NORMATIVA DIPORTISTICA E AMBIENTALE",
+  "data": "2026-11-19",
+  "stato": "Seconda lettura indipendente (P-106). Tag scritti da Claude sui concetti della prima lettura, letti soltanto nei loro nomi, parole chiave e «copre», senza aprire i tag della prima. Non entra nella composizione.",
+  "campione": {
+    "come": "random.seed(20261119); random.sample(id del tema in ordine di numero, ceil(184 × 0,10) = 19)",
+    "quesiti": [
+      "base-1294",
+      "base-1301",
+      "base-1303",
+      "base-1335",
+      "base-1344",
+      "base-1354",
+      "base-1359",
+      "base-1381",
+      "base-1402",
+      "base-1412",
+      "base-1421",
+      "base-1433",
+      "base-1444",
+      "base-1445",
+      "base-1459",
+      "base-1462",
+      "base-1466",
+      "base-1469",
+      "base-1471"
+    ]
+  },
+  "quesiti": {
+    "base-1294": [
+      "sanzioni_diporto"
+    ],
+    "base-1301": [
+      "iscrizione_atcn"
+    ],
+    "base-1303": [
+      "bandiera_nazionale_esposizione"
+    ],
+    "base-1335": [
+      "documenti_bordo_forma"
+    ],
+    "base-1344": [
+      "classi_unita_diporto"
+    ],
+    "base-1354": [
+      "licenza_navigazione"
+    ],
+    "base-1359": [
+      "sospensione_revoca_patente",
+      "sanzioni_diporto"
+    ],
+    "base-1381": [
+      "limiti_distanza_costa"
+    ],
+    "base-1402": [
+      "comandante_compiti",
+      "eta_abilitazione_conduzione"
+    ],
+    "base-1412": [
+      "limiti_distanza_costa",
+      "marcatura_ce_manuale_proprietario"
+    ],
+    "base-1421": [
+      "sci_nautico_conduttore"
+    ],
+    "base-1433": [
+      "sci_nautico_dotazioni"
+    ],
+    "base-1444": [
+      "pesca_sub_segnale"
+    ],
+    "base-1445": [
+      "pesca_sub_segnale"
+    ],
+    "base-1459": [
+      "amp_sorveglianza_ormeggi"
+    ],
+    "base-1462": [
+      "amp_zone_tutela"
+    ],
+    "base-1466": [
+      "amp_zone_tutela"
+    ],
+    "base-1469": [
+      "tonno_rosso_pesca_sportiva"
+    ],
+    "base-1471": [
+      "inquinamento_rifiuti_mare"
+    ]
+  }
+}

@@ -403,7 +403,7 @@
     "esercizio abusivo"
    ],
    "copre": "Le sanzioni da conoscere: comando senza abilitazione o con patente scaduta, esercizio abusivo di attività commerciali, omesse notizie dopo un urto, omesso soccorso, area marina protetta.",
-   "quesiti": 10
+   "quesiti": 11
   },
   {
    "id": "comandante_compiti",
@@ -886,7 +886,8 @@
    "soglie_patente"
   ],
   "base-1359": [
-   "sospensione_revoca_patente"
+   "sospensione_revoca_patente",
+   "sanzioni_diporto"
   ],
   "base-1360": [
    "soglie_patente"
@@ -1261,7 +1262,29 @@
   ],
   "come": "random.seed(106); sorted(random.sample(range(1289, 1473), 18))",
   "cambi": [],
-  "nota": "Rilettura dello stesso lettore che ha scritto i tag: nessun tag cambiato sui 18. La seconda lettura indipendente è una sessione a parte."
+  "nota": "Rilettura dello stesso lettore che ha scritto i tag: nessun tag cambiato sui 18. La seconda lettura indipendente è una sessione a parte.",
+  "seconda_lettura": {
+   "file": "strumenti/concetti/seconda-lettura/normativa-diportistica-e-ambientale.json",
+   "come": "random.seed(20261119); 19 quesiti (il 10% di 184, per eccesso), tag scritti senza aprire quelli della prima lettura",
+   "concordanza": {
+    "uguali": 18,
+    "parziali": 1,
+    "diversi": 0
+   },
+   "cambi": [
+    {
+     "quesito": "base-1359",
+     "prima": [
+      "sospensione_revoca_patente"
+     ],
+     "dopo": [
+      "sospensione_revoca_patente",
+      "sanzioni_diporto"
+     ],
+     "perche": "È il gemello di base-1363: il comando con la patente scaduta è punito con la sanzione amministrativa e non con la sospensione; per rispondere serve sapere quale sanzione c'è, che sanzioni_diporto copre per nome («con patente scaduta»)."
+    }
+   ]
+  }
  },
  "segnalazioni": [
   {
