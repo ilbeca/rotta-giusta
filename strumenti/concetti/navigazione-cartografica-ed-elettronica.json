@@ -984,6 +984,32 @@
     ],
     "nota": "Rilettura dello stesso lettore che ha scritto i tag, come nel pilota; la seconda lettura indipendente è un’altra sessione."
   },
+  "seconda_lettura": {
+    "file": "strumenti/concetti/seconda-lettura/navigazione-cartografica-ed-elettronica.json",
+    "campione": "random.seed(247); 32 quesiti su 322",
+    "concordanza": {
+      "uguali": 29,
+      "parziali": 3,
+      "diversi": 0
+    },
+    "cambi": [
+      {
+        "quesito": "base-997",
+        "cambio": "coordinate_geografiche -> longitudine_definizione",
+        "perche": "il quesito chiede quale valore è fuori scala: per escludere i 95° di longitudine bisogna sapere che la longitudine arriva a 180°; coordinate_geografiche dice che servono tutte e due, e qui non serve"
+      },
+      {
+        "quesito": "base-1201",
+        "cambio": "-strumenti_carteggio",
+        "perche": "chiede quando sono obbligatori, non a che cosa servono: lo copre gps_e_carteggio_obbligo da solo, come per base-1071 e base-1074"
+      },
+      {
+        "quesito": "base-1285",
+        "cambio": "pubblicazioni_nautiche_iimm -> quadranti_e_direzioni",
+        "perche": "il Portolano è solo la fonte della frase; per rispondere bisogna sapere che il secondo quadrante va da Est a Sud, cioè Levante, Scirocco e Ostro"
+      }
+    ]
+  },
   "quesiti": {
     "base-967": [
       "longitudine_definizione"
@@ -1080,8 +1106,8 @@
       "coordinate_geografiche"
     ],
     "base-997": [
-      "coordinate_geografiche",
-      "latitudine_definizione"
+      "latitudine_definizione",
+      "longitudine_definizione"
     ],
     "base-998": [
       "rotte_meridiano_parallelo",
@@ -1727,8 +1753,7 @@
       "svt_spazio"
     ],
     "base-1201": [
-      "gps_e_carteggio_obbligo",
-      "strumenti_carteggio"
+      "gps_e_carteggio_obbligo"
     ],
     "base-1202": [
       "punto_nave_costiero",
@@ -1997,7 +2022,7 @@
       "aggiornamento_carte_pubblicazioni"
     ],
     "base-1285": [
-      "pubblicazioni_nautiche_iimm",
+      "quadranti_e_direzioni",
       "vento_corrente_convenzioni"
     ],
     "base-1286": [

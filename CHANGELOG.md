@@ -988,6 +988,48 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti di Navigazione
+
+- **Perché.** La prima lettura dei concetti di Navigazione cartografica ed
+  elettronica l'ha riletta solo chi l'aveva scritta. Questa è la seconda
+  lettura indipendente del 10%, come chiede il piano (B-2).
+- **Come.** 32 quesiti su 322, estratti con `random.seed(247)`. I concetti e le
+  famiglie letti con uno script che stampa solo quelli, senza i tag, e senza
+  aprire `site/dati/concetti.json`. I miei tag sono stati scritti prima di
+  aprire quelli della prima lettura. Stanno in
+  `strumenti/concetti/seconda-lettura/navigazione-cartografica-ed-elettronica.json`,
+  con il confronto.
+- **Concordanza: 29 quesiti uguali, 3 parziali, nessuno diverso.** Nei tre
+  parziali ha sbagliato la prima, e la sorgente è corretta:
+  - `base-997` («quale valore è sicuramente errato»): via
+    `coordinate_geografiche`, dentro `longitudine_definizione`. Per escludere i
+    95° di longitudine bisogna sapere che la longitudine arriva a 180°. Il
+    concetto tolto dice che servono tutte e due le coordinate, e qui non
+    c'entra. La seconda lettura l'aveva mancato: aveva messo solo la latitudine;
+  - `base-1201` («quando sono obbligatori gli strumenti da carteggio»): via
+    `strumenti_carteggio`. Il quesito chiede l'obbligo, non a che cosa servono
+    gli strumenti, e `gps_e_carteggio_obbligo` lo copre da solo, come per
+    `base-1071` e `base-1074`;
+  - `base-1285` (i venti di traversia «del secondo quadrante»): via
+    `pubblicazioni_nautiche_iimm`, dentro `quadranti_e_direzioni`. Il Portolano
+    è solo la fonte della frase. Per rispondere bisogna sapere che il secondo
+    quadrante va da Est a Sud, cioè Levante, Scirocco e Ostro.
+
+  Dopo le correzioni `coordinate_geografiche` ha 3 quesiti, ancora sopra la
+  soglia.
+- **Nessun quesito scoperto, nessun concetto nuovo.** Due quesiti sono coperti
+  male:
+  - `base-977` (che cos'è il grado) sta su `miglio_e_primo_di_latitudine`, e
+    tutte e due le letture l'hanno messo lì;
+  - i nomi dei venti compaiono in due soli quesiti del tema, sotto la soglia di
+    tre per un concetto nuovo.
+- La sorgente porta il confronto nel campo `seconda_lettura`, che `componi.py`
+  ignora. `site/dati/concetti.json` è rigenerato. `meta.json` non cambia,
+  perché i conteggi sono gli stessi: 318 concetti, 118 famiglie, 1.722 quesiti.
+  I tag del tema passano da 380 a 379.
+- Suite: dati 268, specifica 1.146, guardiano verde. Nessun file di `site/`
+  fuori dal file composto, né di `tests/` o della specifica toccato.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
