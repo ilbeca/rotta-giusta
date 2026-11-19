@@ -988,6 +988,36 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti della vela
+
+- **Perché.** La prima lettura della vela l'ha riletta lo stesso lettore che
+  l'aveva scritta: zero cambi su 25 quesiti, che è un limite inferiore
+  dell'errore e non una misura. Questa è la misura, un lettore che non ha visto
+  i tag.
+- **Come.** 25 quesiti su 250, il 10%, estratti con `random.seed(20261119)`
+  dagli id ordinati per numero. Dei concetti e delle famiglie ho letto solo
+  nomi, parole chiave e «copre», con uno script che non stampava la mappa dei
+  quesiti né i conti; `site/dati/concetti.json` non l'ho aperto. I tag li ho
+  scritti in `strumenti/concetti/seconda-lettura/vela.json` e messi in un commit
+  prima di aprire quelli della prima lettura; il commit finale li unisce.
+- **Concordanza: 21 quesiti uguali, 4 parziali, 0 diversi.** 27 tag in comune
+  su 30 della prima e 29 della seconda. Nessun quesito del campione resta
+  scoperto, e nessun concetto nuovo è servito.
+- **Le quattro divergenze, riviste: nessuna correzione alla prima.** In due la
+  prima ha un secondo concetto che a me era sfuggito e che serve davvero:
+  `vela_manovre_fisse` a `vela-171` (sartie e stralli stanno fuori
+  dall'albero) e `vela_ridurre_vela` a `vela-183` (l'avvolgifiocco serve a
+  ridurre la vela di prua). Nelle altre due ero io ad aggiungere: a `vela-93`
+  `vela_orziera_poggiera`, ma i quattro quesiti sull'inclinazione dell'albero
+  hanno tutti il solo `vela_inclinazione_albero`, che copre già l'effetto, e
+  aggiungerlo a uno solo romperebbe la coerenza; a `vela-114`
+  `vela_andature`, ma il quesito chiede che cosa permette il fiocco, e gli
+  angoli sono il distrattore. Il perché di ciascuna sta anche nel file.
+- **Visto nella banca, e non toccato:** `vela-93` e `vela-94` ripetono
+  `vela-42` e `vela-41` con un'altra forma, e scrivono «poggera».
+- Sorgente della prima lettura invariata, quindi `site/dati/concetti.json` e
+  `meta.json` non si rigenerano. Dati 268, specifica 1.146, guardiano verde.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
