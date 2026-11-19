@@ -1011,6 +1011,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   `base-217` (22 l) rifatti a mano: giusti.
 - Sorgente e file composto non toccati: `componi.py` rigenera lo stesso
   `concetti.json`. Suite: dati 268, specifica 1.146; guardiano verde.
+
 ### Verificato — P-106: la seconda lettura dei concetti della Meteorologia
 
 - **Perché.** I concetti della Meteorologia li aveva scritti e riletti una
@@ -1034,6 +1035,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   i tag resta il controllo che manca.
 - Suite: dati 268, specifica 1.146; `componi.py --verifica` verde; guardiano
   verde. Nessun file di `site/`, `tests/` o della specifica toccato.
+
 ### Verificato — P-106: la seconda lettura dei concetti di Teoria dello scafo
 
 - **Perché.** Una prima lettura riletta dallo stesso lettore non misura
@@ -1058,6 +1060,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   sembra troncata. La prima lettura le aveva già notate.
 - Suite: dati 268, specifica 1.146; guardiano verde. `site/index.html`, i test
   e la specifica non sono stati toccati.
+
 ### Verificato — P-106: la seconda lettura dei concetti di Manovra e condotta
 
 - **Perché.** I concetti di un tema li ha scritti una lettura sola, e una
@@ -1086,6 +1089,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - Suite: dati 268, specifica 1.146; guardiano verde. Motore, server e
   interfaccia non rifatti: nessun file che leggono è cambiato. Niente di
   `site/`, dei test o della specifica toccato.
+
 ### Verificato — P-106: la seconda lettura dei concetti della Sicurezza
 
 - **Perché.** La prima lettura dei 215 quesiti di Sicurezza della navigazione
@@ -1111,6 +1115,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - **Nessuna correzione alla sorgente**, quindi `concetti.json` e `meta.json`
   non si rigenerano. Nessun quesito senza concetto, nessun concetto nuovo. La
   sorgente resta di 36 concetti in 15 famiglie, 235 tag.
+
 ### Verificato — P-106: la seconda lettura dei concetti della vela
 
 - **Perché.** La prima lettura della vela l'ha riletta lo stesso lettore che
@@ -1140,6 +1145,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   `vela-42` e `vela-41` con un'altra forma, e scrivono «poggera».
 - Sorgente della prima lettura invariata, quindi `site/dati/concetti.json` e
   `meta.json` non si rigenerano. Dati 268, specifica 1.146, guardiano verde.
+
 ### Verificato — P-106: la seconda lettura dei concetti della Normativa
 
 - **Perché.** La prima lettura dei concetti della Normativa diportistica e
@@ -1169,6 +1175,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   classificazione è nostra, non ministeriale.
 - Suite: dati 268, specifica 1.146, guardiano verde. `site/index.html`, la
   specifica e la banca non toccati.
+
 ### Verificato — P-106: la seconda lettura dei concetti COLREG
 
 - **Perché.** La prima lettura del tema COLREG e segnalamento marittimo — 44
@@ -1208,6 +1215,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - Suite: dati **268**, specifica **1.146**; `componi.py --verifica` e
   guardiano verdi. Motore, server e interfaccia non rifatti: nessun file che
   leggono è cambiato.
+
 ### Verificato — P-106: la seconda lettura dei concetti di Navigazione
 
 - **Perché.** La prima lettura dei concetti di Navigazione cartografica ed
