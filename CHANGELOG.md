@@ -988,6 +988,30 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti della Meteorologia
+
+- **Perché.** I concetti della Meteorologia li aveva scritti e riletti una
+  sessione sola; prima di fidarsi dei tag serve una lettura che non li abbia
+  visti (piano B-2, riga 47 della coda). Il 10% dei 120 quesiti, 12, estratto
+  con `random.seed(4719)` dagli id del tema in `site/dati/quiz.json`. I
+  concetti e le famiglie letti con uno script che stampava soltanto quelli,
+  mai i tag; i miei tag scritti in
+  `strumenti/concetti/seconda-lettura/meteorologia.json` e salvati
+  **prima** di aprire quelli della prima lettura.
+- **La concordanza: 12 uguali, 0 parziali, 0 diversi.** Tutti e dodici con un
+  concetto solo, in nove concetti di sei famiglie. Nessun quesito senza un
+  concetto che lo copra, nessun concetto nuovo, **nessuna correzione** alla
+  sorgente, quindi `concetti.json` e `meta.json` non cambiano.
+- **Che cosa non dice.** È un limite inferiore dell'errore, non una misura:
+  la seconda lettura è dello stesso modello, e le descrizioni dei concetti
+  sono state scritte dalla prima lettura sugli stessi quesiti, quindi guidano
+  verso gli stessi tag. E il campione non ha preso nessuno dei 27 quesiti che
+  la prima lettura etichetta con due concetti, dove una divergenza sarebbe più
+  probabile (contato sulla sorgente dopo il confronto). Una persona che legga
+  i tag resta il controllo che manca.
+- Suite: dati 268, specifica 1.146; `componi.py --verifica` verde; guardiano
+  verde. Nessun file di `site/`, `tests/` o della specifica toccato.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
