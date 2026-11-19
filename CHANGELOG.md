@@ -988,6 +988,32 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti della Sicurezza
+
+- **Perché.** La prima lettura dei 215 quesiti di Sicurezza della navigazione
+  l'aveva riletta lo stesso lettore che l'aveva scritta: un limite inferiore
+  dell'errore, non una misura. Questa è la lettura indipendente del 10% (piano
+  B-2), in `strumenti/concetti/seconda-lettura/sicurezza-della-navigazione.json`,
+  che `componi.py` non legge.
+- **Come.** Campione di 22 quesiti, `random.seed(20261119)`, un seme diverso
+  da quello della rilettura di prima (`106`). Concetti e famiglie letti con uno
+  script che stampa solo quelli, mai i tag; i tag della prima lettura aperti
+  dopo aver scritto i miei. Letti testi, risposte e risposta esatta; nessuna
+  figura nel campione, nessun archivio di risposte. **Indipendenza non piena su
+  un quesito, ed è detto:** base-235 era anche nella rilettura di prima, e la
+  sua voce qui sopra dice che le era stato aggiunto `classi_incendio`.
+- **Concordanza: 21 quesiti uguali, 1 parziale, 0 diversi**; 24 tag in comune
+  su 25 della prima e 24 della seconda. Il parziale è base-242 (l'estintore a
+  CO2 «per liquidi infiammabili e materiali elettrici sotto tensione»): la
+  prima mette `classi_incendio` accanto a `estintori_tipi`, la seconda no.
+  **Resta la prima**: risposta e distrattori sono le classi B ed E contro A e
+  D dette con i materiali, e la prima mette i due tag a tutti i quesiti su un
+  estintore per un tipo di fuoco (base-230, 231, 241, 244, 247, 248, 356). La
+  seconda era più stretta, non più giusta.
+- **Nessuna correzione alla sorgente**, quindi `concetti.json` e `meta.json`
+  non si rigenerano. Nessun quesito senza concetto, nessun concetto nuovo. La
+  sorgente resta di 36 concetti in 15 famiglie, 235 tag.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
