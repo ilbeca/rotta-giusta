@@ -988,6 +988,31 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   con i quattro skip previsti; guardiano verde. Server non toccato, e non
   rifatto. Versione invariata: la fonde e rilascia la regia.
 
+### Verificato — P-106: la seconda lettura dei concetti di Teoria dello scafo
+
+- **Perché.** Una prima lettura riletta dallo stesso lettore non misura
+  l'errore delle etichette: serve un secondo lettore che non veda i tag.
+  Questa è la seconda lettura del 10% per il tema Teoria dello scafo.
+- **Come.** Il campione è di 13 quesiti su 125, estratti con
+  `random.seed(1062); sorted(random.sample(range(1, 126), 13))`: base-6, 8, 9,
+  10, 15, 29, 46, 59, 66, 71, 82, 92 e 106. I concetti della sorgente li ho
+  letti con uno script che stampava solo «famiglie» e «concetti», senza i
+  quesiti. Poi ho letto testi e risposte e ho scritto i miei tag in
+  `strumenti/concetti/seconda-lettura/teoria-dello-scafo.json`. Solo allora
+  ho aperto la prima lettura. L'impronta del file prima del confronto sta nel
+  file.
+- **Concordanza: 13 uguali, 0 parziali, 0 diversi.** Nessuna correzione alla
+  sorgente, quindi `site/dati/concetti.json` e `meta.json` non cambiano.
+  Nessun quesito del campione resta senza concetto, e nessun concetto nuovo.
+  **Il numero è più facile di quanto sembri:** 10 quesiti su 13 sono di
+  nomenclatura, con una definizione sola e un concetto ovvio. Nessuno chiedeva
+  due concetti, quindi il campione non mette alla prova i 7 quesiti con due
+  tag della prima lettura.
+- **Segnalate, banca non toccata:** base-8 e base-71 hanno una risposta che
+  sembra troncata. La prima lettura le aveva già notate.
+- Suite: dati 268, specifica 1.146; guardiano verde. `site/index.html`, i test
+  e la specifica non sono stati toccati.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
