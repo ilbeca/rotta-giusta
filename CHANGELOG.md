@@ -1140,6 +1140,35 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   `vela-42` e `vela-41` con un'altra forma, e scrivono «poggera».
 - Sorgente della prima lettura invariata, quindi `site/dati/concetti.json` e
   `meta.json` non si rigenerano. Dati 268, specifica 1.146, guardiano verde.
+### Verificato — P-106: la seconda lettura dei concetti della Normativa
+
+- **Perché.** La prima lettura dei concetti della Normativa diportistica e
+  ambientale l'aveva riletta lo stesso lettore che l'aveva scritta, e non
+  aveva cambiato niente: non misura l'errore. Una seconda lettura
+  indipendente del 10% lo misura (riga 47 della coda).
+- **Come.** 19 quesiti su 184, estratti con `random.seed(20261119)` (il 10%
+  per eccesso), un seme diverso da quello della prima rilettura. I concetti e
+  le famiglie li ho letti con uno script che stampava soltanto nomi, parole
+  chiave e «copre», mai i tag; i miei tag sono in
+  `strumenti/concetti/seconda-lettura/normativa-diportistica-e-ambientale.json`,
+  scritti prima di aprire quelli della prima lettura.
+- **Concordanza: 18 quesiti uguali, 1 parziale, 0 diversi.** Nessun quesito
+  del campione senza un concetto che lo copra, nessun concetto nuovo.
+- **Una correzione alla sorgente, `base-1359`.** Chiede se il comando con la
+  patente scaduta porta alla sospensione, e la risposta è no: c'è la sanzione
+  amministrativa. La prima lettura lo aveva solo su
+  `sospensione_revoca_patente`; ora ha anche `sanzioni_diporto`, che nel suo
+  «copre» nomina proprio il comando con la patente scaduta, ed è il concetto
+  del suo gemello `base-1363` («Cosa comporta l'assunzione, con l'abilitazione
+  scaduta, del comando…»). Senza, i due quesiti sulla stessa infrazione non si
+  collegano. La correzione e la concordanza stanno anche nella sorgente, in
+  `rilettura.seconda_lettura`.
+- **I numeri del tema:** 38 concetti, 11 famiglie, **211 tag** (erano 210) su
+  184 quesiti. Rigenerato `site/dati/concetti.json`; `meta.json` non cambia,
+  perché concetti, famiglie e quesiti etichettati restano gli stessi. La
+  classificazione è nostra, non ministeriale.
+- Suite: dati 268, specifica 1.146, guardiano verde. `site/index.html`, la
+  specifica e la banca non toccati.
 
 ## [0.35.1] — 2026-10-29
 

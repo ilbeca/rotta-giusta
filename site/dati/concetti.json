@@ -3501,7 +3501,7 @@
    "copre": "Le sanzioni da conoscere: comando senza abilitazione o con patente scaduta, esercizio abusivo di attività commerciali, omesse notizie dopo un urto, omesso soccorso, area marina protetta.",
    "tema": "NORMATIVA DIPORTISTICA E AMBIENTALE",
    "famiglia": "norm_patente",
-   "quesiti": 10
+   "quesiti": 11
   },
   {
    "id": "comandante_compiti",
@@ -10345,7 +10345,8 @@
    "soglie_patente"
   ],
   "base-1359": [
-   "sospensione_revoca_patente"
+   "sospensione_revoca_patente",
+   "sanzioni_diporto"
   ],
   "base-1360": [
    "soglie_patente"
