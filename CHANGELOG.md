@@ -11,6 +11,1365 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+### Verificato — la v0.35.1, in linea
+
+- **Il tag e la pagina.** `v0.35.1` è un tag annotato su `8e2d5af`, pushato con
+  `main` con il sì dell'autore del 29 ottobre: è la sola cosa nuova in `site/`
+  dalla v0.35.0, mentre altre sessioni lavorano ancora nei loro rami. «Build
+  now» su statichost.eu dalla regia, nel Chrome dell'autore e su sua richiesta,
+  con il commit di rilascio in cima: la build porta «release: v0.35.1». Da fuori
+  `meta.json` dice 0.35.1; la Home, `engine.js`, `meta.json`, `sw.js`, la porta
+  `/app`, privacy, avvertenza e manifest sono identici byte per byte a
+  `v0.35.1:site/`. Nel Chrome dell'autore, senza account, una simulazione base:
+  due tocchi su due risposte lasciano premuta la seconda, nessuna correzione,
+  console senza errori.
+- **Il server.** `rg-aggiorna v0.35.1 8e2d5af…` lanciato dalla regia, con
+  `rg-aggiorna` e `rg-torna` uguali a quelli del repo (SHA-256). La copia di
+  prima è `aggiorna-20261029T060046Z.db`, con `integrity_check` ok, 7 righe,
+  1 account, schema 6. Da fuori `GET /v1/salute` dice 0.35.1, schema 6/6, la
+  stessa epoca (`278fd81e…`) e le sole scelte di preparazione accese; il CORS
+  espone `Retry-After` al sito. `/var/lib/rg/precedente` dice `v0.35.0`.
+- **Non guardato:** «Avanti da solo» sul sito pubblicato e su un telefono vero;
+  l'ha guardato la regia prima della merge, servito in locale, a 375×812.
+
+### Progettato — I-32: due porte per prepararsi, e i concetti
+
+- **Perché.** Dopo una pausa, e la prima senza ChatGPT, l'autore ha riscritto
+  in aereo le modalità del sito: quattro foto di appunti, trascritte nella
+  scheda I-32 di `docs/idee-dopo-gli-account.md`. La preparazione dei quiz ha
+  oggi otto porte, una per algoritmo del motore; la proposta ne fa due,
+  *Allenati* (decide il sito, e dice perché) e *Scegli tu* (dove, che cosa,
+  quante), con i cinque stati come selettore e lo screening assorbito
+  nell'inizio di *Allenati*. Il carteggio prende la stessa forma.
+- **I concetti.** Ogni quesito si etichetta con i concetti che chiede, più fini
+  delle voci: la voce dei fanali ha 120 quesiti e almeno sei argomenti diversi
+  dentro. Per lo studio l'autore ha deciso due strade insieme: il nome del
+  concetto con le parole chiave da cercare nel proprio manuale, e una scheda
+  nostra per concetto, breve e verificata, con un avviso «stai sbagliando
+  sempre questo concetto». Le etichette in un file a parte: la banca non si
+  tocca.
+- **Non deciso:** otto domande per l'autore in fondo alla scheda. Il pilota sui
+  120 quesiti dei fanali gira in una sessione a parte. Nell'indice del file
+  entrano anche I-29, I-30 e I-31, che mancavano.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Provato — il pilota dei concetti sulla voce dei fanali (I-32)
+
+- **Perché.** L'autore vuole etichettare i quesiti con dei «concetti» più fini
+  delle voci, per trovare le lacune, collegare le domande e rimandare al
+  manuale; il rischio è un'etichetta sbagliata che consiglia male con l'aria di
+  essere giusta. Prima di estendere, una voce sola: la più grande, «I principali
+  fanali luminosi e il sistema IALA», 120 quesiti. In
+  `docs/prototipi/concetti-2026-11/`: `concetti-fanali.json` (19 concetti con
+  parole chiave da indice di manuale, e 143 tag su 120 quesiti) e il README con
+  metodo, numeri e raccomandazione. `site/` non è stato toccato.
+- **Etichette.** Una passata, poi una rilettura di 30 quesiti estratti a caso:
+  2 tag cambiati, tutti e due aggiunti (`simboli_carta` a `base-739` e
+  `base-743`). Rilettura dello stesso lettore: una seconda lettura indipendente
+  manca, ed è detto.
+- **Misura, sull'archivio vero della preparazione**, letto con il permesso
+  dell'autore dove sta, in sola lettura, con uno script che restituisce solo
+  conteggi: nessuna riga nel repo. Gli errori all'ultima risposta nella voce
+  sono **zero** (ogni errore era stato ripreso), quindi si usa l'errore alla
+  prima risposta: 13 su 120 (10,8 %, la banca 12,0 %). Divisi in 19 concetti
+  fanno 0–2 errori ciascuno, distribuiti come a caso (permutazione, p = 0,93):
+  **con una persona sola i concetti non si possono dire separatori**. Unico
+  segnale debole, di forza: zero errori su 26 quesiti di cardinali (3,6 %, su
+  cinque gruppi guardati).
+- **Trovato:** la voce contiene 9 quesiti di navigazione fluviale e 11 coppie di
+  testo identico; `base-763` sembra avere la risposta incompleta («Oc (3)» senza
+  i gruppi), segnalato e non toccato.
+- **Raccomandato:** estendere per «domande dello stesso concetto» e per il
+  rimando allo studio, che non chiedono statistiche; non ancora per l'avviso
+  sulle lacune, che vuole una soglia e risposte di più persone. Due livelli:
+  concetti fini (15–20 per una voce così) e famiglie (4–5).
+
+### Provato — quali concetti non sai: calcolo locale contro un modello Claude (I-32)
+
+- **Perché.** Il pilota ha mostrato che con una persona sola gli errori non si
+  concentrano in modo misurabile. Prima di decidere come dire a chi studia
+  «non sai questo concetto», si confrontano due strade su studenti simulati, di
+  cui la risposta giusta è nota: un calcolo locale e un modello Claude che
+  legge un fascicolo. In `docs/prototipi/concetti-2026-11/confronto/` ci sono
+  il simulatore, i metodi, i risultati in JSON (sintetici) e il README. `site/`,
+  `tests/` e la specifica non sono stati toccati.
+- **Il banco.** Seme fisso. Ogni studente non sa da 1 a 3 concetti, oppure
+  nessuno per il controllo di sanità, e risponde a 10, 20, 40 o 80 dei 120
+  quesiti. Indovina una volta su tre, sbaglia per svista fra il 5 e il 15 %, e
+  mette tag N/S che a volte mentono. In locale 300 studenti con lacune e 300
+  senza per ogni lunghezza. In remoto i primi 30 con lacune e i primi 10 senza
+  (160 studenti), a Haiku 5.5 e a Sonnet 5.5; 32 di loro mandati 5 volte, per
+  la stabilità.
+- **I metodi.** 1a, il conto semplice: almeno 2 errori e un tasso doppio di
+  quello generale. 1b, un modello bayesiano «lo sa / non lo sa»: indovinare
+  1/3, svista 10 %, la colpa di un errore con due concetti al meno certo, il
+  tag N che esclude la svista. Il remoto risponde con un'uscita strutturata:
+  concetti da una lista chiusa, citazioni e confidenza. Un raccordo controlla
+  ogni citazione (il quesito esiste, è stato fatto, è sbagliato e porta il
+  concetto) e tiene una diagnosi solo con 2 errori distinti, lo stesso minimo
+  dei locali.
+- **Misurato.** A 80 quesiti il bayesiano fa 82 % di segnalazioni giuste e
+  trova 37 lacune su 49; il conto semplice ne fa 49 % e dà un allarme a 7 sani
+  su 10. Sul banco grande il bayesiano batte il conto semplice a ogni soglia
+  provata, da 40 quesiti in su. Haiku e Sonnet non hanno mai segnalato un
+  concetto che la regola nuda «almeno 2 errori» non segnalasse già: precisione
+  intorno al 50 %, come il conto semplice. Tenendo solo la confidenza «alta»
+  arrivano all'81–93 %, con meno lacune trovate del bayesiano. Il raccordo non
+  ha scartato nessuna citazione. Stabilità: 5 diagnosi identiche per 28 studenti
+  su 32 con Haiku, per 30 su 32 con Sonnet. Sotto i 20 quesiti nessun metodo
+  vede niente.
+- **Costo.** Budget 10 $: stima a secco prudente, poi 4 chiamate pilota per
+  leggere i token veri. 576 chiamate, nessun errore né rifiuto, **2,66 $**: Haiku
+  0,0006 $ e 2,6 s mediani, Sonnet 0,0086 $ e 1,7 s. L'accesso è un profilo
+  OAuth di `ant` sul credito della Console, fatto dall'autore; nessuna chiave nel
+  repo. `package.json` e l'SDK ufficiale stanno solo nella cartella del
+  prototipo.
+- **Raccomandato.** Un eventuale avviso sulle lacune lo calcoli il motore con il
+  bayesiano, mostrato solo da 40 quesiti nella voce in su. Il modello remoto
+  non serve per la diagnosi; semmai per spiegarla a parole, ed è da provare.
+  L'albero per ora no.
+- **Non provato:** persone vere, altri prompt, altri sforzi e Opus, le famiglie
+  nel remoto, altre voci, la calibrazione della posteriore. L'archivio vero non
+  è stato letto.
+
+### Progettato — I-32: i risultati dei concetti, scritti nella scheda
+
+- **Perché.** Il pilota e il confronto stavano in due rapporti nei prototipi, e
+  la scheda I-32 diceva ancora «il pilota, in corso». Ora la scheda porta i
+  risultati e il ragionamento affinato con l'autore il 14 novembre:
+  - si parte dagli errori, ma si confronta con le domande fatte;
+  - più concetti non trovano meglio le lacune: servono per consigliare;
+  - i concetti formano un albero;
+  - una risposta giusta vale poco, perché su tre risposte si indovina;
+  - un fatto non vuole una soglia, una diagnosi sì.
+- **Che cosa cambia nella scheda.** La soglia dell'avviso non è più «almeno 5
+  quesiti»: è il bayesiano nel motore, da 40 quesiti nella voce. Claude resta
+  un'idea per l'interrogazione e per l'aiuto al giudizio del carteggio, non per
+  la diagnosi. Le decisioni 2 e 4 per l'autore sono riscritte su questi numeri.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Progettato — un contatore delle visite: serve, e a che prezzo (I-19)
+
+- **Perché.** La verifica GDPR del 29 ottobre ha nominato la misura propria fra
+  i rischi futuri, e l'autore vuole sapere se un contatore, o un altro degli
+  strumenti che chiedono il consenso, serve davvero. In fondo a I-19 di
+  `docs/idee-dopo-gli-account.md`: le domande dell'autore messe accanto alla
+  decisione che cambierebbero, separando quello che si sa già dalle righe degli
+  account (`server/statistiche.mjs`) da quello che manca davvero, cioè chi non
+  si registra. «Chi torna» resta senza risposta senza riconoscere qualcuno, e
+  lo si dice.
+- **Cinque strade confrontate:** niente; i log dell'host; un contatore nostro
+  sul server degli account; uno strumento senza cookie come Plausible o
+  GoatCounter; Google Analytics. Per ciascuna che cosa misura, che cosa esce e
+  verso chi, ePrivacy e banner, informativa, vincoli da riscrivere, lavoro, e
+  il guasto muto. **Letto oggi alla fonte:** le FAQ di statichost.eu (nessun
+  dato personale nei log, cancellati entro 7 giorni, solo i byte per la
+  fatturazione: la strada 2 non c'è); il §7.2 delle linee guida del Garante del
+  10 giugno 2021 (analytics equiparati ai tecnici a condizioni); le linee guida
+  EDPB 2/2023 v2.0 del 7 ottobre 2024, §33 e §54–56, che mettono nell'art. 5(3)
+  anche la richiesta fatta partire da uno script senza cookie; le pagine sulla
+  privacy di Plausible e GoatCounter.
+- **Raccomandata la strada 3, piccola:** eventi e non visitatori, niente nel
+  browser, IP non salvato, Global Privacy Control rispettato, le difese contro
+  lo zero muto scritte prima del codice; **senza banner**, se il professionista
+  conferma che l'equiparazione del Garante vale anche qui. Se non la conferma,
+  la proposta è non farlo, non mettere un banner. Testo proposto per
+  l'informativa, sette decisioni per l'autore. Non è un parere legale.
+- **Deciso dall'autore lo stesso giorno: per ora resta tutto com'è.** In I-19
+  anche Google Analytics visto da vicino: i passi, il banner che rompe R-ACC-09
+  anche per chi rifiuta, e che un servizio di consenso come iubenda non serve,
+  perché Google lo chiede solo a chi mostra la sua pubblicità (letto sulle sue
+  pagine di aiuto).
+- Nessun file di `site/`, `server/`, `tests/`, della specifica o della coda
+  toccato; guardiano verde.
+
+### Deciso — la Home a pannelli: sei pannelli, e una guida all'uso
+
+- **Perché.** L'autore vuole che i pannelli della nuova Home mostrino le
+  funzioni del sito e siano anche una piccola guida all'uso. Il prototipo
+  `carta-corretta/` ha 11 pannelli di prova, uno per attività. Spiegano che
+  cosa c'è, non come si usa.
+- **Deciso dall'autore il 29 ottobre: al massimo 6 pannelli.** La proposta da
+  11 è stata respinta: «troppi pannelli, la gente si annoia». I sei pannelli
+  sono, in ordine d'uso:
+  - Inizio;
+  - Da dove si comincia, con Allenati, Esame e Progressi in una riga ciascuno;
+  - Come funziona una domanda: la correzione, «Non lo sapevo» e «Svista», il
+    segnalibro, la ricerca per numero;
+  - Il carteggio, al tavolo;
+  - Quello che non torna: 1.722 domande, 37 tolte dall'esame, 4 note, 1 senza
+    figura;
+  - Con l'account, le risposte restano.
+
+  La simulazione, le dieci domande, gli argomenti, gli errori e i Segnali sono
+  nominati dentro le istruzioni, senza un pannello a testa.
+- **I testi** sono in
+  [`argomenti-pannelli.md`](docs/prototipi/stitch-2026-10/argomenti-pannelli.md),
+  con la fonte di ogni numero contata sui file della banca e del motore. Ogni
+  pannello ha da 30 a 62 parole, e nessuna frase supera le 23. Il titolo
+  principale diventa «La patente nautica, un passo alla volta.» per D-36. Il
+  pannello dell'account non dice che cosa succede senza, per R-RIF-21.
+- **Per la regia:** il percorso scende da 11 a 6 triangoli, e questo tocca
+  R-VOLTO-02, R-VOLTO-04 e R-VOLTO-08. P-101 è stato avvisato. Le note sono nel
+  §5 del file.
+- Non toccati: il prototipo, `site/`, `tests/`, la specifica e la coda.
+  Guardiano verde.
+
+### Progettato — i testi degli 11 pannelli della Home
+
+- **Perché.** L'autore ha approvato la Home a pannelli del prototipo
+  `carta-corretta/`, e i testi sono la parte da definire prima che P-100 lo
+  ritocchi e P-102 costruisca la pagina. La Home pubblicata ha già difetti di
+  testo noti: «scelti dalle tue risposte» detto a chi non ha risposto, tre nomi
+  per l'allenamento breve, «1722» senza il punto. In
+  `docs/prototipi/stitch-2026-10/testi-pannelli.md`, pannello per pannello: il
+  ruolo, il titolo, il testo, l'azione, la fonte di ogni numero (banca,
+  `meta.json`, motore), il perché e un'alternativa; più gli stati con risposte,
+  con l'account e con le domande che non si caricano, le due luci, il glossario
+  e dieci decisioni per l'autore.
+- **Le scelte più grosse.** Il secondo pannello diventa «Tutte le domande
+  dell'esame», con 1.722 domande e i limiti contati dalla banca (37 tolte
+  dall'esame, 4 con una nota, 1 senza figura), al posto di «Come funziona», che
+  spiegava i triangoli. Il pannello della simulazione non ripete più la scheda
+  del primo. Il carteggio dice che cos'è a chi non lo sa, con le parole del
+  decreto («la prova da superare per andare avanti») e non «eliminatoria», che
+  è una parafrasi. I Segnali si dichiarano un gioco, non domande d'esame.
+- **Misurato**, in una copia del prototipo (`testi-prova/`, che il prototipo non
+  lo tocca), in Chrome con il movimento ridotto: tutti gli 11 pannelli entrano a
+  375×812 e a 1280×800, nei quattro stati; leggibilità fra 64 e 82, nessuna
+  frase oltre le 24 parole. Con i testi decisi dell'invito il primo pannello con
+  risposte senza account era alto 856 px su 684: il testo proposto lo porta a
+  660. A 375×667 il primo pannello non entra in nessuno stato, ed è detto con
+  la strada per farlo entrare. Il prototipo non ha una disposizione per il
+  telefono: le misure a 375 sono su una minima della copia, dichiarata.
+- **Trovato guardando.** Sul pannello dei Segnali il faro e la boa che il testo
+  invita a toccare non ci sono: stanno solo sul primo tratto di costa. Con
+  risposte senza account, il primo pannello avrebbe sei cose da toccare al
+  computer contro le quattro di R-RIF-22. Tutti e due fra le decisioni.
+- Nessun file di `site/`, `tests/`, della specifica, di `volto-progetto.md` o
+  della coda toccato; nessuna suite rifatta, perché nessun file che le suite
+  leggono è cambiato. Le note per la regia (che cosa leggono i controlli di
+  P-101) sono nel §6 del documento.
+- **Dopo il parere di taste, lo stesso giorno.** L'autore ha deciso che il
+  pannello dei Segnali cambia testo invece di avere un faro e una boa suoi: la
+  frase «tocca il faro o la boa» esce. Ed è stata adottata D-36 — un titolo non
+  finisce con una parola sola, il titolo principale della Home al computer sta
+  in tre righe —: «Preparati alla patente nautica, un passo alla volta.» andava
+  su quattro righe con «volta.» da sola, e diventa «La patente nautica, un passo
+  alla volta.»; «L'allenamento consigliato» al telefono lasciava «consigliato»
+  da solo, e il titolo del pannello diventa «L'allenamento che consigliamo».
+  Misurato con le righe vere di ogni titolo: con `text-wrap: balance` sui titoli
+  dei pannelli nessuno finisce con una parola sola, a 375×812 e a 1280×800, nei
+  quattro stati; senza, cinque sì. Tutti i pannelli entrano ancora alle due
+  misure.
+
+### Progettato — il piano di novembre: la Home a pannelli e le due porte
+
+- **Perché.** Due linee di lavoro toccano gli stessi file — `site/index.html`,
+  la specifica, i banchi del client —: la Home a pannelli (riga 42, ora a 6
+  pannelli) e la preparazione a due porte con i concetti (I-32). Senza un
+  ordine scritto, due sessioni avrebbero preso la penna della pagina insieme, e
+  P-102 aspettava un passo del giro B che non ha un prompt.
+  `docs/piano-2026-11.md` dà lo stato misurato, 20 decisioni per l'autore con la
+  proposta, i passi con chi, che cosa toccano e quando sono finiti, e tre
+  rilasci (v0.36.0 la Home, v0.37.0 le porte, v0.38.0 i concetti in pagina).
+- **Misurato prima di scrivere:** P-101 è fatto e non fuso, a 11 pannelli, con
+  due conflitti di sole aggiunte contro `main`; P-100 non c'è; P-102 dice ancora
+  «gli 11 pannelli»; `testi-pannelli.md` non dice di essere superato; il ramo
+  delle porte di Esame si applica senza conflitti; i punti della pagina e dei
+  banchi che le due porte faranno diventare rossi sono elencati nel §1.
+- **Fuori dal piano, e detto:** l'avviso bayesiano, le schede per concetto, il
+  menu nuovo, Claude in pagina.
+- Nessun file di `site/`, `tests/`, della specifica o della coda toccato: la
+  coda si riscrive quando l'autore approva l'ordine.
+
+### Deciso — la coda di novembre, con le decisioni dell'autore
+
+- **Perché.** Il piano di novembre metteva in fila la Home a pannelli e le due
+  porte, ma senza le decisioni dell'autore i prompt non si potevano scrivere.
+  Il 18 novembre l'autore ha approvato l'ordine e preso le 20 decisioni del §2,
+  tutte come proposto tranne tre:
+  - **il menu cambia in questo giro** (C-0): Simulazione · Quiz · Carteggio ·
+    Statistiche, come propone I-32;
+  - **la simulazione preseleziona le prove** da «che cosa stai preparando?»
+    **subito** (C-5), in un passo piccolo prima della Home;
+  - **un pulsante solo** per accedere e creare l'account, in questo piano (C-6).
+  Di conseguenza i Segnali, con il menu nuovo, diventano un extra dentro Quiz.
+  Il §2 del piano le scrive, e i passi B-3, B-4 e B-5 ora comprendono il menu,
+  che tocca la navigazione intera e non solo le porte.
+- **La coda** in `docs/prossime-sessioni.md`:
+  - la riga 42 è riscritta per i 6 pannelli;
+  - le righe nuove vanno dalla 43 alla 52;
+  - sette prompt nuovi, scritti dove i predecessori sono chiusi o le decisioni
+    prese: P-103 per `base-763`, P-104 per i controlli della Home a 6 pannelli
+    sul ramo di P-101, P-105 per il motore delle due porte, P-106 per i
+    concetti di un tema (nove sessioni), P-107 per il progetto del menu e
+    delle porte, P-108 per il guardiano, P-109 per la preselezione;
+  - A-2, B-4, B-5, il giro B e B-6 restano «da scrivere», come vuole la regola
+    della coda;
+  - P-100, P-101 e P-102 portano una riga che dice che cosa ne è stato.
+- **Le carte ferme**, il passo Q-2 del piano:
+  - in testa a `docs/volto-progetto.md`, le decisioni 15–18 prese il 26 ottobre
+    e il rimando al piano;
+  - in testa a `testi-pannelli.md`, che è superato da `argomenti-pannelli.md`.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Corretto — P-108: il guardiano non entra nei worktree delle sessioni
+
+- **Perché.** Dal checkout principale `strumenti/controlla.py` scendeva con
+  `os.walk` anche in `.claude/worktrees/<nome>/`, dove l'app tiene un worktree
+  per sessione: copie intere del repo, compreso il guardiano stesso, che nomina
+  le frasi e le impronte che cerca. Misurato oggi con sette worktree aperti:
+  **182 problemi, tutti dentro `.claude/worktrees/`**, e con loro rossa anche
+  `test_dati.py`. Un rosso che non riguarda il repo si impara a ignorare, ed è
+  così che arriva il guasto muto vero. Ogni worktree si controlla da sé, con il
+  suo guardiano.
+- **Che cosa.** `PERCORSI_ESCLUSI = {'.claude/worktrees'}` accanto a
+  `CARTELLE_ESCLUSE`, ma per percorso dalla radice e non per nome, con il perché
+  in un commento: `.claude/` ha anche le skill committate, e una cartella che si
+  chiama `worktrees` altrove non è un worktree. Vale in tutti e due i giri del
+  guardiano — i file di testo e i file vietati —, da una funzione sola,
+  `da_esplorare()`. Per provarlo su un altro checkout senza scriverci,
+  `controlla.py --radice <cartella>`; i giri stanno in `esamina(radice)`.
+- **Prima il test che fallisce.** `test_worktree_esclusi`, in una cartella
+  temporanea che imita il repo: un nome di terzi e un file vietato in
+  `.claude/worktrees/prova/`, rossi con il codice di prima (2 verifiche); e gli
+  stessi in `.claude/skills/prova/`, in `altro/worktrees/prova/` e in `docs/`,
+  che devono restare presi. **Trovato scrivendolo:** la prima stesura metteva il
+  nome di terzi in chiaro dentro `test_dati.py`, e il guardiano l'ha preso; ora
+  è spezzato. **Provato al contrario su quattro rotture**, una alla volta: la
+  regola che salta tutta `.claude/` è rossa su `.claude/skills/`; quella che
+  salta ogni cartella `worktrees` su `altro/worktrees/`; nessuna esclusione sul
+  primo test; l'esclusione nel solo giro dei testi sul file vietato.
+- **Provato nel checkout principale**, con il guardiano di questo worktree e
+  `--radice`, in sola lettura: 490 file esaminati, gli stessi del worktree,
+  uscita 0; `git status` del checkout principale vuoto prima e dopo.
+- Suite: dati **233** (erano 225), specifica 1.146; guardiano verde. Motore,
+  server e interfaccia non toccati e non rifatti.
+
+### Annotato — P-103: base-763, la risposta senza i gruppi è del decreto
+
+- **Perché.** Il pilota dei concetti aveva segnalato `base-763` (1.5.3-37):
+  chiede «Oc (3) W 5s» e dà per esatta «intermittente bianco, periodo 5
+  secondi.», senza i gruppi di 3. Prima di decidere fra correzione e nota
+  bisognava sapere chi sbaglia, la banca o il decreto, e il testo estratto non
+  lo dice: è lui che sbaglia, quando sbaglia (P-77).
+- **Letto sull'immagine.** La pagina 128 dell'Allegato A in `fonte/`,
+  rasterizzata a 300 dpi, riga 763: domanda, tre risposte (V, F, F) e
+  progressivo 1.5.3-37 coincidono con la banca parola per parola. **Il decreto
+  la scrive così**: non è un errore d'estrazione, quindi la risposta non si
+  tocca.
+- **Una nota dopo la risposta**, come per i flap (0.13.2): «Oc (3)», in
+  italiano «Int.(3)», è intermittente **a gruppi di 3 eclissi**, e lo dicono
+  due quesiti di questa stessa banca, 1.5.3-9 («Int.(2)»: «a gruppi di eclissi
+  di 2») e 1.5.3-34 («Fl (3) W 10s»: «gruppi di 3 lampi»). La nota cita la
+  pagina del decreto e dice che delle tre resta l'unica giusta. Nessuna nota
+  prima di rispondere: suggerirebbe la risposta. Con la nota, «Avanti da solo»
+  su quel quesito non scatta (I-31), ed è voluto.
+- **Il test prima, rosso sulla banca di oggi** per le 3 verifiche della nota:
+  `test_invarianti` pretende ora cinque note dopo la risposta, quella di
+  base-763 con «gruppi di 3», «pagina 128» e «non è stata cambiata», nessuna
+  `nbp`, e la risposta esatta invariata parola per parola; `base-763` entra in
+  `RISPOSTE_ANNOTATI`. Confronto strutturale della banca con `main`: **una
+  differenza sola**, il campo `nb` di base-763. Il README la dichiara fra i
+  difetti.
+- **Trovato strada facendo, e corretto:** `check()` di `tests/test_dati.py`
+  andava in `TypeError` quando il dettaglio era una tupla (`'%s' % extra`), e
+  la suite cadeva invece di dire rosso. È successo proprio qui, alla prima
+  esecuzione; ora formatta `(extra,)`.
+- **Non toccato, e per la regia:** `dipingiDifetti()` in `site/index.html`
+  scrive «N quesiti con una nota dopo la risposta: quelli in cui il DM
+  133/2024 ha cambiato le dotazioni […], e uno (i flap, base-405)»; il numero
+  è contato dalla banca e diventa 5, la frase elenca 4. La penna della pagina
+  è di Q-1/Q-4, e la riga va aggiunta lì. Così `site/avvertenza.html`, che
+  elenca base-405 fra i difetti, e i «4 con una nota» di
+  `docs/prototipi/stitch-2026-10/argomenti-pannelli.md`.
+- Suite: dati **228** (erano 225), motore 215/219 con i quattro skip previsti,
+  server 89/89, specifica 1.146, guardiano verde; interfaccia **4.923**, con la
+  8620 guardata libera per 90 s.
+
+### Aggiunto — P-105: il motore per le due porte
+
+- **Perché.** Il 18 novembre l'autore ha deciso che la preparazione passa da
+  otto porte a due, «Allenati» e «Scegli tu» (I-32, B-1 di
+  `docs/piano-2026-11.md`). Al motore mancavano tre pezzi, misurati nel §1 del
+  piano: `coda()` conosceva «da rifare» ma non «da confermare»; `mirata()` non
+  garantisce di toccare tutte le voci quando lo storico è scarso, e lo fa
+  `screening()`; il giro delle tecniche non sa quali sono andate male. Arrivano
+  tutti accanto a quello che c'è: nessuna funzione cambia comportamento. La
+  pagina non li chiama ancora, e stanno fra gli orfani dichiarati: li consuma
+  B-5.
+- **I cinque stati come selettore.** `coda()` prende `statiQuesito`, uno o più
+  dei cinque di `statoQuesito()`, accanto a `stati`, che resta quello della
+  selezione. Prende il posto di `stati` e dei chiusi esclusi per default, perché
+  un debole è già visto per definizione. Ordina come le liste di errori, così
+  `statiQuesito: ['debole']` dà la stessa lista di `soloDaRifare`, nello stesso
+  ordine: un test lo pretende sulla banca vera, tema per tema e voce per voce
+  per la vela. Un nome che non è uno dei cinque lancia: la barra dice «da
+  rifare» e il contratto `debole`, e una lista vuota non lo direbbe. I chiamanti
+  di `coda()` — sette nella pagina, `daAllenare()` nel motore — non passano
+  l'opzione, e non cambia niente per loro.
+- **`allenati()`, la porta «Allenati».** Finché una voce ha meno di
+  `ALLENATI_MIN_PER_VOCE` = 2 quesiti visti (o tutti quelli che ha, se sono
+  meno), prende un quesito per voce sotto soglia con `screening(…, 1)`, prima le
+  voci meno viste: sulla banca base in due sessioni da 25 le 44 voci sono tutte
+  toccate, e la soglia si raggiunge in quattro. Poi è `mirata()`, stessa lista e
+  stessi perché. La compone, non la riscrive: un test pretende che la parte
+  d'esplorazione sia `screening()` col suo seme, e un altro che oltre la soglia
+  sia `mirata()` quesito per quesito. Dalla stessa chiamata dà la fase di ogni
+  quesito (dal suo stato: mai visto esplora, debole ripara, il resto conferma),
+  la fase della lista, i conti delle fasi, le voci sotto soglia e `mancano`, le
+  risposte che servono ancora: il «con altre N domande» di I-32. Due e non uno
+  perché una risposta per voce è un esito, non una misura; è una scelta pratica
+  con un nome, come `CONFERMA_ORE`.
+- **`giroTecnicheDaRivedere()`.** Copre ancora tutte le tecniche, ma comincia da
+  quelle degli esercizi con l'ultimo giudizio negativo, preferendo un esercizio
+  mai fatto che le porta. Compone `giroTecniche()` due volte; ogni voce dice
+  quali tecniche porta e quali erano da rivedere. Senza esercizi andati male è
+  il giro di sempre. `giroTecniche()` resta identico: un test ne fissa il
+  risultato sulla banca vera, con e senza storico, preso prima di toccare il
+  motore.
+- **Prima i test, rossi uno per uno:** tredici nuovi, rossi per la funzione che
+  mancava o, per `coda()`, per la ragione misurata (413 quesiti aperti al posto
+  dei 244 deboli, nessun errore su un nome sbagliato); il fisso di `giroTecniche()` verde
+  da subito, com'è giusto. Poi **ventisei rotture del motore**, una alla volta,
+  tutte rosse nel test che le riguarda. Al primo giro quattro passavano verdi:
+  due erano codice superfluo — il tetto `n + presi` chiesto alla Mirata e
+  l'esclusione degli esercizi già presi nel secondo giro, che non cambiano niente
+  per costruzione — e sono stati tolti; per le altre due mancava un caso nei
+  test, il selettore insieme a `soloDaRifare` e una banca tutta vista dove la
+  fase non è «esplora», e ora c'è.
+- **Trovato scrivendo:** oltre la soglia la fase della lista resta spesso
+  «esplora», perché la Mirata esplora ancora i mai visti. È giusto, ma chi
+  disegna la porta deve leggere la soglia da `voci.sottoSoglia`, non dalla fase.
+- Suite: motore **229/233** con i quattro skip previsti (erano 215/219), anche
+  con la **24.22.3 LTS**, scaricata da nodejs.org e verificata con
+  `SHASUMS256.txt`; server 89/89 con Node 26.13 e con la 24.22.3; dati 225;
+  specifica 1.146; interfaccia **4.929** (erano 4.923: i tre controlli di
+  ciascuno dei due orfani nuovi), in 5 min 42 s, con la 8620 guardata libera per
+  90 s prima. Guardiano verde. `site/index.html`, la specifica
+  e la coda non sono stati toccati.
+
+### Progettato — P-107: il menu nuovo, le due porte e il pulsante unico
+
+- **Perché un progetto prima dei controlli.** Il 18 novembre l'autore ha deciso
+  che il menu cambia in questo giro, Simulazione · Quiz · Carteggio ·
+  Statistiche (C-0), e che per accedere e creare l'account basta un pulsante
+  (C-6). Insieme alle due porte di I-32 tocca la navigazione intera, con i 108
+  tragitti di N-01. È il cambio più grande dal ridisegno di ottobre, e senza un
+  contratto B-4 non avrebbe un rosso da scrivere. `docs/porte-progetto.md`,
+  file neutro, è il passo B-3 del piano.
+- **Dentro:**
+  - il menu, con le cinque viste;
+  - dove va ogni cosa di Allenati, Esame e Progressi, nessuna esclusa;
+  - gli indirizzi di oggi come alias, che portano al posto giusto e scrivono
+    quello canonico;
+  - i testi dei pannelli della Home che nominano le sezioni;
+  - la preselezione di P-109, che passa con Esame;
+  - *Allenati* e *Scegli tu* nei Quiz e nel Carteggio, con testi, stati,
+    azioni e ritorni;
+  - le otto porte di oggi, una per una, con il raccordo e la funzione del
+    motore;
+  - il contratto per B-4 e B-5;
+  - quindici decisioni per l'autore, con la proposta.
+- **Il contratto.** `VISTE_RIDISEGNO` con cinque viste, e due liste valide fino
+  alla merge di B-5, come P-80. `navigazioneSito()` con la tabella degli alias.
+  I raccordi che sostituiscono `MODI` e `selezioneQuiz()`, scritti sulle firme
+  di P-105 lette nel suo worktree, perché P-105 non è fuso.
+  Poi i requisiti:
+  - cambiano R-NAV-01, 03…12, R-SEL-17, R-ACC-03, 41, 75, 76, R-UX-01, 03, 04,
+    R-MAPPA-15, 18 e T-12;
+  - nascono R-PORTE-01…05 e R-ACC-87, 88.
+
+  I 108 tragitti cambiano in dodici righe: i conti scendono solo per il giro
+  delle tecniche, per il tappeto e, al modulo, per la registrazione dalla Home.
+  Prima che le porte di oggi escano, un controllo in Chrome (R-PORTE-05)
+  pretende che ognuna arrivi al suo posto nuovo. B-4 e B-5 si dividono in due:
+  prima il menu e l'account, poi le porte.
+- **Il pulsante unico.** Un modulo solo, con «Continua», che prova prima
+  l'accesso o la registrazione secondo da dove si entra. Il server non cambia,
+  e nessun account nasce senza un tocco che dice di crearlo.
+- **Che cosa manca al motore.** Una funzione: `sceltaCarteggio()`, per *Scegli
+  tu* sulla carta. P-105 non la scrive.
+- **Guardato, non letto**, sul sito di `main` servito in locale sulla porta
+  8631, a 375×812:
+  - barra, segmenti, porte e preparazioni, e il pannello «Accedi»;
+  - le parole della barra nuova: «Simulazione» misura 72 px in una voce da
+    87,75.
+- **Trovato:** il modulo «Crea un account» non torna all'accesso, e si chiude
+  con «Torna al riepilogo» anche dalla Home. Il modulo unico lo risolve.
+- Nessun file di `site/`, `tests/`, della specifica o della coda toccato.
+
+### Deciso — le 15 decisioni del progetto delle porte
+
+- **Le ha prese l'autore il 18 novembre 2026, tutte come proposto** nel §10 di
+  `docs/porte-progetto.md`. Fra le altre:
+  - la porta `/app` porta a `/?sezione=quiz` con «Apri i quiz»;
+  - un modulo solo, «Accedi o crea un account»;
+  - nel Carteggio la prova a tempo diventa un link alla Simulazione.
+- **Che cosa cambia nella coda.** La riga 49 si divide in quattro sessioni in
+  fila: B-4a, B-4b, B-5a, B-5b. La riga 53 è nuova, con il prompt P-110:
+  `sceltaCarteggio()` nel motore, prima di B-4b, come vuole la decisione 12.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Aggiunto — P-110: «Scegli tu» sulla carta, nel motore
+
+- **Perché.** Con la decisione 12 di `docs/porte-progetto.md` il Carteggio ha
+  una porta «Scegli tu»: tecnica, argomento o carta, e fra quelli tutti, i mai
+  fatti o i da rivedere (§5.3). Il motore aveva soltanto `tappeto()`, cioè «mai
+  fatti, tutto il foglio». Senza una funzione nel motore, B-5 avrebbe filtrato
+  gli esercizi nella pagina, che è proprio quello che R-SEL-17 vieta.
+- **`sceltaCarteggio(esercizi, progress, opt)`**, con
+  `opt = { tecnica, argomento, carta, cosa: 'tutti' | 'mai' | 'rivedere', n = 4 }`.
+  - **I filtri si compongono.** Uno vuoto o nullo non filtra. La pagina ne
+    offre uno alla volta, ma è una sua scelta: il motore non la impone.
+  - **«Mai fatti»** è nell'ordine del foglio. Senza filtri è `tappeto(n)`, che
+    la funzione compone invece di riscriverla, e un test lo pretende per n = 1,
+    2, 4, 8 su quattro storici.
+  - **«Da rivedere»** è `classifica() === 'da_ripassare'`, come in
+    `giroTecnicheDaRivedere()`. Viene prima il più trascurato.
+  - **«Tutti»** mette prima i mai fatti, poi i fatti dal più trascurato.
+    Nell'ordine del foglio e basta, «Tutti · 4» aprirebbe sempre gli stessi
+    quattro: è il difetto della 0.16.0 sui quiz, e un test lo tiene lontano.
+  - **Lista e numeri dalla stessa chiamata:** `quanti`, `disponibili` e i tre
+    `conteggi` del filtro, senza tetto. Sono i numeri accanto a «Tutti», «Mai
+    fatti» e «Da rivedere».
+  - **Una selezione vuota lo dice**, con `vuota` e un `motivo`: «banca vuota»,
+    «nessun esercizio», «foglio finito» o «niente da rivedere». La carta 42/D,
+    per esempio, non ha carburante.
+  - **`modo`** dice il `mode` della riga del §7.4: «tappeto» per «Mai fatti»
+    senza filtri, «scelta» per il resto.
+  - **Un valore che la banca non ha lancia:** una «cosa» sbagliata, una tecnica,
+    un argomento o una carta che nessun esercizio porta, un `n` che non è un
+    intero positivo. Scritto male darebbe una selezione vuota con l'aria di
+    essere vera.
+- **Additiva.** Nessuna funzione che c'era cambia. `tappeto()`, `giroTecniche()`
+  e `classifica()` sono soltanto chiamate. Prima di scrivere ho elencato i
+  chiamanti di `tappeto()`: `preparaCarteggio()` in `site/index.html`, il banco
+  del Carteggio con le sue due pagine di riferimento, e i test del motore. Per
+  nessuno cambia niente, perché `tappeto()` non è stata toccata. La funzione sta fra gli orfani
+  dichiarati di `docs/eccezioni-interfaccia.md`: la consuma B-5b.
+- **Prima i test.** Otto test nuovi, rossi uno per uno finché la funzione non
+  c'era. Poi **ventiquattro rotture del motore**, una alla volta, tutte rosse
+  nel test che le riguarda. Al primo giro due passavano verdi, ed erano buchi
+  dei test:
+  - «da rivedere» nell'ordine del foglio: nel caso di prova il più trascurato
+    veniva già primo nel foglio;
+  - un conteggio con il tetto: i conteggi si guardavano solo con `n: 200`.
+
+  Ora i due casi ci sono, e le due rotture sono rosse.
+- Suite: motore **237/241** con i quattro skip previsti (erano 229/233), anche
+  con la **24.22.3 LTS**, con l'archivio confrontato con il `SHASUMS256.txt`
+  riscaricato da nodejs.org. Server 89/89 con tutte e due; dati 236; specifica
+  1.146; interfaccia **4.932** (erano 4.929: i tre controlli del nuovo
+  orfano), in 5 min 42 s, con la 8620 guardata libera per 90 s prima.
+  Guardiano verde. `site/index.html`, la specifica e la coda non sono
+  stati toccati.
+
+### Aggiunto — P-106: i concetti del tema COLREG, e la composizione delle sorgenti
+
+- **Perché.** I concetti di I-32 vanno su tutta la banca (piano B-2, C-2: due
+  livelli, concetti e famiglie). Nove sessioni lavorano in parallelo, una per
+  tema. Perciò ognuna scrive una sorgente sua in `strumenti/concetti/`, e un
+  file pubblicato solo, `site/dati/concetti.json`, si compone da quelle
+  sorgenti. Questa sessione è quella COLREG: per accordo della coda scrive anche
+  la composizione e i test.
+- **La sorgente**, `strumenti/concetti/colreg-e-segnalamento-marittimo.json`:
+  - **44 concetti in 15 famiglie**, cinque per ciascuna delle tre voci;
+  - **297 tag su 247 quesiti**: 198 con un concetto, 48 con due, uno con tre.
+    È base-694, il motoveliero col cono fra due unità a vela: si risponde
+    leggendo il segnale diurno, poi la gerarchia, poi la regola fra le vele;
+  - **la voce dei fanali e dell'IALA viene dal pilota del 14 novembre.** I 19
+    concetti e i 143 tag sono invariati; dodici id sono resi più specifici
+    (`portate` → `faro_portate`, `simboli_carta` →
+    `segnalamento_simboli_carta`…), perché gli id sono globali sulla banca e
+    «simboli della carta» lo userebbe anche la navigazione;
+  - le altre due voci sono nuove:
+    - «Fanali e segnali diurni», 67 quesiti e 13 concetti: i fanali di via, i
+      fanali delle unità con regole proprie, la lettura dei fanali, i segnali
+      diurni;
+    - «Prevenire gli abbordi in mare», 60 quesiti e 12 concetti: il rischio di
+      collisione, chi lascia la rotta a chi, il regolamento, i segnali sonori;
+  - testi e figure letti, nessun archivio di risposte. **Prima lettura, non
+    rivista da una persona**: la seconda lettura è un'altra sessione.
+- **`strumenti/concetti/componi.py`** legge ogni sorgente presente nella
+  cartella. Le seconde letture in `seconda-lettura/` restano fuori. Scrive
+  `concetti.json` e tre conteggi in `meta.json` (`stats.concetti`,
+  `famiglie_concetti`, `quesiti_con_concetti`), con lo stesso formato del file.
+  Se c'è un guaio non scrive niente e lo nomina. I guai sono:
+  - un tema sconosciuto, o due sorgenti per lo stesso tema;
+  - un id di concetto o di famiglia ripetuto fra sorgenti;
+  - un concetto fuori dalle famiglie o in due famiglie, una famiglia su una
+    voce che il tema non ha;
+  - un quesito che non c'è, di un altro tema, senza concetti, o con più di tre
+    concetti;
+  - un concetto con meno di tre quesiti;
+  - un'etichetta o un nome vietati da `strumenti/controlla.py`.
+  - **La forma della sorgente** è scritta nella docstring, ed è stata mandata
+    alle altre otto sessioni prima che scrivessero, perché la regia le fonda
+    senza ritocchi.
+- **I test**, in `tests/test_dati.py`. Il file pubblicato e `meta.json` sono
+  **esattamente** la composizione delle sorgenti, byte per byte. Sul file
+  pubblicato si guarda anche che:
+  - ogni concetto abbia almeno tre quesiti, e un conto uguale a quello dei tag;
+  - non ci sia un id di quesito che non esiste;
+  - ogni concetto stia in una famiglia sola;
+  - nessun testo usi un'etichetta vietata;
+  - ogni quesito dei temi presenti abbia un concetto.
+
+  «Ogni quesito della banca» si accende da solo con le nove sorgenti. Fino
+  ad allora la suite stampa quante ne mancano. **Provati al contrario a ogni
+  giro**: otto rotture di una copia della sorgente, tutte rifiutate da
+  `componi.py` con il loro motivo. A mano, ognuna delle quattro regole tolta
+  da `componi.py` fa rosso il suo controllo. Rossi anche un nome ritoccato in
+  `concetti.json` e un conteggio sbagliato in `meta.json`.
+- Il README dichiara i concetti fra le classificazioni nostre e non
+  ministeriali, come le 12 tecniche.
+- **Trovato leggendo, e non toccato:** base-699 (1.5.2-36, già oscurato)
+  vuole la campana da 12 metri. Il testo attuale della regola 33 la chiede
+  da 20 metri, come dice base-698. È uno dei motivi plausibili dell'oscuramento.
+  base-711 («fra tre unità… ha la precedenza quella che viene da dritta») è
+  ambiguo con tre unità, ma non sbagliato. base-665 e base-666 portano lo
+  stesso progressivo 1.5.2-3, come nel decreto (P-77). Nessun'altra risposta
+  sembra sbagliata.
+- **Non toccati:** `site/index.html`, la specifica, la banca.
+- **Suite:** dati **266** (erano 233), specifica 1.146, motore 229/233 con i
+  quattro skip previsti. Guardiano verde. L'interfaccia non è stata rifatta,
+  perché con nove worktree aperti la 8620 è contesa. Dei file che legge cambia
+  solo `meta.json`, con tre chiavi nuove in `stats`, e nessun banco né la
+  pagina guarda `stats` (cercato).
+
+### Corretto — P-106: la prova dell'id ripetuto valeva solo senza vela.json
+
+- **Trovato dalla regia**, componendo in una copia il ramo COLREG con le otto
+  sorgenti degli altri rami: 9 sorgenti, 318 concetti, 118 famiglie, 1.722
+  quesiti. `test_dati.py` dava un rosso. La prova al contrario dell'id ripetuto
+  faceva il doppione sul tema VELA, e con `vela.json` presente `componi.py` lo
+  rifiutava per il tema ripetuto, non per l'id: un rifiuto per il motivo
+  sbagliato.
+- **In `componi.py`**, il tema e gli id si guardano separati su ogni sorgente.
+  Prima un tema sbagliato o ripetuto saltava il controllo degli id, quindi un
+  guaio ne nascondeva un altro.
+- **Nel test**, due rotture separate che valgono con qualunque insieme di
+  sorgenti:
+  - l'id ripetuto, con un tema che la banca non ha;
+  - il tema ripetuto, con id tutti nuovi.
+  Con il `componi.py` di prima la prima rottura è rossa per il motivo giusto,
+  «tema sconosciuto» invece di «id globali».
+- **Provato due volte.** Con la sola sorgente COLREG: dati **267**. Con le nove
+  sorgenti in una copia del worktree: dati **268**. Il controllo in più è «ogni
+  quesito della banca ha almeno un concetto», che si accende da solo. Togliendo
+  `vela-1` dal file pubblicato diventa rosso insieme a «dei temi presenti».
+  Specifica 1.146 e guardiano verdi.
+
+### Aggiunto — P-106: i concetti di Manovra e condotta
+
+- **Perché.** I concetti (I-32, C-2) servono a dire a chi studia che cosa
+  rivedere e a collegare le domande che chiedono la stessa cosa, e le voci
+  del decreto sono troppo larghe per farlo: «Ormeggio e disormeggio» tiene
+  insieme gli spring, il verso dell'elica, il trim del fuoribordo e il
+  solcometro. È la sorgente di uno dei nove temi, nella forma che
+  `componi.py` legge (nota della sessione COLREG): la regia la fonde dopo
+  COLREG e rigenera `site/dati/concetti.json`.
+- **Che cosa.** `strumenti/concetti/manovra-e-condotta.json`: **37 concetti
+  in 17 famiglie** (4 per voce, 5 per l'Ancoraggio), **163 tag su 155
+  quesiti**, 147 con un concetto e 8 con due. Parole chiave da indice di
+  manuale, una riga su che cosa copre ogni concetto. Classificazione nostra,
+  non ministeriale.
+- **Letti** i testi di tutti i 155 quesiti con le risposte, e le figure in cui
+  il testo non basta (022, 024, 027, 029, 030, 031, 033). Nessun archivio di
+  risposte letto.
+- **Trovato:** una ventina di quesiti stanno in una voce che non è la loro (il
+  solcometro, il trim, l'ancora galleggiante e la rotta di collisione dentro
+  «Ormeggio e disormeggio»; la pesca dentro la navigazione costiera): sono
+  etichettati per quello che chiedono, e il file lo dice nelle note.
+- **Controllato** con uno script fuori dal repo: tutti i quesiti del tema e solo
+  quelli, da 1 a 3 concetti ciascuno, ogni concetto con almeno 3 quesiti e in
+  una famiglia sola, ogni famiglia in una voce vera, nessun id doppio né
+  coincidente con quelli delle altre sorgenti già scritte, nessuna etichetta
+  vietata. Una rilettura dello stesso lettore su 16 quesiti estratti a caso
+  (seme nel file): nessun tag cambiato. La seconda lettura indipendente resta
+  da fare.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Aggiunto — P-106: i concetti della Meteorologia
+
+- **Perché.** È il passo B-2 del piano di novembre: ogni quesito etichettato
+  con i concetti che chiede, più fini delle voci, per le domande collegate,
+  il rimando allo studio e più avanti l'avviso sulle lacune (I-32). Questa è
+  la sorgente di uno dei nove temi, `strumenti/concetti/meteorologia.json`,
+  nella forma che la sessione COLREG ha lasciato per `componi.py`. La pagina
+  non la legge, e il file composto lo rigenera la regia alla merge.
+- **I numeri.** **23 concetti**, **8 famiglie**, **147 tag** sui 120 quesiti
+  del tema: 93 con un concetto, 27 con due, nessuno con tre. Ogni concetto ha
+  da 3 a 15 quesiti; le parole chiave sono quelle dell'indice di un manuale
+  (scala Beaufort, gradiente barico, fronte occluso, mare lungo, Meteomar).
+  Lette tutte e 120 le domande con le risposte, e le quattro figure dei fronti;
+  nessun archivio di risposte aperto. La classificazione è nostra, non
+  ministeriale.
+- **Le famiglie non sono 4–5 per voce, ed è detto nel file.** Fronti, nubi e
+  mare stanno in due voci del decreto, e Venti ha 21 quesiti: per voce sarebbero
+  uscite famiglie di un concetto solo. Sono per argomento, ciascuna con la voce
+  dove cade la maggior parte dei suoi quesiti: 2 su «Elementi di meteorologia e
+  strumenti», 5 su «Bollettini meteorologici e previsioni locali», 1 su «Venti».
+- **Controllato** con uno script fuori dal repo, sulle regole della forma: id
+  unici e senza collisioni con le sette sorgenti già scritte dalle altre
+  sessioni, ogni concetto in una famiglia e ogni famiglia in una voce vera,
+  ogni quesito del tema con 1–3 concetti, nessun id fuori tema o inesistente,
+  nessuna etichetta vietata dal guardiano. Una rilettura dello stesso lettore
+  su 12 quesiti estratti con un seme scritto: nessun tag cambiato. La seconda
+  lettura indipendente è un'altra sessione.
+- **Da segnalare, non toccato:** `base-870` ha la domanda sgrammaticata («Cosa
+  sono gli "avvisi" meteorologici sono messaggi che contengono»), `base-950`
+  comincia con «I vento», `base-874` dice «assumono di una colorazione»;
+  `base-913` e `base-920` sono la stessa domanda con le stesse risposte.
+- Suite: dati 236, specifica 1.146; guardiano verde. `site/`, i test e la
+  specifica non sono stati toccati.
+
+### Aggiunto — P-106: i concetti del tema Motori
+
+- **Perché.** Il passo B-2 del piano di novembre etichetta tutta la banca con
+  concetti più fini delle voci, una sorgente per tema; questa è la sorgente di
+  Motori, `strumenti/concetti/motori.json`, nella forma che `componi.py` legge
+  (la nota della sessione COLREG): il pilota dei fanali più le famiglie, ognuna
+  con la sua voce, e id globali, quindi specifici del tema. La classificazione è nostra, non ministeriale. La compone
+  in `site/dati/concetti.json` lo script della sessione COLREG, alla merge.
+- **Che cosa c'è.** 104 quesiti su 104, **26 concetti, 6 famiglie, 130 tag**
+  (79 quesiti con un concetto, 24 con due, 1 con tre). Le famiglie: come
+  funziona il motore; trasmissione e propulsione; non parte, si spegne, perde
+  colpi; fumo, surriscaldamento e vibrazioni; consumi, riserva e autonomia; il
+  calcolo del carburante da imbarcare. Ogni
+  concetto ha almeno 3 quesiti (da 3 a 12), parole chiave da indice di
+  manuale e le voci da cui vengono i suoi quesiti. Letti tutti i testi e le
+  figure dove il testo non bastava; nessun archivio di risposte.
+- **Sei famiglie per il tema, non 4–5 per voce**, e lo dice il file: le
+  cinque voci sono due coppie sullo stesso argomento — le due «Calcolo
+  dell'autonomia», le due «Irregolarità, piccole avarie» — più gli
+  «Elementi di funzionamento», e voci da 10–19 quesiti non reggono 4–5
+  famiglie con concetti da almeno tre quesiti. Ogni famiglia sta nella voce
+  dove cadono più quesiti dei suoi concetti, ma i concetti attraversano le
+  voci; «Irregolarità, piccole avarie e modo di rimediarvi» non ha una
+  famiglia sua.
+- **Trovato leggendo**, e non toccato: `base-208` e `base-209` (i fattori che
+  cambiano l'autonomia) stanno nella voce delle irregolarità; i sette
+  progressivi 1.2.2-2 … 1.2.2-8 ripetuti in «Calcolo dell'autonomia», già
+  noti; in `base-199` la risposta esatta lega il fumo blu o bianco del diesel
+  all'intasamento del filtro dell'olio, mentre il fumo blu viene dall'olio che
+  brucia e il bianco da acqua o gasolio incombusto (`base-152` dice l'olio). I
+  20 calcoli di carburante e riserva, rifatti a mano: tutti giusti.
+- **Controllato** con uno script nello scratchpad, non nel repo: forma, id
+  esistenti e del tema, 1–3 tag, almeno 3 quesiti per concetto, ogni concetto
+  in una famiglia sola, conteggi e voci coerenti, nessuna etichetta né nome di
+  terzi del guardiano; provato al contrario su un file rotto in sei punti,
+  tutti presi. Rilettura dello stesso lettore su 15 quesiti a caso
+  (`random.seed(106)`): nessun cambio. La seconda lettura indipendente è da
+  fare. Suite dati 236, specifica 1.146, guardiano verde.
+
+### Aggiunto — P-106: i concetti di Navigazione cartografica ed elettronica
+
+- **Perché.** Il passo B-2 del piano di novembre etichetta tutta la banca con
+  i concetti di I-32, una sorgente per tema; questa è la sorgente del tema più
+  grande, `strumenti/concetti/navigazione-cartografica-ed-elettronica.json`,
+  nella forma del pilota dei fanali e della nota di p106-colreg sul formato.
+  Non c'è `componi.py` in questo ramo: lo porta la sessione COLREG, e la regia
+  rigenera il file composto alla merge. Provato: il `componi.py` di COLREG,
+  copiato fuori dal repo, compone le due sorgenti senza un guaio.
+- **Che cosa.** **322 quesiti su 322**, nelle 9 voci del tema; **52
+  concetti** in **24 famiglie**, **380 tag** (266 quesiti con un concetto, 54
+  con due, 2 con tre). Ogni concetto ha almeno 3 quesiti (da 3 a 21), parole
+  chiave da indice di manuale e una riga su che cosa copre. Classificazione
+  nostra, non ministeriale.
+- **Le famiglie non sono 4–5 per ogni voce.** Lo sono per le voci grandi
+  (Bussole, Carte, Stimata: 4; Costiera: 3); le voci piccole non le reggono con
+  almeno 3 quesiti per concetto: Pubblicazioni, 8 quesiti, ha una famiglia con
+  due concetti; Orientamento (11), Elettronica (13), Coordinate (45) e Prora e
+  rotta (30) ne hanno due.
+- **14 concetti valgono anche fuori dalla loro voce**, su 33 tag, perché il
+  sapere è lo stesso: fra gli altri il miglio come primo di latitudine
+  (Coordinate e Stimata), le rotte per 090° e 180° (Coordinate e Prora e
+  rotta), gli angoli in senso orario, gli strumenti da carteggio, le scale ai
+  bordi della carta, le quarte della rosa nei rilevamenti a 22,5°. Ogni
+  concetto sta in una famiglia e ogni famiglia in una voce, come vuole la nota
+  del formato; sono i quesiti a prendere un concetto di un'altra voce.
+- **Rilettura** di 32 quesiti estratti a caso (`random.seed(106)`, nel JSON):
+  un tag aggiunto, `scale_ai_bordi_carta` a `base-1214`, e lo stesso a
+  `base-1148`, fuori campione, che ha lo stesso testo e le stesse risposte. È
+  la rilettura dello stesso lettore; la seconda lettura indipendente del 10% è
+  un'altra sessione.
+- **Letti** i testi e le risposte dei 322 quesiti, e tre delle undici figure
+  (092, 097, 101), che confermano le risposte; nessun archivio di risposte.
+- **Trovato, e non toccato:** `base-1148` e `base-1214` sono lo stesso quesito
+  in due voci; `base-1039` dà per esatto «il punto di proiezione è situato al
+  centro della Terra» per Mercatore, che è una cilindrica modificata e non una
+  proiezione geometrica da un punto: da far guardare a chi ha il manuale;
+  `base-1003` conta 180 paralleli, 90 a nord e 90 a sud, lasciando fuori
+  l'equatore; `base-1074` dà il GPS obbligatorio oltre le 12 miglia, da
+  confrontare con il DM 133/2024 come le dotazioni annotate nella 0.14.0.
+- Nessun file di `site/`, `tests/` o della specifica toccato. Suite: dati 236,
+  specifica 1.146; guardiano verde. Motore, server e interfaccia non rifatti:
+  nessun file che leggono è cambiato.
+
+### Aggiunto — P-106: i concetti della Normativa diportistica e ambientale
+
+- **Perché.** Il passo B-2 del piano etichetta tutta la banca con concetti più
+  fini delle voci (C-2: concetti e famiglie), una sorgente per tema. La
+  Normativa ne ha bisogno più di altri temi: la voce «Leggi e regolamenti»
+  tiene 98 quesiti su sette argomenti diversi (patente, documenti, iscrizione,
+  soccorso, contratti…), e le voci del decreto si mescolano — la licenza di
+  navigazione sta fra «Documenti» e fra «Leggi e regolamenti», le sanzioni fra
+  tre voci.
+- **Che cosa.** `strumenti/concetti/normativa-diportistica-e-ambientale.json`:
+  i 184 quesiti (base-1289 … base-1472), **38 concetti** in **11 famiglie**,
+  **210 tag** (158 quesiti con un concetto, 26 con due). Ogni famiglia sta in
+  una voce, nella forma che la sessione COLREG ha fissato per `componi.py`:
+  cinque in «Leggi e regolamenti», una ciascuna nelle altre voci, che vanno da
+  7 a 26 quesiti. Parole chiave da indice di manuale; ogni concetto ha almeno
+  tre quesiti. Id specifici (famiglie con `norm_`), perché sono globali sulla
+  banca: controllati contro le sette sorgenti già scritte nei worktree, nessuna
+  collisione. Classificazione nostra, non ministeriale.
+- **Come.** Letti tutti i testi con le tre risposte e l'esatta; il tema non ha
+  figure. Nessun archivio di risposte letto. Una rilettura dello stesso lettore
+  su 18 quesiti estratti a caso (`random.seed(106)`, nel file): nessun tag
+  cambiato. La seconda lettura indipendente è una sessione a parte.
+- **Una voce senza famiglia:** base-1362 ha la voce «(voce non indicata nel
+  decreto)»; è taggato (denuncia di evento straordinario), ma quella voce non
+  ha famiglie.
+- **Trovato nella banca, e non toccato:** base-1325 dà la sanzione per
+  l'esercizio abusivo «da 2.775 a 11.017 euro», base-1329 e base-1378 «da
+  2.755»: probabilmente un refuso, non verificato sul PDF. Sta nel campo
+  `segnalazioni` della sorgente, con base-1460, la cui risposta esatta ripete
+  la domanda.
+- Forma e regole controllate con uno script fuori dal repo. Suite dei dati
+  236, della specifica 1.146, guardiano verde. `site/`, i test e la specifica
+  non toccati.
+
+### Aggiunto — P-106: i concetti di Teoria dello scafo, prima lettura
+
+- **Perché.** B-2 del piano di novembre etichetta tutta la banca con concetti
+  più fini delle voci, una sorgente per tema perché nove sessioni in parallelo
+  non scrivano lo stesso file. Questa è la sorgente del tema più piccolo, 125
+  quesiti in due voci: `strumenti/concetti/teoria-dello-scafo.json`.
+- **Che cosa c'è.** 23 concetti in 8 famiglie, 4 per voce come vuole C-2:
+  per la nomenclatura «lo scafo visto da fuori», «misure, carene e
+  appendici», «dentro lo scafo», «la coperta e la sua attrezzatura»; per
+  elica, timone e stabilità «l'elica», «effetto evolutivo dell'elica», «il
+  timone», «movimenti, assetto e stabilità». 132 tag su 125 quesiti: 118 con
+  un concetto, 7 con due, quando il quesito non si risolve senza il secondo
+  sapere — un ormeggio con l'effetto evolutivo che chiede anche dove sta il
+  mascone. Ogni concetto ha da 3 a 11 quesiti e parole chiave da indice di
+  manuale. Lette tutte le domande con le risposte, e guardate le figure
+  dello scafo (opera viva e morta, mascone, giardinetto, traverso).
+- **La forma** è quella del pilota più le famiglie (`famiglie`, e `famiglia`
+  in ogni concetto), con gli id prefissati `scafo_`: elica e timone tornano in
+  Manovra e Motori, e due sorgenti non devono dare lo stesso id.
+  `componi.py` lo scrive la sessione COLREG; la regia rigenera il file
+  composto alla merge.
+- **Controllato** con uno script fuori dal repo: ogni quesito del tema ha da
+  uno a tre tag, nessun id che non c'è, ogni concetto con almeno tre quesiti
+  e in una famiglia, 4 famiglie per voce, nessuna etichetta o nome vietati
+  dal guardiano. Provato al contrario su tre copie rotte, rosse per il loro
+  motivo. Nessun archivio di risposte letto.
+- **Segnalato, banca non toccata:** `base-70` dà per dislocante la carena «a V
+  profondo», mentre `base-68` tratta la V profonda come carena da onda
+  formata, cioè planante; `base-99` definisce la cavitazione come
+  l'oltrepassare il limite dei giri; due risposte sembrano troncate,
+  «la superficie verticale interna» (`base-8`) e «plana e si alza sul filo
+  dell'acq» (`base-71`), da rileggere sul PDF del decreto.
+- Suite: dati 236, specifica 1.146, guardiano verde. Nessun file di `site/`,
+  `tests/` o della specifica toccato.
+
+### Aggiunto — P-106: i concetti della Sicurezza della navigazione
+
+- **Perché.** B-2 del piano di novembre etichetta tutta la banca con concetti
+  più fini delle voci, una sorgente per tema scritta in parallelo. Questa è la
+  sorgente del tema Sicurezza della navigazione:
+  `strumenti/concetti/sicurezza-della-navigazione.json`, nella forma della nota
+  di p106-colreg (le famiglie con la loro voce), che `componi.py` legge. La
+  compone la regia dopo COLREG; `site/`, i test e la specifica non sono
+  toccati.
+- **I numeri.** 215 quesiti su 215, **36 concetti, 15 famiglie, 235 tag**: 195
+  quesiti con un concetto, 20 con due, nessuno con tre. Ogni concetto ha da 3 a
+  16 quesiti. Le famiglie sono da 1 a 3 per voce, non 4–5: la regola veniva dai
+  120 quesiti dei fanali, qui la voce più grande ne ha 48, e una famiglia di un
+  concetto solo non raggruppa niente. Due voci hanno un quesito solo (il CIRM,
+  e «Comunicazioni radiotelefoniche»): niente famiglia propria, i loro quesiti
+  prendono un concetto delle voci vicine.
+- **Che cosa i concetti fanno vedere.** L'incendio sta in due voci: la teoria e
+  gli estintori in «Prevenzione degli incendi», la manovra e il vano motore in
+  «Provvedimenti in caso di sinistro», con due coppie di testi quasi uguali fra
+  le due (`base-258`/`366`, `259`/`367`, sul numero di estintori). I segnali di
+  soccorso stanno nelle dotazioni e negli apparati radio (quando si usa il
+  razzo, quando il fuoco a mano). La voce «tempo cattivo» contiene sette
+  quesiti di trim e flaps e la chiamata DSC.
+- **Rilettura** di 22 quesiti estratti a caso (`random.seed(106)`, il 10%, nel
+  JSON): un tag cambiato, `classi_incendio` aggiunto a `base-356` (il quadro
+  elettrico in fiamme chiede di sapere che è un fuoco di classe E), e lo stesso
+  per coerenza a `base-235` e `base-248`, fuori campione. Rilettura dello
+  stesso lettore: la seconda lettura indipendente è una sessione a parte.
+- **Visto e non toccato, per l'autore:** i distrattori di `base-414` (il
+  segnale di soccorso con le braccia) sono le risposte di `base-418`
+  (l'installazione del VHF); `base-235` dà per esatto «estintore a polvere ad
+  anidride carbonica», che mescola due estintori. La banca non si tocca.
+- Controllato con uno script fuori dal repo sulle regole di `componi.py`:
+  tema, voci esatte, un concetto in una famiglia, id unici e senza collisioni
+  con le sorgenti degli altri temi scritte finora, nessuna etichetta vietata.
+  Suite: dati 236, specifica 1.146, guardiano verde.
+
+### Aggiunto — P-106: i concetti della banca vela
+
+- **Perché.** La banca vela ha tre voci per 250 quesiti, e una voce come
+  «Teoria della vela» (99 quesiti) mette insieme il vento apparente,
+  l'equilibrio fra centro velico e centro di deriva e le andature, che si
+  studiano in capitoli diversi. È il passo B-2 del piano, con la granularità
+  C-2: concetti fini raccolti in famiglie.
+- **Che cosa.** `strumenti/concetti/vela.json`, nella forma del pilota dei
+  fanali più le famiglie. Ci sono **39 concetti**, ognuno con nome, parole
+  chiave da indice di manuale e una riga su che cosa copre. Le **14
+  famiglie** sono così divise: teoria 5, attrezzatura 4, manovre 5. Sono
+  **284 tag** su tutti i 250 quesiti: 216 quesiti ne hanno uno, 34 due, il
+  limite di tre non è servito. Ogni concetto ha almeno tre quesiti (da 3 a
+  15). Gli id portano il prefisso `vela_`, così non si scontrano con i
+  concetti della banca base: anche il tema Manovra ha nodi, orzare e
+  poggiare.
+- **Letti testi e figure:** tutti i 250 quesiti con la risposta esatta, e le
+  due figure, i paranchi di `vela-130` e `vela-131`. Nessun archivio di
+  risposte letto.
+- **Rilettura dello stesso lettore** su 25 quesiti estratti a caso
+  (`random.seed(106)`, nel file): zero cambi. È un limite inferiore
+  dell'errore, non una misura: la misura è la seconda lettura indipendente,
+  che non è fatta.
+- **Controllato** con uno script fuori dal repo: ogni quesito ha da uno a tre
+  concetti, nessun id di quesito che non c'è, ogni concetto ha almeno tre
+  quesiti e sta in una famiglia sola, le famiglie sono 4–5 per voce, nessuna
+  etichetta vietata dal guardiano. `componi.py`, `site/dati/concetti.json`,
+  `meta.json`, i test e il README li scrive la sessione COLREG, come dice
+  l'accordo della coda.
+- **Segnalati, non toccati:**
+  - `vela-6` (2.1.1-6) e `vela-49` (2.1.1-49) hanno quasi lo stesso testo
+    («Per andatura si intende la direzione verso cui procede … rispetto alla
+    direzione di provenienza del vento») e risposte opposte, Vero e Falso;
+  - `vela-137` dice Vero a «il polipropilene è utilizzato **solo** per
+    sagole galleggianti», e quel «solo» è dubbio.
+
+  All'esame vale il decreto; se meritano una nota lo decide l'autore.
+- Suite: dati 236, specifica 1.146, guardiano verde. Nessun file di `site/`
+  toccato.
+
+### Corretto — le porte di Esame e del Carteggio, una riga per titolo
+
+- **Perché.** Un controllo rapido di Allenati, Esame e Progressi con la
+  procedura A di `docs/procedure-disegno.md` e UI UX Pro Max come archivio
+  degli standard. Progressi senza account passa: lo stato vuoto ha un messaggio
+  e un'azione, come chiede la regola «Empty States». Il difetto vero era nelle
+  quattro porte di Esame e nelle tre del Carteggio, già visto alla merge di P-95
+  e lasciato al giro 3: i pulsanti `.go` di quei due gruppi hanno titolo e
+  descrizione come figli diretti di un flex in riga, quindi a 375 px il titolo
+  stava in una colonna stretta e andava a capo una parola per riga — misurato,
+  «Quiz base e vela» in una colonna di 44 px su quattro righe, «Simula il quiz
+  vela» su tre. UI UX Pro Max lo chiama «Compact Label Overflow» (gravità High)
+  e «Text Reflow and Spacing» (Critical, WCAG 1.4.10).
+- **La correzione è solo CSS**, nelle due regole dei gruppi: le porte vanno in
+  colonna, il titolo sopra su una riga e la descrizione sotto, a 14 px nel
+  grigio delle altre porte della pagina (`.go .t span`), con uno spazio di 4 px
+  come lì; lo `span` vuoto di «Simula il quiz base» non lascia un buco.
+  Misurato dopo: a 375×812 e 375×667 i quattro titoli di Esame su una riga,
+  la prima porta entro lo schermo (264–337 px) con niente sopra, nessuno
+  sbordamento, console pulita; a 1280×800 la griglia a due colonne tiene.
+  Guardati Esame e Carteggio alle tre misure.
+- **E il sommario chiuso di Esame dice che cosa manca:** «Che cosa stai
+  preparando? Non l'hai detto», al posto del solo «Non l'hai detto» segnato
+  alla merge di P-93; con una scelta fatta resta «Stai preparando: …».
+- **Visto e non corretto**, perché è disegno e non un ritocco: al computer le
+  schede di Allenati stanno a tutta larghezza con il testo a 480 px (I-29); in
+  Allenati → Quiz la scheda «Scegli un argomento» e la voce «Segnalibri» hanno
+  un pulsante con lo stesso testo del titolo.
+- Suite nel worktree: interfaccia **4.923** in regime ridisegno, con la 8620
+  guardata libera per 90 s prima; dati 225; specifica 1.146; motore 215/219
+  con i quattro skip previsti; guardiano verde. Server non toccato, e non
+  rifatto. Versione invariata: la fonde e rilascia la regia.
+
+### Verificato — P-106: la seconda lettura dei concetti di Motori
+
+- **Perché.** La prima lettura dei concetti di Motori l'aveva scritta e
+  riletta lo stesso lettore (15 quesiti, nessun cambio): un limite inferiore
+  dell'errore, non una misura. Questa è la lettura indipendente del 10%.
+- **Come.** Campione con `random.seed(20261119)` e `random.sample` sugli id
+  del tema in ordine di numero: **11 quesiti su 104**. I concetti e le
+  famiglie letti con uno script che stampava solo quelli, senza i tag; i miei
+  tag scritti in `strumenti/concetti/seconda-lettura/motori.json`, che
+  `componi.py` non legge, e solo dopo aperti quelli della prima lettura.
+- **Concordanza:** **9 uguali, 2 parziali, 0 diversi.** I due parziali sono
+  `base-216` e `base-217`, la riserva da imbarcare dati miglia, nodi e
+  consumo: la prima lettura li tagga `riserva_carburante_litri` e
+  `carburante_da_distanza`, io solo il primo. **Non è un errore della prima
+  lettura, e la sorgente non cambia:** la scelta è la stessa su tutti e sette
+  i calcoli della riserva (`base-216`…`222`) e dice un passaggio vero del
+  conto, le ore da miglia e nodi prima del 30%. Da sapere per l'avviso sulle
+  lacune: sbagliare una riserva conta anche su `carburante_da_distanza`.
+- Nessun quesito del campione resta senza concetto, nessun concetto nuovo,
+  nessun quesito che sembri sbagliato. I conti di `base-216` (25 l) e
+  `base-217` (22 l) rifatti a mano: giusti.
+- Sorgente e file composto non toccati: `componi.py` rigenera lo stesso
+  `concetti.json`. Suite: dati 268, specifica 1.146; guardiano verde.
+
+### Verificato — P-106: la seconda lettura dei concetti della Meteorologia
+
+- **Perché.** I concetti della Meteorologia li aveva scritti e riletti una
+  sessione sola; prima di fidarsi dei tag serve una lettura che non li abbia
+  visti (piano B-2, riga 47 della coda). Il 10% dei 120 quesiti, 12, estratto
+  con `random.seed(4719)` dagli id del tema in `site/dati/quiz.json`. I
+  concetti e le famiglie letti con uno script che stampava soltanto quelli,
+  mai i tag; i miei tag scritti in
+  `strumenti/concetti/seconda-lettura/meteorologia.json` e salvati
+  **prima** di aprire quelli della prima lettura.
+- **La concordanza: 12 uguali, 0 parziali, 0 diversi.** Tutti e dodici con un
+  concetto solo, in nove concetti di sei famiglie. Nessun quesito senza un
+  concetto che lo copra, nessun concetto nuovo, **nessuna correzione** alla
+  sorgente, quindi `concetti.json` e `meta.json` non cambiano.
+- **Che cosa non dice.** È un limite inferiore dell'errore, non una misura:
+  la seconda lettura è dello stesso modello, e le descrizioni dei concetti
+  sono state scritte dalla prima lettura sugli stessi quesiti, quindi guidano
+  verso gli stessi tag. E il campione non ha preso nessuno dei 27 quesiti che
+  la prima lettura etichetta con due concetti, dove una divergenza sarebbe più
+  probabile (contato sulla sorgente dopo il confronto). Una persona che legga
+  i tag resta il controllo che manca.
+- Suite: dati 268, specifica 1.146; `componi.py --verifica` verde; guardiano
+  verde. Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Verificato — P-106: la seconda lettura dei concetti di Teoria dello scafo
+
+- **Perché.** Una prima lettura riletta dallo stesso lettore non misura
+  l'errore delle etichette: serve un secondo lettore che non veda i tag.
+  Questa è la seconda lettura del 10% per il tema Teoria dello scafo.
+- **Come.** Il campione è di 13 quesiti su 125, estratti con
+  `random.seed(1062); sorted(random.sample(range(1, 126), 13))`: base-6, 8, 9,
+  10, 15, 29, 46, 59, 66, 71, 82, 92 e 106. I concetti della sorgente li ho
+  letti con uno script che stampava solo «famiglie» e «concetti», senza i
+  quesiti. Poi ho letto testi e risposte e ho scritto i miei tag in
+  `strumenti/concetti/seconda-lettura/teoria-dello-scafo.json`. Solo allora
+  ho aperto la prima lettura. L'impronta del file prima del confronto sta nel
+  file.
+- **Concordanza: 13 uguali, 0 parziali, 0 diversi.** Nessuna correzione alla
+  sorgente, quindi `site/dati/concetti.json` e `meta.json` non cambiano.
+  Nessun quesito del campione resta senza concetto, e nessun concetto nuovo.
+  **Il numero è più facile di quanto sembri:** 10 quesiti su 13 sono di
+  nomenclatura, con una definizione sola e un concetto ovvio. Nessuno chiedeva
+  due concetti, quindi il campione non mette alla prova i 7 quesiti con due
+  tag della prima lettura.
+- **Segnalate, banca non toccata:** base-8 e base-71 hanno una risposta che
+  sembra troncata. La prima lettura le aveva già notate.
+- Suite: dati 268, specifica 1.146; guardiano verde. `site/index.html`, i test
+  e la specifica non sono stati toccati.
+
+### Verificato — P-106: la seconda lettura dei concetti di Manovra e condotta
+
+- **Perché.** I concetti di un tema li ha scritti una lettura sola, e una
+  etichetta sbagliata consiglia male con l'aria di essere giusta (I-32). La
+  seconda lettura indipendente del 10%, una sessione per tema, misura quanto
+  quella lettura regge (riga 47 della coda).
+- **Come.** 16 quesiti su 155, estratti con `random.seed(2047)` sugli id del
+  tema ordinati per numero. Letti testi, risposte e le figure 024 e 028; dei
+  concetti della prima lettura solo nomi, famiglie e il campo «copre», con uno
+  script che non stampava i tag. I miei tag in
+  `strumenti/concetti/seconda-lettura/manovra-e-condotta.json`, scritti prima
+  di aprire quelli della prima lettura; poi il confronto.
+- **Concordanza: 16 uguali, 0 parziali, 0 diversi.** Nessuna correzione alla
+  sorgente, nessun quesito che nessun concetto copra, nessun concetto nuovo:
+  `manovra-e-condotta.json`, `site/dati/concetti.json` e `meta.json` non sono
+  stati toccati. I concetti restano 37, le famiglie 17, i tag 163.
+- **Quanto vale il numero, ed è meno di quanto sembra.** Nel campione nessun
+  quesito ha due concetti nella prima lettura (nel tema sono 8 su 155), quindi
+  la scelta del secondo concetto, dove una lettura sbaglia più facilmente, non
+  è stata messa alla prova. E il campo «copre» dei concetti cita i fatti dei
+  quesiti (i 500 m, i 100 m dal subacqueo, il suono prolungato in uscita, il
+  miglio delle moto d'acqua): il concetto si trova quasi per riconoscimento.
+  La prova dice che i 37 concetti si distinguono fra loro, non che la
+  tassonomia sia quella giusta. E la seconda lettura è dello stesso modello
+  della prima, in un'altra sessione.
+- Suite: dati 268, specifica 1.146; guardiano verde. Motore, server e
+  interfaccia non rifatti: nessun file che leggono è cambiato. Niente di
+  `site/`, dei test o della specifica toccato.
+
+### Verificato — P-106: la seconda lettura dei concetti della Sicurezza
+
+- **Perché.** La prima lettura dei 215 quesiti di Sicurezza della navigazione
+  l'aveva riletta lo stesso lettore che l'aveva scritta: un limite inferiore
+  dell'errore, non una misura. Questa è la lettura indipendente del 10% (piano
+  B-2), in `strumenti/concetti/seconda-lettura/sicurezza-della-navigazione.json`,
+  che `componi.py` non legge.
+- **Come.** Campione di 22 quesiti, `random.seed(20261119)`, un seme diverso
+  da quello della rilettura di prima (`106`). Concetti e famiglie letti con uno
+  script che stampa solo quelli, mai i tag; i tag della prima lettura aperti
+  dopo aver scritto i miei. Letti testi, risposte e risposta esatta; nessuna
+  figura nel campione, nessun archivio di risposte. **Indipendenza non piena su
+  un quesito, ed è detto:** base-235 era anche nella rilettura di prima, e la
+  sua voce qui sopra dice che le era stato aggiunto `classi_incendio`.
+- **Concordanza: 21 quesiti uguali, 1 parziale, 0 diversi**; 24 tag in comune
+  su 25 della prima e 24 della seconda. Il parziale è base-242 (l'estintore a
+  CO2 «per liquidi infiammabili e materiali elettrici sotto tensione»): la
+  prima mette `classi_incendio` accanto a `estintori_tipi`, la seconda no.
+  **Resta la prima**: risposta e distrattori sono le classi B ed E contro A e
+  D dette con i materiali, e la prima mette i due tag a tutti i quesiti su un
+  estintore per un tipo di fuoco (base-230, 231, 241, 244, 247, 248, 356). La
+  seconda era più stretta, non più giusta.
+- **Nessuna correzione alla sorgente**, quindi `concetti.json` e `meta.json`
+  non si rigenerano. Nessun quesito senza concetto, nessun concetto nuovo. La
+  sorgente resta di 36 concetti in 15 famiglie, 235 tag.
+
+### Verificato — P-106: la seconda lettura dei concetti della vela
+
+- **Perché.** La prima lettura della vela l'ha riletta lo stesso lettore che
+  l'aveva scritta: zero cambi su 25 quesiti, che è un limite inferiore
+  dell'errore e non una misura. Questa è la misura, un lettore che non ha visto
+  i tag.
+- **Come.** 25 quesiti su 250, il 10%, estratti con `random.seed(20261119)`
+  dagli id ordinati per numero. Dei concetti e delle famiglie ho letto solo
+  nomi, parole chiave e «copre», con uno script che non stampava la mappa dei
+  quesiti né i conti; `site/dati/concetti.json` non l'ho aperto. I tag li ho
+  scritti in `strumenti/concetti/seconda-lettura/vela.json` e messi in un commit
+  prima di aprire quelli della prima lettura; il commit finale li unisce.
+- **Concordanza: 21 quesiti uguali, 4 parziali, 0 diversi.** 27 tag in comune
+  su 30 della prima e 29 della seconda. Nessun quesito del campione resta
+  scoperto, e nessun concetto nuovo è servito.
+- **Le quattro divergenze, riviste: nessuna correzione alla prima.** In due la
+  prima ha un secondo concetto che a me era sfuggito e che serve davvero:
+  `vela_manovre_fisse` a `vela-171` (sartie e stralli stanno fuori
+  dall'albero) e `vela_ridurre_vela` a `vela-183` (l'avvolgifiocco serve a
+  ridurre la vela di prua). Nelle altre due ero io ad aggiungere: a `vela-93`
+  `vela_orziera_poggiera`, ma i quattro quesiti sull'inclinazione dell'albero
+  hanno tutti il solo `vela_inclinazione_albero`, che copre già l'effetto, e
+  aggiungerlo a uno solo romperebbe la coerenza; a `vela-114`
+  `vela_andature`, ma il quesito chiede che cosa permette il fiocco, e gli
+  angoli sono il distrattore. Il perché di ciascuna sta anche nel file.
+- **Visto nella banca, e non toccato:** `vela-93` e `vela-94` ripetono
+  `vela-42` e `vela-41` con un'altra forma, e scrivono «poggera».
+- Sorgente della prima lettura invariata, quindi `site/dati/concetti.json` e
+  `meta.json` non si rigenerano. Dati 268, specifica 1.146, guardiano verde.
+
+### Verificato — P-106: la seconda lettura dei concetti della Normativa
+
+- **Perché.** La prima lettura dei concetti della Normativa diportistica e
+  ambientale l'aveva riletta lo stesso lettore che l'aveva scritta, e non
+  aveva cambiato niente: non misura l'errore. Una seconda lettura
+  indipendente del 10% lo misura (riga 47 della coda).
+- **Come.** 19 quesiti su 184, estratti con `random.seed(20261119)` (il 10%
+  per eccesso), un seme diverso da quello della prima rilettura. I concetti e
+  le famiglie li ho letti con uno script che stampava soltanto nomi, parole
+  chiave e «copre», mai i tag; i miei tag sono in
+  `strumenti/concetti/seconda-lettura/normativa-diportistica-e-ambientale.json`,
+  scritti prima di aprire quelli della prima lettura.
+- **Concordanza: 18 quesiti uguali, 1 parziale, 0 diversi.** Nessun quesito
+  del campione senza un concetto che lo copra, nessun concetto nuovo.
+- **Una correzione alla sorgente, `base-1359`.** Chiede se il comando con la
+  patente scaduta porta alla sospensione, e la risposta è no: c'è la sanzione
+  amministrativa. La prima lettura lo aveva solo su
+  `sospensione_revoca_patente`; ora ha anche `sanzioni_diporto`, che nel suo
+  «copre» nomina proprio il comando con la patente scaduta, ed è il concetto
+  del suo gemello `base-1363` («Cosa comporta l'assunzione, con l'abilitazione
+  scaduta, del comando…»). Senza, i due quesiti sulla stessa infrazione non si
+  collegano. La correzione e la concordanza stanno anche nella sorgente, in
+  `rilettura.seconda_lettura`.
+- **I numeri del tema:** 38 concetti, 11 famiglie, **211 tag** (erano 210) su
+  184 quesiti. Rigenerato `site/dati/concetti.json`; `meta.json` non cambia,
+  perché concetti, famiglie e quesiti etichettati restano gli stessi. La
+  classificazione è nostra, non ministeriale.
+- Suite: dati 268, specifica 1.146, guardiano verde. `site/index.html`, la
+  specifica e la banca non toccati.
+
+### Verificato — P-106: la seconda lettura dei concetti COLREG
+
+- **Perché.** La prima lettura del tema COLREG e segnalamento marittimo — 44
+  concetti, 15 famiglie, 297 tag su 247 quesiti — l'aveva riletta solo chi
+  l'aveva scritta. Un'etichetta sbagliata consiglia male con l'aria di essere
+  giusta (I-32), e il controllo che la misura è una seconda lettura che non
+  vede la prima.
+- **Come.** 25 quesiti, il 10%, presi con `random.seed(147)` dagli id del tema
+  in ordine di banca: base-617 … base-841, fra i fanali di via, i segnali
+  sonori, le portate dei fari, le cardinali, i laterali e la navigazione
+  fluviale. Concetti e famiglie letti con uno script che stampa soltanto
+  quelli, mai i tag; testi, risposte e le figure 041, 076, 078 e 083 guardati.
+  I miei tag sono in `strumenti/concetti/seconda-lettura/`, scritti prima di
+  aprire la prima lettura; `componi.py` non li legge.
+- **Concordanza: 22 quesiti uguali, 3 parziali, 0 diversi**; 28 tag in comune
+  sui 29 della prima e i 31 della seconda. Nessun quesito senza un concetto
+  adatto, nessun concetto nuovo.
+- **Una correzione alla sorgente.** `base-706` (1.5.1-66) prende anche
+  `fanali_settori_portata`: la risposta giusta e il secondo distrattore
+  dicono la stessa cosa e cambiano soltanto «225 gradi» e «360 gradi», quindi
+  senza il settore del secondo fanale di testa d'albero non si sceglie. Il
+  gemello `base-637` ha lo stesso testo ma un distrattore rosso, e lì basta il
+  colore: resta com'è.
+- **Due divergenze dove aveva ragione la prima.** `base-646`, un fanale rosso
+  da solo: i distrattori sono tipi di unità, quindi serve `fanali_vela`, come
+  nei quesiti gemelli della figura, e non il colore dei fanali di via che
+  avevo messo io. `base-760`, «Fl (3) W 10s»: le tre risposte hanno lo stesso
+  colore e lo stesso periodo e cambiano solo il tipo di luce, quindi basta
+  `faro_tipi_luce`, come per `base-763` e `base-771`; il mio `faro_sigla` era
+  in più.
+- La sorgente porta il resoconto nel campo `seconda_lettura`, che
+  `componi.py` non pubblica. Rigenerati `site/dati/concetti.json` (un tag in
+  più) e la verifica di `meta.json`, che non cambia: i conti per concetto
+  stanno solo nel file composto. Nessuna risposta della banca sembra
+  sbagliata nel campione. `site/index.html`, la specifica e la banca non sono
+  stati toccati.
+- Suite: dati **268**, specifica **1.146**; `componi.py --verifica` e
+  guardiano verdi. Motore, server e interfaccia non rifatti: nessun file che
+  leggono è cambiato.
+
+### Verificato — P-106: la seconda lettura dei concetti di Navigazione
+
+- **Perché.** La prima lettura dei concetti di Navigazione cartografica ed
+  elettronica l'ha riletta solo chi l'aveva scritta. Questa è la seconda
+  lettura indipendente del 10%, come chiede il piano (B-2).
+- **Come.** 32 quesiti su 322, estratti con `random.seed(247)`. I concetti e le
+  famiglie letti con uno script che stampa solo quelli, senza i tag, e senza
+  aprire `site/dati/concetti.json`. I miei tag sono stati scritti prima di
+  aprire quelli della prima lettura. Stanno in
+  `strumenti/concetti/seconda-lettura/navigazione-cartografica-ed-elettronica.json`,
+  con il confronto.
+- **Concordanza: 29 quesiti uguali, 3 parziali, nessuno diverso.** Nei tre
+  parziali ha sbagliato la prima, e la sorgente è corretta:
+  - `base-997` («quale valore è sicuramente errato»): via
+    `coordinate_geografiche`, dentro `longitudine_definizione`. Per escludere i
+    95° di longitudine bisogna sapere che la longitudine arriva a 180°. Il
+    concetto tolto dice che servono tutte e due le coordinate, e qui non
+    c'entra. La seconda lettura l'aveva mancato: aveva messo solo la latitudine;
+  - `base-1201` («quando sono obbligatori gli strumenti da carteggio»): via
+    `strumenti_carteggio`. Il quesito chiede l'obbligo, non a che cosa servono
+    gli strumenti, e `gps_e_carteggio_obbligo` lo copre da solo, come per
+    `base-1071` e `base-1074`;
+  - `base-1285` (i venti di traversia «del secondo quadrante»): via
+    `pubblicazioni_nautiche_iimm`, dentro `quadranti_e_direzioni`. Il Portolano
+    è solo la fonte della frase. Per rispondere bisogna sapere che il secondo
+    quadrante va da Est a Sud, cioè Levante, Scirocco e Ostro.
+
+  Dopo le correzioni `coordinate_geografiche` ha 3 quesiti, ancora sopra la
+  soglia.
+- **Nessun quesito scoperto, nessun concetto nuovo.** Due quesiti sono coperti
+  male:
+  - `base-977` (che cos'è il grado) sta su `miglio_e_primo_di_latitudine`, e
+    tutte e due le letture l'hanno messo lì;
+  - i nomi dei venti compaiono in due soli quesiti del tema, sotto la soglia di
+    tre per un concetto nuovo.
+- La sorgente porta il confronto nel campo `seconda_lettura`, che `componi.py`
+  ignora. `site/dati/concetti.json` è rigenerato. `meta.json` non cambia,
+  perché i conteggi sono gli stessi: 318 concetti, 118 famiglie, 1.722 quesiti.
+  I tag del tema passano da 380 a 379.
+- Suite: dati 268, specifica 1.146, guardiano verde. Nessun file di `site/`
+  fuori dal file composto, né di `tests/` o della specifica toccato.
+
+### Deciso — il menu, di nuovo: Home · Esame · Allenati · Carteggio · Statistiche
+
+- **Perché.** Il 20 novembre l'autore, parlando con la sessione P-109, ha detto
+  che l'obiettivo è semplificare l'interfaccia. Il menu di C-0 (Simulazione ·
+  Quiz · Carteggio · Statistiche, deciso il 18 novembre) lascia il posto a
+  **Home · Esame · Allenati · Carteggio · Statistiche**, con l'accesso e il
+  Profilo sotto l'avatar. La Home resta quella a pannelli. Esame diventa la
+  simulazione del quiz base con un solo selettore, «aggiungi le 5 domande di
+  vela». La prova di carteggio va nella sezione Carteggio.
+- **C-5 è assorbita.** La preselezione delle prove diventa lo stato di partenza
+  di quel selettore: acceso con «anche vela», spento altrimenti. P-109 è
+  ritirato senza aver scritto niente, e la sua regola entra nel progetto del
+  menu.
+- **La coda.** La riga 52 è ritirata. Il progetto del menu,
+  `docs/porte-progetto.md`, si riscrive con P-111, che ha il suo prompt. B-4a…B-5b
+  aspettano P-111. P-104 non aspetta più P-109. Il pannello «Da dove si comincia»
+  della Home resta sulle sezioni di oggi fino a B-5a.
+- **Resta aperto, per l'autore:** chi prepara l'estensione dalla entro 12 vede
+  comunque il quiz base in Esame? È fra le decisioni che P-111 scrive.
+- Le decisioni sono nel §2.2 di `docs/piano-2026-11.md`. Nessun file di
+  `site/`, `tests/` o della specifica toccato.
+- **Poi, lo stesso giorno:** l'autore ha messo da parte il caso
+  dell'estensione dalla entro 12. Resta com'è oggi, e P-111 non lo decide.
+
+### Progettato — P-111: il progetto del menu, rifatto per il menu nuovo
+
+- **Perché.** Il 20 novembre l'autore ha deciso di nuovo il menu: **Home · Esame
+  · Allenati · Carteggio · Statistiche**. Il progetto di P-107 era scritto sul
+  menu di C-0, e i lavori B-4a…B-5b della riga 49 non potevano partire.
+  `docs/porte-progetto.md` è riscritto. Le due porte dei quiz e della carta, il
+  pulsante unico per l'account e le decisioni che non toccano il menu restano.
+- **Esame.** Esame diventa la preparazione della simulazione, con un selettore
+  solo, «Aggiungi le {n} domande di vela». {n} viene da `meta.prove.vela.n`.
+  Acceso apre «Base e vela», com'è oggi.
+- **La regola di P-109.** Lo stato di partenza del selettore è
+  `velaDiPartenza(scelteConfermate())`, dalla stessa fonte da cui oggi Esame
+  dice che cosa prepari:
+  - acceso con «Anche vela»;
+  - spento con «Solo motore» e senza scelte;
+  - sempre cambiabile, e un tocco non scrive le scelte;
+  - il valore toccato resta per la pagina aperta, in memoria, e riparte quando
+    le scelte cambiano;
+  - con l'account valgono le scelte del server solo come dice R-ACC-55.
+
+  L'estensione dalla entro 12 resta com'è, fuori dal progetto.
+- **Si perde la simulazione della sola vela**, ed è detto: decisione 19.
+- **Il Carteggio** è una sezione con quattro porte: «Esercizi consigliati»,
+  «Scegli tu», «La prova a tempo» (che lascia Esame) e «Che tecnica serve?».
+- **I nomi delle porte.** Dentro una sezione che si chiama ancora Allenati, una
+  porta «Allenati» non si distingue più. Il progetto propone «Allenamento
+  consigliato» ed «Esercizi consigliati» accanto a «Scegli tu» (decisione 16).
+- **La Home a pannelli.** Il pannello «Da dove si comincia» ha quattro righe
+  nella mappa, ognuna col suo verbo, e 62 parole come oggi. Cambiano anche i
+  pannelli 0 (in HA), 2, 3 e 5, e le tappe della Home di oggi se A-2 non è
+  fusa.
+- **Il contratto.** `VISTE_RIDISEGNO` con cinque viste nell'ordine della barra,
+  e il regime «ridisegno» che scade alla merge di B-5a. `navigazioneSito()`
+  con gli alias di oggi e quelli della stesura di P-107, e la porta `/app` a
+  `/?sezione=allenati` con link e titolo invariati. Nasce R-ESAME-01, e B-4a
+  prende anche Esame e il Carteggio.
+- **Misurato nel browser, sul sito di `main` servito in locale**, a 375×812,
+  1280×800 e 320 px, mettendo una quinta voce nella barra senza toccare
+  `site/`:
+  - a 375 px cinque colonne uguali bastano appena;
+  - a 320 px «Statistiche» esce dallo schermo di 3,8 px;
+  - con le colonne larghe quanto la parola le cinque voci entrano, con 19,7 px
+    fra l'una e l'altra.
+
+  La proposta è nella decisione 17.
+- **Visto:** la preparazione della simulazione di oggi ignora «che cosa stai
+  preparando?», e parte sempre sul quiz base.
+- **Per l'autore**, nove decisioni nel §10.2: le rivedute 1, 8, 14 e 15, e le
+  nuove 16–20. La 9 cade, la 12 è fatta (P-110).
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Deciso — le nove decisioni del progetto del menu (P-111)
+
+- **Le ha prese l'autore il 20 novembre 2026**, e sono scritte nel §10.2 di
+  `docs/porte-progetto.md`. Sette passano come proposte: 1, 14, 15, 16, 17, 18
+  e 19.
+- **La 8 cambia**, nelle parole dell'autore: «nella sezione esame non c'è più
+  il carteggio. A questo punto, nella sezione carteggio, la prova a tempo
+  possiamo chiamarla simulazione di esame, che sarà il pulsante pieno».
+  - Nel Carteggio la prova diventa la prima porta, «Simulazione d'esame», con il
+    pulsante pieno «Prepara la simulazione», coerente con «Prepara la prova» di
+    oggi.
+  - «Esercizi consigliati» e «Scegli tu» passano a pulsanti di contorno.
+  - Cambiano di conseguenza il §5.1 e il §5.4, R-RIF-19 e R-RIF-20 a 375×667,
+    T-12 e il compito 05 di N-01.
+- **La 20 segue la 8.** In Esame la riga dice «Il carteggio, la prima prova
+  dell'esame, ha la sua Simulazione d'esame nel Carteggio.».
+  «Com'è fatto l'esame» dice anche che il carteggio si simula lì.
+- **Controllato prima del commit:** nessun testo del progetto lascia intendere
+  che il carteggio si simuli in Esame. «La prova a tempo» resta soltanto dove
+  si citano la stesura di P-107 e le parole dell'autore.
+- **Il pannello «Da dove si comincia»** dice nella riga del Carteggio «fai gli
+  esercizi e la simulazione d'esame», e ha 61 parole.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+## [0.35.1] — 2026-10-29
+
+**Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
+scritto che una risposta toccata non si poteva più cambiare, e che non aveva
+capito «auto». In simulazione la scelta ora si vede e si cambia finché non si
+preme «Avanti», e una scelta lasciata in sospeso conta alla consegna. «auto»
+diventa l'interruttore «Avanti da solo»: dopo una risposta giusta il pulsante
+dice «Passo alla prossima…» e accanto c'è «Fermati qui»; e quando sotto la
+risposta c'è una nota non passa più da solo, così la nota si legge. In
+allenamento la correzione resta al tocco. Il server non cambia: si porta allo
+stesso tag con `rg-aggiorna` perché `GET /v1/salute` dica la versione nuova. Le
+voci che seguono sono il lavoro di questi giorni, com'è stato scritto allora.
+
 ### Verificato — la v0.35.0, in linea
 
 - **Il tag e la pagina.** `v0.35.0` è un tag annotato su `8583aaf`, pushato con
@@ -95,6 +1454,114 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   89/89 con Node di sistema (il server non è toccato, la LTS 24 non rifatta);
   dati 225; specifica **1.158** (erano 1.138); guardiano verde. Nessun file di
   `site/`, del motore, del server o dei dati.
+### Verificato — Rotta Giusta e il GDPR, la v0.35.0
+
+- **Perché.** L'informativa promette cose precise — niente nel browser senza
+  account, dati solo nell'UE, un dato cancellato via anche dalle copie entro 30
+  giorni — e un'informativa che diverge dal sistema è falsa senza che niente lo
+  dica. `docs/gdpr-verifica-2026-10.md` confronta, requisito per requisito,
+  testo, sistema e GDPR, e separa quello che si misura da quello che è un
+  giudizio giuridico, da far confermare al professionista. Non è un parere.
+- **Misurato sul sito pubblicato**, in sola lettura: `/privacy`, `/avvertenza`,
+  `/` e `/app` identici byte per byte a `site/`; `/v1/salute` dice 0.35.0 e
+  `esiti_e_previsioni: false`; senza account, dopo un'attività con una risposta,
+  nessun cookie e nessuna scrittura nel browser, nessuna richiesta fuori da
+  `rottagiusta.it`; il sito risponde da Hetzner a Helsinki, l'API da Scaleway a
+  Varsavia. Nessun account creato in produzione, la macchina non toccata.
+- **Trovato:** le copie `aggiorna-*.db` che `rg-aggiorna` fa prima di ogni
+  rilascio si tengono per numero (le ultime cinque) e non per età, quindi con
+  rilasci rari un account cancellato può restarci oltre i 30 giorni promessi —
+  oggi, dal CHANGELOG, la più vecchia sarebbe di undici giorni; il file delle
+  cancellazioni non ha scadenza e l'informativa non lo nomina; dati personali
+  possono uscire dagli strumenti dell'autore (iCloud, sessioni di un assistente
+  sulla macchina); più alcune imprecisioni del testo (le mail spedite nel
+  registro, «Hetzner (Germania)», la chiave in `localStorage`, la data delle
+  condizioni). Proposte, non correzioni: `site/`, `server/` e l'informativa non
+  sono stati toccati. Otto domande per l'autore, nove per il professionista.
+- Suite: dati 225, server 89/89, interfaccia 4.866 (con la 8620 guardata libera
+  per 90 s); guardiano verde.
+
+### Analizzato — la Home a pannelli, letta da taste
+
+- **Perché.** L'autore ha approvato il mock `carta-corretta/` come nuova Home,
+  salvo ritocchi, e ha chiesto il parere della skill taste prima di costruirla
+  (P-100…P-102). Procedura A di `docs/procedure-disegno.md`, in sola lettura:
+  [`analisi-taste-2026-10-29.md`](docs/prototipi/stitch-2026-10/analisi-taste-2026-10-29.md)
+  con sette fotografie accanto. Su richiesta dell'autore il sito pubblicato,
+  misurato all'inizio, resta fuori.
+- **Che cosa funziona, per taste:** l'idea viene dal soggetto — la Home traccia
+  un esercizio di carteggio vero, e il faro ha la sua sigla e il suo ritmo — e
+  passa la prova del concorrente; un solo pulsante pieno nel primo schermo
+  anche a 1200×700; il movimento una cosa per volta, fermo con il movimento
+  ridotto. Senza i tetti di taste 7,1; con i tetti 6,0, per il titolo.
+- **Misurato, e non visto il 28 ottobre:** il pannello 8 dice «tocca il faro o
+  la boa» e faro e boa non sono sul suo schermo (sono nel pannello 0); i
+  pannelli 1–10 hanno 117–169 px di testo su 800 e la stessa immagine; l'h1 va
+  su quattro righe a 56 px con «volta.» da sola; il Tab dopo la testata va agli
+  undici triangoli prima di «Simula il quiz base» (R-VOLTO-05); fondali ed
+  etichette della carta si sovrappongono alla rotta. Il velo in gradiente,
+  l'etichetta sopra i numeri e il contenuto «a sinistra» sono regole di taste
+  che qui non valgono: quattro righe proposte per il registro dei disaccordi, e
+  due regole con il loro controllo (D-36, l'oggetto nominato sta sullo schermo;
+  D-37, nessun titolo finisce con una parola sola).
+- `lint.mjs --app` 1 FAIL (il velo); `inspect.mjs` 5–6 FAIL come pagina, 2 come
+  schermata d'app, a 1280 e 1920. Nessuna suite rifatta: niente di `site/`,
+  `tests/` o del mock è cambiato.
+- **Deciso dall'autore lo stesso giorno:** il pannello 8 cambia testo, e faro e
+  boa restano nel pannello 0; la proposta D-36 non si adotta, la D-37 sì e
+  prende il numero D-36 nella scheda I-27 («un titolo non finisce con una
+  parola sola», con il controllo da scrivere); le quattro righe entrano nel
+  registro dei disaccordi di `docs/procedure-disegno.md`; che cosa mettere nei
+  pannelli 1–10 lo decide la sessione dedicata.
+
+### Corretto — I-31: cambiare la scelta in simulazione, e «Avanti da solo»
+
+- **Perché.** Un utente ha scritto all'autore che le risposte non si cambiano
+  una volta toccate, e che non aveva capito «auto». La ricerca e la proposta
+  sono I-31 in `docs/idee-dopo-gli-account.md`; l'autore le ha accettate il 29
+  ottobre. Al posto del fumetto all'inizio della prova la funzione si spiega
+  quando agisce: le spiegazioni sovrapposte si chiudono senza leggerle (Nielsen
+  Norman Group), e senza account un fumetto «da mostrare una volta» tornerebbe
+  a ogni visita, perché la pagina non conserva niente (R-ACC-09).
+- **In simulazione la scelta si cambia fino ad «Avanti».** Fino a qui la riga
+  si scriveva al tocco: la correzione non si vedeva, ma la scelta era
+  definitiva, e la risposta scelta si disegnava *sbiadita*. Ora la scelta si
+  dice con un bordo e il numero pieno, si cambia, e la riga nasce con
+  «Avanti», una volta sola: la regola che una riga non si corregge resta vera.
+  Una scelta in sospeso conta alla consegna e allo scadere del tempo, e la
+  conferma della consegna la conta fra le risposte date. In allenamento la
+  correzione resta al tocco.
+- **«auto» diventa «Avanti da solo».** Un interruttore (`role="switch"`,
+  `aria-checked`) con il nome scritto e un pallino pieno o vuoto, non il solo
+  colore. Dopo una risposta giusta il pulsante scrive «Passo alla prossima…» e
+  si riempie in un secondo e mezzo; accanto c'è «Fermati qui», e anche Esc lo
+  ferma. Con il movimento ridotto la barra non si disegna, la scritta resta.
+- **Un difetto chiuso per traverso, riprodotto in Chrome:** su una risposta
+  giusta «auto» passava alla domanda dopo in un secondo anche quando sotto
+  c'era la nota dopo la risposta — la stessa ragione per cui la 0.14.1 aveva
+  portato l'oscuramento prima della risposta. Sulla pagina di `main`, base-405
+  (il flap) aveva già aperto il riepilogo dopo 2,6 s. Ora con una nota non
+  scatta, come già nel gioco dei Segnali.
+- **I controlli, prima la pagina di prima.** Due gruppi nuovi del banco del
+  client, T-16 (R-RIF-31) e T-17 (R-RIF-32), sulla pagina vera e su quella di
+  riferimento del client, che ha imparato le due cose. Sulla pagina di `main`
+  erano rossi per il loro motivo: la prima scelta restava premuta, il
+  risultato contava 1 corretta e 1 errata, l'interruttore era la pillola
+  «auto», il riepilogo si apriva sopra la nota. Sei rotture della pagina di
+  riferimento, tutte rosse ognuna per il suo motivo. Guardato a 375×812: la
+  scelta in simulazione, il passaggio con la barra e «Fermati qui» a 8 px.
+  **Un controllo che guardava al tocco, adattato:** P-01:avvio leggeva la riga
+  della risposta nella copia subito dopo il tocco in simulazione, e il primo
+  giro della suite intera era rosso lì (6 rossi su 4.923, tutti suoi). Ora
+  preme «Avanti» prima di leggere: la riga nasce lì. Che cosa tiene fermo non
+  cambia — la risposta ha il `sim_uid` della riga d'avvio e viene dopo.
+  **Non visti:** la vela e «Base e vela», lo scadere del tempo con una scelta
+  in sospeso, un lettore di schermo, Safari, e se all'esame vero una crocetta
+  si possa correggere — una domanda per la scuola.
+- Suite: interfaccia **4.923** (erano 4.866: le 57 in più sono T-16 e T-17 sulle
+  due pagine e le sei rotture), in 6 min 26 s, con la 8620 guardata libera
+  per 90 s; specifica **1.146** (erano 1.138); motore 215/219 con i quattro
+  skip previsti; dati 225; server 89/89, non toccato; guardiano verde.
 
 ## [0.35.0] — 2026-10-28
 

@@ -1,0 +1,107 @@
+{
+  "tema": "SICUREZZA DELLA NAVIGAZIONE",
+  "data": "2026-11-19",
+  "stato": "Seconda lettura indipendente del 10%. Tag scritti da Claude sui concetti e sulle famiglie della prima lettura, letti con uno script che stampa solo «famiglie» e «concetti», prima di aprire i tag della prima lettura. Non entra nella composizione.",
+  "campione": {
+    "metodo": "random.seed(20261119); random.sample(id del tema in ordine di banca, 22): 22 = 10% di 215 arrotondato per eccesso",
+    "quesiti": 22
+  },
+  "quesiti": {
+    "base-235": [
+      "estintori_tipi",
+      "classi_incendio"
+    ],
+    "base-242": [
+      "estintori_tipi"
+    ],
+    "base-244": [
+      "estintori_tipi",
+      "classi_incendio"
+    ],
+    "base-276": [
+      "segnali_quantita"
+    ],
+    "base-285": [
+      "mezzi_collettivi"
+    ],
+    "base-295": [
+      "segnali_quantita"
+    ],
+    "base-300": [
+      "segnali_uso"
+    ],
+    "base-322": [
+      "visite_tipi"
+    ],
+    "base-343": [
+      "incaglio_collisione"
+    ],
+    "base-353": [
+      "incendio_manovra"
+    ],
+    "base-362": [
+      "incendio_manovra"
+    ],
+    "base-374": [
+      "uomo_mare_recupero"
+    ],
+    "base-385": [
+      "soccorso_organizzazione"
+    ],
+    "base-386": [
+      "obblighi_assistenza"
+    ],
+    "base-400": [
+      "trim_flaps"
+    ],
+    "base-403": [
+      "trim_flaps"
+    ],
+    "base-407": [
+      "visibilita_costa"
+    ],
+    "base-410": [
+      "visibilita_costa"
+    ],
+    "base-412": [
+      "precauzioni_bordo"
+    ],
+    "base-415": [
+      "soccorso_organizzazione"
+    ],
+    "base-427": [
+      "chiamate_soccorso_radio"
+    ],
+    "base-433": [
+      "canali_vhf"
+    ]
+  },
+  "scoperti": [],
+  "note": "base-235 era anche nel campione della rilettura della prima lettura, e la voce del CHANGELOG di quella sessione dice che gli è stato aggiunto classi_incendio: l'avevo letto prima di cominciare. Su quel quesito l'indipendenza non è piena, ed è detto.",
+  "concordanza": {
+    "aperta_la_prima_lettura": "dopo aver scritto i tag qui sopra",
+    "uguali": 21,
+    "parziali": 1,
+    "diversi": 0,
+    "tag": {
+      "prima": 25,
+      "seconda": 24,
+      "in_comune": 24
+    },
+    "divergenze": [
+      {
+        "quesito": "base-242",
+        "prima": [
+          "classi_incendio",
+          "estintori_tipi"
+        ],
+        "seconda": [
+          "estintori_tipi"
+        ],
+        "esito": "resta la prima lettura",
+        "perche": "La risposta esatta («liquidi infiammabili e materiali elettrici sotto tensione») e i distrattori («materiali solidi o metalli combustibili») sono le classi B ed E contro A e D dette con i materiali: senza le classi non si sceglie. La prima lettura mette i due tag a tutti e undici i quesiti su un estintore per un tipo di fuoco (base-230, 231, 241, 244, 247, 248, 356…): la seconda era la più stretta, non la più giusta."
+      }
+    ],
+    "correzioni_alla_sorgente": 0
+  }
+}

@@ -79,7 +79,7 @@ lavoro che dura settimane e cambia che cosa il sito *è*.
 | C-01 | Il candidato che ha già la patente entro 12 miglia | Claude | sì dell'autore |
 | C-02 | Spiegare l'esame a chi comincia da zero | Claude | sì dell'autore |
 | C-03 | «Questo quesito non torna»: un modo di segnalarlo | Claude | sì dell'autore; indirizzo da scegliere |
-| I-19 | Il miglioramento continuo: la misura come quinto passo del ciclo | autore e Claude | sì dell'autore, prossima release (17 ottobre) |
+| I-19 | Il miglioramento continuo: la misura come quinto passo del ciclo | autore e Claude | sì dell'autore, prossima release (17 ottobre); il 29 ottobre le strade per un contatore confrontate, raccomandata quella sul nostro server, sette decisioni |
 | I-20 | La classe: la scuola nautica e l'istruttore dentro il sito | autore e Claude | sospesa: l'autore la propone alle scuole |
 | I-21 | Una casella per le segnalazioni | Claude | sì dell'autore; casella da creare |
 | I-22 | La lettura da fuori: chi non sa niente del progetto, come controllo ricorrente | autore e Claude | prima prova fatta il 20 ottobre; il metodo è da decidere |
@@ -89,6 +89,10 @@ lavoro che dura settimane e cambia che cosa il sito *è*.
 | I-26 | La lettura da fuori di ChatGPT: metodo e confronto | ChatGPT | proposta per le verifiche, nessuna regola adottata |
 | I-27 | Le regole dai buoni standard, e l'audit delle schermate | autore e Claude | in corso dal 21 ottobre: regole D-01…D-35 e audit fatti, adottati dall'autore; i punti 1–2 a P-91; restano i passi 4–6 |
 | I-28 | Il piano dagli errori, raggruppati da un modello | autore e Claude | proposta del 24 ottobre: regole, privacy e costi; sette decisioni per l'autore |
+| I-29 | Perché il sito è brutto, e tre direzioni per ridisegnarlo | autore e Claude | scelte la U al computer e la Regata; in linea con la v0.35.0 |
+| I-30 | Scatti obbligati, la costa che continua, il carteggio che si disegna | autore e Claude | migliorie per il giro B della Home |
+| I-31 | Cambiare la risposta, e un «auto» che si spiega da solo | autore e Claude | deciso dall'autore; in linea con la v0.35.1 |
+| I-32 | Due modalità, due porte per prepararsi, e i concetti | autore e Claude | proposta del 14 novembre; il pilota dei concetti è in corso |
 
 **Le decisioni prese, in una riga ciascuna, sono in fondo al file: «Le decisioni
 di P-59»; quelle del 17 ottobre in «Il miglioramento continuo».** Le schede qui
@@ -2490,6 +2494,262 @@ in silenzio. L'informativa.
 
 **Grandezza.** L: un ADR, il server, la pagina, la specifica, l'informativa.
 
+#### Un contatore delle visite: serve, e a che prezzo — 29 ottobre 2026 [Claude, su domanda dell'autore]
+
+**La domanda.** Dopo la verifica GDPR del 29 ottobre (`docs/gdpr-verifica-2026-10.md`,
+§2.6 e §5), l'autore vuole sapere se a Rotta Giusta serve un contatore delle
+visite, o un'altra delle cose che chiedono il consenso — analytics, pixel, video
+o mappe incorporati, caratteri da altri host —, e che cosa vorrebbe dire per
+l'informativa e per un banner. È un'analisi: niente è stato costruito, e `site/`,
+`server/`, `tests/` e la specifica non sono stati toccati.
+
+**Non è un parere legale.** Come nella verifica, ogni riga dice se è **misurato
+o letto** (nel codice, sulle pagine ufficiali, con la data) o se è **un giudizio
+giuridico**, da far confermare al professionista che l'autore ha già in conto.
+
+##### A che cosa servirebbe: le decisioni, non i numeri
+
+Un numero vale la sua misura solo se cambia una decisione. Le domande
+dell'autore, una per una:
+
+| Domanda | Che decisione cambia | Si sa già? | Che cosa manca davvero |
+|---|---|---|---|
+| La Home convince a provare? | se rifare il primo schermo della Home (il giro B del volto, I-29 e I-30) | **no** | quante volte si apre la Home, e quante di quelle aperture diventano un'attività iniziata |
+| Chi prova senza account si registra? | se l'invito dei tre posti dell'ADR-006 funziona, e quale | **metà**: le registrazioni e la loro data stanno nel database (`iscritti` di `server/statistiche.mjs`, `creato_il`); il denominatore no | quante attività si concludono senza account, per tipo |
+| Chi prova senza account torna? | quasi nessuna: senza account non c'è niente da ritrovare, per scelta | **no, e non si può sapere senza riconoscere qualcuno** | un identificatore nel browser o un'impronta dell'IP: è proprio quello che l'ADR-004 e l'art. 122 rendono costoso. **Resta senza risposta**, e va detto |
+| Quali attività si usano? | dove mettere il lavoro (Carteggio, Segnali, la stima di I-12) | **per i registrati sì**: le righe per tipo e `mode`, da `statistica()` | le stesse, per chi non ha l'account |
+| Da dove arrivano le persone? | dove fare passaparola (la classe, le scuole di I-20, i forum) | **no** | il sito di provenienza. Ma il passaparola di oggi passa da WhatsApp e dalle app, che di norma non mandano un `Referer`: il numero più grande sarebbe «diretto», che **non vuol dire** che le persone scrivono l'indirizzo. È un numero che rassicura senza misurare, e c'è un modo più semplice di saperlo (la decisione 5, sotto) |
+
+Il pubblico è una classe di patente e il passaparola: **i numeri saranno
+piccoli**, decine al giorno nel migliore dei casi. Sotto qualche decina la
+variazione da un giorno all'altro è rumore, e dentro ci sono le prove
+dell'autore stesso. Un contatore qui serve a vedere un ordine di grandezza e un
+rapporto (aperture → attività → registrazioni) su settimane, non un andamento
+giornaliero.
+
+##### Che cosa dicono le norme, con la fonte e la data
+
+- **Art. 122 del Codice privacy** (d.lgs. 196/2003, come modificato dal d.lgs.
+  101/2018), che recepisce l'art. 5(3) della direttiva ePrivacy: archiviare
+  informazioni nel dispositivo, o accedere a informazioni che vi sono già, è
+  ammesso solo con il consenso dopo l'informativa, **salvo** quello che è
+  strettamente necessario al servizio chiesto. È il motivo per cui oggi non c'è
+  un banner: il solo cookie è quello di sessione dell'account.
+- **Linee guida del Garante sui cookie e gli altri strumenti di tracciamento**,
+  provvedimento n. 231 del **10 giugno 2021** (doc. web 9677876, G.U. n. 163 del
+  9 luglio 2021; letto oggi sul sito del Garante, §7.2): i cookie **analitici**
+  si possono equiparare ai tecnici, quindi **senza consenso**, se servono solo a
+  **statistiche aggregate**, su **un solo sito**, senza **combinare** i dati con
+  altri trattamenti né passarli a terzi, e con misure che impediscano di
+  **individuare** la persona — per l'IPv4 almeno la quarta cifra mascherata.
+  Restano da dire nell'informativa. Le linee guida comprendono anche gli
+  identificatori passivi (il *fingerprinting*), con la stessa logica dei cookie.
+- **Linee guida EDPB 2/2023 sull'ambito tecnico dell'art. 5(3)**, versione 2.0
+  adottata il **7 ottobre 2024** (letta oggi nel PDF dell'EDPB). Due punti
+  cambiano il quadro per una misura «senza cookie»:
+  - §33: rientra nell'art. 5(3) anche il **codice JavaScript che fa mandare al
+    browser una richiesta** con le informazioni che servono a chi le riceve. Un
+    contatore che parte da uno script della pagina è quindi **dentro** la norma,
+    anche se non scrive niente nel browser;
+  - §54–55: anche raccogliere il **solo indirizzo IP** per seguire la
+    navigazione può rientrarvi, perché l'IP viene dal dispositivo (sempre per
+    l'IPv6).
+  - §56: le linee guida **non** dicono quando serve il consenso; lo lasciano
+    alle esenzioni, che in Italia il Garante ha letto come sopra.
+- **Il GDPR**, accanto all'ePrivacy: anche una richiesta che non lascia niente
+  nel browser porta un indirizzo IP al server, quindi è un trattamento, con una
+  base giuridica (qui il legittimo interesse, art. 6.1.f, come per le
+  statistiche di oggi) e una riga nell'informativa (art. 13).
+- **Google Analytics**: il Garante l'ha dichiarato illecito nel provvedimento
+  del **9 giugno 2022** (doc. web 9782890), per il trasferimento dei dati negli
+  Stati Uniti; dal **10 luglio 2023** la decisione di adeguatezza della
+  Commissione sul Data Privacy Framework copre i trasferimenti verso le aziende
+  iscritte. Per i cookie di Google Analytics, che non stanno nelle condizioni
+  qui sopra, il consenso serve comunque. *(Date del provvedimento e della
+  decisione da ricontrollare alla fonte prima di citarle in un documento per
+  altri: non le ho rilette oggi.)*
+
+**Il giudizio che resta al professionista.** Se un contatore di prima parte,
+fatto partire da uno script ma **senza niente salvato nel browser**, senza
+identificatori e con conteggi solo aggregati, sta nell'equiparazione del Garante
+— che è scritta per i cookie analitici — anche dopo le linee guida EDPB del
+2024. Io la leggo così, perché le condizioni del §7.2 sono tutte rispettate e
+anzi superate (non c'è nemmeno un cookie da mascherare); ma è proprio il tipo di
+giudizio che non posso dare.
+
+##### Le strade
+
+| | 1. Niente | 2. I log dell'host | 3. Un contatore nostro sul server degli account | 4. Uno strumento senza cookie (Plausible, GoatCounter) | 5. Google Analytics o simili |
+|---|---|---|---|---|---|
+| **Che cosa misura** | niente di chi non si registra; per i registrati tutto quello che le righe dicono, con `statistica()` | **niente che si possa usare**: le FAQ di statichost.eu (lette oggi) dicono che i log non contengono dati personali, servono solo a sommare i byte per la fatturazione e si cancellano entro 7 giorni. Non dicono che il cliente veda numeri di traffico: non c'è un pannello delle visite, per quanto si legge | eventi contati per giorno: Home aperta, attività iniziata e conclusa per tipo, invito mostrato e toccato, il dominio di provenienza della prima pagina. **Non** i visitatori unici, **non** chi torna | visite e pagine, visitatori unici **del giorno** (Plausible: impronta di IP + browser + sito con un sale cambiato ogni 24 ore; GoatCounter: la stessa combinazione in memoria per 8 ore), provenienza, Paese, browser | tutto, anche chi torna e i percorsi, con un cookie per persona |
+| **Che cosa no** | la Home, il denominatore delle registrazioni, la provenienza | — | chi torna; le persone distinte | chi torna dopo un giorno | — |
+| **Che cosa esce, e verso chi** | niente | niente di nuovo: l'IP arriva già a statichost.eu per servire le pagine (è nell'informativa) | **l'IP di chi non ha l'account arriva per la prima volta a Scaleway**, in Polonia, che oggi lo riceve solo da chi entra. Si usa per il limite di frequenza in memoria e non si salva; nel database solo i numeri | l'IP e il browser a un **terzo** (Plausible, server nell'UE; GoatCounter, Hetzner in Finlandia e Germania, gestito da una persona in Irlanda), oppure a noi se lo ospitiamo: GoatCounter è un programma solo con SQLite, Plausible Community Edition vuole ClickHouse e Postgres, troppo per la STARDUST1-S | IP, browser, comportamento a Google, con trasferimento negli Stati Uniti |
+| **ePrivacy e banner** | no | no | è un'**istruzione al browser** (EDPB §33), quindi dentro l'art. 122; **senza banner** se il professionista conferma che vale l'equiparazione del Garante. Se non la conferma, la risposta giusta non è il banner: è non farlo | come la 3 per l'equiparazione; in più un terzo che riceve dati e calcola un'impronta (il *fingerprinting* che le linee guida nominano): il giudizio è più incerto. Plausible e GoatCounter dicono di non chiedere consenso, ma lo dicono loro | **banner obbligatorio**, con «rifiuta» uguale ad «accetta» e senza cookie wall |
+| **Informativa** | invariata | invariata | un paragrafo nuovo (il testo è sotto), e la frase «non usiamo … analytics» cambia | un paragrafo, il fornitore come responsabile con il suo accordo (art. 28), e lo stesso cambio | una sezione cookie, il fornitore, il trasferimento, il consenso e come ritirarlo |
+| **Vincoli da riscrivere con un ADR** | nessuno | nessuno | «Nessun analytics» nel §2.1 della specifica; R-ACC-09 («nessuna richiesta all'API» senza account); la frase del §2.3 e dell'ADR-004 «di chi non si registra non resta niente, da nessuna parte» (diventa: niente **di lui**, solo un numero); in `docs/filosofia.md` «finché provi senza account, non conserviamo niente» va precisata (niente di te, un numero sì), mentre la riga sui cookie di tracciamento resta vera | gli stessi, più `test_nessuna_risorsa_di_terzi`, che diventa rosso con uno script da un altro host — a ragione | tutto il §2.1, la filosofia («niente da vendere e nessuno a cui vendere l'attenzione»), l'ADR-004, e «i dati non escono dall'Unione europea» |
+| **Lavoro** | zero | zero | **M**: un ADR; una rotta (`POST /v1/conta`) e una tabella `conteggio(giorno, evento, n)`, additiva; una fonte nuova in `statistiche.mjs`; le chiamate nella pagina; i controlli; l'informativa | S per lo script, più il fornitore e il suo accordo, o L per ospitare GoatCounter accanto al server | S per lo script, **L** per banner, consenso, informativa e il resto |
+| **Guasto muto** | nessuno: si sa di non sapere | credere di avere dei numeri che non ci sono | **sì, e in tre modi**: la rotta che smette di rispondere e dà zero, letto come «nessuno è venuto»; i bot e le prove dell'autore contati come persone; «diretto» letto come «scrivono l'indirizzo». Difese sotto | i bloccatori di pubblicità fermano gli script degli strumenti noti: il numero è **più basso** del vero, di una quota che non si conosce; e due numeri diversi (il loro e le registrazioni) da tenere insieme | numeri pieni di buchi per chi rifiuta, e un sito che contraddice la propria filosofia |
+
+**Le altre cose che chiedono il consenso** — pixel, video o mappe incorporati,
+caratteri da un altro host: **nessuna serve**, oggi o nelle idee di questo file.
+Il carattere della Home sta già in `site/caratteri/` dal 1° ottobre proprio per
+non mandare l'IP a Google; un video dell'esame si linka (`<a>`), non si
+incorpora; una mappa delle scuole (I-20) sarebbe un elenco. Restano fuori, e
+`test_nessuna_risorsa_di_terzi` lo tiene fermo.
+
+##### La raccomandazione: la strada 3, piccola, e solo dopo due sì
+
+**Per la strada 3**, con dentro soltanto quello che risponde alle domande della
+tabella in alto, e niente che riconosca qualcuno:
+
+- **Eventi, non visitatori.** Si contano le aperture della Home, le attività
+  iniziate e concluse per tipo (quiz, simulazione, carta, tecniche, Segnali),
+  l'invito a registrarsi mostrato e toccato. **Nessun visitatore unico**: per
+  contarli serve un'impronta, e con l'impronta si torna alle strade 4 e 5. «Chi
+  torna» resta senza risposta, ed è il prezzo detto.
+- **Il dominio di provenienza**, solo il dominio e solo sulla prima pagina, con
+  «nessuno» detto come «non lo sappiamo», mai come «diretto».
+- **Niente salvato nel browser**, niente cookie, niente `localStorage`: la parte
+  di R-ACC-09 sullo storage resta intatta. Cambia solo «nessuna richiesta
+  all'API».
+- **L'IP non si salva**: serve al limite di frequenza, in memoria, come per gli
+  accessi oggi, e non entra nel registro di sicurezza.
+- **Global Privacy Control rispettato**: se il browser lo manda, la pagina non
+  conta. È un segnale che chi lo attiva ha già dato.
+- **Un posto solo**, come le statistiche: una fonte `conteggi` in
+  `server/statistiche.mjs`, e il controllo statico che la dichiara. Chi si
+  oppone alle statistiche oggi esce dai conteggi del suo account; qui non c'è un
+  account da togliere, e si dice.
+- **Le difese contro il guasto muto**, scritte prima del codice:
+  1. **un rapporto, non un numero**: le attività concluse senza account e le
+     registrazioni del giorno si guardano insieme, e una registrazione con zero
+     attività contate nella settimana è un allarme (`allarmi.mjs` già sa
+     mandarne uno al titolare);
+  2. **`GET /v1/salute` dice l'ultimo conteggio ricevuto**, così una rotta
+     ferma si vede da fuori;
+  3. **i bot non rispondono ai quiz**: le attività concluse pesano più delle
+     aperture della Home, che vanno lette come un tetto, non come persone;
+  4. le prove dell'autore si tolgono a mano, con la data, nel registro delle
+     osservazioni di I-19, non con un cookie «non contarmi».
+
+**Perché non le altre.** La 1 lascia cieco proprio il punto che I-19 voleva
+vedere, la persona senza account. La 2 non esiste: statichost.eu non tiene
+numeri da dare. La 4 porta un terzo e un'impronta per dare in più soltanto i
+visitatori del giorno, su un pubblico così piccolo che non cambiano una
+decisione; e i bloccatori la abbassano di una quota che non si conosce. La 5
+vuole il banner e contraddice la filosofia: è esclusa.
+
+**I due sì prima del codice.** Il professionista, sull'equiparazione (sopra);
+poi l'autore, con l'ADR. È coerente con le decisioni 1–3 del 17 ottobre — la
+misura propria, il contatore degli ingressi come primo pezzo, le registrazioni
+fra le metriche —, e la riga 24 della coda la aspetta già. **Non prima di P-75**
+se P-75 viene prima: due trattamenti nuovi nella stessa informativa si
+spiegano meglio insieme che in due versioni di fila.
+
+##### Il testo proposto per l'informativa (strada 3)
+
+Nella sezione «Con un account: quali dati e perché» va tolta la frase «Non
+inviamo newsletter e non usiamo cookie di tracciamento o analytics sul sito»,
+sostituita da «Non inviamo newsletter e non usiamo cookie di tracciamento né
+strumenti di analisi di altri». E una sezione nuova, prima di «Cookie e
+dispositivo»:
+
+> **Quante volte si usa il sito.** Contiamo quante volte si apre la Home e
+> quante attività cominciano e finiscono, per tipo e per giorno, e da quale
+> sito si arriva la prima volta (solo il nome del sito). Lo facciamo per capire
+> se il sito è utile e che cosa migliorare, anche per chi non ha l'account. Non
+> usiamo cookie e non salviamo niente nel tuo browser. Il conteggio passa dal
+> server degli account, in Polonia: come ogni richiesta, porta l'indirizzo IP
+> del tuo dispositivo, che usiamo solo per respingere gli invii automatici
+> troppo frequenti e non conserviamo. Salviamo soltanto i numeri del giorno,
+> che non dicono chi sei e non si possono collegare al tuo account. La base
+> giuridica è il nostro legittimo interesse a capire come viene usato il
+> servizio (articolo 6, paragrafo 1, lettera f del GDPR). Se il tuo browser
+> manda il segnale Global Privacy Control, non contiamo niente. Per opporti in
+> altro modo scrivi a privacy@rottagiusta.it.
+
+*Da far rileggere al professionista*: la base, e se «opporsi» ha senso per un
+dato che non si può ricondurre a nessuno (art. 11 del GDPR).
+
+##### Le decisioni per l'autore
+
+1. **Se misurare chi non ha l'account.** Sì vuol dire la strada 3 e un ADR che
+   riscrive «nessun analytics», R-ACC-09 e una frase dell'ADR-004; no vuol dire
+   restare con le statistiche dei registrati e dirlo in I-19. *Proposta: sì,
+   com'è deciso il 17 ottobre.*
+2. **Che cosa contare**, dalla lista sopra: la Home, le attività per tipo,
+   l'invito, la provenienza. Ogni evento in più è una riga in più
+   nell'informativa. *Proposta: tutti e quattro, niente di più.*
+3. **Rinunciare a «chi torna»**, cioè a qualunque visitatore unico. *Proposta:
+   sì, e scriverlo nell'ADR come prezzo.*
+4. **La domanda per il professionista**, da mettere nel parere già in conto:
+   l'equiparazione del Garante vale per un contatore senza cookie fatto partire
+   da uno script, dopo le linee guida EDPB del 7 ottobre 2024? Se la risposta è
+   no, la strada 3 si ferma qui, senza banner.
+5. **«Da dove arrivano» chiesto invece che misurato**: una domanda facoltativa
+   nell'onboarding dopo la registrazione («Come hai conosciuto Rotta Giusta?»:
+   un compagno di corso, la scuola, una ricerca, altro). Risponde meglio della
+   provenienza contata, perché il passaparola non lascia un `Referer`; ma è un
+   campo del profilo in più, con la sua riga nell'informativa e una raccolta
+   da accendere come le altre (`RACCOLTE`).
+6. **Quando**: dopo P-75, o insieme, per scrivere l'informativa una volta.
+7. **Le strade 4 e 5: no.** *Proposta: scriverlo nell'ADR, perché fra sei mesi
+   qualcuno non le riproponga come «la cosa normale».*
+
+**Che cosa questa analisi non ha guardato.** Il pannello di statichost.eu (per
+scelta; se il dubbio resta, si chiede a hello@statichost.eu); i prezzi di
+Plausible e le condizioni d'uso gratuito di GoatCounter, non riletti oggi; il
+testo della direttiva ePrivacy e dell'art. 122 nella versione vigente, citati
+dalla struttura nota e non riletti; le linee guida del Garante oltre il §7.2 e
+il §3.
+
+##### Lo stato, e Google Analytics guardato più da vicino — 29 ottobre 2026
+
+**Deciso dall'autore: per ora resta tutto com'è.** Non è ancora sicuro di
+volere un contatore. Nessun ADR, nessun codice; le decisioni qui sopra restano
+aperte, e la riga 24 della coda resta in attesa.
+
+Nella stessa conversazione l'autore ha chiesto che cosa vorrebbe dire Google
+Analytics in concreto, e ha osservato che la filosofia è nata quando il sito era
+suo e basta e che la gente non sceglie il sito per «nessun analytics». Quello
+che è emerso, perché non si debba ricercarlo:
+
+- **Il vantaggio di non avere analytics non è uno slogan**, è un costo che il
+  sito non paga: niente banner nel primo schermo della Home, niente consenso da
+  gestire, niente fornitore né trasferimento in più, niente terzo che prende
+  l'IP senza che l'informativa lo dica (i caratteri di Google fino al 1°
+  ottobre). La formulazione proposta per un ADR, al posto di «nessun
+  analytics»: **niente strumenti di terzi, niente salvato nel browser senza
+  account, niente banner**. Il contatore della strada 3 la rispetta, Google
+  Analytics no.
+- **I passi per Google Analytics**, se un giorno: un ADR che riscrive §2.1,
+  R-ACC-09, la promessa dell'ADR-004 e «i dati non escono dall'Unione europea»;
+  il parere; la proprietà GA4 stretta (condivisione dati e Google Signals
+  spenti, conservazione 2 mesi, nessun collegamento con Google Ads); il banner;
+  lo script caricato solo dopo il sì, con la modalità di consenso v2;
+  `test_nessuna_risorsa_di_terzi` riscritto e un controllo in Chrome che nessuna
+  richiesta parta verso Google prima del sì; l'informativa con i cookie e il
+  trasferimento. Grandezza L.
+- **Due conseguenze che non si vedono subito.** Il Garante chiede di non
+  ripresentare il banner per sei mesi dopo un rifiuto: la scelta va salvata nel
+  browser anche per chi dice no, quindi R-ACC-09 cade per tutti. E i pulsanti
+  del banner si sommano a quelli del primo schermo della Home, dove R-RIF-22 ne
+  ammette al più quattro.
+- **Un servizio di consenso (iubenda, Cookiebot) non serve.** La legge chiede
+  un consenso valido, non un fornitore. Google chiede un servizio certificato
+  solo a chi mostra la sua pubblicità con AdSense, Ad Manager o AdMob, dal 16
+  gennaio 2024 nello Spazio economico europeo e nel Regno Unito
+  ([support.google.com/adsense/answer/13554020](https://support.google.com/adsense/answer/13554020?hl=en),
+  letto il 29 ottobre 2026). Per Analytics il servizio certificato è una
+  possibilità; con un banner proprio va usata la modalità di consenso v2
+  ([support.google.com/analytics/answer/14275483](https://support.google.com/analytics/answer/14275483)).
+  I prezzi, se servissero: iubenda gratuito fino a circa 25.000 pagine viste al
+  mese e poi da circa 5 € al mese (fonti di terzi, la pagina ufficiale non si
+  è aperta); Cookiebot gratuito per un dominio e 50 pagine, con funzioni
+  limitate (pagina ufficiale). Il costo vero è un altro terzo che riceve l'IP
+  prima della scelta. **Se si va su Google Analytics, il banner si scrive in
+  casa.**
+
 ### I-20 — La classe: la scuola nautica e l'istruttore dentro il sito [autore e Claude]
 
 **Il problema.** Chi prepara l'esame resta uno-tre mesi, poi se ne va. Una
@@ -4055,6 +4315,25 @@ schermo quando la regola parla del primo schermo.
 - **Già coperta da R-NAV-03** (le quattro voci, in quell'ordine) e dal gruppo
   dei tragitti **R-NAV-08**. Fonte: WCAG 3.2.3 *Consistent Navigation* (AA).
 
+#### D-36 — Un titolo non finisce con una parola sola
+*Aggiunta il 29 ottobre 2026, adottata dall'autore dal parere di taste sulla
+Home a pannelli (`docs/prototipi/stitch-2026-10/analisi-taste-2026-10-29.md`,
+dove era proposta come D-37).*
+- **Regola.** Nessun titolo, a nessuna misura dello schermo, ha l'ultima riga
+  fatta di una parola sola; l'h1 della Home sta in tre righe al più, sopra la
+  soglia della U (1.200 × 680).
+- **Fonti.** taste `headline-lines` (al più due righe: qui presa a metà, perché
+  «Preparati alla patente nautica, un passo alla volta.» a 56 px non sta in
+  due); impeccable `straggler`. Il caso: il mock `carta-corretta/` ha l'h1 su
+  quattro righe in 480 px, con «volta.» da sola.
+- **Grado.** Nostro, dalle due skill.
+- **Misura.** Sì. Le righe di ogni titolo visibile si contano con Range sui
+  nodi di testo; l'ultima ha almeno due parole; l'h1 della Home al computer ha
+  al più tre righe a 1200×700, 1280×800, 1280×1024, 1440×900 e 1920×1080.
+  *Rottura:* la colonna del titolo a 480 px. Il controllo è da scrivere, in T-13
+  o nel banco della Home a pannelli.
+- **Dove.** Tutti i titoli; l'h1 della Home per la parte sulle tre righe.
+
 ---
 
 ### Dove le fonti non sono d'accordo
@@ -5179,3 +5458,412 @@ controllo misura (§13 di `volto-progetto.md`). E i testi dei pannelli, con le
 correzioni già scritte nel §10 di `volto-progetto.md` (l'avviso fuori dal
 pannello 1, «fino a 25», niente consiglio nel 5, 53 segnali nell'8, «le
 risposte restano» nel 10).
+
+## Il feedback di chi usa il sito — 29 ottobre 2026
+
+### I-31 — Cambiare la risposta, e un «auto» che si spiega da solo [autore e Claude]
+
+**Da dove nasce.** Un utente ha scritto all'autore due cose: le risposte non si
+possono cambiare una volta toccate, e non ha capito che cosa fa «auto».
+L'autore proponeva un fumetto che, all'inizio della prova, indicasse «auto» e
+lo spiegasse; prima di farlo ha chiesto di cercare come lo risolvono gli altri.
+
+**Che cosa fa oggi la pagina, letto nel codice il 29 ottobre (v0.35.0).**
+
+- *In allenamento* la correzione arriva al tocco: l'esatta in verde, la tua in
+  rosso. Cambiare dopo aver visto la risposta non insegna niente.
+- *In simulazione* la correzione non si vede, ma la riga si scrive al tocco
+  (`rispondi()`, `archivia()`): la scelta è definitiva anche se nessuno ti ha
+  detto niente. È qui che il feedback ha ragione.
+- *«auto»* è una pillola con la sola parola, **accesa di default**; la
+  spiegazione sta nel `title`, che al tocco non si vede; il pulsante non dice
+  a un lettore di schermo se è acceso.
+- **Un difetto, trovato leggendo:** su una risposta giusta «auto» passa alla
+  domanda dopo in un secondo **anche quando sotto c'è una nota** — il flap di
+  base-405, le divergenze dal DM 133/2024. La nota lampeggia e sparisce: è lo
+  stesso difetto che la 0.14.1 aveva corretto per gli oscurati, rimasto aperto
+  per le note dopo la risposta.
+
+**Che cosa fanno gli altri.**
+
+- *Cambiare la risposta.* Due modi diffusi: «seleziona, poi Verifica» (Duolingo,
+  Khan Academy, Brilliant), che lascia ripensarci e costa un tocco a domanda; e
+  la correzione immediata (Codecademy, le app per la patente), che tiene il
+  ritmo. Nei simulatori d'esame la scelta si cambia fino alla consegna.
+- *Spiegare un comando.* Nielsen Norman Group (*Mobile instructional
+  overlays*): le spiegazioni sovrapposte si chiudono senza leggerle, e
+  funzionano meglio **quando servono**, una alla volta. Il modello diffuso per
+  un passaggio automatico è «Prossimo episodio fra 5 s · Annulla» (Netflix,
+  YouTube): si spiega nel momento in cui agisce, e lascia il controllo.
+- *Un vincolo nostro.* Senza account la pagina non conserva niente, nemmeno le
+  preferenze (R-ACC-09): un fumetto «da mostrare una volta» non saprebbe di
+  essere già stato visto, e tornerebbe a ogni visita.
+
+**La proposta, decisa dall'autore il 29 ottobre.**
+
+1. **In allenamento la correzione resta immediata**: è un esercizio a raffica,
+   anche con i tasti 1 2 3.
+2. **In simulazione la scelta si cambia finché non premi Avanti** — o «Consegna
+   la prova» sull'ultima. La riga si scrive lì, una volta sola: la regola che
+   una riga non si corregge resta vera, la riga nasce più tardi. Una scelta in
+   sospeso quando il tempo scade o la prova si consegna conta, come una
+   crocetta sulla scheda. *Non in questo giro:* tornare alle domande di prima
+   con una griglia dei numeri, che vorrebbe le righe scritte tutte alla
+   consegna, come la bozza del carteggio.
+3. **«auto» si spiega quando agisce.** La pillola diventa un interruttore con
+   una parola chiara, «Avanti da solo», che dice se è acceso. Dopo una
+   risposta giusta il pulsante Avanti si riempie in un secondo e mezzo con
+   «Passo alla prossima…», e accanto c'è «Fermati qui». **Non scatta mai**
+   quando sotto la risposta c'è una nota. Niente fumetto all'inizio della
+   prova.
+
+**Da verificare con la scuola:** se all'esame vero, sulla scheda di carta, una
+crocetta si possa correggere. Le fonti trovate descrivono la scheda, non la
+regola.
+
+## Gli appunti dell'aereo — 14 novembre 2026
+
+### I-32 — Due modalità, due porte per prepararsi, e i concetti [autore e Claude]
+
+**Da dove nasce.** Dopo una pausa lunga, e la prima dopo che ChatGPT è uscito
+dal progetto (ADR-007), l'autore ha ripensato in aereo alle modalità del sito.
+Ha portato quattro foto di appunti a mano, che Claude ha letto e trascritto
+qui sotto. Il punto a cui l'autore tiene di più è l'ultimo: **i concetti**.
+
+#### Gli appunti, trascritti
+
+1. **Le aree e il menu da rifare.** Quattro modalità al posto di quelle di oggi:
+   *Simulazione d'esame*, *Studia / preparati*, *Statistiche*, e un aiuto.
+2. **Lo stile.** «Stilizzato mare»: lo stile della Home, la Regata con la
+   carta, portato su tutte le pagine.
+3. **Simulazione d'esame.** Si sceglie se includere la vela e se includere il
+   carteggio, e si comincia.
+4. **Studia / preparati.**
+   - uno *screening* con un selettore del numero di domande, e un'animazione
+     della «confidenza»: quanto il sito è sicuro di aver visto ogni argomento
+     abbastanza da dire dove sei debole. La formula proposta è
+     P = 1 − (1 − p)^k;
+   - *per argomento*;
+   - una sessione suggerita da un modello, per chi è registrato;
+   - *le più sbagliate*;
+   - il carteggio *per tecniche*.
+5. **Statistiche.** Per argomento la percentuale di giuste e sbagliate, il
+   numero di sviste («lapsus»), quante domande per stato, e un riquadro a parte
+   per le tecniche del carteggio.
+6. **Aiuto.** C'è uno standard per dove mettere l'aiuto? Una casella di
+   ricerca. *Risposta di Claude:* sì, WCAG 2.2, criterio 3.2.6 «Consistent
+   Help», livello A: l'aiuto, se c'è, sta nello stesso posto in ogni pagina.
+7. **La grande idea: i concetti.** Ogni domanda si etichetta con i concetti che
+   chiede di sapere, più fini dei temi e delle voci ministeriali, per capire
+   davvero dove sono le lacune di chi studia.
+
+#### I menu: oggi, la proposta, e una versione migliorata
+
+- **Oggi**: Home · Allenati (Quiz · Carteggio · Segnali) · Esame · Progressi,
+  più l'avatar che apre il Profilo.
+- **La proposta dell'autore**: Simulazione · Studia/preparati · Statistiche ·
+  Aiuto.
+- **La versione che Claude propone**, ragionata con l'autore: **Simulazione ·
+  Quiz · Carteggio · Statistiche**.
+  - Il marchio porta alla Home.
+  - L'avatar apre il Profilo, con «Accedi / Crea un account» e l'aiuto in un
+    posto fisso (WCAG 3.2.6).
+  - La prova di carteggio sta solo in Simulazione, accanto a base e vela.
+  - Quiz e Carteggio hanno la stessa forma, «come» e «quante».
+  - I Segnali restano un extra, dentro Quiz.
+
+**Semplificando ancora, l'autore vede due modalità sole.**
+- **La simulazione d'esame**: «quello è e quello rimane», e la parte quiz è già
+  giusta così.
+- **La preparazione all'esame**: è qui che le modalità sono troppe, e qui
+  l'autore vuole semplificare, «o meglio rendere più efficace».
+
+#### La preparazione: otto porte, due domande
+
+Oggi la preparazione dei quiz ha otto porte, e ognuna corrisponde a un
+algoritmo del motore, non a una domanda di chi studia: allenamento consigliato,
+10 domande, scegli un argomento, ripassa gli errori, un giro tra gli argomenti,
+i segnalibri, «Allena / Rifai» da Progressi, cerca per numero. Chi studia si
+chiede tre cose: «non so da dove partire», «voglio lavorare su questo»,
+«voglio sistemare quello che sbaglio». Ne vengono due porte.
+
+- **Allenati — decide il sito, e dice perché.**
+  - Si sceglie soltanto quante domande; i minuti stimati compaiono solo sopra
+    la soglia di `ritmo()`.
+  - Il sito prima esplora, poi ripara, poi conferma, e ogni domanda dice
+    perché è lì.
+  - Lo screening non è più una modalità: è il modo in cui *Allenati* comincia
+    quando sa poco, e copre tutte le voci. È anche il posto giusto per la
+    confidenza degli appunti: «con altre 20 domande vedremo ogni argomento
+    abbastanza da trovare quelli deboli». Va nella direzione della decisione
+    18 di P-59: la prima simulazione fa da test d'ingresso.
+- **Scegli tu — tre domande.**
+  - *Dove*: tutto, un tema, una voce e, quando ci saranno, un concetto.
+  - *Che cosa*: tutte, mai viste, da rifare, da confermare, segnate. Sono i
+    cinque stati di Q-STATI usati come selettore: il «ogni domanda ha uno
+    stato» degli appunti, messo dove serve.
+  - *Quante*.
+
+**Dove finiscono le otto porte.**
+
+| Oggi | Domani |
+|---|---|
+| Allenamento consigliato | *Allenati* |
+| Allenati con 10 domande | *Allenati*, con quante = 10 |
+| Un giro tra gli argomenti | *Allenati*, nei primi giorni |
+| Ripassa gli errori | *Scegli tu*, «da rifare» |
+| Scegli un argomento | *Scegli tu*, «dove» |
+| Solo mai fatte, solo con figura | filtri di *Scegli tu* |
+| I miei segnalibri | *Scegli tu*, «segnate» |
+| Allena / Rifai da Progressi | *Scegli tu*, già compilato |
+| Cerca un quesito per numero | uno strumento, non una modalità |
+
+**Il carteggio ha la stessa forma.**
+- *Allenati* è il giro delle tecniche, con la precedenza alle tecniche degli
+  esercizi andati male.
+- *Scegli tu* chiede tecnica, argomento o carta, e mai fatti o da rivedere.
+  «A tappeto» diventa «mai fatti, nell'ordine del foglio».
+- «Che tecnica serve?» resta a parte, perché è l'unica attività che si fa senza
+  carta.
+
+**Che cosa sa già il motore.** `mirata()` mescola già richiami, esplorazione e
+conferme; `coda()` filtra già per tema, voce, stato e figura. Mancano due
+pezzi:
+- il filtro sui cinque stati: oggi `coda()` conosce «da rifare», non «da
+  confermare»;
+- un'esplorazione che copra tutte le voci quando lo storico è scarso: oggi la
+  fa `screening()`, e `mirata()` no.
+
+**Che cosa si perde.**
+- Il nome «un giro tra gli argomenti» sparisce: resta come comportamento di
+  *Allenati* nei primi giorni, e come «tutto» + «mai viste» in *Scegli tu*.
+- *Allenati* decide al posto di chi studia, quindi deve meritarsi la fiducia:
+  ogni domanda dice perché è lì.
+- Senza account *Allenati* vede solo le risposte della pagina aperta, quindi
+  resta quasi sempre nella fase di esplorazione. È onesto, e va detto.
+
+#### I concetti
+
+**Il problema, con un esempio misurato.** La voce più grande della banca, «I
+principali fanali luminosi e il sistema IALA», ha 120 quesiti (1.5.3-*). Dentro
+ci sono almeno sei argomenti diversi:
+- la portata (geografica, nominale, luminosa);
+- le caratteristiche delle luci («Fl (3) W 10s», «Sc.(3)», fase e periodo);
+- i segnali cardinali;
+- i segnali laterali della regione A;
+- il riflettore radar;
+- i simboli e i colori sulla carta.
+
+Oggi un 30% di errori su quella voce non dice niente. «Sbagli la portata» dice
+esattamente che cosa riaprire. Le voci della banca vanno da 1 a 120 quesiti,
+con una mediana intorno a 30: la voce è spesso troppo grossa per essere una
+diagnosi.
+
+**Tre usi.**
+
+1. **Trovare le lacune.**
+   - I cinque stati si contano per concetto invece che per voce.
+   - Serve una soglia, come per le altre misure del §4.3: un concetto visto due
+     volte non è una lacuna, è rumore.
+   - Il tag «Non lo sapevo» pesa molto qui: tre «Non lo sapevo» sullo stesso
+     concetto sono un segnale chiaro, tre «Svista» no.
+2. **Consigliare le domande.**
+   - Il concetto entra nel «dove» di *Scegli tu* e nella scelta di *Allenati*.
+   - Dopo un errore si possono proporre due o tre quesiti dello stesso
+     concetto. Se li sbagli è una lacuna, se li prendi era una svista.
+3. **Rimandare allo studio.** Ogni scuola usa un manuale diverso: il sito non
+   può citarne il testo né mappare le pagine di tutti. Deciso dall'autore il 14
+   novembre, due strade insieme:
+   - **il nome del concetto, con le parole chiave** che si trovano nell'indice
+     di qualunque manuale («portata geografica», «caratteristica luminosa»),
+     così chi studia lo ritrova da solo nel suo libro di testo;
+   - **una scheda nostra per concetto**, breve e verificata, con le regole
+     delle spiegazioni dell'ADR-006: la scrive o la controlla una persona,
+     porta la data della verifica, e dice che è nostra e non del decreto. Il
+     conto cambia molto: sono 150–250 schede invece di 1.722 spiegazioni, e il
+     concetto è l'unità giusta per studiare.
+
+**L'avviso: «stai sbagliando sempre questo concetto».** Proposto dall'autore.
+Quando gli errori su un concetto superano la soglia, il sito lo dice e
+raccomanda di aprire la scheda. Regole proposte da Claude, perché un avviso
+non diventi rumore:
+- **mai durante una simulazione**, che non corregge durante la prova; nel
+  riepilogo sì, e in allenamento dopo la risposta;
+- **solo sopra una soglia dichiarata**. La proposta di partenza era «almeno 5
+  quesiti visti del concetto e la maggior parte da rifare». Il confronto del 14
+  novembre (sotto) l'ha sostituita: calcolo bayesiano nel motore, almeno 2
+  errori distinti sul concetto, e solo da 40 quesiti fatti nella voce in su;
+- **una volta per concetto e per sessione**, e si chiude con un tocco;
+- **dice da che cosa nasce**: «in base alle ultime risposte su questi N
+  quesiti», come la legenda dei cinque stati;
+- **porta alla scheda solo se è verificata**; senza scheda porta alle parole
+  chiave da cercare nel manuale, e ai quesiti di quel concetto;
+- **senza account** vale per le risposte della pagina aperta, come il resto.
+
+**Come si costruisce, senza toccare la banca.**
+- Le etichette stanno in un file a parte, per esempio `site/dati/concetti.json`,
+  dichiarate come classificazione nostra e non ministeriale. Il precedente sono
+  le 12 tecniche del carteggio in `site/dati/tecniche.json`. `quiz.json` non si
+  tocca.
+- Prima l'elenco dei concetti, tema per tema, partendo dal programma d'esame
+  (Allegato al DM 323/2021) e leggendo i quesiti. Poi ogni quesito prende da
+  uno a tre concetti.
+- La prima bozza la fa un modello in una sessione, e si controlla a campione:
+  il lavoro preparatorio si fa nelle sessioni, i crediti API restano per la
+  pagina.
+- I test pretendono che ogni quesito abbia almeno un concetto, che ogni
+  concetto abbia almeno tre quesiti, e che non ci siano id inventati.
+- Nel motore servono un conteggio per concetto, accanto a `quadro()`, e un
+  filtro per concetto in `coda()`.
+
+#### Il pilota e il confronto — 14 novembre 2026
+
+**Il pilota** ([`docs/prototipi/concetti-2026-11/README.md`](prototipi/concetti-2026-11/README.md)).
+Una sessione a parte ha etichettato i 120 quesiti dei fanali, e i risultati
+sono questi:
+- **I concetti.** 19 concetti; 97 quesiti con un tag e 23 con due.
+- **Che cosa ha trovato nella voce.** Dentro ci sono anche 9 quesiti di
+  navigazione fluviale e 11 coppie di quesiti con lo stesso testo.
+- **L'archivio dell'autore**, letto sul Mac Mini senza copiarlo. All'ultima
+  risposta non ha errori in questa voce; alla prima ne ha 13 su 120, e i 13 non
+  si concentrano in nessun concetto (p = 0,93).
+- **La conclusione.** Con i dati di una persona sola non si vede se i concetti
+  separano gli errori. Restano utili per le domande dello stesso concetto e per
+  il rimando allo studio, che non hanno bisogno di statistiche.
+- **Un quesito da guardare.** `base-763` (1.5.3-37, «Oc (3) W 5s») dà per esatta
+  una risposta senza i gruppi di 3. Segnalato, non toccato.
+
+**Il ragionamento, affinato con l'autore.**
+- **Si parte dagli errori** e si guarda quali concetti tornano. Ma va
+  confrontato con quante domande c'erano su quel concetto. Tre errori sulla
+  portata luminosa su 3 domande di portata luminosa sono un segnale; tre
+  errori su 6 domande no, se in generale sbagli la metà.
+- **Più concetti non vuol dire più precisione nel trovare le lacune.** Più
+  concetti fai, meno domande cadono su ciascuno, e un errore solo non distingue
+  una lacuna da una distrazione. La granularità fine serve per consigliare
+  domande e schede, non per dire «non lo sai».
+- **I concetti formano un albero.** Si consiglia il figlio se gli errori stanno
+  lì e i fratelli sono giusti, il padre se gli errori sono sparsi fra i figli.
+- **Una risposta giusta vale poco**: con tre risposte si indovina una volta su
+  tre. Un errore vale di più, un «Non lo sapevo» di più ancora.
+- **Un fatto non vuole una soglia, una diagnosi sì.** «3 dei tuoi 5 errori di
+  oggi riguardano la portata luminosa» è vero per costruzione, anche dopo 10
+  domande. «Hai una lacuna sulla portata luminosa» è un'affermazione su chi
+  studia, e vuole i conti.
+- **Le risposte sbagliate etichettate** dicono come si sbaglia: «scegli la
+  risposta della portata geografica quando chiedono quella luminosa». Proposto,
+  non provato.
+
+**Il confronto** ([`docs/prototipi/concetti-2026-11/confronto/README.md`](prototipi/concetti-2026-11/confronto/README.md)).
+L'autore ha chiesto di provare due modi di dire quali concetti non sai, uno
+locale e uno remoto. Il banco è fatto di studenti simulati con 1–3 lacune note,
+che indovinano una volta su tre, sbagliano per svista dal 5 al 15% delle volte e
+mettono tag che a volte mentono.
+
+I tre metodi:
+- **1a, il conto semplice**: sbagliate su fatte, confrontato con il tasso
+  generale della persona;
+- **1b, un modello bayesiano**: «lo sa / non lo sa» per concetto, con la
+  probabilità di indovinare e di sbagliare per svista;
+- **2, un modello Claude** (Haiku 5.5 e Sonnet 5.5): legge un fascicolo e
+  risponde con concetti presi da una lista chiusa e i quesiti citati. Un
+  raccordo controlla ogni citazione.
+
+Per tutti vale il minimo di 2 errori distinti sul concetto.
+
+| Quesiti fatti nella voce | Bayesiano: segnalazioni giuste | Bayesiano: lacune trovate fra le rilevabili | Bayesiano: allarmi a chi non ha lacune | Conto semplice: segnalazioni giuste | Conto semplice: allarmi |
+|---|---|---|---|---|---|
+| 20 | 71% | 56% | 7% | 53% | 12% |
+| 40 | 74% | 61% | 12% | 44% | 40% |
+| 80 | 80% | 81% | 17% | 42% | 77% |
+
+*Banco grande, 300 studenti con lacune e 300 senza per lunghezza.*
+
+- **Il bayesiano locale è il migliore.** Costa zero, risponde subito e dà sempre
+  la stessa risposta.
+- **Il conto semplice inventa troppo**: a 80 quesiti manda un avviso a tre
+  studenti senza lacune su quattro.
+- **I modelli Claude non sono un metodo diverso.** Su 160 studenti non hanno
+  mai segnalato un concetto che la regola nuda «almeno 2 errori sul concetto»
+  non segnalasse già: ne hanno tolto una parte. Tenendo solo le diagnosi a
+  confidenza «alta» raggiungono la precisione del bayesiano, ma trovano meno
+  lacune. La stessa storia mandata 5 volte dà la stessa diagnosi nell'88%
+  (Haiku) e nel 94% (Sonnet) dei casi. Sonnet costa 13 volte Haiku e non fa
+  meglio. Le 576 chiamate sono costate 2,66 dollari.
+- **Sotto i 20 quesiti nessun metodo vede niente.** Un concetto ha in media 7,5
+  quesiti su 120, e servono almeno 2 errori.
+- **L'albero** aggiunge al bayesiano qualche lacuna trovata, ma ogni
+  segnalazione copre in media 2,4 concetti invece di uno. Per ora no.
+
+**Che cosa non è stato provato.**
+- Persone vere: il simulatore ha lacune nette e indipendenti, e il bayesiano
+  assume un mondo simile.
+- I tag dei concetti hanno una lettura sola.
+- Per Claude: un solo prompt, un solo livello di sforzo, niente Opus.
+- Altre voci oltre ai fanali.
+- La calibrazione della probabilità del bayesiano come numero da mostrare.
+
+**Che cosa ne segue.**
+1. **L'avviso, se ci sarà, lo calcola il motore con il bayesiano**: logica pura
+   in `engine.js`, con i test, mostrato solo da 40 quesiti fatti nella voce.
+   Prima di mostrarlo servono una seconda lettura dei tag e risposte vere di
+   più persone.
+2. **Il fatto nel riepilogo** («3 dei tuoi 5 errori riguardano…») si può fare
+   subito, perché non ha bisogno di soglie.
+3. **Claude non serve per la diagnosi.** In pagina resta utile dove lavora sul
+   testo libero, che il motore non sa leggere: un'interrogazione «spiegamelo
+   con parole tue» confrontata con la scheda, e un aiuto al giudizio del
+   carteggio, che suggerisce e lascia decidere chi studia (§4.5). Sono idee,
+   non provate.
+4. **Quando il metodo tace non vuol dire «sai tutto»**: a 40 quesiti succede
+   una volta su tre anche a chi ha lacune, e la pagina non deve farlo credere.
+
+#### Per chi, promesse, motore, grandezza
+
+**Per quale persona.**
+- *Chi ripassa sotto esame*: i concetti e l'avviso rispondono alla sua
+  domanda, «dove sono ancora scoperto».
+- *Chi è già in formazione*: *Scegli tu* gli toglie di mezzo il sito.
+- *Chi comincia da zero*: *Allenati* gli toglie la scelta fra otto porte.
+
+**Promesse che tocca.**
+- Il §5, il §6 e il §7 della specifica (sezioni, porte, schermate), e i
+  requisiti R-NAV: il menu e le porte cambiano.
+- L'ADR-006 sulle spiegazioni: le schede seguono le sue regole, ma l'unità
+  diventa il concetto e non il quesito.
+- Il §4.6, «il motore non sa che cosa hai studiato fuori dal sito», resta vero:
+  il concetto dice che cosa studiare, non che cosa hai studiato.
+- La banca non si tocca: i concetti stanno in un file loro.
+- L'avviso non è un invito a registrarsi, e non tocca i tre posti di R-ACC-03.
+
+**Che cosa motore e server sanno già.** I cinque stati, i tag N/S, i
+segnalibri, `mirata()`, `coda()`, `screening()`, `giroTecniche()`, `tappeto()`.
+Non sanno niente dei concetti. Il server non cambia: i concetti sono dati
+statici, e le righe delle risposte restano quelle.
+
+**Grandezza.**
+- Le due porte: **L**, motore e interfaccia, con un progetto prima.
+- I concetti su tutta la banca: **L**, quasi tutto di lettura e verifica.
+- Le schede: **XL** come contenuto, perché ognuna va verificata da una persona.
+
+**Rischi, il guasto muto per primo.**
+- Un'etichetta sbagliata dà un consiglio sbagliato con l'aria di essere
+  giusto. Per questo il pilota, la verifica a campione, e la dichiarazione che
+  la classificazione è nostra.
+- Un concetto con pochi quesiti dà un avviso calcolato sul rumore: soglie, come
+  per ogni altra misura.
+- Una scheda sbagliata insegna il falso: le regole dell'ADR-006, e nessuna
+  scheda senza verifica.
+- Un nuovo decreto con una banca nuova richiede di rietichettare: il test che
+  pretende un concetto per ogni quesito lo dice il giorno stesso.
+
+**Decisioni per l'autore.**
+1. Il nome: «concetti», «argomenti», «punti da studiare»?
+2. La granularità: 15–20 concetti per una voce come i fanali, come il pilota?
+3. Chi scrive e chi verifica le schede, e con che ritmo.
+4. Se fare l'avviso, con il bayesiano e da 40 quesiti nella voce, e che cosa
+   dire quando tace.
+5. Se Simulazione preseleziona vela e carteggio da «che cosa stai preparando?».
+6. Un pulsante o due per «Accedi» e «Crea un account».
+7. Dove stanno i Segnali: un extra dentro Quiz, o una voce a sé.
+8. In che ordine: prima le due porte, o prima i concetti.

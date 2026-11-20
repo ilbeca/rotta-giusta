@@ -48,7 +48,9 @@ def check(nome, cond, extra=''):
     if cond:
         ok += 1
     else:
-        falliti.append('%s%s' % (nome, (': %s' % extra) if extra != '' else ''))
+        # (extra,) e non extra: con una tupla come dettaglio, '%s' % extra lanciava
+        # TypeError e la suite cadeva invece di dire rosso (trovato da P-103).
+        falliti.append('%s%s' % (nome, (': %s' % (extra,)) if extra != '' else ''))
 
 
 def leggi(p):
@@ -63,6 +65,45 @@ def test_controlla():
     righe = [r for r in esito.stdout.splitlines() if not r.startswith('   ')]
     check('strumenti/controlla.py esce 0', esito.returncode == 0,
           ' | '.join(righe[-12:]) + (esito.stderr.strip() and ' | ' + esito.stderr.strip()))
+
+
+def test_worktree_esclusi():
+    """P-108: il guardiano non entra nei worktree delle sessioni, e solo in quelli.
+
+    Dal checkout principale os.walk scendeva in .claude/worktrees/<nome>/, copie
+    intere del repo con dentro anche controlla.py, che contiene le frasi che
+    cerca: un rosso che non riguarda il repo, e un rosso che si impara a
+    ignorare e' un guasto muto in arrivo. L'altra meta' conta di piu': lo stesso
+    file fuori da .claude/worktrees/ — anche dentro .claude/, che ha le skill
+    committate, o in un'altra cartella che si chiama worktrees — resta preso.
+    Saltare la cartella sbagliata e' il modo di spegnere il controllo.
+    """
+    import tempfile
+    nota = 'Questo materiale viene dalla Lega ' + 'Navale.\n'  # spezzato: questo file non e' esente
+    vietato = controlla.VIETATI[0]
+    with tempfile.TemporaryDirectory() as tmp:
+        radice = Path(tmp)
+        (radice / 'README.md').write_text('repo di prova\n', encoding='utf-8')
+        dentro = radice / '.claude' / 'worktrees' / 'prova'
+        fuori = [radice / '.claude' / 'skills' / 'prova', radice / 'altro' / 'worktrees' / 'prova',
+                 radice / 'docs']
+        for d in [dentro] + fuori:
+            d.mkdir(parents=True)
+            (d / 'nota.md').write_text(nota, encoding='utf-8')
+            (d / vietato).write_bytes(b'xlsx finto')
+        esaminati, guai = controlla.esamina(radice)
+        rel_dentro = dentro.relative_to(radice).as_posix()
+        check('il guardiano non legge i file di .claude/worktrees/',
+              not any(r.startswith(rel_dentro) for r, _ in esaminati),
+              [r for r, _ in esaminati if r.startswith(rel_dentro)])
+        check('il guardiano non riporta guai da .claude/worktrees/',
+              not any(rel_dentro in g for g in guai), [g for g in guai if rel_dentro in g])
+        for d in fuori:
+            rel = d.relative_to(radice).as_posix()
+            check('il guardiano trova il nome di terzi in %s/' % rel,
+                  any('nome di terzi' in g and rel + '/nota.md' in g for g in guai), guai)
+            check('il guardiano trova il file vietato in %s/' % rel,
+                  any('provenienza non dichiarata' in g and rel + '/' + vietato in g for g in guai), guai)
 
 
 def test_titolare():
@@ -291,8 +332,8 @@ DM_133_2024 = [
     'base-308', 'base-274', 'base-293', 'base-297',
 ]
 
-# f) La risposta esatta dei quesiti annotati (gli 11 del DM 133/2024, base-405 e
-#    i 37 oscurati), fissata da una tabella e non riletta dai dati. Verificata
+# f) La risposta esatta dei quesiti annotati (gli 11 del DM 133/2024, base-405,
+#    base-763 e i 37 oscurati), fissata da una tabella e non riletta dai dati. Verificata
 #    contro il seed originario dal test del progetto sorgente il 4 settembre
 #    2026. E' una guardia di regressione: l'annotazione dice che il decreto e'
 #    superato, ma la risposta del decreto resta quella. Se questa tabella non
@@ -321,6 +362,7 @@ RISPOSTE_ANNOTATI = {
     'base-314': 1,
     'base-405': 0,
     'base-408': 1,
+    'base-763': 0,   # P-103: l'esatta senza i gruppi e' quella del decreto, pagina 128
     'base-446': 2,
     'base-455': 1,
     'base-466': 0,
@@ -432,18 +474,27 @@ def test_invarianti():
           [q['id'] for q in quiz if q.get('nbp') and not q.get('osc')])
 
     # e) note dopo la risposta: i DM 133/2024 non oscurati, piu' il dubbio sui flap
-    attesi_nb = sorted((set(DM_133_2024) - OSCURATI) | {'base-405'})
+    #    e la risposta senza i gruppi di base-763 (P-103)
+    attesi_nb = sorted((set(DM_133_2024) - OSCURATI) | {'base-405', 'base-763'})
     con_nb = sorted(q['id'] for q in quiz if q.get('nb'))
-    check('nb: esattamente 4 quesiti', len(con_nb) == 4, con_nb)
-    check('nb: DM 133/2024 non oscurati + base-405', con_nb == attesi_nb, (con_nb, attesi_nb))
+    check('nb: esattamente 5 quesiti', len(con_nb) == 5, con_nb)
+    check('nb: DM 133/2024 non oscurati + base-405 + base-763', con_nb == attesi_nb, (con_nb, attesi_nb))
     for qid in set(DM_133_2024) - OSCURATI:
         nb = per_id[qid].get('nb') or ''
         check('nb %s: contiene «non è stata cambiata» e «DM 133/2024»' % qid,
               'non è stata cambiata' in nb and 'DM 133/2024' in nb, nb[:160])
     check('nb base-405: contiene «lato sinistro»', 'lato sinistro' in (per_id['base-405'].get('nb') or ''))
+    # base-763 (1.5.3-37), «Oc (3) W 5s»: l'esatta non dice i gruppi, e il decreto
+    # la scrive cosi' (pagina 128, riga 763, letta a 300 dpi il 18 novembre 2026,
+    # P-103). Quindi una nota, e la risposta resta quella del decreto.
+    nb763 = per_id['base-763'].get('nb') or ''
+    check('nb base-763: dice i gruppi di 3, la pagina del decreto e che non è cambiata',
+          'gruppi di 3' in nb763 and 'pagina 128' in nb763 and 'non è stata cambiata' in nb763, nb763[:200])
+    check('nb base-763: nessuna nota prima di rispondere', not per_id['base-763'].get('nbp'),
+          per_id['base-763'].get('nbp'))
 
     # f) nessuna risposta modificata rispetto al decreto
-    attesi = sorted(set(DM_133_2024) | {'base-405'} | OSCURATI)
+    attesi = sorted(set(DM_133_2024) | {'base-405', 'base-763'} | OSCURATI)
     check('tabella risposte annotati: copre esattamente gli annotati',
           sorted(RISPOSTE_ANNOTATI) == attesi, sorted(set(RISPOSTE_ANNOTATI) ^ set(attesi)))
     diversi = {qid: (per_id[qid]['x'], x) for qid, x in RISPOSTE_ANNOTATI.items() if per_id[qid]['x'] != x}
@@ -454,6 +505,8 @@ def test_invarianti():
           'diverse dotazioni luminose' in esatta('base-304'), esatta('base-304'))
     check('base-405: esatta inizia con «di inclinare lo scafo verso il lato dritto»',
           esatta('base-405').startswith('di inclinare lo scafo verso il lato dritto'), esatta('base-405'))
+    check('base-763: esatta == «intermittente bianco, periodo 5 secondi.», come a pagina 128',
+          esatta('base-763') == 'intermittente bianco, periodo 5 secondi.', esatta('base-763'))
 
 
 # --- carteggio ----------------------------------------------------------------------
@@ -767,10 +820,134 @@ def test_serve():
     check('serve.py: il docstring non dichiara piu\' Cloudflare', 'Cloudflare' not in doc)
 
 
+# --- i concetti: una sorgente per tema, composta in site/dati/concetti.json --------
+# P-106, piano-2026-11 §4 B-2. Il file pubblicato non si scrive a mano: lo compone
+# strumenti/concetti/componi.py dalle sorgenti presenti, e qui si pretende che sia
+# esattamente quella composizione. Le regole le dice anche componi.py, che si
+# rifiuta di scrivere con un guaio; qui si guardano sul file pubblicato, perche'
+# un file ritoccato a mano dopo la composizione e' proprio il caso da prendere.
+TEMI_CONCETTI = 9   # gli otto temi della base e la vela
+
+
+def test_concetti():
+    sys.path.insert(0, str(RADICE / 'strumenti' / 'concetti'))
+    import componi
+    quiz = leggi(DATI / 'quiz.json')
+    meta = leggi(DATI / 'meta.json')
+    per_id = {q['id']: q for q in quiz}
+    sorgenti = componi.leggi_sorgenti(RADICE / 'strumenti' / 'concetti')
+    check('concetti: almeno una sorgente in strumenti/concetti/', len(sorgenti) >= 1, len(sorgenti))
+    check('concetti: le seconde letture non sono sorgenti',
+          not any('seconda' in nome for nome, _ in sorgenti), [n for n, _ in sorgenti])
+
+    dati, guai = componi.componi(sorgenti, quiz, meta)
+    check('concetti: le sorgenti si compongono senza guai', not guai, guai[:5])
+    if guai:
+        return
+    pubblicato = (DATI / 'concetti.json').read_text(encoding='utf-8')
+    check('concetti.json e\' esattamente la composizione delle sorgenti (componi.py)',
+          pubblicato == componi.testo_concetti(dati))
+    check('meta.json porta il conteggio dei concetti, ed e\' la composizione',
+          (DATI / 'meta.json').read_text(encoding='utf-8') == componi.testo_meta(componi.meta_con_conteggio(meta, dati)))
+
+    pub = json.loads(pubblicato)
+    s = meta['stats']
+    check('meta.stats.concetti == concetti pubblicati', s.get('concetti') == len(pub['concetti']),
+          (s.get('concetti'), len(pub['concetti'])))
+    check('meta.stats.famiglie_concetti == famiglie pubblicate', s.get('famiglie_concetti') == len(pub['famiglie']),
+          (s.get('famiglie_concetti'), len(pub['famiglie'])))
+    check('meta.stats.quesiti_con_concetti == quesiti etichettati', s.get('quesiti_con_concetti') == len(pub['quesiti']),
+          (s.get('quesiti_con_concetti'), len(pub['quesiti'])))
+
+    ids = [c['id'] for c in pub['concetti']]
+    check('concetti: id unici su tutta la banca', len(ids) == len(set(ids)))
+    conto = {c: 0 for c in ids}
+    for cs in pub['quesiti'].values():
+        for c in cs:
+            conto[c] = conto.get(c, 0) + 1
+    pochi = {c: n for c, n in conto.items() if n < componi.MIN_QUESITI}
+    check('concetti: ogni concetto ha almeno %d quesiti' % componi.MIN_QUESITI, not pochi, pochi)
+    check('concetti: ogni tag nomina un concetto che c\'e\'', set(conto) == set(ids), sorted(set(conto) - set(ids)))
+    check('concetti: il conto di ogni concetto e\' quello dei tag',
+          all(c['quesiti'] == conto[c['id']] for c in pub['concetti']))
+    ignoti = sorted(q for q in pub['quesiti'] if q not in per_id)
+    check('concetti: nessun id di quesito che non c\'e\'', not ignoti, ignoti[:5])
+    tag_male = sorted(q for q, cs in pub['quesiti'].items() if not 1 <= len(cs) <= componi.MAX_TAG)
+    check('concetti: da 1 a %d concetti per quesito' % componi.MAX_TAG, not tag_male, tag_male[:5])
+
+    nelle_famiglie = [c for f in pub['famiglie'] for c in f['concetti']]
+    fuori = sorted(set(ids) - set(nelle_famiglie))
+    doppi = sorted({c for c in nelle_famiglie if nelle_famiglie.count(c) > 1})
+    check('concetti: ogni concetto sta in una famiglia', not fuori, fuori)
+    check('concetti: nessun concetto in due famiglie', not doppi, doppi)
+    fam = {f['id']: f for f in pub['famiglie']}
+    check('concetti: la famiglia di un concetto lo contiene',
+          all(c['famiglia'] in fam and c['id'] in fam[c['famiglia']]['concetti'] for c in pub['concetti']))
+
+    testi = [f['nome'] for f in pub['famiglie']]
+    for c in pub['concetti']:
+        testi += [c['nome'], c['copre']] + list(c['parole_chiave'])
+    vietati = [t for t in testi if controlla.ETICHETTE_RE.search(t) or controlla.TERZI.search(t)]
+    check('concetti: nessun nome dalle etichette vietate di controlla.py', not vietati, vietati[:5])
+
+    presenti = set(pub['temi'])
+    scoperti = sorted(q['id'] for q in quiz if q['t'] in presenti and q['id'] not in pub['quesiti'])
+    check('concetti: ogni quesito dei temi presenti ha almeno un concetto', not scoperti, scoperti[:5])
+    # «Ogni quesito della banca ha un concetto» si accende con le nove sorgenti,
+    # non prima: con meno, i quesiti dei temi mancanti sono scoperti per forza.
+    if len(presenti) == TEMI_CONCETTI:
+        tutti = sorted(q['id'] for q in quiz if q['id'] not in pub['quesiti'])
+        check('concetti: ogni quesito della banca ha almeno un concetto', not tutti, tutti[:5])
+    else:
+        print('   concetti: %d sorgenti su %d; «ogni quesito della banca» si accende con tutte'
+              % (len(presenti), TEMI_CONCETTI))
+
+    # Provato al contrario, a ogni giro: ogni regola rompe una copia della prima
+    # sorgente, e componi.py deve rifiutarla nominando il guaio.
+    def rotta(cambia):
+        copia = [(n, json.loads(json.dumps(x))) for n, x in sorgenti]
+        cambia(copia)
+        return componi.componi(copia, quiz, meta)[1]
+    nome0, s0 = sorgenti[0]
+
+    def id_nuovi(s):
+        nuovo = lambda x: 'prova_doppione_' + x
+        return dict(s, concetti=[dict(c, id=nuovo(c['id'])) for c in s['concetti']],
+                    famiglie=[dict(f, id=nuovo(f['id']), concetti=[nuovo(c) for c in f['concetti']]) for f in s['famiglie']],
+                    quesiti={q: [nuovo(c) for c in cs] for q, cs in s['quesiti'].items()})
+
+    def due_quesiti(s):
+        s['concetti'].append({'id': 'prova_due_quesiti', 'nome': 'prova', 'parole_chiave': ['prova'], 'copre': 'prova'})
+        s['famiglie'][0]['concetti'].append('prova_due_quesiti')
+        for q in [q for q, cs in s['quesiti'].items() if len(cs) < componi.MAX_TAG][:2]:
+            s['quesiti'][q] = s['quesiti'][q] + ['prova_due_quesiti']
+    c0 = s0['concetti'][0]['id']
+    q0 = next(iter(s0['quesiti']))
+    altro_tema = next(q['id'] for q in quiz if q['t'] != s0['tema'])
+    prove = {
+        'un concetto con due quesiti': (lambda cp: due_quesiti(cp[0][1]), 'ne servono almeno'),
+        'un quesito che non c\'e\'': (lambda cp: cp[0][1]['quesiti'].update({'base-99999': [c0]}), 'non c\'e\' nella banca'),
+        'un quesito di un altro tema': (lambda cp: cp[0][1]['quesiti'].update({altro_tema: [c0]}), 'e\' del tema'),
+        'un quesito senza concetti': (lambda cp: cp[0][1]['quesiti'].pop(q0), 'non ha concetti'),
+        'quattro concetti su un quesito': (lambda cp: cp[0][1]['quesiti'].update({q0: [c['id'] for c in cp[0][1]['concetti'][:4]]}), 'da 1 a'),
+        'un concetto fuori dalle famiglie': (lambda cp: [f['concetti'].remove(c0) for f in cp[0][1]['famiglie'] if c0 in f['concetti']], 'nessuna famiglia'),
+        'un\'etichetta vietata': (lambda cp: cp[0][1]['concetti'][0].update(nome=sorted(controlla.ETICHETTE_LNI)[0]), 'vietato'),
+        # Le due rotture valgono con qualunque insieme di sorgenti: la prima ha un
+        # tema che la banca non ha (quindi nessun tema reale ripetuto) e gli id
+        # della prima sorgente; la seconda ripete il tema con id tutti nuovi.
+        'lo stesso id in due sorgenti': (lambda cp: cp.append(('doppione.json', dict(cp[0][1], tema='TEMA DI PROVA'))), 'gli id sono globali'),
+        'lo stesso tema in due sorgenti': (lambda cp: cp.append(('doppione.json', id_nuovi(cp[0][1]))), 'ha gia\' la sorgente'),
+    }
+    for descr, (cambia, attesa) in prove.items():
+        guai_rotti = rotta(cambia)
+        check('concetti, al contrario: componi.py rifiuta %s' % descr, any(attesa in g for g in guai_rotti),
+              guai_rotti[:3] or 'nessun guaio')
+
+
 def main():
-    for t in (test_controlla, test_titolare, test_segreti, test_materiale_dichiarato, test_quiz, test_meta, test_figure, test_progressivi, test_invarianti,
+    for t in (test_controlla, test_worktree_esclusi, test_titolare, test_segreti, test_materiale_dichiarato, test_quiz, test_meta, test_figure, test_progressivi, test_invarianti,
               test_carteggio, test_sw, test_nessuna_risorsa_di_terzi, test_rinomino, test_manifest_icone, test_indirizzi,
-              test_serve):
+              test_serve, test_concetti):
         t()
     su = (' — sulla copia del sito %s, NON su site/' % SITE) if SITO else ''
     if falliti:

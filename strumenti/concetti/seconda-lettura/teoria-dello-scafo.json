@@ -1,0 +1,61 @@
+{
+  "tema": "TEORIA DELLO SCAFO",
+  "data": "2026-11-19",
+  "stato": "Seconda lettura indipendente (P-106). Tag scritti da Claude leggendo testi e risposte del campione, sui concetti della prima lettura letti senza i loro quesiti; scritti prima di aprire i tag della prima lettura.",
+  "campione": {
+    "come": "random.seed(1062); sorted(random.sample(range(1, 126), 13)) → base-N",
+    "quanti": 13,
+    "su": 125
+  },
+  "quesiti": {
+    "base-6": [
+      "scafo_prua_poppa"
+    ],
+    "base-8": [
+      "scafo_prua_poppa"
+    ],
+    "base-9": [
+      "scafo_paratie_locali"
+    ],
+    "base-10": [
+      "scafo_opera_viva_morta"
+    ],
+    "base-15": [
+      "scafo_opera_viva_morta"
+    ],
+    "base-29": [
+      "scafo_sentina_pagliolato"
+    ],
+    "base-46": [
+      "scafo_sentina_pagliolato"
+    ],
+    "base-59": [
+      "scafo_fianco"
+    ],
+    "base-66": [
+      "scafo_battagliola"
+    ],
+    "base-71": [
+      "scafo_tipi_carena"
+    ],
+    "base-82": [
+      "scafo_elica_verso"
+    ],
+    "base-92": [
+      "scafo_elica_passo"
+    ],
+    "base-106": [
+      "scafo_timone_governo"
+    ]
+  },
+  "concordanza": {
+    "uguali": 13,
+    "parziali": 0,
+    "diversi": 0,
+    "impronta_prima_del_confronto": "sha256 20738e34dc095e777c855019c7ef01bc16e0794c6f60121b9589d0b86f9e294c, il file con i soli tag, prima di aprire la prima lettura",
+    "nota": "13 su 13 uguali, nessun tag da cambiare nella sorgente. Concordanza facile: 10 quesiti su 13 sono di nomenclatura, con una definizione sola e un concetto ovvio; nessun quesito del campione chiedeva due concetti, quindi il campione non mette alla prova il secondo tag. Nessun quesito del campione resta senza concetto.",
+    "segnalazioni": [
+      "base-8 e base-71 hanno una risposta troncata («la superficie verticale interna», «plana e si alza sul filo dell’acq»), già segnalate dalla prima lettura: da rileggere sul PDF del decreto."
+    ]
+  }
+}

@@ -8,7 +8,10 @@
   "quiz_figura_mancante": 1,
   "temi": 8,
   "voci": 44,
-  "tecniche": 12
+  "tecniche": 12,
+  "concetti": 318,
+  "famiglie_concetti": 118,
+  "quesiti_con_concetti": 1722
  },
  "temi": [
   {
@@ -367,6 +370,6 @@
    "errori_max": 1
   }
  },
- "versione": "0.35.0",
+ "versione": "0.35.1",
  "figure": 102
 }
