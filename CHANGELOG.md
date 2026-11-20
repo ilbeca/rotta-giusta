@@ -1258,6 +1258,28 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - Suite: dati 268, specifica 1.146, guardiano verde. Nessun file di `site/`
   fuori dal file composto, né di `tests/` o della specifica toccato.
 
+### Deciso — il menu, di nuovo: Home · Esame · Allenati · Carteggio · Statistiche
+
+- **Perché.** Il 20 novembre l'autore, parlando con la sessione P-109, ha detto
+  che l'obiettivo è semplificare l'interfaccia. Il menu di C-0 (Simulazione ·
+  Quiz · Carteggio · Statistiche, deciso il 18 novembre) lascia il posto a
+  **Home · Esame · Allenati · Carteggio · Statistiche**, con l'accesso e il
+  Profilo sotto l'avatar. La Home resta quella a pannelli. Esame diventa la
+  simulazione del quiz base con un solo selettore, «aggiungi le 5 domande di
+  vela». La prova di carteggio va nella sezione Carteggio.
+- **C-5 è assorbita.** La preselezione delle prove diventa lo stato di partenza
+  di quel selettore: acceso con «anche vela», spento altrimenti. P-109 è
+  ritirato senza aver scritto niente, e la sua regola entra nel progetto del
+  menu.
+- **La coda.** La riga 52 è ritirata. Il progetto del menu,
+  `docs/porte-progetto.md`, si riscrive con P-111, che ha il suo prompt. B-4a…B-5b
+  aspettano P-111. P-104 non aspetta più P-109. Il pannello «Da dove si comincia»
+  della Home resta sulle sezioni di oggi fino a B-5a.
+- **Resta aperto, per l'autore:** chi prepara l'estensione dalla entro 12 vede
+  comunque il quiz base in Esame? È fra le decisioni che P-111 scrive.
+- Le decisioni sono nel §2.2 di `docs/piano-2026-11.md`. Nessun file di
+  `site/`, `tests/` o della specifica toccato.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
