@@ -1282,6 +1282,81 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - **Poi, lo stesso giorno:** l'autore ha messo da parte il caso
   dell'estensione dalla entro 12. Resta com'è oggi, e P-111 non lo decide.
 
+### Progettato — P-111: il progetto del menu, rifatto per il menu nuovo
+
+- **Perché.** Il 20 novembre l'autore ha deciso di nuovo il menu: **Home · Esame
+  · Allenati · Carteggio · Statistiche**. Il progetto di P-107 era scritto sul
+  menu di C-0, e i lavori B-4a…B-5b della riga 49 non potevano partire.
+  `docs/porte-progetto.md` è riscritto. Le due porte dei quiz e della carta, il
+  pulsante unico per l'account e le decisioni che non toccano il menu restano.
+- **Esame.** Esame diventa la preparazione della simulazione, con un selettore
+  solo, «Aggiungi le {n} domande di vela». {n} viene da `meta.prove.vela.n`.
+  Acceso apre «Base e vela», com'è oggi.
+- **La regola di P-109.** Lo stato di partenza del selettore è
+  `velaDiPartenza(scelteConfermate())`, dalla stessa fonte da cui oggi Esame
+  dice che cosa prepari:
+  - acceso con «Anche vela»;
+  - spento con «Solo motore» e senza scelte;
+  - sempre cambiabile, e un tocco non scrive le scelte;
+  - il valore toccato resta per la pagina aperta, in memoria, e riparte quando
+    le scelte cambiano;
+  - con l'account valgono le scelte del server solo come dice R-ACC-55.
+
+  L'estensione dalla entro 12 resta com'è, fuori dal progetto.
+- **Si perde la simulazione della sola vela**, ed è detto: decisione 19.
+- **Il Carteggio** è una sezione con quattro porte: «Esercizi consigliati»,
+  «Scegli tu», «La prova a tempo» (che lascia Esame) e «Che tecnica serve?».
+- **I nomi delle porte.** Dentro una sezione che si chiama ancora Allenati, una
+  porta «Allenati» non si distingue più. Il progetto propone «Allenamento
+  consigliato» ed «Esercizi consigliati» accanto a «Scegli tu» (decisione 16).
+- **La Home a pannelli.** Il pannello «Da dove si comincia» ha quattro righe
+  nella mappa, ognuna col suo verbo, e 62 parole come oggi. Cambiano anche i
+  pannelli 0 (in HA), 2, 3 e 5, e le tappe della Home di oggi se A-2 non è
+  fusa.
+- **Il contratto.** `VISTE_RIDISEGNO` con cinque viste nell'ordine della barra,
+  e il regime «ridisegno» che scade alla merge di B-5a. `navigazioneSito()`
+  con gli alias di oggi e quelli della stesura di P-107, e la porta `/app` a
+  `/?sezione=allenati` con link e titolo invariati. Nasce R-ESAME-01, e B-4a
+  prende anche Esame e il Carteggio.
+- **Misurato nel browser, sul sito di `main` servito in locale**, a 375×812,
+  1280×800 e 320 px, mettendo una quinta voce nella barra senza toccare
+  `site/`:
+  - a 375 px cinque colonne uguali bastano appena;
+  - a 320 px «Statistiche» esce dallo schermo di 3,8 px;
+  - con le colonne larghe quanto la parola le cinque voci entrano, con 19,7 px
+    fra l'una e l'altra.
+
+  La proposta è nella decisione 17.
+- **Visto:** la preparazione della simulazione di oggi ignora «che cosa stai
+  preparando?», e parte sempre sul quiz base.
+- **Per l'autore**, nove decisioni nel §10.2: le rivedute 1, 8, 14 e 15, e le
+  nuove 16–20. La 9 cade, la 12 è fatta (P-110).
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
+### Deciso — le nove decisioni del progetto del menu (P-111)
+
+- **Le ha prese l'autore il 20 novembre 2026**, e sono scritte nel §10.2 di
+  `docs/porte-progetto.md`. Sette passano come proposte: 1, 14, 15, 16, 17, 18
+  e 19.
+- **La 8 cambia**, nelle parole dell'autore: «nella sezione esame non c'è più
+  il carteggio. A questo punto, nella sezione carteggio, la prova a tempo
+  possiamo chiamarla simulazione di esame, che sarà il pulsante pieno».
+  - Nel Carteggio la prova diventa la prima porta, «Simulazione d'esame», con il
+    pulsante pieno «Prepara la simulazione», coerente con «Prepara la prova» di
+    oggi.
+  - «Esercizi consigliati» e «Scegli tu» passano a pulsanti di contorno.
+  - Cambiano di conseguenza il §5.1 e il §5.4, R-RIF-19 e R-RIF-20 a 375×667,
+    T-12 e il compito 05 di N-01.
+- **La 20 segue la 8.** In Esame la riga dice «Il carteggio, la prima prova
+  dell'esame, ha la sua Simulazione d'esame nel Carteggio.».
+  «Com'è fatto l'esame» dice anche che il carteggio si simula lì.
+- **Controllato prima del commit:** nessun testo del progetto lascia intendere
+  che il carteggio si simuli in Esame. «La prova a tempo» resta soltanto dove
+  si citano la stesura di P-107 e le parole dell'autore.
+- **Il pannello «Da dove si comincia»** dice nella riga del Carteggio «fai gli
+  esercizi e la simulazione d'esame», e ha 61 parole.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
