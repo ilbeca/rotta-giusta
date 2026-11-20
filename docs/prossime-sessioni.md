@@ -8187,9 +8187,9 @@ Guarda il sito di main servito con python3 strumenti/serve.py <porta> a
 375×812 e 1280×800 prima di scrivere che cosa c'è oggi, e scrivi «guardato»
 o «dal codice» come fa P-107.
 
-Una domanda è rimasta all'autore, e la scrivi nel §10 con la tua proposta:
-chi prepara l'estensione dalla entro 12 vede comunque il quiz base in Esame,
-o no? Oggi la pagina gli dice che per lui è facoltativo. Rivedi anche le
+Il caso di chi prepara l'estensione dalla entro 12 l'autore l'ha messo da
+parte: lascialo com'è oggi, scritto fra le cose che il progetto non decide,
+senza farne una domanda. Rivedi anche le
 decisioni 14 e 15 (le prove fatte, il titolo della sezione) e mettile fra
 quelle da prendere se cambiano. Non toccare site/, tests/ né
 docs/specifica.md: i requisiti li porta B-4a. Guardiano verde, la suite

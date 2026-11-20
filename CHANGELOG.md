@@ -1279,6 +1279,8 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   comunque il quiz base in Esame? È fra le decisioni che P-111 scrive.
 - Le decisioni sono nel §2.2 di `docs/piano-2026-11.md`. Nessun file di
   `site/`, `tests/` o della specifica toccato.
+- **Poi, lo stesso giorno:** l'autore ha messo da parte il caso
+  dell'estensione dalla entro 12. Resta com'è oggi, e P-111 non lo decide.
 
 ## [0.35.1] — 2026-10-29
 
