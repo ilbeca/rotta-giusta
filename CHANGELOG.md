@@ -1333,6 +1333,30 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   nuove 16–20. La 9 cade, la 12 è fatta (P-110).
 - Nessun file di `site/`, `tests/` o della specifica toccato.
 
+### Deciso — le nove decisioni del progetto del menu (P-111)
+
+- **Le ha prese l'autore il 20 novembre 2026**, e sono scritte nel §10.2 di
+  `docs/porte-progetto.md`. Sette passano come proposte: 1, 14, 15, 16, 17, 18
+  e 19.
+- **La 8 cambia**, nelle parole dell'autore: «nella sezione esame non c'è più
+  il carteggio. A questo punto, nella sezione carteggio, la prova a tempo
+  possiamo chiamarla simulazione di esame, che sarà il pulsante pieno».
+  - Nel Carteggio la prova diventa la prima porta, «Simulazione d'esame», con il
+    pulsante pieno «Prepara la simulazione», coerente con «Prepara la prova» di
+    oggi.
+  - «Esercizi consigliati» e «Scegli tu» passano a pulsanti di contorno.
+  - Cambiano di conseguenza il §5.1 e il §5.4, R-RIF-19 e R-RIF-20 a 375×667,
+    T-12 e il compito 05 di N-01.
+- **La 20 segue la 8.** In Esame la riga dice «Il carteggio, la prima prova
+  dell'esame, ha la sua Simulazione d'esame nel Carteggio.».
+  «Com'è fatto l'esame» dice anche che il carteggio si simula lì.
+- **Controllato prima del commit:** nessun testo del progetto lascia intendere
+  che il carteggio si simuli in Esame. «La prova a tempo» resta soltanto dove
+  si citano la stesura di P-107 e le parole dell'autore.
+- **Il pannello «Da dove si comincia»** dice nella riga del Carteggio «fai gli
+  esercizi e la simulazione d'esame», e ha 61 parole.
+- Nessun file di `site/`, `tests/` o della specifica toccato.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha

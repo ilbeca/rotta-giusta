@@ -11,6 +11,10 @@ di `docs/piano-2026-11.md`. Le decisioni dell'autore sono due giri:
   l'avatar. Esame ha un selettore solo, «aggiungi le 5 domande di vela», e il
   suo stato di partenza è la preselezione che C-5 chiedeva (P-109, ritirato).
   La prova di carteggio sta nel Carteggio, e la Home resta quella a pannelli.
+- **20 novembre, dopo P-111:** le nove decisioni del §10.2. Sette come
+  proposte; la prova di carteggio diventa la «Simulazione d'esame», prima porta
+  del Carteggio con il pulsante pieno (decisione 8), e la riga in Esame la
+  nomina (decisione 20).
 
 Queste decisioni sostituiscono il menu di C-0 (Simulazione · Quiz · Carteggio ·
 Statistiche), su cui P-107 aveva scritto la prima stesura.
@@ -26,7 +30,7 @@ non toccano il menu. Cambiano:
 - il menu (§2);
 - Esame, che è la preparazione della simulazione con il selettore della vela
   (§6.1);
-- il Carteggio, che ha anche la prova a tempo (§5);
+- il Carteggio, che ha anche la simulazione d'esame del carteggio, come prima porta (§5);
 - i testi della Home (§2.5);
 - i nomi delle due porte che il sito sceglie, perché dentro una sezione che si
   chiama Allenati una porta «Allenati» non si distingue più (§4.2, decisione 16);
@@ -187,12 +191,11 @@ Il conto con i bersagli da 44 px (R-RIF-12): Home e Esame larghe 44, le altre
 la loro parola. Fanno 256,3 px, più 32 di spazi fra le voci: 288,3 su 320, e
 restano 31,7 px per i margini laterali.
 
-**Proposta, decisione 17 del §10:** le colonne della barra sul telefono larghe
+**Deciso, decisione 17 del §10:** le colonne della barra sul telefono larghe
 quanto la parola, con un minimo di 44 px, al posto di cinque colonne uguali.
 T-07 e T-13:distanze lo misurano già a 320 px, e B-4a deve pretenderlo con le
-cinque parole vere.
-**Alternativa:** sotto i 360 px la Home esce dalla barra e resta nel marchio.
-Così le voci restano quattro, ma la barra cambia secondo lo schermo.
+cinque parole vere. L'alternativa scartata: sotto i 360 px la Home esce dalla
+barra e resta nel marchio, con una barra che cambia secondo lo schermo.
 
 **Il marchio e la voce Home portano allo stesso posto**, come oggi: due porte
 della stessa stanza, con lo stesso titolo e lo stesso ritorno (§6.3 della
@@ -218,22 +221,22 @@ proposti nel §4 e nel §5 (decisione 16).
 | Allenati → Quiz, «Cerca un quesito per numero» | Allenati, uno strumento sotto le porte, com'è |
 | Allenati → Quiz, filtri «solo mai fatte», «solo con figura» | Scegli tu: «Mai viste» diventa una scelta di «Che cosa»; «Solo con figura» resta un filtro |
 | Allenati → Carteggio, il testo con «Sei tu a giudicare» | Carteggio, com'è |
-| Allenati → Carteggio, «Prova di carteggio» | Carteggio → ***La prova a tempo*** (§5.4) |
+| Allenati → Carteggio, «Prova di carteggio» | Carteggio → **Simulazione d'esame**, la prima porta e la sola piena (§5.4) |
 | Allenati → Carteggio, «Esercizi su carta» → giro delle tecniche | Carteggio → ***Esercizi consigliati***, con la precedenza alle tecniche andate male |
 | Allenati → Carteggio, «Esercizi su carta» → a tappeto | Carteggio → ***Scegli tu***, «Mai fatti, nell'ordine del foglio» |
 | Allenati → Carteggio, «Che tecnica serve?» | Carteggio, a parte, com'è |
 | Allenati → Carteggio, «Prima di cominciare», «Come funziona», «Vedi un esempio» | Carteggio, com'è |
 | Allenati → Carteggio, «Ho carta e strumenti», «Sono senza strumenti» | escono: dicevano le due porte che ora ci sono (Esercizi consigliati, Che tecnica serve?) |
 | Allenati → Segnali, le quattro modalità e la partita | Allenati → riquadro **Segnali**, extra banca → la preparazione dei Segnali, com'è |
-| Esame → «Le prove»: Prova di carteggio | Carteggio → La prova a tempo; in Esame un link che lo dice (§6.1, decisione 20) |
+| Esame → «Le prove»: Prova di carteggio | esce da Esame: Carteggio → Simulazione d'esame; in Esame una riga che rimanda lì con quel nome (§6.1, decisione 20) |
 | Esame → «Le prove»: Simula il quiz base | Esame, con il selettore della vela spento (§6.1) |
 | Esame → «Le prove»: Quiz base e vela | Esame, con il selettore della vela acceso (§6.1) |
 | Esame → «Le prove»: Simula il quiz vela, da sola | **esce come porta**: la vela si simula solo dopo il quiz base (§6.1, decisione 19) |
 | Esame → la preparazione «Simula la prova», con «Quale prova» | esce come superficie a parte: Esame è la preparazione (§6.1, decisione 18) |
 | Esame → la preselezione delle prove (C-5, P-109) | non c'è mai stata: diventa lo stato di partenza del selettore (§2.4) |
 | Esame → «Che cosa stai preparando?», data d'esame | Esame, nello stesso `details` chiuso; e nel Profilo, com'è |
-| Esame → «Com'è fatto l'esame» | Esame, com'è: dice anche della prova di carteggio, con il link al Carteggio |
-| Esame → «Prove di questa pagina» / le prove fatte | le simulazioni dei quiz in Esame, le prove di carteggio nel Carteggio, tutte in Statistiche (decisione 14) |
+| Esame → «Com'è fatto l'esame» | Esame, com'è: descrive anche la prova di carteggio, e dice che si simula nel Carteggio, in «Simulazione d'esame» |
+| Esame → «Prove di questa pagina» / le prove fatte | le simulazioni dei quiz in Esame, le simulazioni di carteggio nel Carteggio, tutte in Statistiche (decisione 14) |
 | Progressi, senza account: «Le attività di questa pagina», «Vai ad Allenati», «Perché qui manca lo storico» | Statistiche, com'è; «Vai ad Allenati» resta, perché Allenati c'è ancora |
 | Progressi, con l'account: mappa dei cinque stati, legenda, «Dove pesa di più adesso» | Statistiche, com'è |
 | Progressi → «Rifai N errori» | Statistiche → **Scegli tu già compilato**: Dove = la riga, Che cosa = Da rifare, Quante = Tutte (§4.4) |
@@ -286,7 +289,7 @@ vela: apre Esame com'è per chi lo apre.
 
 **La porta `/app`** (`site/app.html`) oggi fa `location.replace()` verso
 `/?sezione=allenati&segmento=quiz`, con il link «Apri Allenati» e il titolo
-«Apri Allenati · Rotta Giusta». **Proposta, decisione 1 del §10, rivista:** la
+«Apri Allenati · Rotta Giusta». **Deciso, decisione 1 del §10, rivista:** la
 porta va a `/?sezione=allenati`, senza segmento; link e titolo restano «Apri
 Allenati» e «Apri Allenati · Rotta Giusta». La stesura di P-107 la mandava a
 `/?sezione=quiz` con «Apri i quiz», che col menu nuovo è una sezione che non
@@ -371,12 +374,12 @@ consigliato, e «Vedi i Progressi» diventa **«Vedi le Statistiche»**.
 - **La mappa, quattro righe:**
   - **Esame** — fai il quiz come all'esame, anche con la vela.
   - **Allenati** — ti eserciti sui quiz: decide il sito, o scegli tu.
-  - **Carteggio** — fai gli esercizi sulla carta, anche a tempo.
+  - **Carteggio** — fai gli esercizi e la simulazione d'esame.
   - **Statistiche** — vedi che cosa hai fatto e dove sbagli.
 - **Azione (link):** Allenati con 10 domande → apre Allenati → Allenamento
   consigliato con Quante = 10 (§4.2).
-- **Le parole.** 62 senza il titolo, contate come in `argomenti-pannelli.md`:
-  uguali al testo di oggi e al tetto dei pannelli. La frase più lunga ne ha 19.
+- **Le parole.** 61 senza il titolo, contate come in `argomenti-pannelli.md`:
+  sotto il tetto dei pannelli, 62, che è anche il conto del testo di oggi. La frase più lunga ne ha 19.
 - **Perché cambia.**
   - **La mappa ha quattro righe e non tre.** Le sezioni sono quattro oltre alla
     Home, che è il pannello stesso.
@@ -384,14 +387,15 @@ consigliato, e «Vedi i Progressi» diventa **«Vedi le Statistiche»**.
     *fai il quiz*, in Allenati *ti eserciti*, nel Carteggio *fai gli esercizi*,
     in Statistiche *vedi*.
   - **«Anche con la vela»** è il selettore detto in quattro parole.
-    **«Anche a tempo»** dice che la prova d'esame del carteggio sta nel
-    Carteggio, senza un pannello in più.
+    **«La simulazione d'esame»** nomina la prima porta del Carteggio: la prova
+    d'esame del carteggio si simula lì, e non in Esame, e la riga lo dice senza
+    un pannello in più.
   - **I Segnali escono dalla mappa**: sono un extra di Allenati e restano nel
     suo riquadro. Il pannello li nominava solo come terzo segmento di Allenati.
   - **«Bastano dieci domande» esce dal testo** per fare posto alla quarta riga:
     lo dice il link, «Allenati con 10 domande», subito sotto.
 - **In HA** la frase «Per cominciare non serve registrarsi.» non c'è (H-10), e
-  il pannello ha 57 parole.
+  il pannello ha 56 parole.
 
 **Pannello 2 — Come funziona una domanda.** Due frasi cambiano:
 - «Nella simulazione, invece, la correzione arriva alla fine.» diventa **«In
@@ -406,10 +410,10 @@ studi sul libro, la ritrovi dal suo numero.» diventa **«Sul libro, la ritrovi
 dal suo numero.»**, e il pannello torna a 62.
 
 **Pannello 3 — Il carteggio, al tavolo.** Il link «Apri il Carteggio» resta, e
-ora porta a una voce della barra dove c'è anche la prova a tempo. Il testo non
-cambia: la prima frase dice già com'è la prova all'esame, e il Carteggio la
-offre sotto la stessa porta. La frase «La prova a tempo la trovi in
-Simulazione.» della stesura di P-107 (decisione 9) cade. La riga facoltativa su
+ora porta a una voce della barra la cui prima porta è la «Simulazione
+d'esame». Il testo non cambia: la prima frase dice già com'è la prova
+all'esame, e il link porta dove la si simula. La frase «La prova a tempo la
+trovi in Simulazione.» della stesura di P-107 (decisione 9) cade. La riga facoltativa su
 «Che tecnica serve?» di H-8 resta com'è.
 
 **Pannello 4 — Quello che non torna.** Non nomina sezioni: invariato.
@@ -422,7 +426,7 @@ argomento, …»**. Le parole non cambiano.
 - «Apri Esame» resta, e apre Esame con il selettore nel suo stato di partenza;
 - la tappa «L'esame, in ordine» diventa **«Quiz base e, se prendi la vela, le
   sue 5 domande: con le condizioni del decreto. Il carteggio, la prima prova,
-  lo provi a tempo nel Carteggio.»**. Il «5» viene da `meta.prove.vela.n`;
+  ha la sua «Simulazione d'esame» nel Carteggio.»**. Il «5» viene da `meta.prove.vela.n`;
 - «Apri Segnali» apre Allenati, preparazione dei Segnali;
 - «Vedi i Progressi» diventa «Vedi le Statistiche», anche nella tappa «Con
   l'account, le risposte restano»;
@@ -606,7 +610,7 @@ schermo, non si toglie una porta.
 perché la sezione non si sarebbe più chiamata così. Il 20 novembre l'autore ha
 tenuto la sezione Allenati, e una porta con lo stesso nome della sezione che la
 contiene non si distingue: «Allenati → Allenati» in un ritorno, in un titolo,
-in un tragitto. **Proposta, decisione 16 del §10:** la porta prende il nome che
+in un tragitto. **Deciso, decisione 16 del §10:** la porta prende il nome che
 oggi ha la sua metà più usata, «Allenamento consigliato», uno dei nomi chiusi
 il 14 ottobre. Da domani esplora anche, e lo dice.
 
@@ -763,35 +767,50 @@ La tabella di I-32, con il raccordo e la funzione del motore.
 - **Testo**, com'è (R-UX-03): «Tu svolgi gli esercizi sulla carta. Rotta Giusta
   ti propone una selezione e mostra la risposta ministeriale per confrontare il
   risultato. Sei tu a giudicare: il sito non corregge il carteggio.»
-- **Porta 1, «Esercizi consigliati»** — «Il sito sceglie gli esercizi: un giro
+- **Porta 1, «Simulazione d'esame»** — «La prova di carteggio come all'esame:
+  {esercizi} esercizi in {minuti} minuti, almeno {soglia} giusti. È la prima
+  prova dell'esame, e va superata per andare avanti. Poi confronti con la
+  risposta ministeriale e giudichi tu.» I numeri da `PROVA_CARTEGGIO`. Pulsante
+  pieno **«Prepara la simulazione»** (`data-cporta="prova"`,
+  `data-ruolo="principale"`), che apre la preparazione del §5.4 (decisione 8).
+- **Porta 2, «Esercizi consigliati»** — «Il sito sceglie gli esercizi: un giro
   che tocca tutte le tecniche, prima quelle degli esercizi andati male.»
-  Pulsante pieno «Esercizi consigliati» (`data-ruolo="principale"`).
-- **Porta 2, «Scegli tu»** — «Scegli tecnica, argomento o carta, e se rifare gli
+  Pulsante di contorno «Esercizi consigliati».
+- **Porta 3, «Scegli tu»** — «Scegli tecnica, argomento o carta, e se rifare gli
   esercizi da rivedere o proseguire con quelli mai fatti.» Pulsante di contorno
   «Scegli tu».
-- **Porta 3, «La prova a tempo»** — «Come all'esame: {esercizi} esercizi in
-  {minuti} minuti, almeno {soglia} giusti. Poi confronti e giudichi tu.» I
-  numeri da `PROVA_CARTEGGIO`. Pulsante di contorno «Prepara la prova» (§5.4,
-  decisione 8).
 - **A parte, «Che tecnica serve?»** — «Senza carte: riconosci come impostare il
   problema. Non equivale a svolgerlo.», com'è: è l'unica attività del Carteggio
   che si fa senza carta (I-32).
 - «Prima di cominciare», «Come funziona», «Vedi un esempio», com'è. «Ho carta e
   strumenti» e «Sono senza strumenti» escono (§2.2).
-- **Le prove di carteggio fatte**, in fondo, con l'esito autovalutato e la data,
-  dal motore (oggi in Esame, «Esiti autovalutati»): decisione 14.
+- **Le simulazioni di carteggio fatte**, in fondo, con l'esito autovalutato e la
+  data, dal motore (oggi in Esame, «Esiti autovalutati»): decisione 14.
 
-**Perché la prova è la terza porta e non la prima.** Esame mette le prove
-nell'ordine in cui si sostengono, e il carteggio viene per primo. Ma il
-Carteggio è la sezione in cui ci si esercita, e una sola azione è piena per
-superficie (R-RIF-19): la prova a tempo è un'ora intera al tavolo, gli esercizi
-si fanno uno alla volta. La prova resta una porta, con il suo nome e le sue
-condizioni, e non un link: è la prova eliminatoria. L'alternativa — la prova per
-prima e piena — sta nella decisione 8.
+**Perché la simulazione è la prima porta, e piena.** Deciso dall'autore il 20
+novembre (decisione 8): «nella sezione esame non c'è più il carteggio. A questo
+punto, nella sezione carteggio, la prova a tempo possiamo chiamarla simulazione
+di esame, che sarà il pulsante pieno». Il carteggio è la prima prova
+dell'esame, e quella eliminatoria; da quando Esame non lo nomina più fra le sue
+prove, il Carteggio è l'unico posto dove si simula, e lo dice per primo.
+- Una sola azione è piena per superficie (R-RIF-19): la simulazione. «Esercizi
+  consigliati» e «Scegli tu» sono di contorno, anche se l'Allenamento
+  consigliato nei quiz è pieno: le due sezioni hanno due azioni principali
+  diverse, ognuna la sua.
+- **Il nome.** Esame è la simulazione dei quiz, e qui c'è la simulazione del
+  carteggio: due simulazioni, in due sezioni, ognuna con il nome della sua.
+  «Simulazione d'esame» dentro la sezione Carteggio si legge come la
+  simulazione del carteggio; la preparazione lo ripete nel suo testo (§5.4).
+- **Il pulsante.** «Prepara la simulazione», coerente con «Prepara la prova» di
+  oggi: il tocco non avvia un'ora di prova, apre la preparazione con le
+  condizioni, i materiali e «Sei tu a giudicare», e solo lì c'è Inizia.
 
 **I bersagli.** R-RIF-22 conta i bersagli solo nella Home e nelle preparazioni,
 non nelle sezioni. R-RIF-20 vuole l'azione principale nel primo schermo: è
-«Esercizi consigliati», e B-4a la misura a 375×667.
+«Prepara la simulazione», e B-4a la misura a 375×667 sotto il testo di R-UX-03.
+Se non entra, il testo di R-UX-03 non si accorcia — è un vincolo, e deve stare
+prima di Inizia, cioè nella preparazione e qui —: si accorcia la descrizione
+della porta.
 
 ### 5.2 «Esercizi consigliati»
 
@@ -844,15 +863,19 @@ nei quiz: in tutte e due le sezioni la porta che decide il sito è la
   restituisce il tappeto, e i suoi `conteggi` sono i tre numeri accanto alle
   scelte. Una selezione vuota ha il suo `motivo`, che la pagina scrive.
 
-### 5.4 Carteggio → La prova a tempo
+### 5.4 Carteggio → Simulazione d'esame
 
-È la porta che oggi sta in Esame e in Allenati → Carteggio, ora con una casa
-sola:
+È la porta che oggi sta in Esame («Prova di carteggio») e in Allenati →
+Carteggio, ora con una casa sola e un nome nuovo:
+- **titolo della preparazione:** «Simulazione d'esame», con il testo «La prova di
+  carteggio come all'esame: {esercizi} esercizi, uno per argomento, in {minuti}
+  minuti; servono {soglia} giusti.» e l'assunzione di Q-CART4 come oggi;
 - la stessa preparazione e la stessa `provaCarteggio()`;
 - la cieca o «prima i mai provati»;
 - la frase «Sei tu a giudicare» prima di Inizia (R-UX-03);
 - il ritorno «Torna al Carteggio»;
-- la bozza con l'account regge una ricarica, com'è (§7.6 della specifica).
+- la bozza con l'account regge una ricarica, com'è (§7.6 della specifica);
+- il riepilogo dice «Simulazione d'esame» e l'esito con la soglia, com'è.
 
 L'indirizzo `/?sezione=carteggio&attivita=prova` apre la sua preparazione, mai il
 runner.
@@ -863,7 +886,7 @@ runner.
 
 ### 6.1 Esame: la simulazione del quiz base, con la vela da aggiungere
 
-**Esame è la preparazione della simulazione** (proposta, decisione 18 del §10).
+**Esame è la preparazione della simulazione** (decisione 18 del §10, presa).
 Oggi la sezione ha quattro porte, e ognuna apre una preparazione con «Quale
 prova». Con un selettore solo, una preparazione a parte sarebbe una seconda
 schermata per una scelta che sta già nella prima. La sezione stessa porta il
@@ -899,27 +922,30 @@ selettore, l'avviso e «Inizia la prova». Il conto dei tocchi non cambia:
 - **L'avviso senza account**, uno, accanto a Inizia (R-RIF-21, R-ACC-02).
 - **Pulsante pieno:** **«Inizia la prova»** (`data-ruolo="principale"`).
 - **Un link, non una porta** (decisione 20): «Il carteggio, la prima prova
-  dell'esame, lo provi a tempo nel Carteggio.» → `/?sezione=carteggio`, sulla
-  porta «La prova a tempo». Chi cerca l'esame cerca anche il carteggio, e qui lo
-  trova in una riga.
+  dell'esame, ha la sua Simulazione d'esame nel Carteggio.» →
+  `/?sezione=carteggio`, con il fuoco sulla porta «Simulazione d'esame». Chi
+  cerca l'esame cerca anche il carteggio: qui trova, in una riga, che in Esame
+  non si simula, e dove si simula.
 - **«Che cosa stai preparando?»** e la data, nel `details` chiuso il cui sommario
   dice la scelta o «Che cosa stai preparando? Non l'hai detto», com'è. Il testo
   dentro passa da «Le scelte sono facoltative e non limitano le attività.» a
   «Le scelte sono facoltative: decidono come parte la vela qui sopra, e non
   limitano le attività.». Cambiarle qui fa ripartire il selettore (§2.4).
-- **«Com'è fatto l'esame»**, com'è: le tre prove, la composizione del carteggio
-  come assunzione (Q-CART4), le fonti datate.
+- **«Com'è fatto l'esame»**: le tre prove, la composizione del carteggio come
+  assunzione (Q-CART4), le fonti datate, com'è; e una frase in più dopo la
+  prova di carteggio: «La simuli nel Carteggio, in «Simulazione d'esame».».
+  Così nessun testo di Esame lascia intendere che il carteggio si simuli qui.
 - **Le simulazioni fatte**, con l'esito e la data; senza account «Prove di
   questa pagina» (decisione 14).
 - **Il risultato** di una simulazione tiene il suo invito (R-ACC-03), e il suo
   ritorno è «Torna a Esame».
 
-**Che cosa si perde, ed è da dire all'autore** (decisione 19 del §10): **la
+**Che cosa si perde, accettato dall'autore** (decisione 19 del §10): **la
 simulazione della sola vela**. Oggi «Simula il quiz vela» apre le sue 5 domande
 in 15 minuti, da sole. Col selettore la vela viene solo dopo il quiz base. Chi
 ha già il quiz base, o vuole provare soltanto la vela, ha Allenati → Scegli tu
 → «Quiz vela»: le stesse domande, ma senza timer e con la correzione dopo ogni
-risposta, quindi non una simulazione. **Proposta:** va bene così, come ha detto
+risposta, quindi non una simulazione. **Deciso:** va bene così, come ha detto
 l'autore («solo se aggiungere le 5 domande di vela»). `simulazioneVela()` resta
 nel motore, e la seconda fase la usa. Le righe di prova `kind: 'vela'` di prima
 restano e si leggono.
@@ -938,7 +964,7 @@ Tutto quello che oggi è Progressi, con il nome nuovo nei testi:
   di oggi, e un controllo pretende che coincidano (§7.2);
 - senza account «Le attività di questa pagina» e «Perché qui manca lo storico»,
   com'è; «Vai ad Allenati» resta;
-- le prove sostenute: le simulazioni e le prove di carteggio insieme, com'è oggi
+- le prove sostenute: le simulazioni dei quiz e quelle di carteggio insieme, com'è oggi
   in Progressi (decisione 14);
 - i Segnali non entrano (R-UX-04).
 
@@ -1161,16 +1187,17 @@ quelli di prima restano i loro.
 | R-ACC-55 | le scelte di «che cosa stai preparando?» decidono anche lo stato di partenza del selettore di Esame, con le stesse regole: senza account per la pagina aperta, con l'account solo se il server dichiara i due campi |
 | R-ACC-75, R-ACC-76 | la frase delle condizioni nel modulo unico, prima di «Continua» e di «Crea l'account con questi dati» |
 | R-UX-01 | il Carteggio è una voce della barra |
-| R-UX-03 | «Sei tu a giudicare» prima di Inizia nella preparazione della prova a tempo e in quelle della carta, tutte nel Carteggio |
+| R-UX-03 | «Sei tu a giudicare» prima di Inizia nella preparazione della Simulazione d'esame e in quelle della carta, tutte nel Carteggio |
 | R-UX-04 | i Segnali in Allenati, fuori dalle porte e dalle Statistiche, con «extra banca» scritto |
 | R-MAPPA-15, R-MAPPA-18 | «Rifai» e «Allena» aprono Scegli tu già compilato; numero e lista come oggi |
-| R-RIF-19…22 (T-12) | le superfici: Home, Esame, Allenati, Carteggio e le sette preparazioni (Allenamento consigliato, Scegli tu, la prova a tempo, Esercizi consigliati, Scegli tu sulla carta, Che tecnica serve?, Segnali); Esame conta fra le superfici con «Inizia»: l'avviso una volta accanto a Inizia, in Esame come in ogni preparazione. R-RIF-21 non lo cerca più nelle sezioni Allenati, Carteggio e Statistiche |
-| R-RIF-20 | in Esame «Inizia la prova» nel primo schermo a 375×667, prima di «Che cosa stai preparando?» nell'ordine del documento; il `details` resta chiuso, e il suo sommario dice la scelta o «Non l'hai detto» |
+| R-RIF-19…22 (T-12) | le superfici: Home, Esame, Allenati, Carteggio e le sette preparazioni (Allenamento consigliato, Scegli tu, la Simulazione d'esame del Carteggio, Esercizi consigliati, Scegli tu sulla carta, Che tecnica serve?, Segnali); Esame conta fra le superfici con «Inizia»: l'avviso una volta accanto a Inizia, in Esame come in ogni preparazione. R-RIF-21 non lo cerca più nelle sezioni Allenati, Carteggio e Statistiche. R-RIF-19 nella sezione Carteggio: l'azione principale, e la sola piena, è «Prepara la simulazione»; «Esercizi consigliati» e «Scegli tu» hanno il fondo di contorno |
+| R-RIF-20 | in Esame «Inizia la prova» nel primo schermo a 375×667, prima di «Che cosa stai preparando?» nell'ordine del documento; il `details` resta chiuso, e il suo sommario dice la scelta o «Non l'hai detto». Nel Carteggio «Prepara la simulazione» nel primo schermo a 375×667, dopo il testo di R-UX-03 e prima delle altre porte |
 | R-RIF-07, R-RIF-09, R-RIF-28 (T-07, T-13:distanze) | la barra a cinque voci a 320 e 375 px: nessun testo tagliato o fuori dallo schermo, 8 px fra le voci, bersagli da 44 px |
 
 La specifica §7.9 (Esame) si riscrive con B-4a: lo scopo diventa «la prova dei
-quiz come all'esame», e le prove nell'ordine in cui si sostengono restano
-dette in «Com'è fatto l'esame».
+quiz come all'esame»; le prove nell'ordine in cui si sostengono restano dette
+in «Com'è fatto l'esame», con la simulazione del carteggio nel Carteggio. Il
+§7.3 della specifica (Carteggio) prende la Simulazione d'esame come prima porta.
 
 | Nasce | Che cosa dice | Controllo proposto |
 |---|---|---|
@@ -1195,7 +1222,7 @@ cambiano in dodici righe. «=» vuol dire «come oggi».
 | 02 Quiz su un argomento | Home → Allenati → Meteorologia → (Scegli tu, Dove = Meteorologia) → Inizia | 3 → 3 (la via A di oggi, 4, esce: «Scegli un argomento» non è più un passaggio) | Allenati, con tema, scorrimento e fuoco |
 | 03 Giro delle tecniche | Home → Carteggio → Esercizi consigliati → Inizia | 4 → **3** | Carteggio, porta Esercizi consigliati |
 | 04 A tappeto | Home → Carteggio → Scegli tu → «Mai fatti» → Inizia | 5 → **4** | Carteggio, porta Scegli tu |
-| 05 Prova di carteggio | Home → Carteggio → Prepara la prova → Inizia | 3 → 3 (oggi da Esame) | Carteggio, porta La prova a tempo |
+| 05 Prova di carteggio | Home → Carteggio → Prepara la simulazione → Inizia | 3 → 3 (oggi da Esame → Prova di carteggio) | Carteggio, porta Simulazione d'esame |
 | 06 Segnali | Home → Allenati → Gioca ai Segnali → Inizia | 3 → 3 (oggi dal segmento Segnali) | Allenati, riquadro Segnali |
 | 07 Registrarsi dal risultato | H0, H1: … → Risultato → «Crea un account e salva» → modulo unico (Conserva le risposte) → AC; HA: = | H0, H1: 44 al modulo, =; successo = | = |
 | 08 Registrarsi dalla Home | H0: Accedi → modulo unico → «Continua» → `401` → «Crea l'account con questi dati»; H1: «Conserva le risposte» → modulo unico → «Continua»; HA: = | H0: 2 → **1** al modulo, totale 7 → 7; H1: =; HA: = | = |
@@ -1267,7 +1294,7 @@ di prima, dove deve arrivare e con che cosa:
 | Rifai, Allena | preparazione Scegli tu, già compilata con la riga |
 | Cerca per numero | la casella in Allenati, e il risultato con «Inizia» |
 | Giro delle tecniche, A tappeto, Che tecnica serve? | le preparazioni del §5 |
-| Prova di carteggio (da Esame e da Allenati → Carteggio) | Carteggio, preparazione della prova a tempo |
+| Prova di carteggio (da Esame e da Allenati → Carteggio) | Carteggio, preparazione «Simulazione d'esame» |
 | Simula il quiz base, Simula la prova | Esame, selettore spento a pagina vuota |
 | Quiz base e vela | Esame, con il selettore che si accende e il conteggio «poi quiz vela: 5» |
 | Simula il quiz vela | Esame, con la riga del §6.1 che dice dove si allena la sola vela (Allenati → Scegli tu, Quiz vela) |
@@ -1304,13 +1331,15 @@ cambia con le sezioni e non con le porte.
   - Nel banco del client, la pagina di riferimento con:
     - le cinque viste;
     - Esame come preparazione con il selettore;
-    - la prova di carteggio nel Carteggio;
+    - la Simulazione d'esame come prima porta del Carteggio, con il pulsante
+      pieno;
     - il modulo unico.
   - N-01 per i compiti 01, 05, 07, 08, 09, 10 e 12.
   - R-ESAME-01, con N-01:scelte esteso.
   - Il gruppo nuovo di R-ACC-87/88, e C-04, C-05, C-08 e C-20, che oggi
     cliccano «Crea un account».
-  - T-12 sulle superfici nuove; T-07 e T-13:distanze sulla barra a cinque voci.
+  - T-12 sulle superfici nuove, con «Prepara la simulazione» come azione
+    principale del Carteggio; T-07 e T-13:distanze sulla barra a cinque voci.
   - Le righe del menu di `test_porte_di_prima`.
   - La specifica: §5, §6, §7.9, e le righe R-NAV-01, 03, 06, 09, 10, 12,
     R-ACC-02, 03, 41, 55, 75, 76, R-UX-01, R-UX-03 (per la prova), R-RIF-19…22.
@@ -1347,7 +1376,8 @@ rossi e dichiarati in `docs/eccezioni-interfaccia.md`, «Lo chiude B-5b».
 
 - **Le persone.** Nessun nome nuovo è stato provato con chi studia, come per la
   barra di ottobre (decisione 33 di P-59). «Allenamento consigliato» ed
-  «Esercizi consigliati» sono una proposta di questo progetto (decisione 16);
+  «Esercizi consigliati» li ha proposti questo progetto e scelti l'autore
+  (decisione 16), come «Simulazione d'esame» nel Carteggio (decisione 8);
   «Scegli tu» è la parola degli appunti dell'autore.
 - **L'estensione dalla entro 12.** Messa da parte dall'autore il 20 novembre:
   la riga «Accesso libero, facoltativo» resta com'è, e il selettore non guarda
@@ -1408,20 +1438,23 @@ restano.
 | 14 | Le prove fatte in Simulazione e in Statistiche | tutte e due | **rivista**, §10.2 |
 | 15 | Il titolo della sezione | «Simulazione», «Simulazione d'esame» | **rivista**, §10.2 |
 
-### 10.2 Da prendere, col menu nuovo
+### 10.2 Prese il 20 novembre 2026, col menu nuovo
 
-Una per riga, con la proposta. **Nessuna ferma B-4a**, salvo la 17 (la barra) e
-la 18 (Esame come preparazione), che ne decidono la forma; la 16 ferma B-4b sui
-nomi.
+Proposte da P-111; **prese dall'autore lo stesso giorno**. Sette come proposte
+(1, 14, 15, 16, 17, 18, 19); due diverse, la 8 e la 20 che la segue. Il resto
+del progetto è già scritto su queste.
 
-| # | Domanda | Proposta |
+| # | Domanda | Decisa |
 |---|---|---|
 | 1 | La porta `/app`: dove va e come si chiama | a `/?sezione=allenati`, senza segmento; link «Apri Allenati» e titolo «Apri Allenati · Rotta Giusta», come oggi |
-| 8 | Nel Carteggio, dove sta la prova a tempo | una porta sua, la terza, di contorno, con le condizioni scritte da `PROVA_CARTEGGIO`: «La prova a tempo», «Prepara la prova». Alternativa: per prima e piena, perché all'esame si comincia da lì |
-| 14 | Dove si vedono le prove fatte | le simulazioni dei quiz in Esame, le prove di carteggio nel Carteggio, tutte in Statistiche |
+| 8 | Nel Carteggio, dove sta la prova di carteggio | **diversa dalla proposta**, nelle parole dell'autore: «nella sezione esame non c'è più il carteggio. A questo punto, nella sezione carteggio, la prova a tempo possiamo chiamarla simulazione di esame, che sarà il pulsante pieno». La prima porta del Carteggio, «Simulazione d'esame», con il pulsante pieno «Prepara la simulazione»; «Esercizi consigliati» e «Scegli tu» di contorno (§5.1, §5.4). P-111 proponeva la terza porta, di contorno, «La prova a tempo» |
+| 14 | Dove si vedono le prove fatte | le simulazioni dei quiz in Esame, le simulazioni di carteggio nel Carteggio, tutte in Statistiche |
 | 15 | Il titolo della sezione Esame | «Esame» nella barra e in testa, come oggi; titolo del documento «Esame · Rotta Giusta» |
-| 16 | Il nome della porta in cui decide il sito, dentro una sezione che si chiama Allenati | «Allenamento consigliato» nei quiz ed «Esercizi consigliati» nel Carteggio, accanto a «Scegli tu». Alternativa: «Allenati» e «Allenati sulla carta» di I-32, accettando «Allenati → Allenati» |
-| 17 | La barra a cinque voci sul telefono, che a 320 px non entra in colonne uguali | colonne larghe quanto la parola, minimo 44 px, 8 px fra le voci. Alternativa: sotto i 360 px la Home esce dalla barra e resta nel marchio |
+| 16 | Il nome della porta in cui decide il sito, dentro una sezione che si chiama Allenati | «Allenamento consigliato» nei quiz ed «Esercizi consigliati» nel Carteggio, accanto a «Scegli tu» |
+| 17 | La barra a cinque voci sul telefono, che a 320 px non entra in colonne uguali | colonne larghe quanto la parola, minimo 44 px, 8 px fra le voci |
 | 18 | Esame è la preparazione della simulazione, o un elenco che apre una preparazione | è la preparazione: il selettore, l'avviso e «Inizia la prova» stanno nella sezione; due tocchi dalla barra alla prima domanda |
 | 19 | La simulazione della sola vela, che col selettore non c'è più | va bene così: la vela si simula dopo il quiz base, e da sola si allena in Allenati → Scegli tu, Quiz vela |
-| 20 | In Esame, un link al carteggio | sì, una riga: «Il carteggio, la prima prova dell'esame, lo provi a tempo nel Carteggio.» |
+| 20 | In Esame, una riga sul carteggio | **segue la 8**: «Il carteggio, la prima prova dell'esame, ha la sua Simulazione d'esame nel Carteggio.», che rimanda alla porta con il suo nome (§6.1). P-111 proponeva «lo provi a tempo nel Carteggio» |
+
+**Nessuna decisione resta aperta in questo progetto.** B-4a può partire quando
+la riga 42 (A-2) è fusa, come dice la coda.
