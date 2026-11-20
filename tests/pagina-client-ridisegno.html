@@ -92,8 +92,8 @@ header p:empty{display:none}header a,header button{margin:var(--s-4)}
 /* P-101: la Home al computer a pannelli (docs/volto-progetto.md §14), dal prototipo
    docs/prototipi/stitch-2026-10/carta-corretta/: solo sopra la soglia della
    decisione 9 e solo con la Home aperta. La classe html[data-volto="carta"] la
-   scrive aggiornaVolto(), mai un selettore globale. Undici pannelli alti uno
-   schermo, a scatti obbligati; la carta e' uno strato fisso dentro la Home, e la
+   scrive aggiornaVolto(), mai un selettore globale. Sei pannelli alti uno
+   schermo, a scatti obbligati (deciso dall'autore il 29 ottobre 2026, P-104); la carta e' uno strato fisso dentro la Home, e la
    costa scorre di un pannello per volta con transform, dentro lo strato.
    Sotto la soglia la Home e' quella di prima, e il volto non c'e'. */
 .solo-volto,#carta,#percorso,#luci{display:none}
@@ -109,7 +109,18 @@ html[data-volto="carta"] footer{padding:var(--s-24) var(--s-64);scroll-snap-alig
 html[data-volto="carta"] #v-home>section{margin:0;box-sizing:border-box;height:100vh;padding:var(--s-64) 0 var(--s-24) var(--s-64);width:calc(var(--s-64) + var(--testo-max) + var(--s-64));scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;position:relative}
 /* Il primo pannello cresce con H1 e HA (le attivita' della pagina, l'invito, la proposta): il prototipo non li disegna (volto §14.7). */
 html[data-volto="carta"] #v-home>#tappa-1{height:auto;min-height:100vh}
-html[data-volto="carta"] #v-home>#trovi,html[data-volto="carta"] #v-home>#anteprime,html[data-volto="carta"] #v-home>#non-torna{height:auto;min-height:0;scroll-snap-stop:normal;padding-top:var(--s-64);margin-top:var(--s-48)}
+/* P-104: sotto i sei pannelli niente altro; le sezioni della Home al telefono non ci sono. */
+html[data-volto="carta"] .solo-telefono{display:none}
+.solo-anonimo[hidden]{display:none}
+html[data-volto="carta"] .mappa{padding-left:var(--s-24);margin:0 0 var(--s-16)}
+html[data-volto="carta"] .mappa li{margin:0 0 var(--s-8)}
+html[data-volto="carta"] #v-home>section>button.come-link{align-self:flex-start;background:transparent;border:0;padding:0;min-height:44px;color:#fff;text-decoration:underline;font-size:var(--t-16)}
+html[data-volto="carta"] #v-home>section>button.contorno{align-self:flex-start;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;min-height:44px;padding:0 var(--s-16);margin-top:var(--s-8)}
+html[data-volto="carta"] #v-home a.da-solo{align-self:flex-start}
+/* D-36: un titolo non finisce con una parola sola (text-wrap:balance). */
+#v-home h1,#v-home h2{text-wrap:balance}
+html[data-volto="carta"] #ferma-movimento{display:inline-block;margin-left:auto;min-height:44px;color:var(--ink)}
+#ferma-movimento{display:none}
 html[data-volto="carta"] #v-home h1{font-size:var(--t-56);font-weight:var(--w-800);line-height:var(--lh-titoli-grandi);max-width:var(--testo-max);margin:0 0 var(--s-16)}
 html[data-volto="carta"] #v-home h2{font-size:var(--t-32);font-weight:var(--w-800);max-width:var(--testo-max)}
 html[data-volto="carta"] #v-home h2.grande{font-size:var(--t-44);line-height:var(--lh-titoli-grandi)}
@@ -149,9 +160,13 @@ html[data-volto="carta"] #carta{display:block;position:fixed;inset:0;z-index:-1;
 [data-luce="boa"]{animation-name:sc3}
 [data-rotta]{stroke-dasharray:1;stroke-dashoffset:0;animation:traccia 2s ease-out both}
 .luci-ferme [data-luce]{animation:none;opacity:1}
+/* «Ferma il movimento» (H-1): luci, vento, rotta e costa fermi. */
+.luci-ferme [data-rotta]{animation:none}
+.luci-ferme #costa,.luci-ferme #luci-carta,.luci-ferme [data-barca]{transition:none}
+.luci-ferme #carta .costr{opacity:1;transition:none}
 @media (prefers-reduced-motion: reduce){[data-luce],[data-rotta]{animation:none}[data-luce]{opacity:1}}
 @media (prefers-reduced-motion: reduce){#costa,#luci-carta,[data-barca]{transition:none}#carta .costr{transition:none;opacity:1}}
-/* Il percorso: undici tappe sulla terra, una navigazione (volto §5.3). */
+/* Il percorso: sei tappe sulla terra, una navigazione (volto §5.3, §14). */
 html[data-volto="carta"] #percorso{display:flex;flex-direction:column;justify-content:center;gap:var(--s-8);position:fixed;z-index:3;right:var(--s-24);top:calc(var(--s-64) + var(--s-24));bottom:var(--s-24)}
 #percorso a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;position:relative}
 #percorso svg{width:13px;height:13px;overflow:visible}
@@ -187,6 +202,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <nav id="barra" aria-label="Sezioni">
     <a class="da-solo" href="/" data-v="home">Home</a><a class="da-solo" href="/?sezione=allenati" data-v="allenati">Allenati</a><a class="da-solo" href="/?sezione=esame" data-v="esame">Esame</a><a class="da-solo" href="/?sezione=progressi" data-v="progressi">Progressi</a>
   </nav>
+  <button id="ferma-movimento" aria-pressed="false">Ferma il movimento</button>
   <span data-avatar><button id="conto-porta" aria-haspopup="dialog">Accedi</button><span id="info-segnale" hidden> · Salvataggio da controllare</span></span>
   <p id="conto-stato" role="status"></p>
   <p id="conto-verifica" role="status" hidden></p>
@@ -221,15 +237,16 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <section id="tappa-1">
     <p id="guasto" role="alert" hidden>Non siamo riusciti a salvare le ultime risposte su questo dispositivo. Scarica le risposte adesso.</p>
     <div id="home-anonima">
-      <h1>Preparati alla patente nautica, un passo alla volta.</h1>
-      <p>Quiz e carteggio per la patente senza limiti dalla costa. Esercitati sui quesiti del decreto e confronta il lavoro sulla carta.</p>
+      <h1>La patente nautica, un passo alla volta.</h1>
+      <p>Quiz e carteggio per la patente senza limiti dalla costa, a motore e a vela. Gratis.</p>
       <p id="altrove" hidden>Su questo indirizzo non si può creare un account. Per salvare le risposte vai su <a href="https://rottagiusta.it/">rottagiusta.it</a>.</p>
       <div class="scheda" id="scheda-prova">
       <h2 class="solo-volto">La prova d'esame dei quiz</h2>
       <div class="scandagli solo-volto" id="scandagli"></div>
       <button data-modo="sim" data-prova="base" data-ruolo="principale">Simula il quiz base</button> <span class="condizioni-base"></span>
-      <button data-breve data-rotta-start disabled>Allenati con 10 domande</button>
-      <p>Un allenamento breve, con correzione dopo ogni risposta.</p>
+      <p class="solo-volto">La correzione arriva alla fine, come all'esame.</p>
+      <button data-breve data-rotta-start disabled class="solo-telefono">Allenati con 10 domande</button>
+      <p class="solo-telefono">Un allenamento breve, con correzione dopo ogni risposta.</p>
       </div>
     </div>
     <div id="home-conto" hidden>
@@ -251,17 +268,12 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <section id="esito-riquadro" hidden></section>
   </section>
   <nav id="percorso" aria-label="Le tappe della Home">
-    <a href="#tappa-1" aria-label="La prova d'esame"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">La prova d'esame</span></a>
-    <a href="#tappa-2" aria-label="Si prova senza account"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Si prova senza account</span></a>
-    <a href="#tappa-3" aria-label="La simulazione, come all'esame"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">La simulazione, come all'esame</span></a>
-    <a href="#tappa-4" aria-label="Dieci domande, con la correzione"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Dieci domande, con la correzione</span></a>
-    <a href="#tappa-5" aria-label="L'allenamento consigliato"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">L'allenamento consigliato</span></a>
-    <a href="#tappa-6" aria-label="Un argomento alla volta"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Un argomento alla volta</span></a>
-    <a href="#tappa-7" aria-label="Gli errori tornano"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Gli errori tornano</span></a>
-    <a href="#tappa-8" aria-label="Il carteggio, sulla carta vera"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Il carteggio, sulla carta vera</span></a>
-    <a href="#tappa-9" aria-label="Fanali e segnali"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Fanali e segnali</span></a>
-    <a href="#tappa-10" aria-label="L'esame, in ordine"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">L'esame, in ordine</span></a>
-    <a href="#tappa-11" aria-label="Con l'account, le risposte restano"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Con l'account, le risposte restano</span></a>
+    <a href="#tappa-1" aria-label="Inizio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Inizio</span></a>
+    <a href="#tappa-2" aria-label="Da dove si comincia"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Da dove si comincia</span></a>
+    <a href="#tappa-3" aria-label="Una domanda"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Una domanda</span></a>
+    <a href="#tappa-4" aria-label="Il carteggio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Il carteggio</span></a>
+    <a href="#tappa-5" aria-label="Quello che non torna"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Quello che non torna</span></a>
+    <a href="#tappa-6" aria-label="Con l'account"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Con l'account</span></a>
   </nav>
   <div id="luci">
     <div id="luci-carta">
@@ -271,58 +283,47 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <div id="scheda-luce" aria-live="polite"></div>
   </div>
   <section id="tappa-2" class="solo-volto">
-    <h2 class="grande" tabindex="-1">Come funziona</h2>
-    <p>Scendi lungo la rotta: ogni pannello è un modo di prepararsi, e il suo triangolo, qui a lato, si accende quando ci arrivi.</p>
-    <h2>Si prova senza account</h2>
-    <p>Apri una domanda e rispondi: non serve registrarsi.</p>
+    <h2 tabindex="-1">Da dove si comincia</h2>
+    <p>All'esame le prove sono tre: il carteggio, il quiz base e, se prendi anche la vela, il quiz vela. <span class="solo-anonimo">Per cominciare non serve registrarsi: bastano dieci domande.</span></p>
+    <ul class="mappa">
+      <li><b>Allenati</b> — ti eserciti su quiz, carteggio e segnali, un argomento alla volta o sugli errori.</li>
+      <li><b>Esame</b> — fai le prove come all'esame, nell'ordine in cui le sostieni.</li>
+      <li><b>Progressi</b> — vedi che cosa hai fatto e dove sbagli.</li>
+    </ul>
+    <button data-breve data-rotta-start disabled class="come-link" id="volto-breve">Allenati con 10 domande</button>
   </section>
   <section id="tappa-3" class="solo-volto">
-    <h2 tabindex="-1">La simulazione, come all'esame</h2>
-    <p id="volto-sim"></p>
+    <h2 tabindex="-1">Come funziona una domanda</h2>
+    <p>Rispondi toccando, o con i tasti 1, 2 e 3. Vedi subito se è giusta, accanto alla risposta esatta. Nella simulazione, invece, la correzione arriva alla fine.</p>
+    <p>Dopo un errore puoi segnare perché: «Non lo sapevo» o «Svista». Poi lo riapri da «Ripassa gli errori».</p>
+    <p>Con il segnalibro tieni da parte una domanda. Se studi sul libro, la ritrovi dal suo numero.</p>
   </section>
   <section id="tappa-4" class="solo-volto">
-    <h2 tabindex="-1">Dieci domande, con la correzione</h2>
-    <p>Dieci quiz base, con la correzione dopo ogni risposta: la tua accanto a quella del decreto. Puoi fermarti quando vuoi.</p>
+    <h2 tabindex="-1">Il carteggio, al tavolo</h2>
+    <p id="volto-prova-carta"></p>
+    <p id="volto-carta"></p>
+    <p>Al telefono, senza carte, puoi allenarti a capire che tecnica serve.</p>
+    <p id="volto-esempio"></p>
+    <a class="da-solo" href="/?sezione=allenati&amp;segmento=carteggio" data-v="cart">Apri il Carteggio</a>
+    <button data-rivedi class="contorno">Rivedi l'esercizio sulla carta</button>
   </section>
   <section id="tappa-5" class="solo-volto">
-    <h2 tabindex="-1">L'allenamento consigliato</h2>
-    <p id="volto-mirata"></p>
+    <h2 tabindex="-1">Quello che non torna</h2>
+    <p id="volto-banca"></p>
+    <p id="volto-note"></p>
+    <a class="da-solo" href="/?sezione=home" data-v="info" data-profilo="info">Leggi note e fonti</a>
   </section>
   <section id="tappa-6" class="solo-volto">
-    <h2 tabindex="-1">Un argomento alla volta</h2>
-    <p id="volto-temi"></p>
-  </section>
-  <section id="tappa-7" class="solo-volto">
-    <h2 tabindex="-1">Gli errori tornano</h2>
-    <p>Riapri le domande che hai sbagliato. Dopo un errore puoi segnare perché: non lo sapevi, o è stata una svista.</p>
-  </section>
-  <section id="tappa-8" class="solo-volto">
-    <h2 tabindex="-1">Il carteggio, sulla carta vera</h2>
-    <p id="volto-carta"></p>
-  </section>
-  <section id="tappa-9" class="solo-volto">
-    <h2 tabindex="-1">Fanali e segnali</h2>
-    <p id="volto-segnali"></p>
-  </section>
-  <section id="tappa-10" class="solo-volto">
-    <h2 tabindex="-1">L'esame, in ordine</h2>
-    <p>Carteggio, quiz base, quiz vela: con le condizioni del decreto. Le prepari quando vuoi, senza sblocchi.</p>
-  </section>
-  <section id="tappa-11" class="solo-volto">
     <h2 tabindex="-1">Con l'account, le risposte restano</h2>
-    <p>Ritrovi le tue risposte quando torni, anche da un altro telefono, e vedi i Progressi.</p>
+    <p>Ritrovi le tue risposte quando torni, anche da un altro telefono. In Progressi vedi, argomento per argomento, che cosa hai preso, che cosa è da rifare e che cosa non hai mai visto.</p>
   </section>
-  <section id="trovi" class="solo-volto">
-    <h2>Che cosa trovi qui</h2>
-    <ul id="trovi-elenco"><li>Sto contando dalla banca.</li></ul>
-  </section>
-  <section id="anteprime"><h2>Le sezioni</h2>
+  <section id="anteprime" class="solo-telefono"><h2>Le sezioni</h2>
     <a class="da-solo" href="/?sezione=allenati&amp;segmento=quiz" data-v="quiz">Quiz</a> ·
     <a class="da-solo" href="/?sezione=allenati&amp;segmento=carteggio" data-v="cart">Carteggio</a> ·
     <a class="da-solo" href="/?sezione=allenati&amp;segmento=segnali" data-v="seg">Segnali</a> ·
     <a class="da-solo" href="/?sezione=esame" data-v="esame">Esame</a> ·
     <a class="da-solo" href="/?sezione=progressi" data-v="diag">Progressi</a></section>
-  <section id="non-torna"><h2>Che cosa non torna</h2>
+  <section id="non-torna" class="solo-telefono"><h2>Che cosa non torna</h2>
     <p>La banca è del 2022. I limiti si dichiarano, quesito per quesito. All'esame vale la risposta del decreto.</p>
     <p id="non-torna-n"></p>
     <p>Il carteggio lo giudichi tu: il sito non corregge il lavoro sulla carta.</p>
@@ -749,7 +750,7 @@ function mostraSezione(sezione, segmento) {
 // --- il volto: la Home al computer a pannelli (P-101, volto §14; prima la U di P-97) ------
 //
 // Sopra la soglia della decisione 9 (1.200 × 680 px) e solo con la Home aperta:
-// undici pannelli a scatti, la carta in uno strato fisso con una costa sola che
+// sei pannelli a scatti, la carta in uno strato fisso con una costa sola che
 // scorre di un pannello per volta, il faro a settori, la cardinale est, il vento,
 // il 2° problema delle correnti con lo scarroccio, la rotta con la barca. La
 // classe sul documento la scrive solo questa funzione, dalla sezione che c'e'.
@@ -788,8 +789,8 @@ document.getElementById('percorso').addEventListener('click', (e) => {
   segnaTappa();
 });
 
-// La carta: una costa sola, generata, lunga undici pannelli da 900 unita'.
-const NS = 'http://www.w3.org/2000/svg', HP = 900, NP = 11;
+// La carta: una costa sola, generata, lunga sei pannelli da 900 unita'.
+const NS = 'http://www.w3.org/2000/svg', HP = 900, NP = 6;
 const nodo = (tag, attr = {}, padre) => { const e = document.createElementNS(NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); if (padre) padre.appendChild(e); return e; };
 const rad = (d) => d * Math.PI / 180;
 const vet = (b, l) => [l * Math.sin(rad(b)), -l * Math.cos(rad(b))];
@@ -927,7 +928,7 @@ function misuraLuci() {
   for (const b of document.querySelectorAll('[data-luce-pulsante]')) b.style.visibility = k ? 'hidden' : '';
 }
 // Il vento: particelle sul mare da W, mai sotto la colonna del testo. Si ferma con
-// «Ferma le luci», e con il movimento ridotto non parte (WCAG 2.2.2, 2.3.3).
+// «Ferma il movimento», nella testata (H-1), e con il movimento ridotto non parte (WCAG 2.2.2, 2.3.3).
 function vento() {
   const cv = document.getElementById('vento'), cx = cv.getContext('2d');
   const nuova = (W, H, x0, ovunque) => ({ x: x0 + (ovunque ? Math.random() * (W - x0) : 0), y: 64 + Math.random() * (H - 64), v: 28 + Math.random() * 22, l: 12 + Math.random() * 16, f: Math.random() * 6 });
@@ -954,7 +955,8 @@ function vento() {
   };
   requestAnimationFrame(giro);
 }
-// Le luci: la sigla in testo vero nella scheda, e un comando che le ferma insieme al vento (WCAG 2.2.2, decisione 10).
+// Le luci: la sigla in testo vero nella scheda. Il comando che le ferma, con il vento,
+// la rotta e la costa, sta nella testata: «Ferma il movimento» (H-1, WCAG 2.2.2).
 const LUCI = {
   faro: ['Faro · Lam.(2) BRV 10s', 'Due lampi ravvicinati ogni 10 secondi. Il colore dice dove sei: nel settore bianco la rotta è libera, nel rosso e nel verde no.'],
   boa: ['Boa cardinale est · Sc.(3) 10s', 'Tre luci scintillanti ogni 10 secondi. Coni base contro base, nero giallo nero: si passa a est della boa.'],
@@ -963,35 +965,61 @@ document.getElementById('luci').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   e.stopPropagation();
-  const radice = document.documentElement;
-  if (b.dataset.ferma !== undefined) {
-    const ferme = radice.classList.toggle('luci-ferme');
-    b.textContent = ferme ? 'Riaccendi le luci' : 'Ferma le luci';
-    return;
-  }
   const chi = b.dataset.lucePulsante, aperto = b.getAttribute('aria-expanded') === 'true';
   for (const x of document.querySelectorAll('[data-luce-pulsante]')) x.setAttribute('aria-expanded', 'false');
   const sc = $('scheda-luce');
   if (aperto) { sc.innerHTML = ''; return; }
   b.setAttribute('aria-expanded', 'true');
-  const ferme = radice.classList.contains('luci-ferme');
-  sc.innerHTML = `<div><p><b>${esc(LUCI[chi][0])}</b></p><p>${esc(LUCI[chi][1])}</p><button data-ferma>${ferme ? 'Riaccendi le luci' : 'Ferma le luci'}</button></div>`;
+  sc.innerHTML = `<div><p><b>${esc(LUCI[chi][0])}</b></p><p>${esc(LUCI[chi][1])}</p></div>`;
 });
+document.getElementById('ferma-movimento')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const ferme = document.documentElement.classList.toggle('luci-ferme');
+  e.currentTarget.textContent = ferme ? 'Riprendi il movimento' : 'Ferma il movimento';
+  e.currentTarget.setAttribute('aria-pressed', String(ferme));
+  if (ferme) for (const a of document.getAnimations()) if (a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#carta') && a.effect.getTiming().iterations !== Infinity) a.finish();
+});
+// «Rivedi l'esercizio sulla carta»: si torna al primo pannello e la costruzione si rifa' (§14).
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rivedi]');
+  if (!b) return;
+  e.stopPropagation();
+  const p = document.getElementById('tappa-1');
+  if (p) p.scrollIntoView({ block: 'start' });
+  const c = document.getElementById('carta');
+  if (c) { c.classList.remove('costruita'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('costruita'))); }
+}, true);
 const fmt = (n) => Number(n).toLocaleString('it-IT');
-/** I numeri della Home al computer, dalla banca caricata e dal motore (§7, 11). */
+/** Le migliaia con il punto, sempre: toLocaleString non lo mette sotto le 10.000 (argomenti-pannelli.md §5, 4). */
+const migliaia = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+/** I numeri della Home a pannelli, dalla banca caricata e dal motore (argomenti-pannelli.md §3). */
 function dipingiVolto() {
   const base = S.meta && S.meta.prove && S.meta.prove.base;
-  $('scandagli').innerHTML = base ? `<div><b>${base.n}</b><span>domande</span></div><div><b>${base.minuti}′</b><span>minuti</span></div><div><b>${base.errori_max}</b><span>errori al più</span></div>` : '';
-  $('volto-sim').textContent = base ? `${base.n} domande in ${base.minuti} minuti, al più ${base.errori_max} errori. Nessuna correzione durante la prova: l'esito arriva alla fine.`
-    : 'Le condizioni della prova si leggono dalla banca, che non risponde.';
-  $('volto-mirata').textContent = S.banca.length ? `Fino a ${E.mirata(S.banca, S.prog, oggi()).length} quiz base scelti dalle tue risposte. Ogni domanda dice perché è lì.` : 'Quiz base scelti dalle tue risposte. Ogni domanda dice perché è lì.';
-  const pesi = S.meta && S.meta.pesi_esame;
-  $('volto-temi').textContent = pesi && base ? `Base o vela, uno o più argomenti. Navigazione e Manovra portano ${pesi['NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA']} delle ${base.n} domande ciascuna.` : 'Base o vela, uno o più argomenti.';
-  $('volto-carta').textContent = `${S.cart.length ? S.cart.length + ' esercizi' : 'Gli esercizi'}: tracci sulla carta nautica con squadrette e compasso, poi confronti con la risposta ministeriale.`;
-  $('volto-segnali').textContent = `${E.SEGNALI.length} segnali da riconoscere a colpo d'occhio: fanali, segnali diurni e suoni. Il faro e la boa sulla carta hanno la loro sigla: toccali per leggerla.`;
-  $('trovi-elenco').innerHTML = S.banca.length
-    ? `<li>${fmt(S.banca.length + S.vela.length)} quesiti del decreto</li>${S.cart.length ? `<li>${S.cart.length} esercizi di carteggio</li>` : ''}<li>${E.SEGNALI.length} segnali da riconoscere</li>`
-    : S.bancaKo ? '<li>La banca non risponde: i numeri si contano da lì, e senza non li scriviamo.</li>' : '<li>Sto contando dalla banca.</li>';
+  $('scandagli').innerHTML = base ? `<div><b>${base.n}</b><span>domande</span></div><div><b>${base.minuti}′</b><span>minuti</span></div><div><b>${base.errori_max}</b><span>errori ammessi</span></div>` : '';
+  const P = E.PROVA_CARTEGGIO;
+  $('volto-prova-carta').textContent = `All'esame si comincia da qui, e va superato per andare avanti: ${P.esercizi} esercizi sulla carta nautica in ${P.minuti} minuti, almeno ${P.soglia} giusti.`;
+  const carte = [...new Set(S.cart.map((e) => e.carta))].sort((x, y) => parseInt(x) - parseInt(y));
+  $('volto-carta').textContent = S.cart.length
+    ? `Qui trovi i ${S.cart.length} esercizi del Ministero, sulle carte ${carte.join(' e ')}. Li fai al tavolo, con squadrette e compasso, poi metti la tua risposta accanto a quella esatta e giudichi tu.`
+    : 'La banca non risponde: gli esercizi non si possono contare. Li fai al tavolo, con squadrette e compasso, poi giudichi tu.';
+  // H-3 e H-7: i numeri della carta detti in parole, fuori dal disegno, dal calcolo e non a mano.
+  const { rv, dc, vc, vp, sc } = CORRENTE;
+  const dR = Math.asin(-(vc / vp) * Math.sin(rad(dc - rv))) * 180 / Math.PI;
+  const rs = rv + dR, ve = vp * Math.cos(rad(dR)) + vc * Math.cos(rad(dc - rv)), pv = rs - sc;
+  const g3 = (n) => String(Math.round(((n % 360) + 360) % 360)).padStart(3, '0') + '°';
+  const d1 = (n) => n.toFixed(1).replace('.', ',');
+  $('volto-esempio').textContent = `Il carteggio disegnato sulla carta, in cima alla pagina: rotta vera voluta ${g3(rv)}, corrente verso ${g3(dc)} a ${d1(vc)} nodi, velocità della barca ${d1(vp)} nodi. `
+    + `Ne vengono la rotta di superficie ${g3(rs)} e la velocità effettiva ${d1(ve)} nodi; con lo scarroccio di ${String(sc).replace('-', '−')}°, la prua vera ${g3(pv)}. È un esempio, non un esercizio della banca.`;
+  const n = S.contiBanca;
+  if (S.banca.length && n) {
+    $('volto-banca').textContent = `Qui ci sono le ${migliaia(S.banca.length + S.vela.length)} domande del Ministero: ${migliaia(S.banca.length)} del quiz base e ${migliaia(S.vela.length)} della vela. Nel 2024 il Ministero ne ha tolte ${n.oscurati} dall'esame. Qui restano, e lo dicono prima che tu risponda.`;
+    $('volto-note').textContent = `In ${n.note} una nota, dopo la risposta, dice dove la norma è cambiata o la risposta sembra sbagliata: all'esame vale quella del Ministero. A ${n.senzaFigura} manca la figura.`;
+  } else {
+    $('volto-banca').textContent = S.bancaKo ? 'La banca non risponde: le domande si contano da lì, e senza non le scriviamo.' : 'Sto contando dalla banca.';
+    $('volto-note').textContent = '';
+  }
+  const conto = !!S.conto && !S.scaduto;
+  for (const x of document.querySelectorAll('.solo-anonimo')) x.hidden = conto;
 }
 
 /** Le superfici interne si chiudono quando si cambia sezione: preparazioni e Info. */

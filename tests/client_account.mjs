@@ -4793,25 +4793,28 @@ async function t13(b, ctx, v, parte) {
 
 const T15 = {
   soglia: 'sotto la soglia della U (1.200 × 680 px) nessuno strato fisso, nessun fondo scuro e nessuno scorrimento a scatti; sopra, la carta c\'e\'',
-  costa: 'a ogni dimensione del contratto gli undici triangoli stanno sulla terra, e il faro e la boa dentro lo schermo e fuori dalla colonna del testo',
+  costa: 'a ogni dimensione del contratto i sei triangoli stanno sulla terra, e il faro e la boa dentro lo schermo e fuori dalla colonna del testo',
   velo: 'ogni testo sopra la carta ha il contrasto minimo contro il pixel peggiore dietro di lui, pannello per pannello',
-  percorso: 'il percorso e\' una navigazione: undici link con un nome, aria-current sul pannello in vista, un tocco porta al pannello e al suo titolo senza cambiare l\'indirizzo ne\' la cronologia, bersagli di 44 px a 8 px, triangoli a 3:1 sulla terra',
+  percorso: 'il percorso e\' una navigazione: sei link con un nome, aria-current sul pannello in vista, un tocco porta al pannello e al suo titolo senza cambiare l\'indirizzo ne\' la cronologia, bersagli di 44 px a 8 px, triangoli a 3:1 sulla terra',
   fuoco: 'dopo la testata il primo fuoco e\' l\'azione principale, e nessun fuoco va su cio\' che non si vede o non fa niente',
   luci: 'il faro e la boa sono pulsanti di almeno 44 px con aria-expanded; toccati, la scheda dice la sigla in testo vero e non copre la colonna ne\' l\'azione principale',
   ridotto: 'con il movimento ridotto niente si muove: nessuna animazione, le luci accese ferme, la rotta disegnata intera',
-  ferma: 'senza il movimento ridotto le luci lampeggiano, e «Ferma le luci» le ferma',
+  ferma: 'senza il movimento ridotto le luci lampeggiano, e «Ferma il movimento», nella testata, le ferma',
   numeri: 'i numeri della Home al computer vengono dalla banca e dal motore',
   stati: 'la Home al computer tiene H1, HA, gli avvisi sopra il titolo e la banca non raggiungibile senza numeri inventati',
   documento: 'dalla Home al computer ad Allenati e Indietro: lo stesso documento, la carta via in Allenati e di nuovo nella Home, lo scorrimento tornato al pannello di prima',
   // P-101: la Home a pannelli (volto §14), dal prototipo carta-corretta.
   scatti: 'nessun pannello piu\' alto dello schermo, e con la rotella, con i tasti e con un tocco sul percorso lo scorrimento non si ferma mai a meta\' fra due pannelli',
-  vento: 'senza il movimento ridotto il vento si muove, e «Ferma le luci» ferma anche il vento',
+  vento: 'senza il movimento ridotto il vento si muove, e «Ferma il movimento» ferma anche il vento',
   costruzione: 'con il movimento ridotto la costruzione e\' gia\' intera alla prima vista: il carteggio con i suoi numeri, la rotta, la barca, e nessuna particella del vento che si muove',
   carteggio: 'i numeri del triangolo delle velocita\' e dello scarroccio, nel testo che si vede sulla carta, sono quelli del calcolo del 2° problema delle correnti',
   scorre: 'a 1280×1024, a meta\' dello scorrimento della costa fra un pannello e il successivo, ogni testo ha il contrasto minimo contro il pixel peggiore dietro di lui',
+  // P-104: la Home a 6 pannelli (volto §14), con le decisioni H-3, H-7 e D-36.
+  parole: 'i numeri del carteggio si leggono anche in parole, fuori dal disegno, e sono quelli del calcolo; e la Home dice che e\' un esempio, non un esercizio della banca',
+  titoli: 'nessun titolo della Home finisce con una parola sola sulla sua ultima riga, e l\'h1 sta in tre righe al piu\', a 375×812 e a 1280×800',
 };
-const PARTI_T15 = ['soglia', 'costa', 'velo', 'percorso', 'fuoco', 'luci', 'movimento', 'numeri', 'stati', 'documento', 'scatti', 'carteggio'];
-const CHIAVI_T15 = { movimento: ['ridotto', 'ferma', 'vento', 'costruzione'], velo: ['velo', 'scorre'] };
+const PARTI_T15 = ['soglia', 'costa', 'velo', 'percorso', 'fuoco', 'luci', 'movimento', 'numeri', 'stati', 'documento', 'scatti', 'carteggio', 'titoli'];
+const CHIAVI_T15 = { movimento: ['ridotto', 'ferma', 'vento', 'costruzione'], velo: ['velo', 'scorre'], carteggio: ['carteggio', 'parole'] };
 
 // --- Il 2° problema delle correnti della Home a pannelli: i dati da un posto solo ----------
 //
@@ -4944,9 +4947,14 @@ const DIMS_U = [[1200, 700], [1280, 800], [1280, 1024], [1440, 900], [1920, 1080
 const SOTTO_U = [[1199, 800], [1440, 679]];
 // Le sigle che la scheda dice in testo vero (volto §10, da far verificare all'autore).
 const SIGLE = { faro: 'Lam.(2)', boa: 'Sc.(3)' };
-const TAPPE_U = 11;
+// Quante tappe ha il percorso, cioe' quanti pannelli ha la Home al computer: 6,
+// deciso dall'autore il 29 ottobre 2026 (argomenti-pannelli.md §1; il prototipo
+// ne ha 11). E' l'unico posto del banco che conta i pannelli: ogni altra misura
+// li prende dalle destinazioni del percorso. La rottura «7 pannelli» lo tiene.
+const TAPPE_U = 6;
 const META_SITO = JSON.parse(readFileSync(join(SITE, 'dati', 'meta.json'), 'utf8'));
-const N_CARTEGGIO = JSON.parse(readFileSync(join(SITE, 'dati', 'carteggio.json'), 'utf8')).length;
+const CARTEGGIO_SITO = JSON.parse(readFileSync(join(SITE, 'dati', 'carteggio.json'), 'utf8'));
+const N_CARTEGGIO = CARTEGGIO_SITO.length;
 
 /**
  * Quello che il banco legge della Home al computer, nella pagina: la carta,
@@ -5042,6 +5050,44 @@ function voltoT15(K, cfg) {
   };
 }
 
+/**
+ * D-36, in pagina (P-104, R-VOLTO-17): i titoli della Home misurati sulle righe
+ * vere. Per ogni h1, h2 e h3 della Home che si vede, ogni parola del suo testo
+ * con un Range e il suo rettangolo; le righe sono le parole con la stessa
+ * altezza nello schermo. Non dal testo: un <br>, una larghezza o un corpo
+ * spostano le righe senza cambiare una lettera. Una «parola» ha almeno una
+ * lettera o una cifra: «—» e «·» non contano.
+ */
+function titoliT15(K) {
+  const home = document.querySelector('#v-home');
+  if (!home) return null;
+  const out = [];
+  for (const h of home.querySelectorAll('h1, h2, h3')) {
+    if (!K.V(h) || h.closest('svg, [aria-hidden="true"]')) continue;
+    const parole = [];
+    const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      for (const m of n.textContent.matchAll(/\S+/g)) {
+        if (!/[\p{L}\p{N}]/u.test(m[0])) continue;
+        const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+        const qs = [...r.getClientRects()].filter((q) => q.width > 0 && q.height > 0);
+        if (!qs.length) continue;
+        const q = qs[qs.length - 1];
+        parole.push({ p: m[0], t: q.top, b: q.bottom });
+      }
+    }
+    if (!parole.length) continue;
+    const righe = [];
+    for (const x of parole) {
+      const r = righe.find((y) => Math.min(y.b, x.b) - Math.max(y.t, x.t) > 0.5 * Math.min(y.b - y.t, x.b - x.t));
+      if (r) r.p.push(x.p); else righe.push({ t: x.t, b: x.b, p: [x.p] });
+    }
+    righe.sort((a, b) => a.t - b.t);
+    out.push({ tag: h.tagName.toLowerCase(), testo: h.textContent.replace(/\s+/g, ' ').trim(), righe: righe.map((r) => r.p.join(' ')) });
+  }
+  return out;
+}
+
 /** Il colore di una stringa CSS rgb()/rgba() come [r, g, b], composto sul `sotto`. */
 const coloreCss = (t, sotto = [255, 255, 255]) => {
   const m = String(t).match(/rgba?\(([^)]+)\)/);
@@ -5121,7 +5167,7 @@ async function t15(b, ctx, v, parte) {
         if (vuole('velo')) {
           // Pannello per pannello: le destinazioni del percorso; senza percorso, a scatti di uno schermo.
           const ids = s.links.map((l) => (l.href.startsWith('#') ? l.href.slice(1) : null)).filter(Boolean);
-          const passi = ids.length ? ids : [...Array(12).keys()].map(String);
+          const passi = ids.length ? ids : [...Array(TAPPE_U + 1).keys()].map(String);
           let peggiore = Infinity, misurati = 0;
           for (const id of passi) {
             await tab.valuta(ids.length ? `(() => { const e = document.getElementById(${q(id)}); if (e) { document.documentElement.style.scrollBehavior = 'auto'; e.scrollIntoView({ block: 'start' }); } return !!e; })()`
@@ -5262,8 +5308,9 @@ async function t15(b, ctx, v, parte) {
         });
         const ids = s.links.map((l) => (l.href.startsWith('#') ? l.href.slice(1) : null));
         if (ids.some((x) => !x)) err.percorso.push('un link del percorso non porta a un pannello (href="#id")');
-        // aria-current mentre si scorre
-        for (const k of [0, 4, 10]) {
+        // aria-current mentre si scorre: la prima tappa, quella di mezzo e l'ultima,
+        // quante che siano (con [0, 4, 10] fisso, a 6 tappe l'ultima non si guardava).
+        for (const k of [...new Set([0, Math.floor((ids.length - 1) / 2), ids.length - 1])].filter((x) => x >= 0)) {
           if (!ids[k]) continue;
           await tab.valuta(`(() => { document.documentElement.style.scrollBehavior = 'auto'; const e = document.getElementById(${q(ids[k])}); if (e) e.scrollIntoView({ block: 'start' }); return true; })()`);
           const r = await tab.attendiValore(`(() => [...document.querySelectorAll('#v-home nav a, #v-home nav button')].findIndex((a) => a.getAttribute('aria-current') === 'location'))()`, (x) => x === k, 1500);
@@ -5272,7 +5319,7 @@ async function t15(b, ctx, v, parte) {
         // un tocco: il pannello, il fuoco al suo titolo, l'indirizzo e la cronologia fermi
         await tab.valuta('(scrollTo(0, 0), true)'); await pausa(200);
         const prima = await tab.valuta('({ href: location.href, n: history.length })');
-        const k = 3;
+        const k = Math.min(3, Math.max(0, ids.length - 1));
         await tab.valuta(`(() => { const a = [...document.querySelectorAll('#v-home nav a, #v-home nav button')][${k}]; if (a) a.click(); return !!a; })()`);
         await pausa(500);
         const dopo = await tab.valuta(`(() => { const p = document.getElementById(${q(ids[k] || '')}); const a = document.activeElement;
@@ -5356,17 +5403,19 @@ async function t15(b, ctx, v, parte) {
         const luciMosse = () => tab.valuta(`[...document.querySelectorAll('#v-home [data-luce]')].flatMap((e) => e.getAnimations()).filter((a) => a.playState === 'running').length`);
         const prima = await luciMosse();
         if (!prima) err.ferma.push('senza il movimento ridotto le luci non lampeggiano');
-        await tab.valuta(`(() => { const b = [...document.querySelectorAll('#v-home button')].find((b) => /\\bfaro\\b/i.test(b.getAttribute('aria-label') || b.textContent || '')); if (b) b.click(); return true; })()`);
-        await pausa(150);
-        const ferma = await tab.valuta(js(`const b = [...document.querySelectorAll('button')].find((b) => V(b) && /Ferma le luci/.test(b.textContent)); if (b) b.click(); return !!b;`));
+        // H-1 (piano-2026-11 §2.1): «Ferma il movimento» sta nella testata, sempre a
+        // portata di mano (WCAG 2.2.2), senza aprire niente: non si tocca il faro.
+        const ferma = await tab.valuta(js(`const b = [...document.querySelectorAll('header button')].find((b) => V(b) && /Ferma il movimento/.test(b.textContent)); if (b) b.click(); return !!b;`));
         await pausa(400);
-        if (!ferma) err.ferma.push('non c\'e\' un comando visibile «Ferma le luci», nemmeno con la scheda del faro aperta');
-        else if (await luciMosse()) err.ferma.push('premuto «Ferma le luci», le luci lampeggiano ancora');
-        if (!ferma) err.vento.push('senza il movimento ridotto: non c\'e\' un comando visibile «Ferma le luci» che fermi il vento');
+        if (!ferma) {
+          const altrove = await tab.valuta(js(`return [...document.querySelectorAll('button')].some((b) => /Ferma (il movimento|le luci)/.test(b.textContent));`));
+          err.ferma.push(altrove ? 'il comando per fermare il movimento non sta nella testata, visibile senza aprire niente' : 'non c\'e\' un comando visibile «Ferma il movimento» nella testata');
+        } else if (await luciMosse()) err.ferma.push('premuto «Ferma il movimento», le luci lampeggiano ancora');
+        if (!ferma) err.vento.push('senza il movimento ridotto: non c\'e\' un comando «Ferma il movimento» nella testata che fermi il vento');
         else {
           const a = await tab.valuta(FIRMA_CARTA); await pausa(400); const b2 = await tab.valuta(FIRMA_CARTA);
-          if (a && b2 && a.f !== b2.f) err.vento.push('premuto «Ferma le luci»: le particelle del vento si muovono ancora');
-          if (b2 && b2.anim.length) err.vento.push(`premuto «Ferma le luci»: nella carta gira ancora ${b2.anim.slice(0, 3).join(', ')}`);
+          if (a && b2 && a.f !== b2.f) err.vento.push('premuto «Ferma il movimento»: le particelle del vento si muovono ancora');
+          if (b2 && b2.anim.length) err.vento.push(`premuto «Ferma il movimento»: nella carta gira ancora ${b2.anim.slice(0, 3).join(', ')}`);
         }
       }
     }
@@ -5375,21 +5424,30 @@ async function t15(b, ctx, v, parte) {
       const { tab, pronta } = await apriT15(c, ctx, 1280, 800);
       if (!pronta) intoppi.push('a 1280×800 la pagina non si apre');
       else {
-        const fmt = (n) => n.toLocaleString('it-IT');
-        const base = META_SITO.prove.base;
-        const mirata = E.mirata(QUIZ_TUTTI.filter((x) => x.k === 'base'), {}, E.isoLocale().slice(0, 10)).length;
+        // P-104: i numeri che i sei pannelli dicono (argomenti-pannelli.md §3 e §5,
+        // nota 2). Le migliaia con il punto, sempre: «1.722», non «1722» (§5, nota 4).
+        const mig = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+        const reMig = (n) => mig(n).replace('.', '\\.');
+        const base = META_SITO.prove.base, P = E.PROVA_CARTEGGIO;
+        const nBase = QUIZ_TUTTI.filter((x) => x.k === 'base').length, nVela = QUIZ_TUTTI.filter((x) => x.k === 'vela').length;
+        const osc = QUIZ_TUTTI.filter((x) => x.osc).length, nb = QUIZ_TUTTI.filter((x) => x.nb).length, fm = QUIZ_TUTTI.filter((x) => x.fm).length;
+        const carte = [...new Set(CARTEGGIO_SITO.map((e) => e.carta))];
         const attesi = [
-          // Con o senza il punto delle migliaia: l'italiano di Intl non lo mette sotto i 10.000.
-          [`${fmt(QUIZ_TUTTI.length)} quesiti`, `\\b${String(QUIZ_TUTTI.length).replace(/\B(?=(\d{3})+$)/g, '\\.?')}\\s+quesiti`],
+          [`${mig(QUIZ_TUTTI.length)} domande`, `\\b${reMig(QUIZ_TUTTI.length)}\\s+domande`],
+          [`${mig(nBase)} del quiz base`, `\\b${reMig(nBase)}\\b[^.\\n]{0,24}quiz base`],
+          [`${nVela} della vela`, `\\b${reMig(nVela)}\\b[^.\\n]{0,24}vela`],
+          [`${osc} tolte dall'esame`, `(\\b${osc}\\b[^.\\n]{0,30}tolt|tolt[^.\\n]{0,10}\\b${osc}\\b)`],
+          [`${nb} con la nota dopo la risposta`, `\\b${nb}\\b[^.\\n]{0,30}not[ae]`],
+          [`${fm} senza figura`, `\\b${fm}\\b[^.\\n]{0,30}figur`],
           [`${N_CARTEGGIO} esercizi`, `\\b${N_CARTEGGIO}\\s+esercizi`],
-          [`${E.SEGNALI.length} segnali`, `\\b${E.SEGNALI.length}\\s+[^\\s]*\\s?(segnal|fanal)`],
-          [`${QUIZ_TUTTI.filter((x) => x.osc).length} oscurati`, `\\b${QUIZ_TUTTI.filter((x) => x.osc).length}\\b[^.]{0,24}oscurat`],
-          [`${QUIZ_TUTTI.filter((x) => x.nb).length} con la nota dopo la risposta`, `\\b${QUIZ_TUTTI.filter((x) => x.nb).length}\\b[^.]{0,30}not[ae]`],
-          [`${QUIZ_TUTTI.filter((x) => x.fm).length} senza figura`, `\\b${QUIZ_TUTTI.filter((x) => x.fm).length}\\b[^.]{0,30}figur`],
+          [`le carte ${carte.join(' e ')}`, carte.map((c) => `(?=[\\s\\S]*\\b${c.replace('/', '\\/')})`).join('')],
           [`${base.n} domande della prova`, `\\b${base.n}\\b[\\s\\S]{0,40}domand`],
           [`${base.minuti} minuti della prova`, `\\b${base.minuti}\\b[\\s\\S]{0,40}minut`],
-          [`al piu' ${base.errori_max} errori`, `\\b${base.errori_max}\\b[\\s\\S]{0,40}error`],
-          [`fino a ${mirata} quiz nell'allenamento consigliato`, `\\b${mirata}\\b[^.]{0,30}quiz`],
+          [`${base.errori_max} errori ammessi`, `\\b${base.errori_max}\\b[\\s\\S]{0,40}error`],
+          [`${P.esercizi} esercizi della prova di carteggio`, `\\b${P.esercizi}\\s+esercizi`],
+          [`${P.minuti} minuti della prova di carteggio`, `\\b${P.minuti}\\s+minuti`],
+          [`almeno ${P.soglia} giusti`, `almeno\\s+${P.soglia}\\b`],
+          [`${Math.min(10, nBase)} domande dell'allenamento breve`, `\\b${Math.min(10, nBase)}\\s+domande`],
         ];
         const testo = await tab.attendiValore(`(document.querySelector('#v-home') || {}).innerText || ''`, (t) => new RegExp(attesi[0][1]).test(t), REAZIONE);
         const t = (testo.valore || '').replace(/[ \t]+/g, ' ');
@@ -5436,7 +5494,11 @@ async function t15(b, ctx, v, parte) {
         const U = await nuovoAccount(ctx, 't15');
         const { tab, pronta } = await apriT15(c, ctx, 1280, 800);
         if (!pronta || !await dentro(tab, U)) intoppi.push('HA: l\'accesso non riesce');
-        else if (!await tab.attendi(dentroPrimo('[data-modo="mirata"][data-rotta-start]'), REAZIONE)) err.stati.push('in HA la proposta consigliata non sta nel primo pannello');
+        else {
+          if (!await tab.attendi(dentroPrimo('[data-modo="mirata"][data-rotta-start]'), REAZIONE)) err.stati.push('in HA la proposta consigliata non sta nel primo pannello');
+          // H-10: a chi ha l'account «Per cominciare non serve registrarsi» non serve.
+          if (await tab.valuta(`((document.querySelector('#v-home') || {}).innerText || '').includes('Per cominciare non serve registrarsi')`)) err.stati.push('in HA la Home dice ancora «Per cominciare non serve registrarsi»');
+        }
       } else intoppi.push('HA: il banco non ha l\'API in questa corsia');
       // La banca non raggiungibile: nessun numero inventato, e lo si dice.
       {
@@ -5451,7 +5513,7 @@ async function t15(b, ctx, v, parte) {
         // I segnali vengono dal motore, non dalla banca: restano anche senza banca.
         const finti = [String(QUIZ_TUTTI.length).replace(/\B(?=(\d{3})+$)/g, '\\.?'), `${N_CARTEGGIO} esercizi`].filter((x) => new RegExp(x).test(t)).map((x) => x.replace('\\.?', '.'));
         if (finti.length) err.stati.push(`con la banca che non risponde la Home scrive ${finti.join(', ')}`);
-        if (/\b0\s+(quesiti|esercizi|segnali|oscurati)/.test(t)) err.stati.push('con la banca che non risponde la Home scrive zero dove non sa');
+        if (/\b0\s+(quesiti|domande|esercizi|segnali|oscurati)/.test(t)) err.stati.push('con la banca che non risponde la Home scrive zero dove non sa');
         if (!/banca non risponde|non (si )?(possono|riusciamo|può|puo')[^.]{0,30}contar|non si contano/i.test(t)) err.stati.push('con la banca che non risponde la Home non dice che i numeri non si possono contare');
       }
     }
@@ -5486,6 +5548,26 @@ async function t15(b, ctx, v, parte) {
             }
           }
         }
+      }
+    }
+    // --- titoli: D-36 a 375×812 e a 1280×800 (P-104, R-VOLTO-17) ---------------------
+    // Nessun titolo della Home finisce con una parola sola sulla sua ultima riga,
+    // e l'h1 sta in tre righe al piu'. Al telefono la Home e' quella di prima, al
+    // computer quella a pannelli: tutti e due gli h1, e ogni titolo dei pannelli.
+    if (vuole('titoli')) {
+      for (const [w, h] of [[375, 812], [1280, 800]]) {
+        const { tab, pronta } = await apriT15(c, ctx, w, h);
+        const dove = `a ${w}×${h}`;
+        if (!pronta) { intoppi.push(`${dove} la pagina non si apre`); continue; }
+        const ts = await tab.valuta(inPagina(titoliT15, {}));
+        if (!ts || !ts.length) { err.titoli.push(`${dove}: nella Home non c'e' un titolo da misurare`); continue; }
+        if (!ts.some((x) => x.tag === 'h1')) err.titoli.push(`${dove}: nella Home non c'e' un h1 che si vede`);
+        for (const x of ts) {
+          const n = x.righe.length, ultima = x.righe[n - 1].split(' ');
+          if (n >= 2 && ultima.length === 1) err.titoli.push(`${dove}: ${x.tag === 'h1' ? "l'h1" : 'il ' + x.tag} «${x.testo}» finisce con una parola sola, «${ultima[0]}», sulla sua ultima riga (${x.righe.map((r) => '«' + r + '»').join(' / ')})`);
+          if (x.tag === 'h1' && n > 3) err.titoli.push(`${dove}: l'h1 «${x.testo}» sta in ${n} righe, non in tre (${x.righe.map((r) => '«' + r + '»').join(' / ')})`);
+        }
+        numeri.push(`titoli ${dove}: ${ts.map((x) => `${x.tag} ${x.righe.length}`).join(', ')}`);
       }
     }
     // --- scatti: alle cinque dimensioni (P-101, R-VOLTO-12) ---------------------------
@@ -5526,7 +5608,7 @@ async function t15(b, ctx, v, parte) {
         await prova('uno scorrimento di meta\' schermo', () => tab.valuta(js(`const s = document.scrollingElement; const n = ${q(st.scorre)};
           if (n === 'il documento') scrollBy(0, innerHeight * 0.45); else { const e = [...document.querySelectorAll('*')].find((x) => getComputedStyle(x).overflowY === 'auto' && x.scrollHeight > x.clientHeight + 1); if (e) e.scrollBy(0, e.clientHeight * 0.45); } return true;`)));
         // Due tocchi: la tappa di mezzo e l'ultima, quante che siano le tappe
-        // (11 nel prototipo; l'autore ne ha chieste al piu' 6 il 29 ottobre, §14.8).
+        // (11 nel prototipo, 6 nella Home decisa dall'autore il 29 ottobre: P-104).
         for (const k of [Math.floor(st.pannelli / 2), st.pannelli - 1]) await prova(`un tocco sulla tappa ${k + 1}`, () => tab.valuta(`(() => { const a = [...document.querySelectorAll('#v-home nav a[href^="#"]')][${k}]; if (a) a.click(); return !!a; })()`), () => k);
         numeri.push(`scatti ${dove} (${st.scorre}): ${passi.join('; ')}`);
       }
@@ -5557,6 +5639,47 @@ async function t15(b, ctx, v, parte) {
             const pulito = t.replace(/[−+\-\s]/g, '');
             const segnoOk = x.segno === undefined || (x.segno < 0) === /[−-]/.test(t);
             if (pulito !== x.val || !segnoOk) err.carteggio.push(`${dove}: la carta dice ${x.nome} ${t}, il calcolo da' «${x.atteso}»`);
+          }
+        }
+      }
+      // P-104, H-3 e H-7 (R-VOLTO-18): la carta e' aria-hidden, quindi i suoi numeri
+      // si dicono anche in parole, fuori dal disegno, in un testo solo che chi usa
+      // un lettore di schermo legge: con i valori del calcolo e nessun altro. E la
+      // Home dice che il caso e' un esempio, non un esercizio della banca (§14.4).
+      {
+        const { tab, pronta } = await apriT15(c, ctx, 1280, 800);
+        if (!pronta) intoppi.push('a 1280×800 la pagina non si apre');
+        else {
+          const sol = soluzioneCorrenti(CORRENTI);
+          const gradi = [CORRENTI.rv, CORRENTI.dc, sol.rs, sol.pv].map(gradi3);
+          const nodi = [CORRENTI.vc, CORRENTI.vp, sol.ve].map((n) => n.toFixed(1));
+          const r = await tab.valuta(js(`const home = document.querySelector('#v-home'); if (!home) return null;
+            const nascosto = (e) => !!e.closest('svg, [aria-hidden="true"]');
+            const visto = (e) => { for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } return true; };
+            const g = ${q(gradi)};
+            const tutti = (t) => g.every((x) => t.includes(x + '°'));
+            // Il testo di un elemento fuori dal disegno: i soli nodi di testo che non
+            // stanno in un svg o in un aria-hidden, anche se l'elemento li contiene.
+            const fuoriDi = (e) => { let t = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.parentElement && !nascosto(n.parentElement) && visto(n.parentElement)) t += n.textContent; return t.replace(/\\s+/g, ' ').trim(); };
+            const fuori = [...home.querySelectorAll('*')].filter((e) => !nascosto(e) && visto(e) && tutti(fuoriDi(e)));
+            const piccolo = fuori.filter((e) => !fuori.some((f) => f !== e && e.contains(f)))[0] || null;
+            const dentro = [...home.querySelectorAll('svg, [aria-hidden="true"]')].some((e) => tutti(e.textContent || '')) || [...home.querySelectorAll('*')].some((e) => !visto(e) && tutti(e.textContent || ''));
+            const esempio = /esempio,?\\s+non un esercizio della banca/i.test(fuoriDi(home));
+            return { testo: piccolo ? fuoriDi(piccolo) : null, dentro, esempio };`));
+          if (!r) err.parole.push('nella pagina non c\'e\' la Home');
+          else {
+            if (!r.testo) err.parole.push(r.dentro ? `i numeri del carteggio (${gradi.map((x) => x + '°').join(', ')}) ci sono solo dentro il disegno, o in un testo che non si vede: chi non vede la carta non li legge` : `nessun testo della Home dice in parole ${gradi.map((x) => x + '°').join(', ')}`);
+            else {
+              const g = [...r.testo.matchAll(/(\d{3})°/g)].map((m) => m[1]);
+              const altri = g.filter((x) => !gradi.includes(x));
+              if (altri.length) err.parole.push(`la frase in parole dice anche ${altri.map((x) => x + '°').join(', ')}, che il calcolo non da': «${r.testo.slice(0, 120)}»`);
+              const k = [...r.testo.matchAll(/(\d+(?:,\d+)?)\s*(?:nodi|kn)\b/g)].map((m) => Number(m[1].replace(',', '.')).toFixed(1));
+              for (const n of nodi) if (!k.includes(n)) err.parole.push(`la frase in parole non dice ${n.replace('.', ',')} nodi: «${r.testo.slice(0, 120)}»`);
+              for (const n of k) if (!nodi.includes(n)) err.parole.push(`la frase in parole dice ${n.replace('.', ',')} nodi, che il calcolo non da': «${r.testo.slice(0, 120)}»`);
+              if (!new RegExp(`[−-]\\s?${Math.abs(CORRENTI.sc)}°`).test(r.testo)) err.parole.push(`la frase in parole non dice lo scarroccio di −${Math.abs(CORRENTI.sc)}°`);
+              numeri.push(`parole: «${r.testo.slice(0, 160)}»`);
+            }
+            if (!r.esempio) err.parole.push('la Home non dice che il caso della carta e\' «un esempio, non un esercizio della banca» (H-7)');
           }
         }
       }
