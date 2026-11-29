@@ -1357,6 +1357,185 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   esercizi e la simulazione d'esame», e ha 61 parole.
 - Nessun file di `site/`, `tests/` o della specifica toccato.
 
+### Test — P-101: la Home a pannelli, i controlli prima della pagina
+
+- **Perché adesso, e senza P-100.** L'autore ha approvato come nuova Home al
+  computer il prototipo `docs/prototipi/stitch-2026-10/carta-corretta/`, e il 29
+  ottobre ha fatto slittare le sue correzioni («ritocchi minimi»): i controlli
+  vengono prima della pagina, come nei giri A e B. Il progetto che la coda
+  dava a P-100 lo scrive P-101, nel §14 di `docs/volto-progetto.md`, sul
+  prototipo com'è; il prototipo non è stato toccato.
+- **Il prototipo, misurato servendolo** in Chrome headless alle cinque
+  dimensioni di T-15 e alle due sotto la soglia: pannelli alti esattamente lo
+  schermo, lo scorrimento che non si ferma mai a metà (la rotella fino a mezzo
+  pannello torna, oltre va al dopo; i tasti uno per volta; una rotella lunga
+  da 2.000 px salta un pannello, e non si pretende di no); la costa che salta
+  di 900 unità per pannello con una transizione, cioè da 700 a 1.200 px secondo
+  lo schermo; il vento che costa da 0,010 a 0,025 ms a fotogramma; il contrasto
+  sui pixel sopra la soglia ovunque. **Trovato:** nel prototipo i tasti
+  scorrono solo con il fuoco sul `<main>`, perché a scorrere non è il documento;
+  la terra arriva a x = 1500, oltre il disegno; con il movimento ridotto le luci
+  restano a 0,55 e la rotta si disegna solo fino al pannello in vista.
+- **Il 2° problema delle correnti, ricalcolato:** la corrente è al traverso
+  della rotta voluta, quindi sin(Rs − Rv) = 2/6 e Rs = 184,47°, Ve = √32 = 5,66
+  kn, Pv = Rs − Sc = 189,47°: tornano con il prototipo. Non è un esercizio della
+  banca — nessuno dei 52 di correnti ha Rv 165° o una corrente di 075° a 2 nodi,
+  nessuno dei 135 mette insieme corrente e scarroccio —, e i conteggi delle
+  incognite nell'analisi non tornano con il campo `incognita` (11, non 12, la
+  prua da tenere). **I dati stanno in una riga sola**, `CORRENTI` in
+  `tests/client_account.mjs`; il banco ricalcola Rs, Ve e Pv con un metodo suo e
+  si prova da sé: una correzione al prototipo cambia quella riga.
+- **T-15 si allarga di cinque verifiche**, R-VOLTO-12…16: `T-15:scatti` (la
+  rotella vera del browser, che `tests/browser.mjs` ora sa dare, i tasti, mezzo
+  schermo, due tocchi sul percorso); il vento che «Ferma le luci» ferma; la
+  costruzione intera subito con il movimento ridotto, con la barca
+  (`data-barca`, l'aggancio nuovo); `T-15:carteggio`, gli otto numeri nel testo
+  che si vede, e nessun altro valore per la stessa sigla; il contrasto a
+  1280×1024 a metà dello scorrimento della costa, che deve scorrere e non
+  saltare. **La pagina di riferimento prende i pannelli del prototipo** e passa
+  il banco intero, 715 verifiche dei suoi gruppi; per entrarci ha dovuto
+  stringere il primo pannello a 1200×700 (712 px su 700, trovato da
+  `T-15:scatti`), fermare la terra a 1440 (T-07 la vedeva uscire di 60 px),
+  dare 48 px alle sezioni dopo i pannelli (T-13:spazi) e togliere l'accento dal
+  fondo della testata (T-13:colori).
+- **Provato al contrario:** quattordici rotture nuove, ognuna rossa per il suo
+  motivo, e le difese tolte a mano una alla volta — l'altezza dei pannelli, il
+  confronto dopo «Ferma le luci», il valore del numero, l'opacità delle
+  scritte, la carta ferma a metà, la costa e non un'animazione qualunque: ogni
+  volta la rottura che la riguarda passa verde. La rotella, i tasti e il mezzo
+  schermo si coprono a vicenda sullo scatto di prossimità. **Due rotture della U
+  rifatte**: la terra non è più un riquadro, e «il velo in percentuale» passava
+  verde, perché nei pannelli sotto la colonna c'è il mare; diventa «gli
+  scandagli sotto la colonna, senza il velo».
+- **Sulla pagina vera** le cinque verifiche sono rosse per il motivo giusto
+  (la U: scatto di prossimità, primo pannello di 766 px a 1200×700, niente
+  carteggio, vento né barca, la carta ferma) e dichiarate in
+  `docs/eccezioni-interfaccia.md`: le chiude P-102. **Per l'autore**, nel §14.8:
+  dieci decisioni, fra cui quanti pannelli (l'autore ne vuole al più 6,
+  riferito dalla sessione dei testi: le verifiche nuove non li contano, `TAPPE_U`
+  sì), il comando che ferma il movimento («Ferma le luci»
+  nella scheda o «Ferma il movimento» nella testata), le luci accese con il
+  movimento ridotto, i numeri del carteggio che oggi stanno solo nel disegno
+  `aria-hidden`, il primo pannello in H1 e HA, e le miniature dei pannelli
+  p1–p10, proposte con la fonte di ogni numero.
+- Suite: interfaccia **5.131** (erano 4.866) in 6 min 37 s, con la 8620
+  guardata libera per 90 s; motore 215/219 con i quattro skip previsti; server
+  89/89 con Node di sistema (il server non è toccato, la LTS 24 non rifatta);
+  dati 225; specifica **1.158** (erano 1.138); guardiano verde. Nessun file di
+  `site/`, del motore, del server o dei dati.
+
+### Test — P-104: la Home a 6 pannelli, i controlli prima della pagina
+
+- **Perché.** Il 29 ottobre l'autore ha deciso al più 6 pannelli, non gli 11
+  del prototipo, e il 18 novembre ha preso le decisioni H-1…H-11 del piano di
+  novembre. I controlli di P-101 erano tutti a 11 pannelli, sul suo ramo mai
+  fuso. Prima di scrivere la pagina (A-2), li porto a 6 e ci aggiungo quello
+  che le decisioni chiedono. Il metodo è quello di P-97: prima i controlli,
+  poi la pagina.
+- **Il ramo aggiornato.** `main` è fuso nel ramo di P-101. I tre conflitti
+  erano tutti righe aggiunte nello stesso punto: il registro della specifica,
+  la testata di `volto-progetto.md` e le rotture di T-16/T-17. Li ho chiusi
+  tenendo tutti e due i lati. Subito dopo l'interfaccia ha dato **5.201**
+  verifiche verdi in 5 min 41 s.
+  **Da sapere per la regia:** il driver `union` ha lasciato la voce di P-101
+  sotto **[0.35.1]**, dopo «Verificato — la v0.35.0». Lì non va, perché P-101
+  non è stato rilasciato. Spostarla toglie righe dal changelog, e lo può fare
+  solo il commit di rilascio.
+- **Sei pannelli nella pagina di riferimento**, con i testi del §3 di
+  `argomenti-pannelli.md` e i numeri contati dalla banca e dal motore. Il punto
+  delle migliaia si mette sempre: «1.722», mai «1722». Sopra i pannelli ci sono
+  l'h1 «La patente nautica, un passo alla volta.», il percorso a sei tappe e
+  «Allenati con 10 domande» nel pannello 1.
+  Le decisioni messe nella pagina di riferimento:
+  - «Ferma il movimento» sta nella testata e ferma luci, vento, rotta e costa
+    (H-1);
+  - una frase dice in parole i numeri del carteggio, fuori dal disegno (H-3),
+    insieme a «un esempio, non un esercizio della banca» (H-7);
+  - la riga su «Che tecnica serve?» (H-8);
+  - in HA la frase «Per cominciare non serve registrarsi» non c'è (H-10).
+
+  Al computer, sotto i pannelli, non c'è altro. Al telefono la Home resta
+  quella di prima, con l'h1 e il sottotitolo nuovi.
+- **Il banco.**
+  - `TAPPE_U = 6`, ed è l'unico posto del banco che conta i pannelli.
+  - **Un posto dimenticato, trovato cercando:** `aria-current` si guardava
+    sulle tappe [0, 4, 10]. A sei tappe l'ultima non si guardava più, in
+    silenzio. Ora si guardano la prima, quella di mezzo e l'ultima, quante che
+    siano.
+  - Il comando si cerca fra i pulsanti della testata, senza toccare il faro.
+  - T-15:numeri cerca i numeri dei sei pannelli. Escono i 53 segnali e
+    l'allenamento consigliato, che lì non hanno un numero.
+  - T-15:stati guarda anche H-10.
+  - **Due verifiche nuove:**
+    - **T-15:titoli**, cioè D-36: nessun titolo della Home finisce con una
+      parola sola sulla sua ultima riga, e l'h1 sta in tre righe. Si misura a
+      375×812 e a 1280×800, sulle righe vere: ogni parola ha il suo `Range`,
+      non si legge il testo.
+    - **la frase in parole del carteggio**, con i valori del calcolo di
+      `CORRENTI`. Si legge dai soli nodi fuori da `svg` e da `aria-hidden`.
+  - R-VOLTO-05 è verificato di nuovo con sei tappe e il comando nella
+    testata: il primo Tab dopo la testata va su «Simula il quiz base».
+- **Provato al contrario.** Dieci rotture nuove o rifatte, ognuna rossa per il
+  suo motivo:
+  - «7 pannelli»;
+  - «l'ultima tappa che non si accende mai»;
+  - «un titolo che finisce con una parola sola» (un `<br>`);
+  - «l'h1 di prima, su quattro righe»;
+  - «nessun comando per fermare il movimento»;
+  - «il comando solo nella scheda del faro»;
+  - «1722 domande» senza il punto;
+  - i numeri del carteggio solo dentro il disegno;
+  - «5,7 nodi» scritta a mano come «6,0»;
+  - la frase dell'inizio anche in HA.
+
+  Altre tre rotture di P-97 sono state riscritte sui testi nuovi: la cifra
+  sotto l'h1, la frase della conservazione parafrasata e la banca che non
+  risponde. Tutte le rotture di T-15 sono rosse per il loro motivo.
+
+  **Le difese nuove, tolte a mano una per volta:**
+  - leggendo le righe dei titoli dal testo, passano verdi le due rotture di
+    D-36;
+  - senza il limite delle tre righe, passa verde l'h1 di prima;
+  - togliendo `TAPPE_U` dal percorso e dalla costa insieme, «7 pannelli» passa
+    verde (tolto da uno solo, resta rossa per l'altro);
+  - con gli indici fissi, passa verde l'ultima tappa che non si accende;
+  - cercando il comando in tutta la pagina, passa verde il comando nella
+    scheda del faro;
+  - con `innerText`, la frase `aria-hidden` non è più rossa per il suo motivo;
+  - senza il confronto delle velocità, passa verde «6,0».
+- **Sulla pagina vera**, che ha ancora la U, le verifiche nuove o cambiate
+  sono rosse per il motivo giusto, e sono dichiarate in
+  `docs/eccezioni-interfaccia.md` con «Lo chiude A-2»:
+  - T-15:costa e T-15:percorso: le tappe sono 11;
+  - il comando: c'è «Ferma le luci», ma nella scheda del faro;
+  - T-15:numeri;
+  - la frase in parole;
+  - T-15:titoli: l'h1 lascia «volta.» da sola a 375 e a 1280 px, e a 1280 px
+    lo fanno anche due h2.
+
+  Le cinque righe di P-101 ora dicono «Lo chiude A-2», e una ha il nome nuovo.
+  T-15:fuoco, luci, stati, documento e soglia restano verdi.
+- **Documenti.**
+  - Il §14 di `volto-progetto.md` è riscritto per sei pannelli: comando,
+    frase in parole, miniature dei pannelli 1–5 (H-5), le dieci decisioni di
+    P-101 chiuse dalle H, e la nota di consegna per A-2 nel §14.9.
+  - Sono allineati la decisione 12 e il §10.
+  - Nella specifica: R-VOLTO-02, 04, 07, 08, 09, 12 e 13 riscritti, R-VOLTO-05
+    verificato di nuovo, R-VOLTO-17 e 18 nuovi.
+  - Nessun file di `site/`.
+- **Suite.**
+  - Interfaccia: **5.348** verifiche verdi (erano 5.201 dopo la merge), in
+    5 min 39 s, con la 8620 guardata libera per 90 s. Con `RG_TEMPI=1`, le
+    parti di T-15 sulla pagina vera e su quella di riferimento sommano 135 s,
+    e le 39 rotture di T-15 altri 204 s; girano nelle corsie libere.
+  - Un primo giro intero era rosso in tre verifiche. Erano tre rotture vecchie
+    (T-01, T-07, T-12) che cercavano il sottotitolo e l'h1 di prima: le ho
+    rifatte sul testo nuovo, e sono di nuovo rosse per il loro motivo.
+  - Motore 237/241, con i quattro skip previsti. Dati 268. Specifica 1.174.
+  - Server 89/89, con il Node di sistema (v26). Il server non è toccato, e la
+    LTS 24 non l'ho rifatta perché sulla macchina non c'è.
+  - Guardiano verde.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha

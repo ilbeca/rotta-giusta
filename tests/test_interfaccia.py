@@ -3691,7 +3691,7 @@ ROTTURE_RACCORDO = [
 # T-15 (il volto, giro A, P-97: docs/volto-progetto.md §6.4) gira per parte:
 # T-15:stati entra in un account e parla con l'API, le altre no, e ogni rottura
 # chiede la sola parte che rompe.
-PARTI_T15 = ['T-15:' + p for p in ['soglia', 'costa', 'velo', 'percorso', 'fuoco', 'luci', 'movimento', 'numeri', 'stati', 'documento']]
+PARTI_T15 = ['T-15:' + p for p in ['soglia', 'costa', 'velo', 'percorso', 'fuoco', 'luci', 'movimento', 'numeri', 'stati', 'documento', 'scatti', 'carteggio', 'titoli']]
 GRUPPI_RIFINITURA = ['T-01', 'T-02', 'T-03', 'T-04', 'T-05:finestra', 'T-05:arresti', 'T-06', 'T-07:prova', 'T-07:conto',
                      'T-08', 'T-09', 'T-10', 'T-11', 'T-12', 'T-13', 'T-16', 'T-17'] + PARTI_T15
 # T-12 (il giro 1 delle regole di disegno) si esegue una volta, e le sue
@@ -3707,7 +3707,7 @@ VERIFICHE_RIFINITURA = {'T-01': 9, 'T-02': 9, 'T-03': 11, 'T-04': 6, 'T-05:fines
                         'T-07:prova': 5, 'T-07:conto': 3, 'T-08': 2, 'T-09': 2, 'T-10': 5, 'T-11': 2, 'T-16': 4, 'T-17': 5,
                         'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1,
                         'T-12:aggancio': 2, **{p: (2 if p in ('T-13:corpi','T-13:spazi') else 1) for p in PARTI_T13},
-                        **{p: (2 if p == 'T-15:movimento' else 1) for p in PARTI_T15}}
+                        **{p: {'T-15:movimento': 4, 'T-15:velo': 2, 'T-15:carteggio': 2}.get(p, 1) for p in PARTI_T15}}
 
 # Rotture della pagina di riferimento per l'area 6: (che cosa, parti da
 # eseguire, sostituzioni, parola che il rosso deve contenere). Ognuna e' un
@@ -3724,7 +3724,7 @@ ROTTURE_RIFINITURA = [
      [('      <p>Hai affrontato ${plurDomande(r.risposte)}', '      <p>Risposte salvate: ${r.risposte}.</p><p>Hai affrontato ${plurDomande(r.risposte)}')],
      'il riepilogo non dice'),
     ('senza account il Percorso dice che le risposte sono salvate su questo dispositivo', ['T-01'],
-     [('<p>Quiz e carteggio per la patente senza limiti dalla costa.', '<p>Le tue risposte sono salvate su questo dispositivo. Quiz e carteggio per la patente senza limiti dalla costa.')],
+     [('<p>Quiz e carteggio per la patente senza limiti dalla costa, a motore e a vela.', '<p>Le tue risposte sono salvate su questo dispositivo. Quiz e carteggio per la patente senza limiti dalla costa, a motore e a vela.')],
      'il Percorso non dice'),
     # T-02: con l'account, da inviare e non sul server; i numeri dalla coda
     ('lo stato dell\'invio non si ridipinge quando una risposta entra in coda', ['T-02'],
@@ -3800,7 +3800,7 @@ ROTTURE_RIFINITURA = [
      [('  <h1>Allenati</h1>\n', '  <h1>Allenati</h1>\n  <div style="overflow-x:auto;width:200px"><table style="width:300px"><tr><td>Tecnica</td><td>Fatti</td></tr></table></div>\n')],
      'scorre di lato al suo interno'),
     ('un testo tagliato da un contenitore', ['T-07:prova'],
-     [('<h1>Preparati alla patente nautica, un passo alla volta.</h1>', '<div style="overflow:hidden;width:120px"><span style="white-space:nowrap">Il tuo percorso di studio</span></div><h1>Preparati alla patente nautica, un passo alla volta.</h1>')],
+     [('<h1>La patente nautica, un passo alla volta.</h1>', '<div style="overflow:hidden;width:120px"><span style="white-space:nowrap">Il tuo percorso di studio</span></div><h1>La patente nautica, un passo alla volta.</h1>')],
      'tagliato'),
     ('la pagina senza meta viewport', ['T-07:prova'],
      [('<meta name="viewport" content="width=device-width, initial-scale=1">', '')],
@@ -3834,7 +3834,7 @@ ROTTURE_RIFINITURA = [
     # l'avviso detto una volta accanto a «Inizia», Esame sulle prove. Il primo e'
     # la forma della pagina vera prima di P-93: l'avviso in testa alla Home.
     ('l\'avviso rimesso in testa alla Home', ['T-12:avviso'],
-     [('<p>Quiz e carteggio per la patente senza limiti dalla costa.', '<p>Senza account le risposte valgono solo finché questa pagina resta aperta.</p><p>Quiz e carteggio per la patente senza limiti dalla costa.')],
+     [('<p>Quiz e carteggio per la patente senza limiti dalla costa, a motore e a vela.', '<p>Senza account le risposte valgono solo finché questa pagina resta aperta.</p><p>Quiz e carteggio per la patente senza limiti dalla costa, a motore e a vela.')],
      'c\'e\' l\'avviso'),
     ('l\'avviso in un riquadro bordato', ['T-12:avviso'], [(_PRIMA, _PRIMA_CON('style="border:2px solid #b45309; padding:12px"'))], 'bordo su 4 lati'),
     ('l\'avviso su un fondo colorato', ['T-12:avviso'], [(_PRIMA, _PRIMA_CON('style="background:#f5b942"'))], 'ha un fondo'),
@@ -3922,11 +3922,23 @@ ROTTURE_RIFINITURA += [
 _RIF_TESTO = RIFERIMENTO_CLIENT.read_text(encoding='utf-8') if RIFERIMENTO_CLIENT.exists() else ''
 _PERCORSO = (_RIF_TESTO[_RIF_TESTO.index('  <nav id="percorso"'):_RIF_TESTO.index('</nav>\n', _RIF_TESTO.index('  <nav id="percorso"')) + 7]
              if '  <nav id="percorso"' in _RIF_TESTO else '<nav id="percorso" mancante>')
-_FERMA = "<button data-ferma>${ferme ? 'Riaccendi le luci' : 'Ferma le luci'}</button>"
+# H-1 (P-104): «Ferma il movimento» sta nella testata, non nella scheda del faro.
+_FERMA = '  <button id="ferma-movimento" aria-pressed="false">Ferma il movimento</button>\n'
+_SCHEDA = '<div id="scheda-luce" aria-live="polite"></div>'
 ROTTURE_RIFINITURA += [
-    rottura_volto('la terra ancorata in percentuale, come nel mock', 'costa', '#terra{width:auto;left:calc(50% + max(37.5vw, 59.2vh))}', 'a 1280×1024 triangoli fuori dalla terra'),
-    rottura_volto('il velo in percentuale', 'velo', '#velo{width:58%;background:linear-gradient(to right,rgba(10,79,110,.92) 69%,rgba(10,79,110,0))}', 'a 1200×700, pannello'),
-    ('una cifra di scandaglio sotto l\'h1', ['T-15:velo'], [('<div id="velo"></div>', '<div id="velo"></div><span class="cifra" style="left:96px;top:150px;font-size:56px">37</span>')], '«Preparati alla patente'),
+    # P-101: la terra e' un tracciato dell'SVG della carta, non un riquadro: la
+    # rottura della U («la terra ancorata in percentuale», un CSS su #terra) non
+    # la toccherebbe piu'. Il guasto e' lo stesso — la costa che non segue il
+    # bordo destro —, rifatto sull'ancora della carta.
+    ('la carta ancorata a sinistra', ['T-15:costa'], [('preserveAspectRatio="xMaxYMid slice"', 'preserveAspectRatio="xMinYMid slice"')], 'a 1280×1024 triangoli fuori dalla terra'),
+    # P-101: con la Home a pannelli sotto la colonna c'e' il mare, e un velo piu'
+    # stretto da solo non rompe niente (misurato: la rottura della U passava
+    # verde). Il guasto e' quello che il velo copre: gli scandagli fin sotto il
+    # testo, che il prototipo tiene fra la rotta e la costa.
+    ('gli scandagli sotto la colonna, senza il velo', ['T-15:velo'],
+     [('const y = caso() * HP * NP, x = 940 + caso() * (costaX(y) - 960);', 'const y = caso() * HP * NP, x = 20 + caso() * (costaX(y) - 40);'),
+      (_SCALA_FINE, '#velo{display:none}\n' + _SCALA_FINE)], 'sotto 4.5:1'),
+    ('una cifra di scandaglio sotto l\'h1', ['T-15:velo'], [('<div id="velo"></div>', '<div id="velo"></div><span class="cifra" style="left:96px;top:150px;font-size:56px">37</span>')], '«La patente nautica'),
     rottura_volto('la scheda della sigla sopra la colonna', 'luci', '#scheda-luce{right:auto;left:64px}', 'copre la colonna del testo'),
     ('il percorso con href che cambia l\'indirizzo', ['T-15:percorso'],
      [("  e.preventDefault(); e.stopPropagation();\n  const p = document.getElementById(a.getAttribute('href').slice(1));",
@@ -3941,16 +3953,19 @@ ROTTURE_RIFINITURA += [
     ('le luci che lampeggiano anche con il movimento ridotto', ['T-15:movimento'],
      [('@media (prefers-reduced-motion: reduce){[data-luce],[data-rotta]{animation:none}[data-luce]{opacity:1}}', '@media (prefers-reduced-motion: reduce){[data-rotta]{animation:none}}')],
      'con il movimento ridotto si muovono ancora'),
-    ('nessun comando per fermare le luci', ['T-15:movimento'], [(_FERMA, '')], 'Ferma le luci»'),
-    ('«27 fanali e segnali» scritto a mano', ['T-15:numeri'],
-     [("${E.SEGNALI.length} segnali da riconoscere a colpo d'occhio", "27 fanali e segnali da riconoscere a colpo d'occhio"),
-      ('<li>${E.SEGNALI.length} segnali da riconoscere</li>', '<li>27 fanali e segnali</li>')], '«53 segnali»'),
+    ('nessun comando per fermare il movimento', ['T-15:movimento'], [(_FERMA, '')], 'Ferma il movimento» nella testata'),
+    # P-104: il comando c'e', ma nella scheda del faro, dove la U lo metteva: H-1 lo vuole nella testata.
+    ('il comando solo nella scheda del faro', ['T-15:movimento'], [(_FERMA, ''), (_SCHEDA, _SCHEDA[:-6] + _FERMA.strip() + '</div>')], 'non sta nella testata'),
+    # P-104: «27 fanali e segnali» del mock U non c'e' piu' nei sei pannelli; il
+    # numero che resta da sbagliare e' «1.722», scritto senza il punto (§5, nota 4).
+    ('«1722 domande» senza il punto delle migliaia', ['T-15:numeri'],
+     [('${migliaia(S.banca.length + S.vela.length)} domande del Ministero', '${S.banca.length + S.vela.length} domande del Ministero')], '«1.722 domande»'),
     ('lo strato fisso che resta in Allenati', ['T-15:documento'],
      [("  const su = VOLTO.matches && !!S.tappa && S.tappa.sezione === 'home';", '  const su = VOLTO.matches;')], 'in Allenati resta'),
     ('lo scorrimento a scatti su tutto il documento', ['T-15:soglia', 'T-15:documento'],
-     [('html[data-volto="carta"]{scroll-snap-type:y proximity}', 'html{scroll-snap-type:y proximity}')], 'in Allenati resta lo scorrimento a scatti'),
+     [('html[data-volto="carta"]{scroll-snap-type:y mandatory}', 'html{scroll-snap-type:y mandatory}')], 'in Allenati resta lo scorrimento a scatti'),
     ('la frase della conservazione parafrasata in una tappa', ['T-12:avviso'],
-     [('<p>Apri una domanda e rispondi: non serve registrarsi.</p>', '<p>Apri una domanda e rispondi: non serve registrarsi. Senza account le risposte valgono finché la pagina resta aperta.</p>')],
+     [('<span class="solo-anonimo">Per cominciare non serve registrarsi: bastano dieci domande.</span>', '<span class="solo-anonimo">Per cominciare non serve registrarsi: bastano dieci domande. Senza account le risposte valgono finché la pagina resta aperta.</span>')],
      'c\'e\' l\'avviso'),
     ('l\'invito in H0', ['N-01:invito'],
      [('  const invito = !conto && !!API && r > 0 && offerte > (S.rinunciaHome || 0);', '  const invito = !conto && !!API;')],
@@ -3958,10 +3973,78 @@ ROTTURE_RIFINITURA += [
     # Una in piu' delle diciotto del §6.6, per T-15:stati: un numero scritto a mano
     # quando la banca non risponde.
     ('con la banca che non risponde «1.722 quesiti» scritti a mano', ['T-15:stati'],
-     [("'<li>La banca non risponde: i numeri si contano da lì, e senza non li scriviamo.</li>'", "'<li>1.722 quesiti del decreto</li>'")],
+     [("'La banca non risponde: le domande si contano da lì, e senza non le scriviamo.'", "'Qui ci sono le 1.722 domande del Ministero.'")],
      'con la banca che non risponde la Home scrive'),
     rottura_scala('un 56 px fuori dall\'h1 della Home', 'corpi', 'html[data-volto="carta"] #tappa-3 h2{font-size:var(--t-56);line-height:var(--lh-titoli-grandi)}', 'corpo 56 px fuori dal suo ruolo'),
     rottura_scala('la sottolineatura del link in --boa', 'colori', '#anteprime a{border-bottom:2px solid var(--boa)}', 'segno del sito su un comando'),
+]
+
+# --- P-101: le rotture della Home a pannelli (docs/volto-progetto.md §14.8) ------------------
+# Ognuna e' un modo in cui la Home a pannelli puo' sembrare a posto e non
+# esserlo; ognuna chiede la sola parte che rompe, e una almeno fa rossa ogni
+# verifica che la pagina vera dichiara aperta.
+_TOCCO = "  p.scrollIntoView({ block: 'start' });\n  const t = [...p.querySelectorAll('h1, h2')]"
+_FERMO_VENTO = "const fermo = RIDOTTO.matches || document.documentElement.classList.contains('luci-ferme') || "
+_COSTA_JS = "  document.getElementById('costa').style.transform = `translateY(${-HP * k}px)`;"
+ROTTURE_RIFINITURA += [
+    # T-15:scatti
+    ('lo scorrimento a scatti di prossimita\'', ['T-15:scatti'],
+     [('html[data-volto="carta"]{scroll-snap-type:y mandatory}', 'html[data-volto="carta"]{scroll-snap-type:y proximity}')], "a meta' fra due pannelli"),
+    rottura_volto('un pannello piu\' alto dello schermo', 'scatti', 'html[data-volto="carta"] #v-home>#tappa-6{height:130vh}', "(«tappa-6») e' alto"),
+    ('un tocco sul percorso che si ferma a un terzo del pannello', ['T-15:scatti'],
+     [(_TOCCO, "  document.documentElement.style.scrollSnapType = 'none'; scrollTo(0, p.getBoundingClientRect().top + scrollY - innerHeight / 3);\n  const t = [...p.querySelectorAll('h1, h2')]")],
+     'un tocco sulla tappa'),
+    # T-15:movimento, il vento e la costruzione
+    ('«Ferma il movimento» che non ferma il vento', ['T-15:movimento'], [(_FERMO_VENTO, 'const fermo = RIDOTTO.matches || ')],
+     'le particelle del vento si muovono ancora'),
+    ('il vento che non soffia', ['T-15:movimento'], [("  requestAnimationFrame(() => requestAnimationFrame(() => $s('carta').classList.add('costruita')));\n  vento();", "  requestAnimationFrame(() => requestAnimationFrame(() => $s('carta').classList.add('costruita')));")],
+     'il vento non si muove'),
+    ('le particelle del vento con il movimento ridotto', ['T-15:movimento'], [(_FERMO_VENTO, "const fermo = document.documentElement.classList.contains('luci-ferme') || ")],
+     'le particelle del vento si muovono (con il movimento ridotto'),
+    ('la costruzione che si disegna anche con il movimento ridotto', ['T-15:movimento'], [('#carta .costr{transition:none;opacity:1}', '')],
+     'non mostra subito «Rv 165°»'),
+    rottura_volto('la barca nascosta con il movimento ridotto', 'movimento', '@media (prefers-reduced-motion: reduce){[data-barca]{opacity:0}}', 'la barca non si vede'),
+    # T-15:carteggio, i numeri del 2° problema
+    ('la rotta di superficie con il segno sbagliato', ['T-15:carteggio'], [('const rs = rv + dRs,', 'const rs = rv - dRs,')], 'la carta dice Rs 146,'),
+    ('la prua con lo scarroccio sommato', ['T-15:carteggio'], [('pv = rs - sc;', 'pv = rs + sc;')], 'la carta dice Pv 179,'),
+    ('la velocita\' effettiva scritta a mano', ['T-15:carteggio'], [('`Ve ${d1(ve)} kn`', '`Ve 6,0 kn`')], 'la carta dice Ve 6,0'),
+    rottura_volto('le scritte del carteggio sbiadite', 'carteggio', '#carta #carteggio text{opacity:.3!important}', "c'e' nella pagina ma non si vede"),
+    # T-15:velo, mentre la costa scorre
+    # A riposo la costa sta a destra e il velo copre la colonna: la rottura fa
+    # passare la terra sotto il testo, e spegnere il velo, solo mentre scorre.
+    ('la costa che scorre sotto la colonna, con il velo spento', ['T-15:velo'],
+     [(_COSTA_JS, "  const cz = document.getElementById('costa'); cz.animate([{ transform: cz.style.transform || 'none' }, { transform: `translate(-760px, ${-HP * k + HP / 2}px)` }, { transform: `translateY(${-HP * k}px)` }], 700);\n"
+       "  document.getElementById('velo').animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 700);\n" + _COSTA_JS)],
+     "a meta' dello scorrimento"),
+    ('la costa che salta senza scorrere', ['T-15:velo'], [('#costa{transition:transform 700ms cubic-bezier(.22,.61,.36,1)}', '')], 'la carta non scorre'),
+]
+
+# --- P-104: la Home a 6 pannelli (piano-2026-11 §4, A-1) -------------------------------------
+# «7 pannelli» esiste per prendere un posto del banco che conti ancora i
+# pannelli a mano: il conto sta in TAPPE_U, e le altre misure li prendono dal
+# percorso. Poi D-36 (un titolo e il suo h1), H-3 e H-7 (i numeri in parole),
+# H-10 (la frase dell'inizio a chi ha l'account).
+_ULTIMA_TAPPA = '<span class="nome">Con l\'account</span></a>\n  </nav>'
+_SESTO = '  <section id="anteprime" class="solo-telefono">'
+ROTTURE_RIFINITURA += [
+    ('7 pannelli', ['T-15:percorso', 'T-15:costa'],
+     [(_ULTIMA_TAPPA, '<span class="nome">Con l\'account</span></a>\n    <a href="#tappa-7" aria-label="Ancora"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Ancora</span></a>\n  </nav>'),
+      (_SESTO, '  <section id="tappa-7" class="solo-volto">\n    <h2 tabindex="-1">Un pannello in piu\'</h2>\n    <p>Il settimo, che l\'autore non ha voluto.</p>\n  </section>\n' + _SESTO)],
+     ', non 6'),
+    # Con gli indici di P-97 ([0, 4, 10]) a sei tappe l'ultima non si guardava piu'.
+    ('l\'ultima tappa che non si accende mai', ['T-15:percorso'],
+     [("if (p && p.getBoundingClientRect().top <= innerHeight * 0.4) k = i; });", "if (p && p.getBoundingClientRect().top <= innerHeight * 0.4) k = Math.min(i, as.length - 2); });")],
+     'con il pannello 6 in vista'),
+    ('un titolo che finisce con una parola sola', ['T-15:titoli'],
+     [('<h2 tabindex="-1">Quello che non torna</h2>', '<h2 tabindex="-1">Quello che non<br>torna</h2>')], 'finisce con una parola sola, «torna»'),
+    ('l\'h1 di prima, su quattro righe', ['T-15:titoli'],
+     [('<h1>La patente nautica, un passo alla volta.</h1>', '<h1>Preparati alla patente nautica, un passo alla volta.</h1>')], 'righe, non in tre'),
+    ('i numeri del carteggio solo dentro il disegno', ['T-15:carteggio'],
+     [('<p id="volto-esempio"></p>', '<p id="volto-esempio" aria-hidden="true"></p>')], 'solo dentro il disegno'),
+    ('la velocita\' effettiva della frase scritta a mano', ['T-15:carteggio'],
+     [('velocità effettiva ${d1(ve)} nodi', 'velocità effettiva 6,0 nodi')], 'non dice 5,7 nodi'),
+    ('«Per cominciare non serve registrarsi» anche in HA', ['T-15:stati'],
+     [("  for (const x of document.querySelectorAll('.solo-anonimo')) x.hidden = conto;\n", '')], 'in HA la Home dice ancora'),
 ]
 
 # T-16 e T-17 (I-31, R-RIF-31 e R-RIF-32): cambiare la scelta in simulazione, e
@@ -4182,20 +4265,21 @@ def test_volto_soglia():
 
 
 def test_volto_costa():
-    """R-VOLTO-02: a 1200×700, 1280×800, 1280×1024, 1440×900 e 1920×1080 gli undici
+    """R-VOLTO-02: a 1200×700, 1280×800, 1280×1024, 1440×900 e 1920×1080 i sei
     triangoli stanno sulla terra, letta sui pixel, e il faro e la boa dentro lo
     schermo e fuori dalla colonna del testo (T-15:costa)."""
     registra_rifinitura('T-15:costa')
 
 
 def test_volto_velo():
-    """R-VOLTO-03: ogni testo sopra la carta ha il contrasto minimo contro il pixel
-    peggiore dietro di lui, pannello per pannello, alle cinque dimensioni (T-15:velo)."""
+    """R-VOLTO-03 e 16: ogni testo sopra la carta ha il contrasto minimo contro il
+    pixel peggiore dietro di lui, pannello per pannello, alle cinque dimensioni,
+    e a 1280×1024 anche a meta' dello scorrimento della costa (T-15:velo; P-101)."""
     registra_rifinitura('T-15:velo')
 
 
 def test_volto_percorso():
-    """R-VOLTO-04: il percorso e' una navigazione — undici link con un nome,
+    """R-VOLTO-04: il percorso e' una navigazione — sei link con un nome,
     aria-current sul pannello in vista, il tocco al pannello e al titolo senza
     indirizzo ne' cronologia, bersagli di 44 px a 8 px, triangoli a 3:1 (T-15:percorso)."""
     registra_rifinitura('T-15:percorso')
@@ -4214,8 +4298,10 @@ def test_volto_luci():
 
 
 def test_volto_movimento():
-    """R-VOLTO-07: con il movimento ridotto niente si muove; senza, «Ferma le luci»
-    le ferma (T-15:movimento; WCAG 2.2.2 e 2.3.3)."""
+    """R-VOLTO-07, 13 e 14: con il movimento ridotto niente si muove e la
+    costruzione e' gia' intera; senza, «Ferma il movimento», nella testata,
+    ferma le luci e il vento (T-15:movimento; WCAG 2.2.2 e 2.3.3; il vento e la
+    costruzione da P-101, il comando nella testata da P-104, H-1)."""
     registra_rifinitura('T-15:movimento')
 
 
@@ -4228,6 +4314,28 @@ def test_volto_stati():
     """R-VOLTO-09: la Home al computer tiene H1, HA, gli avvisi sopra il titolo e la
     banca non raggiungibile senza numeri inventati (T-15:stati)."""
     registra_rifinitura('T-15:stati')
+
+
+def test_volto_scatti():
+    """R-VOLTO-12: nessun pannello piu' alto dello schermo, e con la rotella, i
+    tasti e un tocco sul percorso lo scorrimento non si ferma mai a meta' fra
+    due pannelli (T-15:scatti, P-101)."""
+    registra_rifinitura('T-15:scatti')
+
+
+def test_volto_carteggio():
+    """R-VOLTO-15 e 18: i numeri del 2° problema delle correnti e dello scarroccio,
+    nel testo che si vede sulla carta, sono quelli del calcolo (P-101); e si
+    leggono anche in parole, fuori dal disegno, con «un esempio, non un
+    esercizio della banca» (T-15:carteggio; P-104, H-3 e H-7)."""
+    registra_rifinitura('T-15:carteggio')
+
+
+def test_volto_titoli():
+    """R-VOLTO-17 (D-36): nessun titolo della Home finisce con una parola sola
+    sulla sua ultima riga, e l'h1 sta in tre righe al piu', a 375×812 e a
+    1280×800, misurato sulle righe vere con un Range (T-15:titoli, P-104)."""
+    registra_rifinitura('T-15:titoli')
 
 
 def test_volto_documento():
@@ -4997,7 +5105,7 @@ def main():
               test_rifinitura_scelta_simulazione, test_rifinitura_avanti_da_solo,
               test_scala_corpi, test_scala_titoli, test_scala_testo, test_scala_spazi, test_scala_pesi, test_scala_distanze, test_scala_righe, test_scala_colori, test_scala_home, test_disegno_principale, test_disegno_primo_schermo, test_disegno_avviso, test_disegno_scelte,
               test_volto_soglia, test_volto_costa, test_volto_velo, test_volto_percorso, test_volto_fuoco, test_volto_luci,
-              test_volto_movimento, test_volto_numeri, test_volto_stati, test_volto_documento, test_rifinitura_provata_al_contrario,
+              test_volto_movimento, test_volto_numeri, test_volto_stati, test_volto_documento, test_volto_scatti, test_volto_carteggio, test_volto_titoli, test_rifinitura_provata_al_contrario,
               test_raccordo_riconosciuto, test_esito_senza_account, test_esito_quando, test_esito_salvato,
               test_avvio_registrato, test_avvio_non_si_vede, test_avvio_non_e_una_risposta, test_avvio_server_di_prima,
               test_avvio_con_un_errore, test_raccordo_provato_al_contrario,

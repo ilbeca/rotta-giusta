@@ -22,6 +22,11 @@ poi la pagina su `ui/main` (ChatGPT), con il metodo di
 > §14, scritto da P-101 a 11 pannelli sul suo ramo, lo riscrive P-104. Il
 > paragrafo qui sotto è lo stato di allora.
 
+**Dal 29 ottobre 2026** la Home al computer è quella a pannelli del prototipo
+`carta-corretta`, a **6 pannelli**: il suo progetto e i suoi controlli sono il
+§14 (P-101, riscritto a 6 pannelli da P-104 il 20 novembre 2026); la pagina è
+A-2 del piano di novembre (era P-102).
+
 **Stato al 25 ottobre 2026:** le decisioni 1–14 del §12 sono prese
 dall'autore, tutte come raccomandato; restano le 15–18, che servono prima del
 giro B. I controlli del giro A sono scritti (P-97, su un ramo per `main`; la
@@ -722,7 +727,15 @@ da `sorgenti/stili/u/home.json`.
   secondi. Coni base contro base, nero giallo nero: si passa a est della boa.»
 - Sulla carta, le lettere V, B, R dei settori.
 
-**Le dieci tappe**, con la nota della sessione:
+**Le dieci tappe della U**, con la nota della sessione. *Superate per la Home a
+pannelli (P-104, 20 novembre 2026):* dal 29 ottobre i pannelli sono sei, con i
+testi del §3 di
+[`argomenti-pannelli.md`](prototipi/stitch-2026-10/argomenti-pannelli.md), che
+correggono anche le note di questa tabella — l'avviso della conservazione esce,
+gli 8 segnali sbagliati spariscono con il pannello, la tappa 10 è il pannello 5
+(decisione 12). Restano da far verificare all'autore le sigle e le frasi della
+carta, qui sopra, e la frase in parole del carteggio (§14.4). La tabella resta
+com'era, per la storia:
 
 | # | Titolo | Testo | Da guardare |
 |---|---|---|---|
@@ -969,6 +982,11 @@ raccomandato.
     resta come descrizione, senza pulsante, con un titolo che non promette il
     Percorso, per esempio «Con l'account, le risposte restano».
    *Deciso dall'autore il 25 ottobre 2026, come raccomandato. Titolo: «Con l'account, le risposte restano».*
+   *Dal 29 ottobre 2026, con la Home a 6 pannelli, la tappa 10 è il pannello 5,
+   l'ultimo: titolo invariato, senza pulsante, con il testo del §3 di
+   `argomenti-pannelli.md` («Ritrovi le tue risposte quando torni, anche da un
+   altro telefono. In Progressi vedi, argomento per argomento, che cosa hai
+   preso, che cosa è da rifare e che cosa non hai mai visto.»; P-104).*
 
 13. **Il percorso.** Il triangolo resta di 13 px; il bersaglio intorno di 44 px
     a passo 52; il contorno in `--ink-3` e il pieno in arancio scuro `--rotta`
@@ -1012,6 +1030,430 @@ raccomandato.
 
 ---
 
+## 14. La Home a pannelli (P-101, 29 ottobre 2026; a 6 pannelli, P-104, 20 novembre 2026)
+
+**Che cos'è.** Il 28 ottobre l'autore ha approvato come nuova Home al computer
+il prototipo fatto con Google Stitch e corretto:
+[`docs/prototipi/stitch-2026-10/carta-corretta/index.html`](prototipi/stitch-2026-10/carta-corretta/index.html),
+con l'analisi accanto
+([`analisi-2026-10-28.md`](prototipi/stitch-2026-10/analisi-2026-10-28.md)).
+È il **contratto visivo unico** di questa sezione: non valgono come modello il
+progetto Stitch `8773036230449168149`, `prompt-home-pannelli.md`, i mock U e
+T–S di I-29, né i numeri di I-30 (Pv 060°, Dc 150°, Rv 078°, il 1° caso), che
+il prototipo ha superato. La coda prevedeva tre passi (riga 42): P-100 le
+correzioni al prototipo e questa sezione, P-101 i controlli, P-102 la pagina.
+**Il 29 ottobre l'autore ha fatto slittare P-100**: le correzioni sono
+«ritocchi minimi» e vengono dopo. Questa sezione la scrive quindi P-101, sul
+prototipo com'è, prima dei controlli; il prototipo non è stato toccato. Dove
+un numero o un contrasto non torna, sta fra le decisioni del §14.8, e non è
+corretto qui.
+
+Tutto quello che segue è **misurato servendo il prototipo** (`python3 -m
+http.server 8790` dalla radice, Chrome headless con `tests/browser.mjs`, il 29
+ottobre 2026), non letto nel sorgente; gli script stanno fuori dal repo.
+
+**A 6 pannelli (P-104, 20 novembre 2026).** Il 29 ottobre l'autore ha deciso
+**al più 6 pannelli**, in ordine d'uso: 0 Inizio · 1 Da dove si comincia · 2
+Come funziona una domanda · 3 Il carteggio, al tavolo · 4 Quello che non torna
+· 5 Con l'account, le risposte restano. I testi sono il §3 di
+[`argomenti-pannelli.md`](prototipi/stitch-2026-10/argomenti-pannelli.md);
+`testi-pannelli.md`, a 11 pannelli, è superato. Il prototipo resta il contratto
+visivo — la carta, la costa nello strato fisso, il faro, la cardinale, il vento,
+il carteggio, gli scatti — e ha 11 pannelli: le misure qui sotto sono sue, e
+valgono per pannello (ogni pannello è alto uno schermo e scatta allo stesso
+modo), non per il loro numero. Il 18 novembre l'autore ha preso le decisioni
+H-1…H-11 del piano di novembre (`docs/piano-2026-11.md` §2.1), tutte come
+proposto: le dieci del §14.8 sono chiuse lì, e il §14.8 dice come. Dove una
+sottosezione parlava di undici pannelli, lo dice accanto.
+
+### 14.1 Gli scatti
+
+Il prototipo ha undici `<section>` alte `100dvh`, in un `<main>` che scorre da
+solo (`overflow-y:auto`, il `body` ha `overflow:hidden`), con
+`scroll-snap-type:y mandatory` e `scroll-snap-stop:always`; la testata è fissa,
+64 px, e ogni pannello si fa spazio sotto di lei con il padding. Alle cinque
+dimensioni di T-15, e alle due sotto la soglia della U (il prototipo una
+soglia non ce l'ha):
+
+| Dimensione | Pannello | Colonna del primo pannello | Rotella 150 px | Rotella 400 px | Tasti (fuoco sul `main`) | Tocco tappa 7, 11 |
+|---|---|---|---|---|---|---|
+| 1200 × 700 | 700 = schermo, nessuno trabocca | 107–657 | torna al pannello | al pannello dopo | uno per volta | pannello 7, 11 |
+| 1280 × 800 | 800 = schermo | 157–707 | torna | torna (è la metà esatta) | uno per volta | 7, 11 |
+| 1280 × 1024 | 1024 = schermo | 269–819 | torna | torna | uno per volta | 7, 11 |
+| 1440 × 900 | 900 = schermo | 207–757 | torna | torna | uno per volta | 7, 11 |
+| 1920 × 1080 | 1080 = schermo | 297–847 | torna | torna | uno per volta | 7, 11 |
+| 1199 × 800 | 800 | 157–707 | torna | torna | uno per volta | 7, 11 |
+| 1440 × 679 | 679 | 96–647 | torna | al pannello dopo | uno per volta | 7, 11 |
+
+**Lo scorrimento non si ferma mai a metà**, con nessuno dei gesti provati:
+Freccia giù, Pagina giù e Spazio portano al pannello dopo, uno per volta; il
+tocco sul percorso al pannello toccato; la rotella, in Chrome, al punto di
+scatto **più vicino**: fino a mezzo pannello torna dov'era, oltre va al dopo,
+e in fondo resta in fondo. Una rotella lunga (+2.000 px da fermo, a 1280×800)
+arriva al pannello 3: `scroll-snap-stop:always` non ferma un delta solo, e i
+controlli non lo pretendono. **Indietro** (R-VOLTO-10): i tocchi sul percorso
+non cambiano né l'indirizzo né la cronologia (`history.length` resta 2), quindi
+Indietro lascia la Home come dalla barra; il ritorno allo stesso pannello lo
+tiene T-15:documento.
+
+**Trovato misurando, per P-102:** nel prototipo i tasti scorrono solo se il
+fuoco è sul `main`. Con il fuoco tolto — come dopo un clic sulla carta —
+Freccia giù, Pagina giù e Spazio non muovono niente (da 2.400 px restano a
+2.400), perché a scorrere è il `main` e non il documento. La pagina di
+riferimento fa scorrere **il documento**, e lì i tasti funzionano sempre;
+P-102 fa lo stesso. Non è una scelta dell'autore: è un difetto del prototipo,
+fra quelli del §14.8 da correggere dopo.
+
+### 14.2 La costa nello strato fisso
+
+Il prototipo disegna la carta in un SVG `viewBox="0 0 1440 900"` con
+`preserveAspectRatio="xMaxYMid slice"`, in uno strato `position:fixed;
+inset:0`. La costa è una sola, generata (`costaX(y)`) per undici pannelli da
+900 unità (la pagina di riferimento, da P-104, per sei: `NP = 6`); il gruppo `#costa` scorre con `transform: translateY(-900·i)` e una
+transizione di 700 ms — misurato: `matrix(…, -900)` al pannello 2,
+`-4500` al 6, `-9000` all'11. **Non segue lo scorrimento: salta un pannello per
+volta, con una transizione**, e il passo in pixel è 900 × la scala dello
+strato, `max(L/1440, A/900)`: 750 px a 1200×700 (pannelli da 700), 800 a
+1280×800, 1.024 a 1280×1024, 900 a 1440×900, 1.200 a 1920×1080 (pannelli da
+1.080). A metà della transizione (350 ms) la costa sta a −874 unità: l'uscita
+lenta della curva.
+
+**Perché R-VOLTO-01 regge.** R-VOLTO-01 chiede uno strato fisso dentro
+`#v-home` che copre lo schermo, solo con la Home aperta e sopra la soglia. La
+costa che scorre con `transform` sta **dentro** quello strato e lo strato non
+si muove: la soglia, il fondo scuro e il ritorno ad Allenati restano quelli di
+T-15. Il prototipo mette lo strato nel `body`, perché non ha sezioni: P-102 lo
+mette in `#v-home`, come la pagina di riferimento. Due cose che la pagina di
+riferimento ha dovuto fare, e P-102 pure:
+
+- i pulsanti del faro e della boa stanno sopra il disegno, ma fuori dallo
+  strato `aria-hidden`: la loro posizione viene dalla matrice dello schermo
+  dell'SVG (`getScreenCTM()`), in uno strato che scorre con la stessa
+  transizione della costa; fuori dal primo pannello sono nascosti;
+- la terra del prototipo arriva a x = 1500, oltre il bordo del disegno (1440):
+  nella pagina uscirebbe dallo schermo di 60 px a 1280 (T-07, misurato sulla
+  pagina di riferimento), e si ferma a 1440.
+
+### 14.3 Il faro, la boa, il vento
+
+- **Il faro**, Lam.(2) BRV 10s: tre settori a raggio fisso verso il mare (R
+  30–75°, B 75–115°, V 115–160°, rilevamenti dal mare: di fantasia, dice
+  l'analisi), due lampi ogni 10 s che accendono l'acqua solo dentro i settori.
+  **La cardinale est**, Sc.(3) 10s, con la secca a ovest.
+- **Con il movimento ridotto** il prototipo lascia le luci accese a opacità
+  0,55; R-VOLTO-07 le vuole **accese ferme**, e il banco misura almeno 0,9. La
+  pagina di riferimento le tiene a 1. Decisione 2 del §14.8.
+- **Il vento** è un canvas con 70 particelle, da x = 600 px (la colonna finisce
+  a 544) alla costa, bianche al 32 %. **Quanto pesa**, misurato: lo stesso
+  disegno ripetuto 600 volte su una tela delle dimensioni dello schermo costa
+  da 0,010 a 0,025 ms a fotogramma, cioè meno di 1,5 ms al secondo a 60
+  fotogrammi. Il prototipo lo ferma con «Ferma il movimento», nella testata,
+  insieme alle luci: misurato, dopo il clic la tela non cambia più.
+- **Il comando, deciso (H-1, 18 novembre 2026).** «Ferma il movimento», nella
+  testata, come nel prototipo: un posto solo, sempre a portata di mano, che
+  ferma luci, vento, rotta e costa (WCAG 2.2.2). Il contratto della U
+  (decisione 10: «Ferma le luci» nella scheda del faro) cade. I controlli, da
+  P-104, cercano il comando fra i pulsanti della testata senza aprire niente, e
+  la rottura «il comando solo nella scheda del faro» è rossa. Premuto, si
+  chiama «Riprendi il movimento», con `aria-pressed`.
+
+### 14.4 Il 2° problema delle correnti, e lo scarroccio
+
+Il prototipo ricava la prua da tenere da una rotta voluta (il 2° dei quattro
+casi dell'analisi): corrente nota, Rv voluta e Vp note → Rs e Ve; con lo
+scarroccio, Pv.
+
+| | Dato | Calcolo | In schermata |
+|---|---|---|---|
+| Rv, rotta vera voluta | 165° | | «Rv 165°» |
+| Dc, Vc, la corrente | 075°, 2,0 kn | | «Dc 075° · Vc 2,0 kn» |
+| Vp, velocità propria | 6,0 kn | | «Rs 184° · Vp 6,0 kn» |
+| Rs, rotta di superficie | | 165° + 19,47° = 184,47° | «Rs 184°», e sulla rosa «184°» |
+| Ve, velocità effettiva | | √(6,0² − 2,0²) = 5,657 kn | «Ve 5,7 kn» |
+| Sc, scarroccio | −5° (vento da W) | | «vento da W: Sc -5°» |
+| Pv, prua vera | | Rs − Sc = 184,47° + 5° = 189,47° | «Pv = Rs − Sc = 189°» |
+
+**Ricalcolato, e torna.** La corrente è esattamente al traverso della rotta
+voluta (Dc − Rv = −90°): di traverso vale Vc · sin(−90°) = −2,0 kn, lungo la Rv
+zero. La Vp deve annullare il traverso, quindi sin(Rs − Rv) = 2,0 / 6,0 = 1/3 e
+Rs − Rv = 19,47°: la prua va a dritta, contro una corrente che spinge a
+sinistra di una rotta verso SSE. Lungo la Rv resta √(36 − 4) = 5,657 kn, e la
+corrente non aggiunge niente. Il prototipo dà gli stessi numeri
+(`window.__carta`: RS 184,4712…, VE 5,65685…, PV 189,4712…) e li scrive
+arrotondati al grado e al decimo. **Il segno dello scarroccio** segue la
+banca: negativo con il vento da dritta. Con la prua a 189° (SSO) il vento da W
+viene da dritta, spinge a sinistra, e la rotta di superficie (184°) sta a
+sinistra della prua: torna.
+
+**Da dove viene il caso: non dalla banca.** Fra i 52 esercizi di correnti di
+`site/dati/carteggio.json` nessuno ha una rotta di 165° né una corrente di 075°
+a 2 nodi, e nessuno dei 135 esercizi mette insieme corrente e scarroccio
+(ricerca nel testo, 29 ottobre 2026): il caso è costruito per la Home, ed è da
+dire così, non da attribuire al decreto.
+
+**Una cosa che non torna nell'analisi, non nel prototipo.** L'analisi conta
+fra i 52 esercizi di correnti «12 chiedono la prua, 7 Rv e Ve, 5 la Vp, 19 la
+corrente». Il campo `incognita` della banca dà 11 la prua da tenere, 6 rotta e
+velocità effettive (più 1 di moto libero), 3 la velocità propulsiva, 24 la
+corrente dal punto osservato, 6 l'ora di arrivo, 1 il punto raggiunto. La
+conclusione dell'analisi — il 2° è il caso a corrente nota più frequente —
+regge lo stesso; i numeri vanno corretti nell'analisi (decisione 8).
+
+**I numeri da un posto solo.** I controlli leggono i dati del caso da una riga
+sola, `CORRENTI` in `tests/client_account.mjs` (Rv, Dc, Vc, Vp, Sc), e
+ricalcolano Rs, Ve e Pv con un metodo loro (`soluzioneCorrenti()`, la
+scomposizione lungo la Rv e di traverso), con una prova che il risultato
+torni (`provaCorrenti()`: la Vp lungo la Rs più la corrente cade sulla Rv con la
+Ve). Le scritte attese nascono da lì. **Quando le correzioni al prototipo
+cambieranno un dato, si cambia quella riga e basta**; questa tabella la
+ripete per chi legge, e se diverge vale la riga del banco. Nessun numero viene
+preso dalla pagina o dal prototipo.
+
+**In parole, fuori dal disegno (H-3 e H-7, decise il 18 novembre).** La carta è
+`aria-hidden`: chi usa un lettore di schermo non sente i suoi numeri. Il caso si
+dice anche in una frase, in testo vero, fuori dal disegno, con gli stessi numeri
+del calcolo, e la Home dice che è «un esempio, non un esercizio della banca».
+La pagina di riferimento la mette nel pannello 3, «Il carteggio, al tavolo»,
+calcolata dalla stessa `CORRENTE`: «Il carteggio disegnato sulla carta, in cima
+alla pagina: rotta vera voluta 165°, corrente verso 075° a 2,0 nodi, velocità
+della barca 6,0 nodi. Ne vengono la rotta di superficie 184° e la velocità
+effettiva 5,7 nodi; con lo scarroccio di −5°, la prua vera 189°. È un esempio,
+non un esercizio della banca.» H-3 dice «sotto il disegno»: il disegno sta in
+cima alla Home, dietro il pannello 0, e lì non c'è spazio senza far crescere il
+pannello oltre lo schermo (R-VOLTO-12); il pannello 3 è quello che parla del
+carteggio, e il suo «Rivedi l'esercizio sulla carta» riporta al disegno. Dove
+metterla lo decide A-2 con le schermate: il controllo (R-VOLTO-18) non guarda il
+posto, guarda che ci sia, fuori dal disegno, con i numeri giusti. Il testo è da
+far verificare all'autore, come le sigle del §10.
+
+### 14.5 Le miniature dei pannelli 1–5 (H-5)
+
+Il prototipo non le ha: i suoi pannelli dopo il primo sono un titolo e una
+frase. H-5 (18 novembre): **una per pannello, in A-2**, con la fonte di ogni
+numero — mai a mano. La proposta per i sei pannelli (il pannello 0 ha la scheda
+della prova):
+
+| Pannello | La miniatura | I numeri, da dove |
+|---|---|---|
+| 1, Da dove si comincia | le tre prove in fila, nell'ordine dell'esame: carteggio, quiz base, quiz vela | carteggio 4 esercizi, 60′, almeno 3: `E.PROVA_CARTEGGIO`; base 20, 30′, 4: `meta.prove.base`; vela 5, 15′, 1: `meta.prove.vela` |
+| 2, Come funziona una domanda | una domanda vera con la risposta esatta segnata, e sotto i due cartellini «Non lo sapevo» e «Svista» | il testo da `quiz.json` (una domanda senza figura e non tolta dall'esame); i cartellini da `E.TAG_ATTUALI` (N, S) |
+| 3, Il carteggio, al tavolo | il triangolo delle velocità in piccolo, lo stesso della carta, o niente: il pannello ha già «Rivedi l'esercizio sulla carta» | `CORRENTE`, cioè `CORRENTI` del banco; 135 da `carteggio.json` |
+| 4, Quello che non torna | una domanda tolta dall'esame, con la sua nota «prima di rispondere» | il testo e la nota (`nbp`) di una domanda con `osc` |
+| 5, Con l'account, le risposte restano | due schermi con la stessa riga di Progressi | le cinque parole di Q-STATI, nessun numero |
+
+Ogni miniatura con un numero entra in T-15:numeri, che da P-104 tiene quelli del
+testo dei sei pannelli (R-VOLTO-08). Le miniature non devono far crescere un
+pannello oltre lo schermo (R-VOLTO-12), né aggiungere un corpo nel primo
+schermo (R-RIF-23), né portare un bersaglio: sono disegno, `aria-hidden`, o
+testo che si legge.
+
+### 14.6 Il contrasto sopra la carta che si muove, e il movimento
+
+**A riposo**, misurato sul prototipo con il metodo di R-VOLTO-03 (i testi resi
+trasparenti, il pixel peggiore dietro ognuno): alle cinque dimensioni, pannello
+per pannello, **tutti i testi sopra la soglia**. Sotto la soglia della U, a
+1440×679, il titolo dell'ultimo pannello scende a 2,28:1: lì la Home a pannelli
+non c'è. A 1280×1024 la costruzione arriva più vicina alla colonna — l'ora
+«10:00» sta fra 515 e 560 px, la colonna finisce a 544 — ma all'altezza della
+testata, sopra il primo testo: non si toccano.
+
+**Mentre la costa scorre**, la terra e la costruzione passano dietro un velo
+fisso che copre la colonna (0,92 fino a 560 px, zero a 720): a metà della
+transizione, sulla pagina di riferimento a 1280×1024, il testo peggiore sta a
+14,6:1 (a riposo, alle cinque dimensioni, 11,1:1). Il controllo nuovo (R-VOLTO-16) ferma la carta a metà fra un
+pannello e il successivo e misura lì.
+
+**Il movimento** (WCAG 2.2.2 e 2.3.3). Il prototipo con `prefers-reduced-motion`
+— o con `?ridotto` nell'indirizzo — disegna la costruzione intera, fa saltare
+la costa, ferma le luci e non avvia il vento; la rotta però la disegna solo fino
+al pannello in vista. R-VOLTO-07 la vuole **disegnata intera**, e la pagina di
+riferimento la disegna tutta (decisione 6). Senza la preferenza, luci e vento
+si muovono per sempre: serve un comando per fermarli (decisione 1).
+
+### 14.7 I controlli (P-101)
+
+T-15 si allarga di cinque verifiche, sulla pagina di riferimento
+`tests/pagina-client-ridisegno.html`, che prende i pannelli del prototipo: undici
+pannelli alti uno schermo, il documento che scorre a scatti obbligati, la
+testata fissa di 64 px, la carta come SVG nello strato fisso con la costa che
+scorre, il faro a settori, la cardinale est, il vento su un canvas, il 2° caso
+con lo scarroccio calcolato dalla pagina, la rotta e la barca (`data-barca`,
+l'aggancio nuovo, accanto a `data-luce` e `data-rotta`). La pagina passa il banco
+intero (715 verifiche dei suoi gruppi).
+
+| Verifica | Requisito | Che cosa fa | Le rotture |
+|---|---|---|---|
+| T-15:scatti | R-VOLTO-12 | alle cinque dimensioni: ogni pannello (le destinazioni del percorso) alto al più lo schermo, contenuto compreso; poi la rotella vera del browser (150 px, mezzo schermo e 60, 150 in su), Freccia giù, Pagina giù e Spazio con il fuoco a nessuno, uno scorrimento di mezzo schermo, due tocchi sul percorso (la tappa di mezzo e l'ultima): a scorrimento fermo un pannello o un punto di scatto allineato, i tasti al pannello dopo, il tocco al suo pannello | lo scatto di prossimità; un pannello alto 130vh; un tocco che si ferma a un terzo del pannello |
+| T-15:movimento, il vento | R-VOLTO-13 | senza il movimento ridotto i pixel del canvas della carta cambiano; premuto «Ferma le luci», non cambiano più e nella carta non gira niente | «Ferma le luci» che non ferma il vento; il vento che non soffia |
+| T-15:movimento, la costruzione | R-VOLTO-14 | con il movimento ridotto, subito: le otto scritte del carteggio, la barca visibile, il canvas fermo | la costruzione che si disegna anche con il movimento ridotto; le particelle con il movimento ridotto; la barca nascosta |
+| T-15:carteggio | R-VOLTO-15 | alle cinque dimensioni, nel testo che si vede (opacità composta almeno 0,9, nello schermo, il disegno compreso): Rv, Dc, Vc, Vp, Rs, Ve, Sc, Pv come li dà il calcolo di `CORRENTI`, e nessun altro valore per la stessa sigla | Rs con il segno sbagliato (146°); Pv con lo scarroccio sommato (179°); «Ve 6,0 kn» scritto a mano; le scritte sbiadite |
+| T-15:velo, mentre scorre | R-VOLTO-16 | a 1280×1024, fra ogni pannello e il successivo, senza il movimento ridotto: le animazioni finite della carta ferme a metà, quelle fuori portate alla fine, e il contrasto sui pixel; e la costa deve scorrere, non saltare | la costa che scorre sotto la colonna con il velo spento; la costa che salta senza scorrere |
+
+**Le difese tolte a mano, una alla volta** (29 ottobre 2026): senza il
+controllo dell'altezza il pannello da 130vh passa verde; senza il confronto
+dopo «Ferma le luci» passa verde il vento che non si ferma; senza il valore,
+solo la sigla, passa verde Rs a 146°; senza l'opacità passano verdi le scritte
+sbiadite; con la carta portata alla fine invece che fermata a metà la costa
+sotto la colonna non è più rossa per il suo motivo; contando un'animazione
+qualunque della carta invece della costa, passa verde la costa che salta.
+**Tre difese si coprono a vicenda**: la rotella, i tasti e lo scorrimento di
+mezzo schermo prendono ognuno lo scatto di prossimità, e tolti i tasti e il
+mezzo schermo insieme la rottura resta rossa per la rotella. E una è doppia:
+leggere le scritte subito, con il movimento ridotto, la tiene anche R-VOLTO-07,
+che con 9 s di attesa vede ancora le transizioni che girano.
+
+**Due rotture della U rifatte**, perché la terra non è più un riquadro:
+«la terra ancorata in percentuale» (un CSS su `#terra`) diventa «la carta
+ancorata a sinistra» (`xMinYMid`), rossa come prima solo a 1280×1024; «il velo
+in percentuale» passava verde — sotto la colonna, nei pannelli, c'è il mare — e
+diventa «gli scandagli sotto la colonna, senza il velo», cioè quello che il velo
+copre. La stringa di «lo scorrimento a scatti su tutto il documento» segue lo
+scatto obbligato.
+
+**Sulla pagina vera** le cinque verifiche sono rosse, dichiarate in
+`docs/eccezioni-interfaccia.md` («Lo chiude A-2», era P-102): la U ha lo scatto di
+prossimità e un primo pannello di 766 px a 1200×700; non ha né il carteggio né
+il vento né la barca; la sua carta è ferma.
+
+**Che cosa non vedono.** Un mouse vero e un trackpad (la rotella è quella del
+protocollo, e in Chrome headless torna al punto più vicino); Safari, che
+gestisce gli scatti a modo suo; la Home a pannelli in H1 e HA, dove il primo
+pannello cresce (decisione 4); le miniature, che non ci sono; il contrasto a
+metà scorrimento alle altre quattro dimensioni; i numeri giusti ma messi nel
+posto sbagliato del disegno; un lettore di schermo, per cui la carta è
+`aria-hidden` (decisione 3); le prestazioni del canvas su una macchina lenta.
+
+#### A 6 pannelli (P-104, 20 novembre 2026)
+
+La pagina di riferimento ha i sei pannelli, con i testi del §3 di
+`argomenti-pannelli.md` e i numeri contati dalla banca e dal motore; la Home al
+telefono, sotto la soglia, resta quella di prima, con l'h1 e il sottotitolo
+nuovi. Sotto i sei pannelli, al computer, non c'è altro: «Le sezioni» e «Che
+cosa non torna» sono della Home al telefono, e «Che cosa trovi qui» è uscita,
+perché i suoi numeri li dice il pannello 4. Il percorso ha sei tappe, con i nomi
+della colonna «Nel percorso» (Inizio, Da dove si comincia, Una domanda, Il
+carteggio, Quello che non torna, Con l'account). «Ferma il movimento» sta nella
+testata (H-1); «Allenati con 10 domande» sta nel pannello 1, e nel pannello 0
+resta la sola «Simula il quiz base» con «La correzione arriva alla fine, come
+all'esame». La pagina passa il banco intero.
+
+| Verifica | Requisito | Che cosa cambia o entra | Le rotture |
+|---|---|---|---|
+| T-15:costa, T-15:percorso | R-VOLTO-02, 04 | sei triangoli, sei link; `TAPPE_U = 6`, l'unico posto che conta i pannelli; `aria-current` si guarda sulla prima tappa, su quella di mezzo e sull'ultima, non su [0, 4, 10] | «7 pannelli»; «l'ultima tappa che non si accende mai» |
+| T-15:movimento | R-VOLTO-07, 13 | il comando è «Ferma il movimento», fra i pulsanti della testata, senza toccare il faro | «nessun comando per fermare il movimento»; «il comando solo nella scheda del faro»; «Ferma il movimento» che non ferma il vento |
+| T-15:numeri | R-VOLTO-08 | i numeri dei sei pannelli (§5, nota 2 di `argomenti-pannelli.md`): 1.722 domande, 1.472 del quiz base, 250 della vela, 37 tolte, 4 note, 1 senza figura, 135 esercizi sulle carte 5/D e 42/D, la prova base (20, 30, 4), la prova di carteggio (4, 60, almeno 3) e le 10 domande del breve; escono i 53 segnali e l'allenamento consigliato | «1722 domande» senza il punto |
+| T-15:stati | R-VOLTO-09 | in HA la Home non dice «Per cominciare non serve registrarsi» (H-10) | «la frase anche in HA» |
+| T-15:titoli (nuova) | R-VOLTO-17 | D-36, a 375×812 e a 1280×800, sulle righe vere: nessun titolo finisce con una parola sola, e l'h1 sta in tre righe | «un titolo che finisce con una parola sola» (un `<br>`); «l'h1 di prima, su quattro righe» |
+| T-15:carteggio, in parole (nuova) | R-VOLTO-18 | H-3 e H-7: i numeri del carteggio in una frase fuori dal disegno, dal calcolo, e «un esempio, non un esercizio della banca» | «i numeri del carteggio solo dentro il disegno»; «la velocità effettiva della frase scritta a mano» |
+| T-15:fuoco | R-VOLTO-05 | verificata di nuovo con sei tappe e il comando nella testata: dopo il marchio, la barra, «Ferma il movimento» e «Accedi», il primo fuoco è «Simula il quiz base» | quelle di P-97 |
+
+**Misurato sulla pagina di riferimento il 20 novembre 2026:** l'h1 «La patente
+nautica, un passo alla volta.» va su tre righe a 1280×800 e su due a 375×812,
+senza orfane (`text-wrap:balance` sui titoli della Home); il pannello 3, il più
+lungo, sta nello schermo anche a 1200×700; il contrasto peggiore sopra la carta
+è 11,08:1 a riposo e 14,62:1 a metà scorrimento a 1280×1024; il faro sta fra
+897 e 1.481 px, fuori dalla colonna (64–544).
+
+**Le difese tolte a mano, una alla volta** (20 novembre 2026): leggendo le righe
+dei titoli dal testo invece che dai rettangoli passano verdi le due rotture di
+D-36; senza il limite delle tre righe passa verde l'h1 di prima; togliendo
+`TAPPE_U` dal percorso «7 pannelli» resta rossa per la costa, togliendolo da
+tutti e due passa verde (le due verifiche si coprono a vicenda); con gli indici
+fissi [0, 4, 10] passa verde l'ultima tappa che non si accende; cercando il
+comando in tutta la pagina e non nella testata passa verde il comando nella
+scheda del faro; leggendo la frase con `innerText` invece che dai soli nodi fuori
+dal disegno la frase `aria-hidden` non è più rossa per il suo motivo (lo resta
+per «un esempio», che si legge dal testo fuori dal disegno); senza il confronto
+delle velocità passa verde «5,7» scritta come «6,0».
+
+**Sulla pagina vera**, che ha ancora la U, sono rosse e dichiarate («Lo chiude
+A-2») anche T-15:costa e T-15:percorso (11 tappe), T-15:movimento per il comando
+(«Ferma le luci» sta nella scheda del faro), T-15:numeri (dice «quesiti» e i
+numeri degli 11 pannelli), la frase in parole e T-15:titoli: a 375×812 e a
+1280×800 l'h1 «Preparati alla patente nautica, un passo alla volta.» lascia
+«volta.» da sola, e a 1280×800 anche «Dieci domande, con la correzione» e
+«Con l'account, le risposte restano» finiscono con una parola. T-15:fuoco,
+luci, stati, documento e soglia restano verdi.
+
+### 14.8 Le decisioni, prese
+
+Le dieci decisioni che P-101 lasciava all'autore sono chiuse dalle H-1…H-11 del
+piano di novembre (`docs/piano-2026-11.md` §2.1), prese dall'autore il 18
+novembre 2026 tutte come proposto, e dalla decisione del 29 ottobre sui 6
+pannelli.
+
+| P-101 | Che cosa si è deciso | Dove sta |
+|---|---|---|
+| 1, il comando | H-1: «Ferma il movimento», nella testata | §14.3; R-VOLTO-07, 13 |
+| 2, le luci con il movimento ridotto | H-2: accese ferme | R-VOLTO-07 |
+| 3, i numeri solo nel disegno | H-3: una frase in parole, fuori dal disegno | §14.4; R-VOLTO-18 |
+| 4, il primo pannello in H1 e HA | H-4: resta alto uno schermo | non coperto da un controllo: lo misura A-2 con le schermate |
+| 5, le miniature | H-5: una per pannello, in A-2 | §14.5 |
+| 6, la rotta con il movimento ridotto | H-6: intera | R-VOLTO-07 |
+| 7, il faro e la boa solo nel primo pannello | cade con i 6 pannelli: il pannello «Fanali e segnali» non c'è più, e i Segnali sono nominati nel pannello 1 | `argomenti-pannelli.md` §3 |
+| 8, i conteggi dell'analisi | resta un ritocco al prototipo, insieme agli altri (§14.4) | — |
+| 9, un esempio, non un esercizio | H-7: sì, una riga | §14.4; R-VOLTO-18 |
+| 10, quanti pannelli | 6, deciso il 29 ottobre | P-104 |
+
+Più H-8 (la riga su «Che tecnica serve?» nel pannello 3: sì), H-9 (nessuna riga
+in più nel pannello 5), H-10 (in HA niente «Per cominciare non serve
+registrarsi»: R-VOLTO-09) e H-11 (A-2 non aspetta il giro B).
+
+### 14.9 Per A-2 (era P-102): la nota di consegna
+
+Che cosa A-2 trova, e che cosa deve fare perché le righe di P-101 e P-104 escano
+da `docs/eccezioni-interfaccia.md` nello stesso commit della pagina.
+
+- **Sei pannelli**, `<section>` dentro `#v-home`, ognuno con il suo titolo
+  (l'h1 nel primo, un h2 negli altri) e i testi del §3 di
+  `argomenti-pannelli.md`, con H-8 nel pannello 3 e senza la riga di H-9. Il
+  percorso è una `<nav>` con un nome e sei link `href="#id"`, i nomi della
+  colonna «Nel percorso». Sotto i sei pannelli, al computer, niente altro.
+- **I numeri** dalla banca e dal motore, come li conta T-15:numeri; le migliaia
+  con il punto da una funzione che lo mette sempre (`toLocaleString` no: §5,
+  nota 4 di `argomenti-pannelli.md`). Con la banca che non risponde, i pannelli
+  0, 3 e 4 lo dicono e non scrivono numeri.
+- **«Ferma il movimento»** fra i pulsanti della `<header>`, visibile solo sopra
+  la soglia, che ferma luci, vento, rotta e costa e diventa «Riprendi il
+  movimento» con `aria-pressed`. Niente comando nella scheda del faro.
+- **La frase in parole** del carteggio (H-3) e «un esempio, non un esercizio
+  della banca» (H-7), calcolate da `CORRENTE` e non scritte a mano, fuori da
+  ogni `svg` e da ogni `aria-hidden`. Il posto lo sceglie A-2 (§14.4).
+- **In HA** niente «Per cominciare non serve registrarsi» (H-10); in H1 e HA il
+  primo pannello resta alto uno schermo (H-4): da misurare con le schermate.
+- **D-36**: i titoli della Home senza una parola sola sull'ultima riga e l'h1 in
+  tre righe, a 375×812 e a 1280×800. La pagina di riferimento lo ottiene con
+  `text-wrap:balance` sui titoli della Home; Safari lo gestisce a modo suo, e il
+  banco non lo vede.
+- **Le miniature** del §14.5, una per pannello (H-5), con i numeri da lì.
+- **Il primo Tab** dopo la testata deve restare «Simula il quiz base»
+  (R-VOLTO-05): il comando nella testata viene prima, il percorso dopo.
+- **Le correzioni di taste** rimaste (piano §4, A-2): le etichette sovrapposte,
+  la costruzione sotto il velo a 1280×1024, la barca tagliata a 1280×800.
+
+E quelle di P-101, che restano:
+
+
+- Il documento scorre, non un `<main>` (§14.1), con `scroll-snap-type:y
+  mandatory` sulla radice solo nella Home al computer, e `scroll-snap-stop:
+  always` sui pannelli.
+- La testata fissa è alta 64 px e i pannelli hanno 64 px di padding in alto: il
+  `calc(var(--barra) + 48px)` del prototipo (112 px) è fuori dalla scala degli
+  spazi (T-13:spazi, R-RIF-25). Se dopo i sei pannelli resta una sezione, ha 48
+  px sopra, se no T-13:spazi la trova attaccata (a 11 pannelli erano «Che
+  cosa trovi qui», le sezioni e «Che cosa non torna»; a 6 non ce ne sono).
+- La testata nella Home al computer non ha il fondo `--acc`: l'accento è delle
+  azioni (R-RIF-30). La pagina di riferimento usa `#062636`, il colore del velo.
+- La terra fino a 1440, non 1500 (§14.2); la costruzione che si disegna dal
+  fotogramma dopo la creazione, altrimenti le transizioni non partono; con il
+  movimento ridotto nessuna transizione.
+- `a.secondario` del prototipo sottolinea con `--boa`: su un comando è rosso
+  per R-RIF-30. Il prototipo non lo usa, ma la regola c'è.
+- Il prototipo fa entrare i testi della colonna con una dissolvenza; la pagina
+  di riferimento no, e nessun controllo la pretende né la vieta.
+
+---
+
 ## Registro
 
 - **25 ottobre 2026 — prima stesura.** Dopo la scelta della U e della Regata.
@@ -1030,3 +1472,18 @@ raccomandato.
   nel banco, la Home U nella pagina di riferimento, R-VOLTO-01…11 nella
   specifica, i rossi della pagina vera dichiarati. La nota di consegna, con gli
   agganci per P-98, nel §11.1.
+
+- **29 ottobre 2026 — la Home a pannelli (P-101).** Il §14, scritto da P-101
+  perché P-100 è slittato: il prototipo `carta-corretta` misurato servendolo —
+  gli scatti alle sette dimensioni, la costa nello strato fisso, il 2° caso
+  ricalcolato, il vento e il suo peso, il contrasto —, le miniature proposte,
+  dieci decisioni per l'autore e le note per P-102. I controlli: cinque
+  verifiche nuove di T-15, R-VOLTO-12…16, con i dati delle correnti in una riga
+  sola del banco.
+
+- **20 novembre 2026 — la Home a 6 pannelli (P-104).** Il §14 riscritto per sei
+  pannelli, con le decisioni H-1…H-11 del 18 novembre: il comando nella
+  testata, la frase in parole del carteggio, le miniature dei pannelli 1–5, la
+  nota di consegna per A-2. I controlli di P-101 portati a 6 pannelli, con
+  T-15:titoli (D-36) e la frase in parole nuovi; la decisione 12 e il §10
+  allineati.
