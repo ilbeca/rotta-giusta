@@ -1536,6 +1536,67 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
     LTS 24 non l'ho rifatta perché sulla macchina non c'è.
   - Guardiano verde.
 
+### Cambiato — P-112 (A-2): la Home a 6 pannelli, la pagina
+
+- **Perché.** P-104 ha scritto i controlli della Home al computer a sei
+  pannelli prima della pagina, e sulla pagina vera, che aveva ancora la carta U
+  di P-98, undici verifiche di T-15 erano rosse e dichiarate «Lo chiude A-2».
+  Questa è la pagina: sopra la soglia della U (1.200 × 680 px) la Home di
+  `site/index.html` ha i sei pannelli di `argomenti-pannelli.md` §3 e la carta
+  del prototipo `carta-corretta`, come dice il §14.9 di `volto-progetto.md`.
+  Sotto la soglia la Home della Regata resta quella di P-98.
+- **Che cosa c'è.** Sei `<section>` alte uno schermo meno la testata, a scatti
+  obbligati sul documento; il percorso a sei tappe, una `<nav>` con link
+  `#id` che non toccano indirizzo e cronologia. La carta è uno strato fisso suo
+  dentro la Home: la costa generata, che scorre di un pannello per volta; il
+  faro a settori, Lam.(2) BRV 10s; la cardinale est con la secca; il vento su un
+  canvas; il 2° problema delle correnti con lo scarroccio; la rotta e la barca.
+  «Ferma il movimento» sta nella testata (H-1) e ferma luci, vento, rotta e
+  costa; con il movimento ridotto la costruzione è già intera (H-2, H-6).
+  - **I numeri** vengono dalla banca e dal motore, con il punto delle migliaia
+    da una funzione che lo mette sempre; con la banca che non risponde i
+    pannelli lo dicono e non scrivono numeri.
+  - **La frase in parole del carteggio** (H-3, H-7) è calcolata dagli stessi
+    dati del disegno e sta nel pannello 3; testo e posto sono da approvare
+    dall'autore.
+  - **Le miniature** (H-5) ci sono nei pannelli 1, 2, 4 e 5: illustrazioni
+    `aria-hidden` con i numeri e i testi dalla banca. Il pannello 3 non ne ha:
+    c'è la frase in parole.
+  - **Gli stati.** In HA la proposta consigliata sta nel primo pannello, e il
+    pannello 1 non dice «Per cominciare non serve registrarsi» (H-10). In H1 e
+    in HA il primo pannello resta alto uno schermo (H-4), misurato: 612/612,
+    712/712 e 992/992 px a 1200 × 700, 1280 × 800 e 1920 × 1080, anche con un
+    account nuovo, non confermato e vuoto.
+- **Le correzioni di taste.** I fondali stanno lontani dal faro, dalla boa,
+  dalla rosa e dal carteggio, e non si toccano fra loro. Su uno schermo più alto
+  della carta (1280 × 1024) il disegno segue la larghezza, e la costruzione non
+  finisce sotto il velo. La Rv finisce prima del bordo, e la barca non si taglia
+  a 1280 × 800.
+- **Al telefono** cambiano l'h1, «La patente nautica, un passo alla volta.»
+  (D-36), e «errori ammessi» sotto il 4 della scheda. I titoli della Home hanno
+  `text-wrap: balance`.
+- **Trovato strada facendo:**
+  - la testata sticky spariva oltre il primo schermo, perché `body` è alto
+    uno schermo: nella Home al computer non lo è più;
+  - il nome `.mini` era già di una barretta del sito, e le miniature si
+    chiamano `.miniatura`;
+  - una regola `nav{position:fixed;…}` di prima metteva un velo sfocato sotto
+    il percorso.
+- **Le 11 righe «Lo chiude A-2»** escono da `docs/eccezioni-interfaccia.md`
+  nello stesso commit, e T-15 gira verde per intero sulla pagina vera.
+- **Il collaudo** sta in `docs/collaudo-a2/`: prima e dopo alle sei misure del
+  giro A, i sei pannelli a tre misure, il movimento, il faro toccato, H1 e HA,
+  e la sezione «Per l'autore». L'autore le approva prima del rilascio.
+- **Suite.**
+  - Interfaccia: **5.326** verifiche verdi in 347 s, con la 8620 guardata libera
+    per 90 s; T-15 sulla pagina vera somma 70,6 s (`scatti` 24,7, `velo` 17,4).
+  - Motore 237/241, con i quattro skip previsti; dati 268; specifica 1.174.
+  - Server 89/89 con Node 26: il server non è toccato, e la LTS 24 non è sul
+    disco.
+  - Guardiano verde.
+  - Nessun file di `tests/`, del motore, di `server/` o dei dati; versione
+    intatta.
+
 ## [0.35.1] — 2026-10-29
 
 **Le risposte in simulazione si cambiano, e «auto» si capisce.** Un utente ha
