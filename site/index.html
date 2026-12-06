@@ -908,7 +908,7 @@ h1,h2,h3{letter-spacing:-.03em}
 .home-breve{margin-top:var(--s-16)}
 #v-home #home-breve-testo{font-size:var(--t-16);margin:var(--s-8) 0 0}
 #v-home .home-gratis{font-size:var(--t-16);margin:var(--s-16) 0 0;color:var(--ink-3)}
-.home-tappa,.home-come,#home-percorso{display:none}
+.home-tappa,#home-percorso,.solo-volto{display:none}
 .home-righe,.home-leggi,.home-limiti{margin-top:var(--s-48)}
 .home-righe h2,.home-leggi h2,.home-limiti h2{margin:0 0 var(--s-16);font-weight:var(--w-800);color:var(--ink)}
 .home-riga{margin-bottom:var(--s-8);display:flex;align-items:center;gap:var(--s-16);min-height:64px;border-top:1px solid var(--line);padding:var(--s-12) 0;text-decoration:none;color:var(--fg)}
@@ -957,46 +957,124 @@ h1,h2,h3{letter-spacing:-.03em}
   .home-primo>.home-leggi{margin-top:0}
   .home-striscia{display:none}
 }
-/* La U è circoscritta alla Home visibile. Costa e velo seguono coordinate
-   della carta e della colonna in pixel, anche sui monitor molto alti. */
-html[data-volto=carta]{scroll-snap-type:y proximity;scroll-padding-top:var(--altezza-testata)}
-html[data-volto=carta] body{background:var(--mare)}
+/* A-2 (P-112): la Home al computer a sei pannelli (docs/volto-progetto.md §14),
+   dal prototipo carta-corretta, solo sopra la soglia della decisione 9 e solo con
+   la Home aperta: la classe html[data-volto=carta] la scrive aggiornaHomeVolto().
+   Sei pannelli alti uno schermo meno la testata, a scatti obbligati; il documento
+   scorre, non un <main> (§14.1). La carta e' uno strato fisso dentro la Home, e la
+   costa scorre di un pannello per volta con transform, dentro lo strato (§14.2).
+   Sotto la soglia la Home della Regata resta quella di P-98. */
+html[data-volto=carta]{scroll-snap-type:y mandatory;scroll-padding-top:var(--altezza-testata)}
+html[data-volto=carta] body{background:#0b4a66}
 html[data-volto=carta] main{position:relative;z-index:0;max-width:none;padding:0}
+/* La testata sticky resta in cima a tutti i pannelli solo se body e' alto quanto i pannelli: altrimenti, oltre il primo schermo, se ne va. */
+html[data-volto=carta] body{height:auto;min-height:100%}
 html[data-volto=carta] #v-home{color:#fff}
-html[data-volto=carta] #home-carta{position:fixed;inset:0;z-index:-1;border-radius:0;height:auto;pointer-events:none}
-html[data-volto=carta] .home-velo{display:block;position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,79,110,.92) 656px,rgba(10,79,110,0) 816px)}
-html[data-volto=carta] .home-pannello{display:grid;align-content:center;min-height:calc(100vh - var(--altezza-testata));padding:var(--s-64);scroll-snap-align:start}
-html[data-volto=carta] .home-primo{scroll-snap-align:none;grid-template-columns:1fr;padding-top:var(--s-32)}
+html[data-volto=carta] .solo-volto{display:revert}
+html[data-volto=carta] .home-telefono,html[data-volto=carta] .home-gratis,html[data-volto=carta] .home-breve:not(.home-proposta),html[data-volto=carta] .home-righe,html[data-volto=carta] .home-limiti,html[data-volto=carta] .home-leggi,html[data-volto=carta] .home-striscia{display:none}
+html[data-volto=carta] .home-pannello{box-sizing:border-box;height:calc(100vh - var(--altezza-testata));width:calc(var(--testo-max) + 2 * var(--s-64));padding:var(--s-24) var(--s-64);display:flex;flex-direction:column;justify-content:safe center;scroll-snap-align:start;scroll-snap-stop:always;position:relative;z-index:1}
+html[data-volto=carta] .home-primo{display:flex;grid-template-columns:none}
 html[data-volto=carta] .home-contenuto{width:var(--testo-max)}
-html[data-volto=carta] #v-home h1{color:#fff;font-size:var(--t-56);line-height:var(--lh-titoli-grandi);width:560px;max-width:560px;margin-bottom:var(--s-24)}
-html[data-volto=carta] #rotta-intro{font-size:var(--t-20);color:var(--acqua)}
-html[data-volto=carta] .home-striscia{display:none}
+html[data-volto=carta] #v-home h1{color:#fff;font-size:var(--t-56);line-height:var(--lh-titoli-grandi);max-width:var(--testo-max);margin:0 0 var(--s-16)}
+html[data-volto=carta] #rotta-intro{font-size:var(--t-20);color:var(--acqua);margin:0 0 var(--s-24)}
 html[data-volto=carta] .home-prova{padding:var(--s-24)}
-html[data-volto=carta] .home-breve .link-freccia{color:#fff}
-html[data-volto=carta] #home-breve-testo,html[data-volto=carta] #v-home .home-gratis{color:var(--acqua)}
-html[data-volto=carta] .home-come{margin-top:var(--s-32);margin-bottom:var(--s-32);display:block;padding:var(--s-64)}
-html[data-volto=carta] .home-come h2{font-size:var(--t-44);font-weight:var(--w-800);line-height:var(--lh-titoli-grandi);margin:0 0 var(--s-16);color:#fff}
-html[data-volto=carta] .home-come p,html[data-volto=carta] .home-tappa p{font-size:var(--t-20);color:var(--acqua);margin:var(--s-16) 0}
-html[data-volto=carta] .home-tappa h2{font-size:var(--t-32);font-weight:var(--w-800);color:#fff;margin:0}
-html[data-volto=carta] .home-tappa .link-freccia{color:#fff;justify-self:start;margin-top:var(--s-8)}
-html[data-volto=carta] .home-righe,html[data-volto=carta] .home-limiti{margin:var(--s-32) 0 0;padding:var(--s-64);background:#fff;color:var(--ink)}
-html[data-volto=carta] .home-righe{position:relative;z-index:4}
-html[data-volto=carta] .home-righe>*,html[data-volto=carta] .home-limiti>*{max-width:var(--testo-max)}
-html[data-volto=carta] .home-leggi{display:none}
-html[data-volto=carta] #home-percorso{left:auto;bottom:auto;padding:0;border:0;background:transparent;backdrop-filter:none;grid-template-columns:1fr;display:grid;gap:var(--s-8);position:fixed;right:calc((max(10vw,132px) - 44px)/2);top:calc((100vh + var(--altezza-testata))/2);transform:translateY(-50%);z-index:3}
-#home-percorso::before{content:'';position:absolute;left:22px;top:22px;bottom:22px;border-left:1px solid var(--ink-3)}
+html[data-volto=carta] .home-tappa h2{font-size:var(--t-32);font-weight:var(--w-800);line-height:var(--lh-titoli);color:#fff;margin:0 0 var(--s-16)}
+html[data-volto=carta] .home-tappa p,html[data-volto=carta] .home-tappa li{font-size:var(--t-16);color:var(--acqua);margin:0 0 var(--s-12)}
+html[data-volto=carta] .home-tappa .mappa{margin:0 0 var(--s-12);padding-left:var(--s-24)}
+html[data-volto=carta] .home-tappa .mappa li{margin:0 0 var(--s-8)}
+html[data-volto=carta] .home-tappa .mappa b{color:#fff}
+html[data-volto=carta] .home-tappa .link-freccia{color:#fff;display:flex;width:max-content;margin-top:var(--s-4)}
+html[data-volto=carta] .home-tappa .contorno{display:block;min-height:44px;margin-top:var(--s-8);padding:0 var(--s-16);border:1px solid #ffffffb3;border-radius:var(--s-8);background:transparent;color:#fff;font-weight:var(--w-700)}
+html[data-volto=carta] .home-proposta .link-freccia,html[data-volto=carta] #home-breve-testo{color:#fff}
+html[data-volto=carta] #home-consiglio,html[data-volto=carta] #rotta-last,html[data-volto=carta] #invito-home{background:var(--surface);color:var(--ink);padding:var(--s-16);border-radius:var(--r);margin-top:var(--s-16)}
+html[data-volto=carta] #home-consiglio h2,html[data-volto=carta] #rotta-last h2,html[data-volto=carta] #invito-home h2{color:var(--ink);font-size:var(--t-16);margin:0 0 var(--s-8)}
+html[data-volto=carta] #home-consiglio p,html[data-volto=carta] #rotta-last p,html[data-volto=carta] #invito-home p{margin:0 0 var(--s-8)}
+html[data-volto=carta] .foot{position:relative;z-index:4;background:#fff;margin:0;padding:var(--s-24);color:var(--dim);scroll-snap-align:end}
+/* H-4: in H1 e HA il primo pannello resta alto uno schermo. La scheda della prova
+   si stringe, e le attivita' della pagina si dicono in una riga. */
+html[data-volto=carta] #v-home .home-primo.home-affollato h1{font-size:var(--t-32);line-height:var(--lh-titoli)}
+html[data-volto=carta] .home-primo.home-affollato #rotta-intro,html[data-volto=carta] .home-primo.home-affollato .home-nota,html[data-volto=carta] .home-primo.home-affollato #home-breve-testo{display:none}
+html[data-volto=carta] .home-primo.home-affollato #conto-verifica{margin:0 0 var(--s-12);font-size:var(--t-14)}
+html[data-volto=carta] .home-primo.home-affollato #home-consiglio .btn{min-height:44px;padding:var(--s-8) var(--s-16)}
+html[data-volto=carta] .home-primo.home-affollato #home-consiglio p,html[data-volto=carta] .home-primo.home-affollato #rotta-last p{margin:0 0 var(--s-4)}
+html[data-volto=carta] .home-primo.home-affollato .home-breve{margin-top:var(--s-8)}
+html[data-volto=carta] .home-primo.home-affollato #home-consiglio,html[data-volto=carta] .home-primo.home-affollato #rotta-last,html[data-volto=carta] .home-primo.home-affollato #invito-home{padding:var(--s-12) var(--s-16);margin-top:var(--s-12)}
+html[data-volto=carta] .home-primo.home-affollato #conto-verifica .btn{display:inline-flex;width:auto;min-height:44px;margin:var(--s-8) var(--s-8) 0 0}
+html[data-volto=carta] .home-primo.home-affollato .home-prova{padding:0;background:transparent;border:0;box-shadow:none}
+html[data-volto=carta] .home-primo.home-affollato .home-prova h2,html[data-volto=carta] .home-primo.home-affollato #home-scandagli{display:none}
+html[data-volto=carta] .home-primo.home-affollato #invito-home{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-8)}
+html[data-volto=carta] .home-primo.home-affollato #invito-home>h2,html[data-volto=carta] .home-primo.home-affollato #invito-home>p{grid-column:1/-1}
+html[data-volto=carta] .home-primo.home-affollato #rotta-last-card p+p,html[data-volto=carta] .home-primo.home-affollato #rotta-last-card ul,html[data-volto=carta] .home-primo.home-affollato #home-consiglio details{display:none}
+/* A 700 px di altezza il primo pannello sta nello schermo solo stretto (§14.1). */
+@media (max-height:760px){html[data-volto=carta] .home-pannello{padding-top:var(--s-16);padding-bottom:var(--s-16)}html[data-volto=carta] .home-prova{padding:var(--s-16)}html[data-volto=carta] #v-home h1{margin-bottom:var(--s-8)}html[data-volto=carta] #rotta-intro{margin-bottom:var(--s-16)}}
+/* D-36: un titolo non finisce con una parola sola. */
+#v-home h1,#v-home h2{text-wrap:balance}
+/* «Ferma il movimento» (H-1): nella testata, solo sopra la soglia. */
+.ferma-movimento{display:none;min-height:44px;padding:var(--s-8) var(--s-16);border:1px solid var(--acc);border-radius:22px;background:var(--surface);color:var(--acc);font-size:var(--t-14);font-weight:var(--w-700);white-space:nowrap}
+html[data-volto=carta] .ferma-movimento{display:inline-flex;align-items:center}
+/* La carta: uno strato fisso dentro la Home, largo quanto lo schermo, senza un
+   posto dove arrivi il fuoco. Il disegno e' un SVG ancorato al bordo destro; il
+   vento e' un canvas; il velo copre la colonna del testo. */
+#carta,#volto-luci{display:none}
+html[data-volto=carta] #carta{display:block;position:fixed;inset:0;z-index:-1;overflow:clip;pointer-events:none;background:#0b4a66}
+#carta>svg,#carta>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#costa{transition:transform 700ms cubic-bezier(.22,.61,.36,1)}
+#velo{position:absolute;left:0;top:0;bottom:0;width:720px;background:linear-gradient(90deg,rgba(6,38,54,.92) 0,rgba(6,38,54,.86) 560px,rgba(6,38,54,0) 720px)}
+#carta .etichetta{font:600 14px Manrope,system-ui,sans-serif;fill:#f6efe0}
+#carta .etichetta.piccola{font-size:12px}
+#carta .etichetta.matita{fill:#fff;paint-order:stroke;stroke:rgba(8,58,82,.9);stroke-width:4px;stroke-linejoin:round}
+#carta .costr{opacity:0;transition:opacity 500ms ease-out;transition-delay:calc(var(--i) * 400ms)}
+#carta.costruita .costr{opacity:1}
+#carta [data-barca]{transition:transform 900ms cubic-bezier(.22,.61,.36,1)}
+/* Le luci: il ritmo vero, Lam.(2) 10s e Sc.(3) 10s, non un cono che gira. */
+@keyframes volto-lam2{0%{opacity:0}1%{opacity:1}6%{opacity:1}8%{opacity:0}17%{opacity:0}18%{opacity:1}23%{opacity:1}25%{opacity:0}100%{opacity:0}}
+@keyframes volto-sc3{0%{opacity:0}.5%{opacity:1}3%{opacity:1}4%{opacity:0}10%{opacity:0}10.5%{opacity:1}13%{opacity:1}14%{opacity:0}20%{opacity:0}20.5%{opacity:1}23%{opacity:1}24%{opacity:0}100%{opacity:0}}
+#carta [data-luce]{animation:volto-lam2 10s linear infinite}
+#carta [data-luce="boa"]{animation-name:volto-sc3}
+#carta [data-rotta]{stroke-dasharray:1;stroke-dashoffset:0;animation:home-traccia 2s ease-out both}
+.luci-ferme #carta [data-luce]{animation:none;opacity:1}
+.luci-ferme #carta [data-rotta]{animation:none}
+.luci-ferme #costa,.luci-ferme #volto-luci-carta,.luci-ferme #carta [data-barca]{transition:none}
+.luci-ferme #carta .costr{opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){#carta [data-luce],#carta [data-rotta]{animation:none}#carta [data-luce]{opacity:1}#costa,#volto-luci-carta,#carta [data-barca]{transition:none}#carta .costr{transition:none;opacity:1}}
+/* Il percorso: sei tappe sulla terra, una navigazione (volto §5.3, §14). */
+html[data-volto=carta] #home-percorso{left:auto;padding:0;border:0;background:transparent;backdrop-filter:none;display:flex;flex-direction:column;justify-content:center;gap:var(--s-8);position:fixed;z-index:3;right:var(--s-24);top:calc(var(--altezza-testata) + var(--s-24));bottom:var(--s-24)}
 #home-percorso a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;position:relative;text-decoration:none}
 #home-percorso svg{width:13px;height:13px;overflow:visible}
-#home-percorso polygon{fill:none;stroke:var(--ink-3);stroke-width:1.5}
+#home-percorso polygon{fill:none;stroke:var(--ink-3);stroke-width:2}
 #home-percorso a.passata polygon,#home-percorso a[aria-current] polygon{fill:var(--rotta);stroke:var(--rotta)}
 #home-percorso a[aria-current] svg{transform:scale(1.4)}
 #home-percorso .nome{display:none}
 #home-percorso a:hover .nome,#home-percorso a:focus-visible .nome{display:block;position:absolute;right:52px;white-space:nowrap;background:var(--ink);color:#fff;padding:var(--s-4) var(--s-12);border-radius:var(--r);font-size:var(--t-14)}
-html[data-volto=carta] #home-luci{height:auto;display:block;position:fixed;inset:0;z-index:2}
-html[data-volto=carta] #home-sigla{top:auto;left:auto;right:calc(max(10vw,132px) + 8px);bottom:var(--s-24);width:280px;background:var(--surface);box-shadow:0 18px 40px -20px #0B253080}
-html[data-volto=carta] .foot{position:relative;z-index:4;background:#fff;margin:0;padding:var(--s-24);color:var(--dim)}
-html[data-volto=carta] #home-consiglio,html[data-volto=carta] #rotta-last,html[data-volto=carta] #invito-home{background:var(--surface);color:var(--ink);padding:var(--s-16);border-radius:var(--r);margin-top:var(--s-24)}
-html[data-volto=carta] #home-consiglio h2,html[data-volto=carta] #rotta-last h2,html[data-volto=carta] #invito-home h2{color:var(--ink)}
+/* Le luci: due pulsanti sopra il faro e la boa, che scorrono con la costa, e la
+   scheda con la sigla in testo vero. */
+html[data-volto=carta] #volto-luci{display:block;position:fixed;inset:0;z-index:2;pointer-events:none}
+#volto-luci-carta{position:absolute;inset:0;transition:transform 700ms cubic-bezier(.22,.61,.36,1)}
+#volto-luci-carta button{position:absolute;width:48px;height:48px;min-height:48px;margin:0;padding:0;background:transparent;border:2px solid #ffffff80;border-radius:50%;pointer-events:auto}
+#volto-luci-carta button[aria-expanded=true]{border-color:#fff;box-shadow:0 0 0 2px var(--ink)}
+#volto-sigla{position:absolute;right:96px;bottom:var(--s-24);width:256px;pointer-events:auto}
+#volto-sigla>div{background:var(--surface);color:var(--ink);border-radius:var(--r);padding:var(--s-16);box-shadow:0 18px 40px -20px #0B253080}
+#volto-sigla p{font-size:var(--t-16);margin:0 0 var(--s-8)}
+#volto-sigla p:last-child{margin:0}
+/* Le miniature dei pannelli 1–5 (H-5): disegno, aria-hidden, con i numeri dalla banca. */
+.miniatura{background:var(--surface);color:var(--ink);border-radius:var(--r);padding:var(--s-12) var(--s-16);margin:var(--s-12) 0 0;font-size:var(--t-14);line-height:var(--lh-testo)}
+.miniatura b{font-weight:var(--w-700)}
+
+.mini-prove{display:flex;gap:var(--s-8)}
+.mini-prove>div{flex:1;border-top:3px solid var(--acqua);padding-top:var(--s-8)}
+.mini-prove>div:first-child{border-top-color:var(--mare)}
+.mini-prove span{display:block;color:var(--ink-3)}
+.mini-risposte{margin:var(--s-8) 0 0}
+.mini-risposte>span{display:block;border:1px solid var(--line-soft);border-radius:var(--s-8);padding:var(--s-4) var(--s-8);margin:0 0 var(--s-4)}
+html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(--ok);color:var(--ok);font-weight:var(--w-700)}
+.mini-domanda .mini-tag{display:flex;gap:var(--s-8);margin-top:var(--s-8)}
+.mini-domanda .mini-tag span{display:inline-block;border:1px solid var(--ink-3);border-radius:var(--s-12);padding:var(--s-4) var(--s-8);line-height:1.2;color:var(--ink-2)}
+.mini-nota{display:block;margin:var(--s-8) 0 0;color:var(--warn)}
+.mini-schermi{display:flex;gap:var(--s-12)}
+.mini-schermi>div{flex:1;border:1px solid var(--line-soft);border-radius:var(--s-12);padding:var(--s-8)}
+.mini-barra{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:var(--s-8) 0 var(--s-4)}
+.mini-barra i{display:block}
+.mini-schermi small{display:block;color:var(--ink-3);font-size:var(--t-12)}
 
 </style>
 </head>
@@ -1020,16 +1098,24 @@ html[data-volto=carta] #home-consiglio h2,html[data-volto=carta] #rotta-last h2,
 
 <header class="app-header">
   <div class="app-header-inner">
-<a class="app-brand" id="marchio" data-v="home" href="/" aria-label="Rotta Giusta, Home"><img src="/marchio.svg" alt=""><span class="brand-name"><b>ROTTA</b> GIUSTA</span></a><nav class="app-nav" id="barra" aria-label="Navigazione principale"><a href="/" data-v="home"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span>Home</span></a><a href="/?sezione=allenati" data-v="allenati"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span>Allenati</span></a><a href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Esame</span></a><a href="/?sezione=progressi" data-v="progressi"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progressi</span></a></nav><span data-avatar><button class="app-info" id="conto-porta" data-account="porta"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span id="conto-etichetta">Accedi</span></button><span class="ndot" id="nav-info-dot"></span><span id="nav-save-status" hidden>Salvataggio da controllare</span></span>
+<a class="app-brand" id="marchio" data-v="home" href="/" aria-label="Rotta Giusta, Home"><img src="/marchio.svg" alt=""><span class="brand-name"><b>ROTTA</b> GIUSTA</span></a><nav class="app-nav" id="barra" aria-label="Navigazione principale"><a href="/" data-v="home"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span>Home</span></a><a href="/?sezione=allenati" data-v="allenati"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span>Allenati</span></a><a href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Esame</span></a><a href="/?sezione=progressi" data-v="progressi"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progressi</span></a></nav><button type="button" class="ferma-movimento" id="ferma-movimento" aria-pressed="false">Ferma il movimento</button><span data-avatar><button class="app-info" id="conto-porta" data-account="porta"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span id="conto-etichetta">Accedi</span></button><span class="ndot" id="nav-info-dot"></span><span id="nav-save-status" hidden>Salvataggio da controllare</span></span>
   </div>
 </header>
 <p id="conto-stato" role="status" aria-live="polite"></p>
 
 <main><section class="view on rotta-view" id="v-home">
+<div id="carta" aria-hidden="true"><svg id="carta-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice"><defs>
+<marker id="freccia1" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#fff" stroke-width="1.6"/></marker>
+<marker id="freccia2" viewBox="0 0 20 12" refX="19" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11 M9 1 L19 6 L9 11" fill="none" stroke="#ff8a3d" stroke-width="1.6"/></marker>
+<marker id="freccia3" viewBox="0 0 28 12" refX="27" refY="6" markerWidth="28" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11 M9 1 L19 6 L9 11 M17 1 L27 6 L17 11" fill="none" stroke="#bfe3f0" stroke-width="1.6"/></marker>
+<radialGradient id="luce-acqua" gradientUnits="userSpaceOnUse" cx="1138" cy="318" r="300"><stop offset="0" stop-opacity=".32" stop-color="#fff"/><stop offset=".3" stop-opacity=".08" stop-color="#fff"/><stop offset="1" stop-opacity="0" stop-color="#fff"/></radialGradient>
+<radialGradient id="alone"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".7"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+<mask id="maschera-settori"><path id="spicchi" fill="#fff"/></mask>
+</defs><g id="costa"><g id="fondali"></g><path id="terra" fill="#f2e6cf" stroke="#c8b48a" stroke-width="2"/><g id="sopra-terra"></g><g id="rotta-carta"></g><g id="carteggio"></g></g></svg><canvas id="vento"></canvas><div id="velo"></div></div>
 <section class="home-pannello home-primo" id="home-inizio"><div class="home-contenuto">
 <div class="rotta-alerts" id="rotta-alerts" role="alert" aria-live="polite"></div><div class="account-warning" id="conto-verifica" hidden></div>
 
-<h1 id="rotta-titolo">Preparati alla patente nautica, un passo alla volta.</h1>
+<h1 id="rotta-titolo">La patente nautica, un passo alla volta.</h1>
 <p id="rotta-intro">Quiz e carteggio per la patente senza limiti dalla costa.</p>
 <div class="home-striscia" aria-hidden="true"><svg class="illustrazione" aria-hidden="true" viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice"  aria-label="Un tratto di costa disegnato come su una carta nautica: un faro con i settori rosso, bianco e verde, una boa cardinale est, le linee di profondità e una rotta che passa a est della boa ed entra nel settore bianco">
 <defs>
@@ -1088,18 +1174,14 @@ html[data-volto=carta] #home-consiglio h2,html[data-volto=carta] #rotta-last h2,
 <section class="route-section" id="rotta-last" hidden><h2 id="rotta-last-title">Le attività di questa pagina</h2><div id="rotta-last-card"></div></section>
 <section id="invito-home" class="account-invite" hidden><h2>Conserva le risposte.</h2><p id="invito-home-n"></p><p>Le risposte saranno legate alla tua email e conservate sul nostro server, in chiaro. Il titolare può leggerle per supporto e statistiche.</p><button class="btn primary" data-account="registra">Conserva le risposte</button><button class="btn" data-invito-rinuncia data-invito="rinuncia">Continua senza account</button></section>
 
-<p class="home-gratis">Gratis e open source.</p>
+<p class="home-gratis home-telefono">Gratis e open source.</p>
 </div></section>
-<nav id="home-percorso" aria-label="Le tappe della Home"><a href="#home-inizio" aria-label="La prova d’esame"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">La prova d’esame</span></a><a href="#home-tappa-1" aria-label="Si prova senza account"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Si prova senza account</span></a><a href="#home-tappa-2" aria-label="La simulazione, come all’esame"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">La simulazione, come all’esame</span></a><a href="#home-tappa-3" aria-label="Dieci domande, con la correzione"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Dieci domande, con la correzione</span></a><a href="#home-tappa-4" aria-label="L’allenamento consigliato"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">L’allenamento consigliato</span></a><a href="#home-tappa-5" aria-label="Un argomento alla volta"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Un argomento alla volta</span></a><a href="#home-tappa-6" aria-label="Gli errori tornano"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Gli errori tornano</span></a><a href="#home-tappa-7" aria-label="Il carteggio, sulla carta vera"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Il carteggio, sulla carta vera</span></a><a href="#home-tappa-8" aria-label="Fanali e segnali"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Fanali e segnali</span></a><a href="#home-tappa-9" aria-label="L’esame, in ordine"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">L’esame, in ordine</span></a><a href="#home-tappa-10" aria-label="Con l’account, le risposte restano"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Con l’account, le risposte restano</span></a></nav><div id="home-luci"><button id="home-faro" aria-label="Il faro: leggi la sua sigla" aria-expanded="false"></button><button id="home-boa" aria-label="La boa cardinale est: leggi la sua sigla" aria-expanded="false"></button><div id="home-sigla" aria-live="polite"></div></div><div class="home-come"><h2>Come funziona</h2><p>Scendi lungo la rotta: ogni pannello è un modo di prepararsi, e il suo triangolo, qui a lato, si accende quando ci arrivi.</p></div><section class="home-pannello home-tappa" id="home-tappa-1"><div class="home-contenuto"><h2>Si prova senza account</h2><p id="home-testo-1">Apri una domanda e rispondi: non serve registrarsi.</p><button class="text-btn link-freccia" data-home-breve>Prova con dieci domande</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-2"><div class="home-contenuto"><h2>La simulazione, come all’esame</h2><p id="home-testo-2"></p><button class="text-btn link-freccia" data-modo="sim" data-prova="base">Simula il quiz base</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-3"><div class="home-contenuto"><h2>Dieci domande, con la correzione</h2><p id="home-testo-3">Dieci quiz base, con la correzione dopo ogni risposta: la tua accanto a quella del decreto. Puoi fermarti quando vuoi.</p><button class="text-btn link-freccia" data-home-breve>Allenati con dieci domande</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-4"><div class="home-contenuto"><h2>L’allenamento consigliato</h2><p id="home-testo-4"></p><button class="text-btn link-freccia" data-modo="mirata">Apri l’allenamento consigliato</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-5"><div class="home-contenuto"><h2>Un argomento alla volta</h2><p id="home-testo-5"></p><button class="text-btn link-freccia" data-modo="argomento">Scegli un argomento</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-6"><div class="home-contenuto"><h2>Gli errori tornano</h2><p id="home-testo-6">Riapri le domande che hai sbagliato in «Ripassa gli errori» o nell’allenamento consigliato. Dopo un errore puoi segnare perché: non lo sapevi, o è stata una svista.</p><button class="text-btn link-freccia" data-modo="sbagliate">Ripassa gli errori</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-7"><div class="home-contenuto"><h2>Il carteggio, sulla carta vera</h2><p id="home-testo-7"></p><button class="text-btn link-freccia" data-v="cart">Apri Carteggio</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-8"><div class="home-contenuto"><h2>Fanali e segnali</h2><p id="home-testo-8"></p><button class="text-btn link-freccia" data-v="seg">Apri Segnali</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-9"><div class="home-contenuto"><h2>L’esame, in ordine</h2><p id="home-testo-9">Carteggio, quiz base, quiz vela: con le condizioni del decreto. Le prepari quando vuoi, senza sblocchi.</p><button class="text-btn link-freccia" data-v="esame">Apri Esame</button></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-10"><div class="home-contenuto"><h2>Con l’account, le risposte restano</h2><p id="home-testo-10">Ritrovi le tue risposte quando torni, anche da un altro telefono, e vedi i Progressi.</p></div></section>
+<nav id="home-percorso" aria-label="Le tappe della Home"><a href="#home-inizio" aria-label="Inizio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Inizio</span></a><a href="#home-tappa-1" aria-label="Da dove si comincia"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Da dove si comincia</span></a><a href="#home-tappa-2" aria-label="Una domanda"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Una domanda</span></a><a href="#home-tappa-3" aria-label="Il carteggio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Il carteggio</span></a><a href="#home-tappa-4" aria-label="Quello che non torna"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Quello che non torna</span></a><a href="#home-tappa-5" aria-label="Con l’account"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Con l’account</span></a></nav><div id="home-luci"><button id="home-faro" aria-label="Il faro: leggi la sua sigla" aria-expanded="false"></button><button id="home-boa" aria-label="La boa cardinale est: leggi la sua sigla" aria-expanded="false"></button><div id="home-sigla" aria-live="polite"></div></div><div id="volto-luci"><div id="volto-luci-carta"><button type="button" id="volto-faro" data-luce-pulsante="faro" aria-expanded="false" aria-label="Il faro: leggi la sua sigla"></button><button type="button" id="volto-boa" data-luce-pulsante="boa" aria-expanded="false" aria-label="La boa cardinale est: leggi la sua sigla"></button></div><div id="volto-sigla" aria-live="polite"></div></div>
+<section class="home-pannello home-tappa" id="home-tappa-1"><div class="home-contenuto"><h2 tabindex="-1">Da dove si comincia</h2><p>All’esame le prove sono tre: il carteggio, il quiz base e, se prendi anche la vela, il quiz vela.<span class="solo-anonimo"> Per cominciare non serve registrarsi: bastano dieci domande.</span></p><ul class="mappa"><li><b>Allenati</b> — ti eserciti su quiz, carteggio e segnali, un argomento alla volta o sugli errori.</li><li><b>Esame</b> — fai le prove come all’esame, nell’ordine in cui le sostieni.</li><li><b>Progressi</b> — vedi che cosa hai fatto e dove sbagli.</li></ul><button class="text-btn link-freccia" data-home-breve data-rotta-start disabled id="volto-breve">Allenati con 10 domande</button><div class="miniatura mini-prove" id="mini-prove" aria-hidden="true"></div></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-2"><div class="home-contenuto"><h2 tabindex="-1">Come funziona una domanda</h2><p>Rispondi toccando, o con i tasti 1, 2 e 3. Vedi subito se è giusta, accanto alla risposta esatta. Nella simulazione, invece, la correzione arriva alla fine.</p><p>Dopo un errore puoi segnare perché: «Non lo sapevo» o «Svista». Poi lo riapri da «Ripassa gli errori».</p><p>Con il segnalibro tieni da parte una domanda. Se studi sul libro, la ritrovi dal suo numero.</p><div class="miniatura mini-domanda" id="mini-domanda" aria-hidden="true"></div></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-3"><div class="home-contenuto"><h2 tabindex="-1">Il carteggio, al tavolo</h2><p id="volto-prova-carta"></p><p id="volto-carta"></p><p>Al telefono, senza carte, puoi allenarti a capire che tecnica serve.</p><p id="volto-esempio"></p><button class="text-btn link-freccia" data-v="cart">Apri il Carteggio</button><button type="button" class="contorno" data-rivedi-carta>Rivedi l’esercizio sulla carta</button></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-4"><div class="home-contenuto"><h2 tabindex="-1">Quello che non torna</h2><p id="volto-banca"></p><p id="volto-note"></p><button class="text-btn link-freccia" data-info-section="difetti" data-v="info" data-profilo="info">Leggi note e fonti</button><div class="miniatura mini-oscurata" id="mini-oscurata" aria-hidden="true"></div></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-5"><div class="home-contenuto"><h2 tabindex="-1">Con l’account, le risposte restano</h2><p>Ritrovi le tue risposte quando torni, anche da un altro telefono. In Progressi vedi, argomento per argomento, che cosa hai preso, che cosa è da rifare e che cosa non hai mai visto.</p><div class="miniatura mini-schermi" id="mini-schermi" aria-hidden="true"></div></div></section>
 <section class="home-righe"><h2>Che cosa trovi qui</h2><div id="home-banca-righe"></div><a class="home-riga" href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span><b>Le prove, in ordine</b><small>Carteggio, quiz base, quiz vela</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><button class="text-btn" data-come-funziona>Come funziona</button></section><section class="home-leggi"><h2>Una luce, una sigla</h2><p>Sulla carta ogni luce ha una sigla che dice come lampeggia. Tocca il faro o la boa per leggerla.</p><div id="home-carta-posto"></div></section><div id="home-carta"><div class="home-carta-in"><svg id="home-carta-svg" role="img" aria-label="Carta illustrativa: faro a settori, boa cardinale est e rotta" viewBox="0 0 600 380"><rect width="100%" height="100%" fill="#0A4F6E"/><g id="home-carta-forme">
 <defs>
 <pattern id="dis-reticolo" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/></pattern>
@@ -2850,12 +2932,17 @@ function dipingi() {
   statoArchivio(); dipingiStatoRotta(); dipingiDifetti(); aggiornaPorteConto();
   const pronto = !S.caricamento && !S.bancaErrore && !!S.meta && S.banca.length && ARCH.lettura === 'ordinario';
   const h = document.getElementById('rotta-titolo');
-  h.textContent = S.conto ? 'Che cosa vuoi fare adesso?' : 'Preparati alla patente nautica, un passo alla volta.';
-  document.getElementById('rotta-intro').textContent = 'Quiz e carteggio per la patente senza limiti dalla costa.';
-  dipingiHomeVolto();
+  h.textContent = S.conto ? 'Che cosa vuoi fare adesso?' : 'La patente nautica, un passo alla volta.';
+  // Al computer il sottotitolo dice anche motore e vela, e gratis (argomenti-pannelli.md §3); al telefono resta quello di prima.
+  document.getElementById('rotta-intro').innerHTML = 'Quiz e carteggio per la patente senza limiti dalla costa<span class="solo-volto">, a motore e a vela</span>.<span class="solo-volto"> Gratis.</span>';
   document.getElementById('home-consiglio').hidden = !S.conto || !pronto;
   const start = document.querySelector('[data-rotta-start]'); start.disabled = !pronto;
   if(pronto&&!NAV_UI.breve)NAV_UI.breve=preparaBreve({seme:Date.now()},fonteQuiz());
+  dipingiHomeVolto();
+  // Il link del pannello 1 dice quante domande apre il breve, dalla stessa preparazione.
+  el('volto-breve').textContent = NAV_UI.breve ? `Allenati con ${NAV_UI.breve.quanti} ${NAV_UI.breve.quanti===1?'domanda':'domande'}` : 'Allenati con poche domande';
+  // In HA la proposta consigliata sta nel primo pannello anche al computer (R-VOLTO-09).
+  document.querySelector('.home-breve').classList.toggle('home-proposta', !!S.conto);
   if(S.conto)start.dataset.modo='mirata';else delete start.dataset.modo;
   start.textContent = S.conto ? 'Apri l’allenamento consigliato' : NAV_UI.breve ? `Allenati con ${NAV_UI.breve.quanti} ${NAV_UI.breve.quanti===1?'domanda':'domande'}` : 'Allenati con poche domande';
   if (!pronto) { document.getElementById('home-consiglio-n').textContent = ''; dipingiDiag(); return; }
@@ -2872,6 +2959,8 @@ function dipingi() {
   const invito = document.getElementById('invito-home');
   const segnali = Object.values(segPunti).some(x => x?.giocate);
   invito.hidden = !!S.conto || !API || (r.vuoto && !segnali) || NAV_UI.rinunciaHome === firmaInvitoHome(r);
+  // H-4: con le attivita' della pagina, l'invito o la proposta il primo pannello resta alto uno schermo.
+  el('home-inizio').classList.toggle('home-affollato', !!S.conto || !last.hidden || !invito.hidden);
   document.getElementById('invito-home-n').textContent = r.risposte.totale ? `Hai ${r.risposte.totale} ${r.risposte.totale===1?'risposta':'risposte'} in questa pagina. Con l'account puoi ritrovare ${r.risposte.totale===1?'quella accolta':'quelle accolte'} dal server quando torni, anche da un altro dispositivo, e ${r.risposte.totale===1?'scaricarla':'scaricarle'}.` : 'Hai punteggi dei Segnali in questa pagina.';
   const b = S.banca;
   document.getElementById('home-limiti').innerHTML = `<p>${b.filter(q=>q.osc).length} quesiti oscurati: non escono nella simulazione d'esame; l'avviso compare prima della risposta.</p><p>${b.filter(q=>q.nb).length} quesiti con nota dopo la risposta; ${b.filter(q=>q.nb && /DM 133\/2024/.test(q.nb)).length} citano il DM 133/2024.</p><p>${b.filter(q=>q.fm).length} ${b.filter(q=>q.fm).length===1?'figura non disponibile':'figure non disponibili'}.</p>`;
@@ -6047,28 +6136,29 @@ el('home-carta-forme').replaceWith(homeFondaleImmagine);
 el('home-carta-svg').insertAdjacentHTML('beforeend',`<defs><radialGradient id="home-alone"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FFE7A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient><mask id="home-maschera"><path id="home-rivela" data-rotta pathLength="1" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g mask="url(#home-maschera)"><path id="home-traccia" fill="none" stroke="#FF6A1A" stroke-linecap="round" stroke-linejoin="round"/><g id="home-nodi" fill="#fff" stroke="#FF6A1A"></g></g><circle id="home-lampo-faro" class="lampo-faro" data-luce fill="url(#home-alone)"/><circle id="home-lampo-boa" class="lampo-boa" data-luce fill="url(#home-alone)"/><g id="home-faro-disegno"><circle r="6" fill="#0B2530"/><circle r="2.5" fill="#fff"/></g>`);
 el('home-carta-svg').append(HOME_BOA);
 const HOME_CARTA = matchMedia('(min-width:1200px) and (min-height:680px)');
+const HOME_RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)');
+// A-2 (P-112). Sopra la soglia la Home e' a sei pannelli con la carta in uno
+// strato fisso suo (#carta); la carta piccola di «Una luce, una sigla» resta
+// della Home al telefono e non sale piu' nello strato fisso (§14.2).
 function aggiornaHomeVolto() {
   const carta = HOME_CARTA.matches && NAV_UI.sezione === 'home' && !NAV_UI.superficie && !NAV_UI.runner;
   if(carta) document.documentElement.dataset.volto='carta';else delete document.documentElement.dataset.volto;
   const leggi=document.querySelector('.home-leggi');
   if(!carta && innerWidth>=901)el('home-inizio').append(leggi);
   else document.querySelector('.home-righe').after(leggi);
-  const posto=carta?el('v-home'):el('home-carta-posto');
-  if(carta)posto.prepend(el('home-carta'));else if(el('home-carta').parentElement!==posto)posto.append(el('home-carta'));
-  const luci=carta?el('v-home'):el('home-carta-posto');
-  if(el('home-luci').parentElement!==luci)luci.append(el('home-luci'));
+  if(el('home-carta').parentElement!==el('home-carta-posto'))el('home-carta-posto').append(el('home-carta'));
+  if(el('home-luci').parentElement!==el('home-carta-posto'))el('home-carta-posto').append(el('home-luci'));
+  if(carta){disegnaCarta();misuraVoltoLuci();}
   misuraHomeCarta();segnaHomeTappa();
 }
 function misuraHomeCarta(){
-  const carta=document.documentElement.dataset.volto==='carta', box=el('home-carta').getBoundingClientRect();
+  if(document.documentElement.dataset.volto==='carta')return;
+  const box=el('home-carta').getBoundingClientRect();
   if(!box.width||!box.height)return;
-  const w=box.width,h=box.height,s=carta?h/380:Math.max(w/600,h/380), costa=Math.max(innerWidth*.1,132);
-  const x=carta?w-costa-420*s:(w-600*s)/2,y=carta?0:(h-380*s)/2;
+  const w=box.width,h=box.height,s=Math.max(w/600,h/380);
+  const x=(w-600*s)/2,y=(h-380*s)/2;
   const svg=el('home-carta-svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
   const fondale=HOME_FONDALE.cloneNode(true);
-  // Il corridoio delle tappe resta beige uniforme: nessun segno decorativo
-  // della terra passa sotto un triangolo o ne confonde il contorno.
-  if(carta)fondale.querySelector('path[stroke="#6E9AAB"]')?.remove();
   fondale.querySelector('path[fill="#F2E6CF"]').setAttribute('d',`M420 0h${Math.max(180,(w-x)/s-420)}v380H362c-14-30 2-52 26-72 30-24 20-58 6-84-16-30-4-60 12-88 16-28 8-62 14-136Z`);
   const immagine=el('home-fondale');immagine.setAttribute('width',w);immagine.setAttribute('height',h);
   immagine.setAttribute('href','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-x/s} ${-y/s} ${w/s} ${h/s}">${fondale.innerHTML}</svg>`));
@@ -6089,17 +6179,236 @@ function misuraHomeCarta(){
 }
 HOME_CARTA.addEventListener('change',aggiornaHomeVolto);
 addEventListener('resize',aggiornaHomeVolto);
+/** La tappa del pannello in vista: aria-current="location", le passate piene, e la costa al suo pannello (§5.3, §14.2). */
+let VOLTO_PANNELLO=-1;
 function segnaHomeTappa(){
   if(document.documentElement.dataset.volto!=='carta')return;
   const liens=[...el('home-percorso').querySelectorAll('a')];let k=0;
   liens.forEach((a,i)=>{if(el(a.hash.slice(1)).getBoundingClientRect().top<=innerHeight*.4)k=i;});
   liens.forEach((a,i)=>{a.classList.toggle('passata',i<k);if(i===k)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+  if(k!==VOLTO_PANNELLO){VOLTO_PANNELLO=k;portaCosta(k);}
 }
 addEventListener('scroll',segnaHomeTappa,{passive:true});
+// Un tocco porta al pannello e al suo titolo; l'indirizzo e la cronologia non cambiano (§5.3).
 document.addEventListener('click',e=>{
   const a=e.target.closest('#home-percorso a');if(!a)return;e.preventDefault();e.stopImmediatePropagation();
   const p=el(a.hash.slice(1));p.scrollIntoView({block:'start'});
   const titolo=p.querySelector('h1,h2');titolo.tabIndex=-1;titolo.focus({preventScroll:true});segnaHomeTappa();
+},true);
+
+// --- La carta della Home a pannelli (volto §14.2–§14.4) -----------------------------
+// Una costa sola, generata, lunga sei pannelli da 900 unita' del disegno; il faro a
+// settori; la cardinale est con la secca; la rosa; il 2° problema delle correnti con
+// lo scarroccio; la rotta lungo la costa con la barca. I numeri si calcolano.
+const VOLTO_NS='http://www.w3.org/2000/svg', VOLTO_HP=900, VOLTO_NP=6;
+const voltoNodo=(tag,attr={},padre)=>{const e=document.createElementNS(VOLTO_NS,tag);for(const k in attr)e.setAttribute(k,attr[k]);if(padre)padre.appendChild(e);return e;};
+const voltoRad=(d)=>d*Math.PI/180;
+const voltoVet=(b,l)=>[l*Math.sin(voltoRad(b)),-l*Math.cos(voltoRad(b))];
+function costaX(y){
+  let x=1225+38*Math.sin(y/430)+18*Math.sin(y/170+1);
+  x-=95*Math.exp(-((y-318)**2)/(2*55**2));
+  x+=70*Math.exp(-((y-2350)**2)/(2*220**2));
+  x-=80*Math.exp(-((y-4950)**2)/(2*70**2));
+  x+=55*Math.exp(-((y-7600)**2)/(2*160**2));
+  return x;
+}
+// Il 2° problema delle correnti: Rv voluta, Vp e la corrente nota → Rs e Ve; con lo
+// scarroccio del vento la prua Pv = Rs − Sc. I dati sono quelli di CORRENTI del banco
+// (§14.4), i risultati si calcolano qui e non si scrivono.
+const CORRENTE={rv:165,dc:75,vc:2.0,vp:6.0,sc:-5};
+function soluzioneCorrente(){
+  const {rv,dc,vc,vp,sc}=CORRENTE;
+  const dR=Math.asin(-(vc/vp)*Math.sin(voltoRad(dc-rv)))*180/Math.PI;
+  const rs=rv+dR, ve=vp*Math.cos(voltoRad(dR))+vc*Math.cos(voltoRad(dc-rv));
+  return {rs,ve,pv:rs-sc};
+}
+const gradi3=(n)=>String(Math.round(((n%360)+360)%360)%360).padStart(3,'0')+'°';
+const nodi1=(n)=>n.toFixed(1).replace('.',',');
+const FARO=[1138,318], BOA=[928,752], ROSA=[1060,650];
+let CARTA=null;
+function disegnaCarta(){
+  if(CARTA)return;
+  const {rv,dc,vc,vp,sc}=CORRENTE, {rs,ve,pv}=soluzioneCorrente(), K=55;
+  // La geometria prima del disegno: i fondali stanno lontani da quello che si legge (taste, le etichette sovrapposte).
+  const A=[820,200], C=[A[0]+voltoVet(dc,vc*K)[0],A[1]+voltoVet(dc,vc*K)[1]], B=[A[0]+voltoVet(rv,ve*K)[0],A[1]+voltoVet(rv,ve*K)[1]];
+  // La Rv finisce prima del bordo: la barca del primo pannello non si taglia a 1280×800 (taste).
+  const fineRv=[A[0]+voltoVet(rv,640)[0],A[1]+voltoVet(rv,640)[1]];
+  const tappe=[B,fineRv];
+  for(let k=1;k<VOLTO_NP;k++){const y=k*VOLTO_HP+450;tappe.push([costaX(y)-250,y]);}
+  const tratti=[[A,fineRv],[A,C],[C,B],[A,B],...tappe.slice(1).map((p,i)=>[tappe[i],p])];
+  const distSeg=(p,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
+  const libero=(p)=>Math.hypot(p[0]-FARO[0],p[1]-FARO[1])>175 && Math.hypot(p[0]-BOA[0],p[1]-BOA[1])>110 && Math.hypot(p[0]-ROSA[0],p[1]-ROSA[1])>95
+    && !(p[0]>900 && p[0]<1110 && p[1]>505 && p[1]<570) && tratti.every((t)=>distSeg(p,t)>30) && Math.abs(Math.hypot(p[0]-C[0],p[1]-C[1])-vp*K)>28;
+  let d='M1440 -300 ';
+  for(let y=-300;y<=VOLTO_HP*VOLTO_NP+300;y+=12)d+=`L${costaX(y).toFixed(1)} ${y} `;
+  el('terra').setAttribute('d',d+`L1440 ${VOLTO_HP*VOLTO_NP+300} Z`);
+  for(const off of [55,130]){
+    let q='';
+    for(let y=-300;y<=VOLTO_HP*VOLTO_NP+300;y+=24)q+=`${q?'L':'M'}${(costaX(y)-off-6*Math.sin(y/90)).toFixed(1)} ${y} `;
+    voltoNodo('path',{d:q,fill:'none',stroke:'rgba(242,230,207,.28)','stroke-width':1.2,'stroke-dasharray':off===55?'2 5':'8 6'},el('fondali'));
+  }
+  let seme=7;const caso=()=>(seme=(seme*9301+49297)%233280)/233280;
+  const messi=[];
+  for(let i=0;i<160;i++){
+    const y=caso()*VOLTO_HP*VOLTO_NP, x=940+caso()*(costaX(y)-960);
+    // Due cifre non si toccano: una scandaglio per posto.
+    if(x>costaX(y)-18||!libero([x,y])||messi.some(([a,b])=>Math.abs(a-x)<34&&Math.abs(b-y)<20))continue;
+    messi.push([x,y]);
+    voltoNodo('text',{x:x.toFixed(0),y:y.toFixed(0),class:'etichetta piccola',opacity:.55},el('fondali')).textContent=Math.round(4+(costaX(y)-x)/9);
+  }
+  // Il faro: settori a raggio fisso verso il mare, e due lampi ogni 10 s solo dentro i settori.
+  const sopra=el('sopra-terra');let spicchi='';
+  for(const [lettera,da,a,col] of [['R',30,75,'#e5484d'],['B',75,115,'#ffffff'],['V',115,160,'#3fb27f']]){
+    const a1=(da+180)%360,a2=(a+180)%360,l1=voltoVet(a1,300),l2=voltoVet(a2,300),r1=voltoVet(a1,120),r2=voltoVet(a2,120);
+    spicchi+=`M${FARO[0]} ${FARO[1]} L${FARO[0]+l1[0]} ${FARO[1]+l1[1]} A300 300 0 0 1 ${FARO[0]+l2[0]} ${FARO[1]+l2[1]} Z `;
+    voltoNodo('path',{d:`M${FARO[0]} ${FARO[1]} L${FARO[0]+l1[0]} ${FARO[1]+l1[1]}`,stroke:'rgba(255,255,255,.45)','stroke-dasharray':'6 6'},sopra);
+    voltoNodo('path',{d:`M${FARO[0]+r1[0]} ${FARO[1]+r1[1]} A120 120 0 0 1 ${FARO[0]+r2[0]} ${FARO[1]+r2[1]}`,stroke:col,'stroke-width':4,fill:'none'},sopra);
+    const m=voltoVet((a1+a2)/2,146);
+    voltoNodo('text',{x:FARO[0]+m[0],y:FARO[1]+m[1]+5,'text-anchor':'middle',class:'etichetta matita'},sopra).textContent=lettera;
+  }
+  el('spicchi').setAttribute('d',spicchi);
+  const acqua=voltoNodo('g',{mask:'url(#maschera-settori)'},sopra);
+  voltoNodo('circle',{cx:FARO[0],cy:FARO[1],r:300,fill:'url(#luce-acqua)','data-luce':'faro'},acqua);
+  voltoNodo('circle',{cx:FARO[0],cy:FARO[1],r:36,fill:'url(#alone)','data-luce':'faro'},sopra);
+  voltoNodo('path',{d:`M${FARO[0]-7} ${FARO[1]+16} L${FARO[0]-4} ${FARO[1]-8} L${FARO[0]+4} ${FARO[1]-8} L${FARO[0]+7} ${FARO[1]+16} Z`,fill:'#10202b'},sopra);
+  voltoNodo('text',{x:FARO[0]+26,y:FARO[1]+40,class:'etichetta matita'},sopra).textContent='Lam.(2) BRV 10s';
+  // La secca e la cardinale est: si passa a est. La sigla sta a destra della rotta.
+  const S0=[BOA[0]-50,BOA[1]+8];
+  for(let i=0;i<9;i++){const g=i*40,r=10+(i%3)*7;voltoNodo('text',{x:S0[0]+r*Math.cos(voltoRad(g)),y:S0[1]+r*Math.sin(voltoRad(g)),class:'etichetta piccola','text-anchor':'middle',opacity:.8},sopra).textContent='+';}
+  voltoNodo('circle',{cx:S0[0],cy:S0[1],r:30,fill:'none',stroke:'rgba(255,255,255,.55)','stroke-dasharray':'3 4'},sopra);
+  voltoNodo('circle',{cx:BOA[0],cy:BOA[1]-12,r:22,fill:'url(#alone)','data-luce':'boa'},sopra);
+  voltoNodo('rect',{x:BOA[0]-5,y:BOA[1]-4,width:10,height:16,fill:'#ffd200',stroke:'#10202b'},sopra);
+  voltoNodo('rect',{x:BOA[0]-5,y:BOA[1]-4,width:10,height:5,fill:'#10202b'},sopra);
+  voltoNodo('rect',{x:BOA[0]-5,y:BOA[1]+7,width:10,height:5,fill:'#10202b'},sopra);
+  voltoNodo('path',{d:`M${BOA[0]} ${BOA[1]-22} L${BOA[0]+6} ${BOA[1]-14} L${BOA[0]} ${BOA[1]-6} L${BOA[0]-6} ${BOA[1]-14} Z`,fill:'#10202b'},sopra);
+  voltoNodo('text',{x:BOA[0]+66,y:BOA[1]+16,class:'etichetta matita'},sopra).textContent='Sc.(3) 10s';
+  // La rosa.
+  const rr=62;
+  voltoNodo('circle',{cx:ROSA[0],cy:ROSA[1],r:rr,fill:'none',stroke:'rgba(255,255,255,.6)'},sopra);
+  for(let g=0;g<360;g+=10){const p1=voltoVet(g,rr),p2=voltoVet(g,rr-(g%30?6:12));voltoNodo('line',{x1:ROSA[0]+p1[0],y1:ROSA[1]+p1[1],x2:ROSA[0]+p2[0],y2:ROSA[1]+p2[1],stroke:'rgba(255,255,255,.6)'},sopra);}
+  voltoNodo('text',{x:ROSA[0],y:ROSA[1]-rr-6,'text-anchor':'middle',class:'etichetta piccola matita'},sopra).textContent='N';
+  // Il carteggio, un'ora di moto a 55 unita' per miglio, un passo alla volta.
+  const cg=el('carteggio');let i=0;
+  const pezzo=(tag,attr)=>{const e=voltoNodo(tag,attr,cg);e.classList.add('costr');e.style.setProperty('--i',i++);return e;};
+  const scritta=(p1,p2,testo,lato,f)=>{
+    let ang=Math.atan2(p2[1]-p1[1],p2[0]-p1[0])*180/Math.PI;
+    if(ang>90)ang-=180;if(ang<-90)ang+=180;
+    const mx=p1[0]+(p2[0]-p1[0])*f,my=p1[1]+(p2[1]-p1[1])*f;
+    pezzo('text',{class:'etichetta matita','text-anchor':'middle',transform:`translate(${mx} ${my}) rotate(${ang.toFixed(1)}) translate(0 ${lato*10})`}).textContent=testo;
+  };
+  pezzo('circle',{cx:A[0],cy:A[1],r:6,fill:'none',stroke:'#fff','stroke-width':1.6});
+  pezzo('text',{x:A[0]-12,y:A[1]+5,'text-anchor':'end',class:'etichetta matita'}).textContent='10:00';
+  pezzo('line',{x1:A[0],y1:A[1],x2:fineRv[0],y2:fineRv[1],stroke:'rgba(255,255,255,.82)','stroke-width':1.4,'stroke-dasharray':'10 6'});
+  scritta(A,fineRv,`Rv ${gradi3(rv)}`,-1,.8);
+  pezzo('line',{x1:A[0],y1:A[1],x2:C[0],y2:C[1],stroke:'#bfe3f0','stroke-width':1.8,'marker-end':'url(#freccia3)'});
+  scritta(A,C,`Dc ${gradi3(dc)} · Vc ${nodi1(vc)} kn`,-1.4,.5);
+  pezzo('path',{d:`M${C[0]+voltoVet(rs-22,vp*K)[0]} ${C[1]+voltoVet(rs-22,vp*K)[1]} A${vp*K} ${vp*K} 0 0 1 ${C[0]+voltoVet(rs+14,vp*K)[0]} ${C[1]+voltoVet(rs+14,vp*K)[1]}`,fill:'none',stroke:'rgba(255,255,255,.75)','stroke-width':1.2,'stroke-dasharray':'3 4'});
+  pezzo('circle',{cx:B[0],cy:B[1],r:6,fill:'none',stroke:'#fff','stroke-width':1.6});
+  pezzo('text',{x:B[0]-12,y:B[1]+4,'text-anchor':'end',class:'etichetta matita'}).textContent='11:00';
+  pezzo('line',{x1:C[0],y1:C[1],x2:B[0],y2:B[1],stroke:'#fff','stroke-width':1.8,'marker-end':'url(#freccia1)'});
+  scritta(C,B,`Rs ${gradi3(rs)} · Vp ${nodi1(vp)} kn`,1.2,.45);
+  pezzo('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#ff8a3d','stroke-width':2.6,'marker-end':'url(#freccia2)'});
+  scritta(A,B,`Ve ${nodi1(ve)} kn`,-1,.62);
+  const lp=voltoVet(rs,rr+14),lm=voltoVet(rs+180,rr+14);
+  pezzo('line',{x1:ROSA[0]+lm[0],y1:ROSA[1]+lm[1],x2:ROSA[0]+lp[0],y2:ROSA[1]+lp[1],stroke:'#fff','stroke-width':1.6});
+  pezzo('text',{x:ROSA[0]+lp[0]+12,y:ROSA[1]+lp[1]+2,class:'etichetta matita'}).textContent=gradi3(rs);
+  pezzo('text',{x:B[0]+24,y:B[1]+30,class:'etichetta matita'}).textContent=`vento da W: Sc ${String(sc).replace('-','−')}°`;
+  pezzo('text',{x:B[0]+24,y:B[1]+50,class:'etichetta matita'}).textContent=`Pv = Rs − Sc = ${gradi3(pv)}`;
+  const pp=voltoVet(pv,70);
+  pezzo('line',{x1:B[0],y1:B[1],x2:B[0]+pp[0],y2:B[1]+pp[1],stroke:'#fff','stroke-width':2,'marker-end':'url(#freccia1)'});
+  // La rotta lungo la costa, un tratto a pannello, e la barca.
+  const rg=el('rotta-carta');
+  voltoNodo('path',{d:'M'+tappe.map((p)=>p.map((x)=>x.toFixed(1)).join(' ')).join(' L'),fill:'none',stroke:'#ff8a3d','stroke-width':2.6,pathLength:1,'data-rotta':''},rg);
+  const barca=voltoNodo('path',{d:'M0 -12 C6 -4 6 6 4 12 L-4 12 C-6 6 -6 -4 0 -12 Z',fill:'#fff',stroke:'#10202b','stroke-width':1.2,'data-barca':''},rg);
+  CARTA={tappe,barca};
+  portaCosta(Math.max(VOLTO_PANNELLO,0));
+  // Un passo alla volta, dal fotogramma dopo: senza movimento ridotto le transizioni partono.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el('carta').classList.add('costruita')));
+  ventoCarta();
+}
+/** Su uno schermo piu' alto della carta il disegno segue la larghezza (meet): la
+ *  costruzione non finisce sotto il velo a 1280×1024 (taste). Il mare sopra e sotto
+ *  e' il fondo dello strato, e la terra va oltre il disegno. */
+function adattaCarta(){
+  el('carta-svg').setAttribute('preserveAspectRatio',innerWidth/innerHeight<1440/900?'xMaxYMid meet':'xMaxYMid slice');
+}
+/** La costa al pannello k: transform dentro lo strato fisso (§14.2), con la barca e le luci. */
+function portaCosta(k){
+  if(!CARTA)return;
+  el('costa').style.transform=`translateY(${-VOLTO_HP*k}px)`;
+  const t=CARTA.tappe,p=t[Math.min(k+1,t.length-1)],q=t[Math.min(k,t.length-2)];
+  const ang=Math.atan2(p[0]-q[0],-(p[1]-q[1]))*180/Math.PI;
+  CARTA.barca.style.transform=`translate(${p[0]}px, ${p[1]}px) rotate(${ang}deg)`;
+  misuraVoltoLuci();
+}
+/** I pulsanti del faro e della boa sopra il disegno: dalla matrice dello schermo dell'SVG, e scorrono con la costa. */
+function misuraVoltoLuci(){
+  if(document.documentElement.dataset.volto!=='carta')return;
+  adattaCarta();
+  const svg=el('carta-svg'),m=svg.getScreenCTM();if(!m)return;
+  const punta=(x,y)=>[m.a*x+m.e,m.d*y+m.f];
+  for(const [id,xy] of [['volto-faro',FARO],['volto-boa',[BOA[0],BOA[1]-6]]]){const [x,y]=punta(xy[0],xy[1]),b=el(id);b.style.left=`${x-24}px`;b.style.top=`${y-24}px`;}
+  const k=Math.max(VOLTO_PANNELLO,0);
+  el('volto-luci-carta').style.transform=`translateY(${-VOLTO_HP*k*m.d}px)`;
+  for(const b of document.querySelectorAll('[data-luce-pulsante]'))b.style.visibility=k?'hidden':'';
+  if(k){for(const b of document.querySelectorAll('[data-luce-pulsante]'))b.setAttribute('aria-expanded','false');el('volto-sigla').replaceChildren();}
+}
+// Il vento: particelle sul mare da W, mai sotto la colonna del testo. Si ferma con
+// «Ferma il movimento» (H-1) e con il movimento ridotto non parte (WCAG 2.2.2, 2.3.3).
+function ventoCarta(){
+  const cv=el('vento'),cx=cv.getContext('2d');
+  const nuova=(W,H,x0,ovunque)=>({x:x0+(ovunque?Math.random()*(W-x0):0),y:96+Math.random()*(H-96),v:28+Math.random()*22,l:12+Math.random()*16,f:Math.random()*6});
+  let ps=null,t0=performance.now();
+  const giro=(n)=>{
+    const dt=Math.min(.05,(n-t0)/1000);t0=n;
+    const W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1;
+    if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr;ps=null;}
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    const fermo=HOME_RIDOTTO.matches||document.documentElement.classList.contains('luci-ferme')||document.documentElement.dataset.volto!=='carta';
+    if(!fermo){
+      cx.clearRect(0,0,W,H);
+      const x0=640,x1=W-120;
+      if(!ps)ps=Array.from({length:70},()=>nuova(x1,H,x0,true));
+      cx.lineCap='round';cx.lineWidth=1.2;
+      for(const p of ps){
+        p.x+=p.v*dt;p.f+=dt;
+        if(p.x>x1)Object.assign(p,nuova(x1,H,x0,false));
+        const y=p.y+Math.sin(p.f*1.3)*3,vita=Math.max(0,Math.min(1,(p.x-x0)/60,(x1-p.x)/60));
+        cx.strokeStyle=`rgba(255,255,255,${(.32*vita).toFixed(3)})`;
+        cx.beginPath();cx.moveTo(p.x-p.l,y-1);cx.lineTo(p.x,y);cx.stroke();
+      }
+    } else if(HOME_RIDOTTO.matches)cx.clearRect(0,0,W,H);
+    requestAnimationFrame(giro);
+  };
+  requestAnimationFrame(giro);
+}
+// Le luci della carta: la sigla in testo vero nella scheda. Il comando che le ferma,
+// con il vento, la rotta e la costa, sta nella testata (H-1, WCAG 2.2.2).
+const VOLTO_LUCI={
+  faro:['Faro · Lam.(2) BRV 10s','Due lampi ravvicinati ogni 10 secondi. Il colore dice dove sei: nel settore bianco la rotta è libera, nel rosso e nel verde no.'],
+  boa:['Boa cardinale est · Sc.(3) 10s','Tre luci scintillanti ogni 10 secondi. Coni base contro base, nero giallo nero: si passa a est della boa.']
+};
+el('volto-luci').addEventListener('click',e=>{
+  const b=e.target.closest('[data-luce-pulsante]');if(!b)return;e.stopPropagation();
+  const chi=b.dataset.lucePulsante,aperto=b.getAttribute('aria-expanded')==='true';
+  for(const x of document.querySelectorAll('[data-luce-pulsante]'))x.setAttribute('aria-expanded','false');
+  el('volto-sigla').replaceChildren();if(aperto)return;
+  b.setAttribute('aria-expanded','true');
+  el('volto-sigla').innerHTML=`<div><p><b>${esc(VOLTO_LUCI[chi][0])}</b></p><p>${esc(VOLTO_LUCI[chi][1])}</p></div>`;
+});
+el('ferma-movimento').addEventListener('click',e=>{
+  e.stopPropagation();
+  const ferme=document.documentElement.classList.toggle('luci-ferme');
+  e.currentTarget.textContent=ferme?'Riprendi il movimento':'Ferma il movimento';
+  e.currentTarget.setAttribute('aria-pressed',String(ferme));
+  for(const x of document.querySelectorAll('[data-ferma-luci]'))x.textContent=ferme?'Riaccendi le luci':'Ferma le luci';
+  if(ferme)for(const a of document.getAnimations())if(a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#carta')&&a.effect.getTiming().iterations!==Infinity)a.finish();
+});
+// «Rivedi l'esercizio sulla carta»: si torna al primo pannello e la costruzione si rifa' (§14).
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-rivedi-carta]');if(!b)return;e.stopPropagation();
+  el('home-inizio').scrollIntoView({block:'start'});
+  const c=el('carta');c.classList.remove('costruita');requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('costruita')));
 },true);
 const HOME_LUCI={
   'home-faro':['Faro · Lam.(2) BRV 10s','Due lampi ravvicinati ogni 10 secondi. Il colore dice dove sei: nel settore bianco la rotta è libera, nel rosso e nel verde no.'],
@@ -6107,28 +6416,55 @@ const HOME_LUCI={
 };
 el('home-luci').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;e.stopPropagation();
-  if(b.hasAttribute('data-ferma-luci')){const ferme=document.documentElement.classList.toggle('luci-ferme');b.textContent=ferme?'Riaccendi le luci':'Ferma le luci';return;}
+  if(b.hasAttribute('data-ferma-luci')){const ferme=document.documentElement.classList.toggle('luci-ferme');b.textContent=ferme?'Riaccendi le luci':'Ferma le luci';const f=el('ferma-movimento');f.textContent=ferme?'Riprendi il movimento':'Ferma il movimento';f.setAttribute('aria-pressed',String(ferme));return;}
   const aperta=b.getAttribute('aria-expanded')==='true';
   for(const id of Object.keys(HOME_LUCI))el(id).setAttribute('aria-expanded','false');
   el('home-sigla').replaceChildren();if(aperta)return;
   b.setAttribute('aria-expanded','true');const [titolo,testo]=HOME_LUCI[b.id];
   el('home-sigla').innerHTML=`<p><b>${esc(titolo)}</b></p><p>${esc(testo)}</p><button data-ferma-luci>${document.documentElement.classList.contains('luci-ferme')?'Riaccendi le luci':'Ferma le luci'}</button>`;
 });
+/** Le migliaia con il punto, sempre: toLocaleString non lo mette sotto le 10.000 (argomenti-pannelli.md §5, nota 4). */
+const migliaia=(n)=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
 // La Home legge gli stessi dati e la stessa selezione della preparazione.
 function dipingiHomeVolto(){
-  const base=S.meta?.prove?.base,b=S.banca,pronta=b.length&&!S.bancaErrore;
-  el('home-scandagli').innerHTML=base?`<div><b>${base.n}</b><span>domande</span></div><div><b>${base.minuti}′</b><span>minuti</span></div><div><b>${base.errori_max}</b><span>errori al più</span></div>`:'';
-  el('home-testo-2').textContent=base?`${base.n} domande in ${base.minuti} minuti, al più ${base.errori_max} errori. Nessuna correzione durante la prova: l'esito arriva alla fine.`:'Le condizioni si leggono dalla banca, che non risponde.';
-  const mirata=pronta?selezioneQuiz('mirata',{},fonteQuiz()).lista:null;
-  el('home-testo-4').textContent=mirata?`Fino a ${mirata.length} quiz base scelti dalle tue risposte. Ogni domanda dice perché è lì.`:'Quiz base scelti dalle tue risposte. Ogni domanda dice perché è lì.';
-  const pesi=S.meta?.pesi_esame;
-  el('home-testo-5').textContent=base&&pesi?`Base o vela, uno o più argomenti. Navigazione e Manovra portano ${pesi['NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA']} delle ${base.n} domande ciascuna.`:'Base o vela, uno o più argomenti.';
-  el('home-testo-7').textContent=`${S.cart.length?S.cart.length+' esercizi':'Gli esercizi'}: tracci sulla carta nautica con squadrette e compasso, poi confronti con la risposta ministeriale. Sei tu a giudicare.`;
-  el('home-testo-8').textContent=`${E.SEGNALI.length} segnali da riconoscere a colpo d'occhio: fanali, segnali diurni e suoni. Sulla carta ogni luce ha la sua sigla: toccala per leggerla.`;
-  const riga=(icon,titolo,testo,dest)=>`<a class="home-riga" href="${dest}" data-v="${dest.includes('carteggio')?'cart':dest.includes('segnali')?'seg':'allenati'}"><svg class="ico" aria-hidden="true"><use href="#${icon}"/></svg><span><b>${titolo}</b><small>${testo}</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
-  el('home-banca-righe').innerHTML=pronta?riga('i-book',`${b.length.toLocaleString('it-IT')} quesiti del decreto`,'Base e vela, con la risposta ministeriale','/?sezione=allenati')+(S.cart.length?riga('i-compass',`${S.cart.length} esercizi di carteggio`,'Tracci sulla carta, poi confronti','/?sezione=allenati&segmento=carteggio'):'')+riga('i-signals',`${E.SEGNALI.length} fanali e segnali`,'Fanali, segnali diurni e suoni','/?sezione=allenati&segmento=segnali'):S.bancaErrore?'<p>La banca non risponde: non si possono contare i quesiti e gli esercizi.</p>':'<p>Stiamo contando dalla banca…</p>';
-  if(!pronta)el('home-limiti').textContent=S.bancaErrore?'La banca non risponde: i suoi limiti non si possono contare.':'Stiamo caricando la banca…';
+  const base=S.meta?.prove?.base,vela=S.meta?.prove?.vela,b=S.banca,pronta=b.length&&!S.bancaErrore;
+  el('home-scandagli').innerHTML=base?`<div><b>${base.n}</b><span>domande</span></div><div><b>${base.minuti}′</b><span>minuti</span></div><div><b>${base.errori_max}</b><span>errori ammessi</span></div>`:'';
+  const P=E.PROVA_CARTEGGIO;
+  el('volto-prova-carta').textContent=`All’esame si comincia da qui, e va superato per andare avanti: ${P.esercizi} esercizi sulla carta nautica in ${P.minuti} minuti, almeno ${P.soglia} giusti.`;
+  const carte=[...new Set(S.cart.map((e)=>e.carta))].sort((x,y)=>parseInt(x)-parseInt(y));
+  el('volto-carta').textContent=S.cart.length
+    ?`Qui trovi i ${S.cart.length} esercizi del Ministero, sulle carte ${carte.join(' e ')}. Li fai al tavolo, con squadrette e compasso, poi metti la tua risposta accanto a quella esatta e giudichi tu.`
+    :S.bancaErrore?'La banca non risponde: gli esercizi non si possono contare. Li fai al tavolo, con squadrette e compasso, poi giudichi tu.':'Stiamo contando gli esercizi dalla banca.';
+  // H-3 e H-7: i numeri della carta detti in parole, fuori dal disegno, dal calcolo e non a mano.
+  const {rv,dc,vc,vp,sc}=CORRENTE,{rs,ve,pv}=soluzioneCorrente();
+  el('volto-esempio').textContent=`Il carteggio disegnato sulla carta, all’inizio della pagina: rotta vera voluta ${gradi3(rv)}, corrente verso ${gradi3(dc)} a ${nodi1(vc)} nodi, velocità della barca ${nodi1(vp)} nodi. `
+    +`Ne vengono la rotta di superficie ${gradi3(rs)} e la velocità effettiva ${nodi1(ve)} nodi; con lo scarroccio di ${String(sc).replace('-','−')}°, la prua vera ${gradi3(pv)}. È un esempio, non un esercizio della banca.`;
+  if(pronta){
+    const nBase=b.filter((q)=>q.k==='base').length,nVela=b.filter((q)=>q.k==='vela').length;
+    el('volto-banca').textContent=`Qui ci sono le ${migliaia(b.length)} domande del Ministero: ${migliaia(nBase)} del quiz base e ${migliaia(nVela)} della vela. Nel 2024 il Ministero ne ha tolte ${b.filter((q)=>q.osc).length} dall’esame. Qui restano, e lo dicono prima che tu risponda.`;
+    const fm=b.filter((q)=>q.fm).length;
+    el('volto-note').textContent=`In ${b.filter((q)=>q.nb).length} una nota, dopo la risposta, dice dove la norma è cambiata o la risposta sembra sbagliata: all’esame vale quella del Ministero. A ${fm} ${fm===1?'manca':'mancano'} la figura.`;
+  } else {
+    el('volto-banca').textContent=S.bancaErrore?'La banca non risponde: le domande si contano da lì, e senza non le scriviamo.':'Stiamo contando le domande dalla banca.';
+    el('volto-note').textContent='';
+  }
+  // Le miniature (H-5): i numeri e i testi dalla banca e dal motore.
+  el('mini-prove').innerHTML=base&&vela?`<div><b>Carteggio</b><span>${P.esercizi} esercizi · ${P.minuti}′</span><span>almeno ${P.soglia} giusti</span></div><div><b>Quiz base</b><span>${base.n} domande · ${base.minuti}′</span><span>al più ${base.errori_max} errori</span></div><div><b>Quiz vela</b><span>${vela.n} domande · ${vela.minuti}′</span><span>al più ${vela.errori_max} ${vela.errori_max===1?'errore':'errori'}</span></div>`:'';
+  el('mini-prove').hidden=!(base&&vela);
+  const corta=(q)=>q.k==='base'&&!q.f&&!q.osc&&!q.nb&&!q.nbp&&q.r.length===3&&q.d.length<=60&&q.r.every((r)=>r.length<=34);
+  const dom=pronta?b.find(corta):null;
+  el('mini-domanda').innerHTML=dom?`<b>N. ${esc(dom.p)}</b> ${esc(dom.d)}<span class="mini-risposte">${dom.r.map((r,i)=>`<span class="${i===dom.x?'giusta':''}">${'ABC'[i]} · ${esc(r)}${i===dom.x?' ✓':''}</span>`).join('')}</span><div class="mini-tag">${E.TAG_ATTUALI.map((k)=>`<span>${esc((TAG_NOMI.find((x)=>x[0]===k)||[k,k])[1])}</span>`).join('')}</div>`:'';
+  el('mini-domanda').hidden=!dom;
+  const osc=pronta?b.filter((q)=>q.osc&&q.nbp).sort((x,y)=>x.d.length-y.d.length)[0]:null;
+  el('mini-oscurata').innerHTML=osc?`<b>N. ${esc(osc.p)}</b> ${esc(osc.d)}<span class="mini-nota nb">${esc(osc.nbp.split(':')[0].replace(/\*\*/g,''))}: ${esc((osc.nbp.match(/\*\*([^*]*esame[^*]*)\*\*/)||[,'all’esame non uscirà'])[1])}.</span>`:'';
+  el('mini-oscurata').hidden=!osc;
+  // Le cinque parole di Q-STATI, con i colori della barra di Progressi; nessun numero.
+  const parole=['mai visti','da rifare','da confermare','recuperati','acquisiti'],stati=['mai_visto','debole','incerto','sistemato','ok'];
+  const schermo=(quote)=>`<div><b>Progressi</b><div class="mini-barra">${quote.map((q,i)=>`<i class="stato-${stati[i]}" style="flex:${q}"></i>`).join('')}</div><small>${parole.join(' · ')}</small></div>`;
+  el('mini-schermi').innerHTML=schermo([5,2,2,1,3])+schermo([5,2,2,1,3]);
   document.querySelectorAll('[data-home-breve]').forEach(x=>x.disabled=!pronta);
+  const conto=!!S.conto;
+  for(const x of document.querySelectorAll('#v-home .solo-anonimo'))x.hidden=conto;
 }
 // Il breve delle tappe resta il breve, indipendentemente dall'account.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-home-breve]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const p=NAV_UI.breve||preparaBreve({seme:Date.now()},fonteQuiz());preparaExtra('breve',p.lista,`Allenati con ${p.quanti} domande`);},true);
