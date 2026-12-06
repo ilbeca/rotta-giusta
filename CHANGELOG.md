@@ -11,6 +11,25 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-06
+
+**La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i
+1.200 × 680 px la Home scorre a scatti fra sei pannelli — l'inizio, da dove si
+comincia, come funziona una domanda, il carteggio al tavolo, quello che non
+torna, l'account —, con la carta nautica dietro: la costa che segue lo
+scorrimento, il faro e la boa che si toccano, e il 2° problema delle correnti
+tracciato sulla carta e detto anche in parole. «Ferma il movimento», nella
+testata, ferma luci, vento e rotta; con il movimento ridotto è tutto fermo da
+subito. Al telefono cambiano solo il titolo e i testi. Il quesito base-763 ha
+una nota dopo la risposta: senza i gruppi di 3 eclissi è il decreto a
+scriverla così. Il motore porta le funzioni per le due porte di preparazione
+(«Allenati» e «Scegli tu») e il sito pubblica i concetti dei quesiti, che la
+pagina non usa ancora. Le schermate di `docs/collaudo-a2/` e la frase del
+carteggio le ha approvate l'autore il 6 dicembre. Il server non cambia: si
+porta allo stesso tag con `rg-aggiorna`, perché importa `engine.js` e perché
+`GET /v1/salute` dica la versione nuova. Le voci che seguono sono il lavoro di
+questi giorni, com'è stato scritto allora.
+
 ### Verificato — la v0.35.1, in linea
 
 - **Il tag e la pagina.** `v0.35.1` è un tag annotato su `8e2d5af`, pushato con
