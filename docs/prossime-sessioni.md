@@ -270,7 +270,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 39 | **Ripensare il disegno da capo**: la direzione è scelta dall'autore il 25 ottobre 2026 — la Regata, con la Home al computer «U — Terra beige» (I-29; `docs/volto-progetto.md`, decisioni 1–14). I mock sono in `docs/prototipi/redesign-2026-10-claude/`, fusi in `main` | la regia | `main` | niente: le decisioni 15–18 del §12 di `docs/volto-progetto.md` le ha prese l'autore il 26 ottobre 2026, come raccomandato | fatto; P-96 superato dalla scelta, da non lanciare se non è già partito |
 | 40 | **Il volto, giro A — i controlli**: `SCALA_CSS` con i token della Regata, T-12 e T-13 al computer, T-15 nuovo, la pagina di riferimento con la Home U, R-VOLTO nel §9.11, i rossi dichiarati sulla pagina vera (`docs/volto-progetto.md` §6, §9, §11) | Claude | un worktree da `main` | niente | P-97 fuso il 26 ottobre 2026 (`9950388`, merge `4085f30`) |
 | 41 | **Il volto, giro A — la pagina**: il `:root` della Regata, i componenti condivisi, la Home al telefono e al computer, prima e dopo alle sei misure (`docs/volto-progetto.md` §11) | ChatGPT | `ui/main` | il sì dell'autore sulle schermate di `docs/collaudo-p98/` e sui testi didattici delle due luci (§10 di `docs/volto-progetto.md`); per il rilascio anche quello su `docs/collaudo-p95/` (riga 37) | P-98 fuso il 28 ottobre 2026 (`9da12f4`, merge `a94b3c1`), da rilasciare. Prima, P-99 — il banco del client con Chrome 156, `--disable-backgrounding-occluded-windows` e `dimensioni()` che aspetta il disegno — fuso lo stesso giorno (`1c2881a`, merge `379a26e`) |
-| 42 | **La Home a pannelli, a 6 pannelli** (I-30; deciso dall'autore il 29 ottobre 2026, testi in `docs/prototipi/stitch-2026-10/argomenti-pannelli.md` §3): A-1, i controlli — il ramo `claude/p101-home-pannelli-656f00` di P-101 riportato da 11 a 6 pannelli, con il controllo di D-36 —; poi A-2, la pagina, e il rilascio v0.36.0 (`docs/piano-2026-11.md` §4, «A») | Claude, poi Claude | un worktree da `main` per ciascuno | A-1: niente — la riga 52 è ritirata il 20 novembre 2026; le decisioni H-1 e H-3 sono prese. A-2: A-1 e la riga 43 fusi; l'attesa del giro B è tolta (H-11). Il pannello «Da dove si comincia» resta sulle sezioni di oggi: lo riscrive B-5a con il menu nuovo | A-1 è P-104, **fuso** il 29 novembre 2026 (merge `b8f76c9`, con P-101): interfaccia 5.348, specifica 1.174, dati 268; nella merge la voce di P-101 è passata da [0.35.1] a [Unreleased]. A-2 da scrivere: il contratto è il §14.9 di `docs/volto-progetto.md` e le 11 righe «Lo chiude A-2» di `docs/eccezioni-interfaccia.md`; per l'autore, il testo della frase in parole del carteggio e dove va (H-3, §14.4). P-100 è assorbito da P-101, e P-101/P-102 restano scritti com'erano, a 11 pannelli |
+| 42 | **La Home a pannelli, a 6 pannelli** (I-30; deciso dall'autore il 29 ottobre 2026, testi in `docs/prototipi/stitch-2026-10/argomenti-pannelli.md` §3): A-1, i controlli — il ramo `claude/p101-home-pannelli-656f00` di P-101 riportato da 11 a 6 pannelli, con il controllo di D-36 —; poi A-2, la pagina, e il rilascio v0.36.0 (`docs/piano-2026-11.md` §4, «A») | Claude, poi Claude | un worktree da `main` per ciascuno | A-1: niente — la riga 52 è ritirata il 20 novembre 2026; le decisioni H-1 e H-3 sono prese. A-2: A-1 e la riga 43 fusi; l'attesa del giro B è tolta (H-11). Il pannello «Da dove si comincia» resta sulle sezioni di oggi: lo riscrive B-5a con il menu nuovo | A-1 è P-104, **fuso** il 29 novembre 2026 (merge `b8f76c9`, con P-101): interfaccia 5.348, specifica 1.174, dati 268; nella merge la voce di P-101 è passata da [0.35.1] a [Unreleased]. A-2 è **P-112**, scritto il 6 dicembre 2026, da lanciare: il contratto è il §14.9 di `docs/volto-progetto.md` e le 11 righe «Lo chiude A-2» di `docs/eccezioni-interfaccia.md`; testo e posto della frase in parole del carteggio (H-3, §14.4) li approva l'autore con le schermate di `docs/collaudo-a2/`. P-100 è assorbito da P-101, e P-101/P-102 restano scritti com'erano, a 11 pannelli |
 | 43 | **Le porte di Esame e del Carteggio a 375 px**: titolo sopra e descrizione sotto, il sommario chiuso di Esame che dice che cosa manca (ramo `worktree-uiux-quick-check`, `fec1c85`; piano Q-1) | la regia | `main` | niente: guardarlo nel browser a 375 e 1280 px e far girare l'interfaccia; va prima di A-2, perché tocca `site/index.html` | **fusa** il 19 novembre 2026 (`b70a46b`); al primo giro dell'interfaccia T-04 è uscito rosso sulla pagina di riferimento del client («Info dice risposte ai quiz 0») con il carico a 4,6, al secondo verde |
 | 44 | **`base-763` sul decreto**: «Oc (3) W 5s» con una risposta che sembra senza i gruppi (piano Q-3) | Claude | un worktree da `main` | niente | P-103 fuso il 18 novembre 2026 (`aa7e564`): il decreto scrive così, la risposta resta e una nota `nb` lo dice |
 | 45 | **Il guardiano salta `.claude/worktrees/`**: oggi è rosso nel checkout per le copie delle sessioni, e con le otto sessioni dei concetti lo sarebbe di più (piano §5) | Claude | un worktree da `main` | niente; prima della riga 47 | P-108 fuso il 18 novembre 2026 (`0ce5f05`): il guardiano è verde anche nel checkout principale |
@@ -8197,6 +8197,80 @@ quelle da prendere se cambiano. Non toccare site/, tests/ né
 docs/specifica.md: i requisiti li porta B-4a. Guardiano verde, la suite
 della specifica verde. Voce in fondo a [Unreleased], un commit per nome,
 niente push. Resoconto nella forma di docs/prossime-sessioni.md.
+```
+
+### P-112 — Claude: la Home a 6 pannelli, la pagina
+
+**Dove:** un worktree da `main` aggiornato, con la penna su `site/index.html`:
+nessun'altra sessione la tiene, e B-4a aspetta questa. **Nasce da:** P-102, a
+11 pannelli e superato; è il passo A-2 di `docs/piano-2026-11.md`.
+**Aspetta:** niente: A-1 è P-104, fuso il 29 novembre 2026 (`b8f76c9`); la
+riga 43 è fusa; H-11 è deciso (l'attesa del giro B è tolta). **Sblocca:** il
+rilascio v0.36.0, della regia con il sì dell'autore sulle schermate; e B-4a.
+Riga 42.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-112, la Home a 6 pannelli: la pagina. Leggi AGENTS.md,
+docs/piano-2026-11.md (§2.1 con le decisioni H-1…H-11, §4 «A-2»), il §14 di
+docs/volto-progetto.md per intero — il §14.9 è la nota di consegna di P-104,
+cioè il tuo contratto —, e docs/prototipi/stitch-2026-10/argomenti-pannelli.md
+per intero: i sei pannelli, i testi del §3, i numeri e le note del §5.
+testi-pannelli.md, a 11 pannelli, è superato e non vale come fonte.
+
+Il metro è la pagina di riferimento tests/pagina-client-ridisegno.html, che
+ha già i sei pannelli e passa il banco intero: guardala servita, non solo
+letta. Il disegno della carta viene dal prototipo
+docs/prototipi/stitch-2026-10/carta-corretta/index.html (python3 -m
+http.server 8790 dalla radice del repo; ?ridotto per il movimento ridotto),
+con le correzioni di taste rimaste in
+docs/prototipi/stitch-2026-10/analisi-taste-2026-10-29.md: le etichette
+sovrapposte, la costruzione sotto il velo a 1280×1024, la barca tagliata a
+1280×800. Dal prototipo prendi il disegno, mai i testi né il numero dei
+pannelli.
+
+1. Prima, sulla pagina vera, le schermate «prima» alle sei misure del giro A
+   (375×667, 375×812, 1200×700, 1280×800, 1280×1024, 1920×1080), in
+   docs/collaudo-a2/.
+2. Porta la Home al computer di site/index.html, sopra la soglia della U,
+   dalla carta U ai sei pannelli, con tutto quello che il §14.9 elenca:
+   i sei pannelli e il percorso a sei tappe, la costa nello strato fisso, il
+   faro a settori, la cardinale, il vento, il 2° problema delle correnti con
+   lo scarroccio, la barca, gli scatti, «Ferma il movimento» nella testata
+   (H-1), il movimento ridotto con tutto già disegnato, le miniature del
+   §14.5 (H-5), e quello che P-101 lascia valere. I numeri dalla banca e dal
+   motore, mai a mano, le migliaia con il punto; con la banca che non
+   risponde nessun numero inventato. Gli stati H1 e HA nel primo pannello,
+   in HA senza «Per cominciare non serve registrarsi» (H-10), e il primo
+   pannello alto uno schermo in H1 e HA (H-4): misuralo con le schermate.
+   Il pannello «Da dove si comincia» nomina le sezioni di oggi: il menu
+   nuovo lo porta B-5a, qui non si anticipa niente.
+3. Sotto la soglia la Home della Regata resta com'è, tranne quello che D-36
+   chiede anche lì: l'h1 nuovo, «La patente nautica, un passo alla volta.»,
+   e i titoli senza una parola sola sull'ultima riga a 375×812.
+4. La frase in parole del carteggio (H-3) e «un esempio, non un esercizio
+   della banca» (H-7), calcolate e non scritte a mano, fuori da ogni svg e da
+   ogni aria-hidden. Il posto lo scegli tu con le schermate (§14.4: la
+   pagina di riferimento la mette nel pannello 3, perché sotto il disegno
+   non c'è spazio). Testo e posto sono da approvare dall'autore: scrivili
+   nel README del collaudo, in una sezione «Per l'autore», con la schermata.
+5. Le 11 righe «Lo chiude A-2» di docs/eccezioni-interfaccia.md escono nello
+   stesso commit della pagina, e i gruppi T-15 girano verdi per intero sulla
+   pagina vera. Se un controllo ti sembra sbagliato, fermati e scrivilo nel
+   §14 di volto-progetto.md, con la misura e la schermata: i test li cambia
+   un'altra sessione, non questa.
+6. Le schermate «dopo» alle stesse sei misure, più H1 e HA al computer e il
+   movimento ridotto, guardate una per una e citate nel README di
+   docs/collaudo-a2/: l'autore le approva prima del rilascio.
+
+Nessun file di tests/, del motore, di server/ o dei dati; la versione non si
+tocca. Le cinque suite verdi; l'interfaccia con la 8620 guardata libera per
+90 s, e il tempo di T-15 con RG_TEMPI=1. Voce in fondo a [Unreleased], un
+commit per nome, niente push. Resoconto nella forma di
+docs/prossime-sessioni.md.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
