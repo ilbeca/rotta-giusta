@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+  La porta /app di riferimento nel regime «porte» (porte-progetto §2.3,
+  decisione 1, R-NAV-12): la stessa regola di tests/pagina-porta-app.html —
+  niente banca, archivio o client; il frammento letto in memoria e tolto
+  dall'indirizzo; location.replace() —, con la destinazione nuova,
+  /?sezione=allenati, senza segmento: le sezioni nuove non ne hanno. Link e
+  titolo restano «Apri Allenati» e «Apri Allenati · Rotta Giusta».
+
+  Il banco del browser la serve su /app quando guida la pagina di riferimento
+  del client nel regime «porte» (P-113). Alla merge di B-5a la porta vera,
+  site/app.html, prende questa destinazione.
+-->
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apri Allenati · Rotta Giusta</title>
+<p><a href="/?sezione=allenati">Apri Allenati</a></p>
+<script>
+const h = location.hash;
+history.replaceState(null, '', location.pathname);
+location.replace('/?sezione=allenati' + h);
+</script>
+</html>

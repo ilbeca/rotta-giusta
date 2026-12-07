@@ -34,6 +34,87 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - **Non guardato:** la Home al computer su Safari e su un iPad, e la pagina con
   l'account vero dopo l'aggiornamento.
 
+### Test — P-113 (B-4a): il menu, Esame e l'account, i controlli prima della pagina
+
+- **Perché adesso.** Il 20 novembre l'autore ha deciso il menu **Home · Esame ·
+  Allenati · Carteggio · Statistiche**, con Esame come preparazione della
+  simulazione e un selettore solo per la vela, la Simulazione d'esame come
+  prima porta del Carteggio e un pulsante solo per l'account
+  (`docs/porte-progetto.md`, §10.2). Come per P-80 e P-97, i controlli vengono
+  prima della pagina, così B-5a ha un rosso da far diventare verde. Nessun file
+  di `site/`, del motore, del server o dei dati; versione intatta.
+- **Due regimi, come P-80.** `tests/regime_pagina.py` riconosce due liste
+  esatte: quella di ottobre è il ridisegno, `['home', 'esame', 'allenati',
+  'carteggio', 'statistiche']` è il regime «porte»; ogni altra lista, anche le
+  stesse cinque in un altro ordine, è a metà con il motivo. La porta `/app` del
+  regime «porte» manda a `/?sezione=allenati`. La pagina vera resta nel
+  ridisegno e passa i suoi controlli; il ridisegno scade con la merge di B-5a.
+- **Le pagine di riferimento nuove, accanto a quelle del ridisegno**, com'è
+  stato per P-82: `tests/pagina-porte.html` per il banco del ridisegno,
+  `tests/pagina-client-porte.html` con la sua porta per il banco del client.
+  Il prompt diceva che le pagine di riferimento passano al regime «porte»;
+  trasformarle avrebbe tolto il metro dei controlli che la pagina vera, ancora
+  nel ridisegno, deve passare fino a B-5a. Le porte dei quiz e della carta sono
+  quelle di oggi, spostate sotto Allenati e il Carteggio: le cambia B-4b.
+- **I controlli nuovi, ognuno provato contro se' stesso.**
+  - `tests/ridisegno.mjs` nel regime «porte»: la barra a cinque link, le cinque
+    sezioni, Esame con il selettore, il Carteggio con «Prepara la simulazione»
+    come prima porta e sola piena, la tabella degli alias del §2.3 con quelli
+    della stesura di P-107, `velaDiPartenza()`; 28 rotture, tutte rosse per il
+    loro motivo.
+  - **C-24**, il modulo unico (R-ACC-87, R-ACC-88): dall'intestazione prima
+    l'accesso, e dopo un `401` l'offerta «Crea l'account con questi dati» con le
+    condizioni prima, mai un account da solo — guardato nelle richieste all'API
+    e nel database del server —; dal riepilogo prima la registrazione; il ritorno
+    che nomina l'origine vera.
+  - **N-01:esame** (R-ESAME-01): il selettore per ogni combinazione delle due
+    scelte, dalla barra e dalla Home, il tocco che resta e non scrive le scelte,
+    il cambio di scelte che lo fa ripartire, Inizia che apre «Base e vela» o il
+    quiz base, niente nell'indirizzo, in `history.state` o in uno storage. Il
+    banco serve un `meta.json` con 7 domande di vela, così un «5» scritto a mano
+    esce rosso. **N-01:scelte esteso**: con «Anche vela» salvata nell'account, o
+    detta a un server che non dichiara i due campi, Esame parte acceso.
+  - **M-01** (R-PORTE-05, le righe del menu del §7.7): la prova di carteggio da
+    Esame e da Allenati → Carteggio, «Simula il quiz base», «Simula la prova»,
+    «Quiz base e vela», «Simula il quiz vela» e gli indirizzi dei tre segmenti,
+    di Esame e di Progressi. **Sulla pagina vera, con le porte di oggi, 11 verdi
+    su 11**: la tabella è giusta anche per la pagina che c'è.
+  - N-01 per i compiti 01, 05, 07, 08, 09, 10 e 12, con i tocchi del contratto;
+    C-04, C-05, C-08, C-11 e C-20 sul modulo unico; T-12 sulle superfici nuove
+    (Esame con «Inizia la prova» prima del modulo, il Carteggio con «Prepara la
+    simulazione»); T-07 e T-13:distanze sulla barra a cinque parole.
+  - 20 rotture della pagina di riferimento del client, tutte rosse per il loro
+    motivo. **Le difese tolte a mano, una alla volta**: senza il meta a 7 il «5»
+    a mano passa verde; senza guardare l'indirizzo subito dopo il tocco passa
+    verde lo stato nell'indirizzo (era così alla prima stesura); senza la
+    verifica del `details` chiuso passa verde Esame con il modulo aperto.
+- **Misurato, e regge: la barra a 320 px (decisione 17).** Con le colonne
+  larghe quanto la parola e un minimo di 44 px, le cinque parole stanno fra 12 e
+  308 px, 9,9 px fra l'una e l'altra; con cinque colonne uguali gli spazi
+  scendono a 0. La pagina di riferimento ha la barra del telefono fissa in
+  basso, come quella vera.
+- **Trovato, e scritto nel §7.9 del progetto per l'autore**: la riga «Simula il
+  quiz vela» del §7.7 vuole Esame con «la riga del §6.1 che dice dove si allena
+  la sola vela», e il §6.1 non la elenca; la pagina di riferimento ha una frase
+  provvisoria. E M-01 ha preso un difetto della stessa pagina di riferimento:
+  aperta su `/?sezione=esame` mostrava la Home, per una costante usata prima di
+  essere definita. Gli altri gruppi del client sulla pagina «porte» (27 rossi su
+  665, quasi tutti strade del ridisegno) sono elencati lì come lavoro di B-4b e
+  B-5a.
+- **La specifica.** Il §6.2 dice i due regimi; il §5, il §7.3 e il §7.9 hanno il
+  loro paragrafo *Nel regime «porte»*; entrano R-ESAME-01, R-PORTE-05, R-ACC-87
+  e R-ACC-88; R-NAV-01, 03, 06, 08, 09, 10, 12 e 13, R-ACC-02, 03, 41, 55, 75 e
+  76, R-UX-01 e 03, R-RIF-09, 19…22 e 28 dicono che cosa vale nel regime
+  «porte», con il nome del test.
+- **Suite.** Interfaccia **5.751** verdi in 355 s (erano 5.326 con P-112), con la 8620
+  guardata libera per 90 s prima di ogni giro e `RG_TEMPI=1`; il primo giro intero, 5.750 su 5.751
+  in 356 s, era rosso solo su un controllo mio che prendeva un elenco per un
+  booleano. La suite era a 347 s con P-112: cresce di 8 s, perché la
+  pagina «porte» e le sue 20 rotture (169 s sommati) girano nelle corsie
+  libere. Motore 237/241 con i quattro skip previsti, server 89/89 con il Node
+  di sistema (il server non è toccato, la LTS 24 non rifatta), dati 268,
+  specifica **1.190** (erano 1.174), guardiano verde.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i

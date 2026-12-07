@@ -1370,6 +1370,50 @@ rossi e dichiarati in `docs/eccezioni-interfaccia.md`, «Lo chiude B-5b».
 
 È uno stato di `main`, non del sito pubblicato.
 
+### 7.9 Nota di P-113 (B-4a), 7 dicembre 2026: che cosa ha retto alla misura
+
+**I punti del contratto misurati, e reggono.**
+- **La barra a 320 px (decisione 17).** Nella pagina di riferimento del client
+  le cinque parole, in Manrope a 12 px e peso 700, colonne larghe quanto la
+  parola con un minimo di 44 px: a 320 px vanno da 12 a 308 px, con 9,9 px fra
+  l'una e l'altra («Statistiche» 242,7–308,0); a 375 px 23,7 px. Con cinque
+  colonne uguali gli spazi scendono a 0, e T-13:distanze è rosso; con le voci a
+  80 px la pagina sborda a 320 e T-07 è rosso. La barra della pagina di
+  riferimento imita quella vera del telefono (fissa in basso); la pagina vera
+  la misurerà con B-5a.
+- **I tocchi del §7.6.** I compiti 01, 05, 07, 08, 09, 10 e 12, nei tre stati,
+  arrivano con i tocchi del contratto: 42 verifiche verdi.
+- **Gli alias del §2.3**, compresi quelli della stesura di P-107: 18 righe nel
+  banco del ridisegno, verdi sulla pagina `tests/pagina-porte.html`.
+- **Le righe del menu del §7.7 sulla pagina vera**, con le porte di oggi: 11
+  verdi su 11. La tabella è giusta anche per la pagina che c'è.
+
+**Un punto del contratto che non c'è, da decidere.** La riga «Simula il quiz
+vela» del §7.7 vuole Esame «con la riga del §6.1 che dice dove si allena la sola
+vela», ma il §6.1 quella riga non la elenca. La pagina di riferimento ha una
+frase provvisoria — «La sola vela, senza il quiz base, si allena in Allenati,
+con i quiz vela.» —, e M-01 la cerca per significato (un paragrafo visibile di
+Esame che dice «sola vela» e «Allenati»), non parola per parola. Il testo, e il
+suo posto nel §6.1, sono dell'autore.
+
+**Gli agganci che il banco legge, oltre a quelli del §7.1.** Il selettore è il
+solo `role="switch"` di `#v-esame`, letto da `aria-checked`; Inizia è
+`#esame-start`; la riga verso il Carteggio è un link di `#v-esame` con
+`href="/?sezione=carteggio"`; la Simulazione d'esame è `#v-carteggio
+[data-cporta="prova"]`, con `#c-start` nella sua preparazione; «Simula il quiz
+base» della Home si trova per testo in `#v-home`, e per T-12 è `[data-sim-home]`;
+la fase vela dopo il quiz base è `[data-fase]`, come oggi. B-5a li tiene, o li
+cambia insieme ai controlli.
+
+**I gruppi del client che sulla pagina «porte» non passano ancora**, misurato
+facendoli girare tutti (665 verifiche, 27 rosse): C-01 e C-02 (entrano nella
+simulazione da Quiz → «Simula la prova»), P-01 e T-16 (la stessa strada),
+N-01:documento, cronologia, indirizzi, invito, registrazione, stati, gesti e
+ricerca (i segmenti, Progressi e le porte del ridisegno), T-13:home (la Home
+della pagina di riferimento ha 111 parole nel primo schermo con la barra in
+basso; la pagina vera ne ha 62) e T-15:fuoco. Sono lavoro di B-4b e B-5a, e B-4a
+non li fa girare sulla pagina «porte».
+
 ---
 
 ## 8. Che cosa questo progetto non vede, e non decide

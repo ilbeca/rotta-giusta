@@ -1,0 +1,254 @@
+<!doctype html>
+<!--
+  La pagina di riferimento del regime «porte»: docs/porte-progetto.md §2, §6.1 e
+  il contratto del §7.1 e §7.2, per la parte di B-4a (§7.8) — il menu, Esame
+  con il selettore della vela, il Carteggio con la Simulazione d'esame come
+  prima porta. Non e' pubblicata e non e' un prototipo: e' il minimo che
+  soddisfa il banco tests/ridisegno.mjs nel regime «porte» e il riconoscimento
+  del regime di tests/regime_pagina.py, e serve a quei controlli per provarsi
+  al contrario a ogni esecuzione — questa pagina deve passare, e ognuna delle
+  rotture di ROTTURE_PORTE deve fallire.
+
+  Le porte dei quiz e della carta sono ancora quelle di oggi, spostate sotto
+  Allenati e sotto il Carteggio: le due porte nuove sono di B-4b (§7.8). Fino
+  alla merge di B-5a convive con tests/pagina-ridisegno.html, che porta il
+  regime della pagina vera; poi la regia toglie quella, come P-89.
+-->
+<title>Rotta Giusta — quiz e carteggio per la patente nautica</title>
+<nav>
+  <a href="/" data-v="home"><span>Home</span></a><a href="/?sezione=esame" data-v="esame"><span>Esame</span></a><a href="/?sezione=allenati" data-v="allenati"><span>Allenati</span></a><a href="/?sezione=carteggio" data-v="carteggio"><span>Carteggio</span></a><a href="/?sezione=statistiche" data-v="statistiche"><span>Statistiche</span></a>
+</nav>
+<button data-profilo="apri" aria-label="Accedi">Accedi</button>
+<section class="view on" id="v-home"><h1>La patente nautica, un passo alla volta.</h1>
+  <a href="/?sezione=esame" data-v="esame" data-rotta-sim>Simula il quiz base</a>
+  <button data-breve>Allenati con 10 domande</button>
+  <button data-v="quiz">Quiz</button><button data-v="cart">Carteggio</button><button data-v="seg">Segnali</button><button data-v="diag">Progressi</button>
+</section>
+<section class="view" id="v-esame"><h1>Esame</h1>
+  <p>La prova dei quiz come all'esame.</p>
+  <p id="esame-prova"></p>
+  <button id="esame-vela" role="switch" aria-checked="false" data-vela></button>
+  <p id="esame-perche"></p>
+  <p id="esame-quanti" role="status"></p>
+  <p data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta.</p>
+  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>
+  <p><a href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio, la prima prova dell'esame, ha la sua Simulazione d'esame nel Carteggio.</a></p>
+</section>
+<section class="view" id="v-allenati"><h1>Allenati</h1>
+  <button data-modo="mirata">Allenamento consigliato</button>
+  <button data-modo="argomento">Scegli un argomento</button>
+  <button data-modo="sbagliate">Ripassa gli errori</button>
+  <details><summary>Altri modi di esercitarti</summary><button data-modo="screening">Un giro tra gli argomenti</button></details>
+  <button data-segnalibri>Segnalibri</button>
+  <form data-ricerca><label>Numero del decreto <input name="numero" placeholder="1.1.1-24"></label><button>Cerca</button></form>
+  <section id="segnali-riquadro"><h2>Segnali</h2><p>Extra banca.</p><button id="s-start">Gioca ai Segnali</button></section>
+</section>
+<section class="view" id="v-carteggio"><h1>Carteggio</h1>
+  <p>Tu svolgi gli esercizi sulla carta. Sei tu a giudicare: il sito non corregge il carteggio.</p>
+  <h2>Simulazione d'esame</h2>
+  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>
+  <button data-cporta="esercizi">Esercizi su carta</button>
+  <button data-cporta="tecniche" data-v="tec">Che tecnica serve?</button>
+  <button id="c-start">Inizia la prova</button><button id="t-start">Inizia il riconoscimento</button>
+</section>
+<section class="view" id="v-statistiche"><h1>Statistiche</h1><div id="d-mappa"></div></section>
+<section id="profilo" role="dialog" aria-modal="true" hidden><button data-v="info">Info e diagnostica</button></section>
+<script type="module">
+import * as E from '/engine.js';
+
+// Le due dichiarazioni da cui si legge il regime: insieme, esattamente questa
+// lista, nell'ordine della barra (porte-progetto §7.1), e mai dal nome di un pulsante.
+const VISTE_RIDISEGNO = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];
+// Le attivita' che un indirizzo puo' nominare, per sezione (§7.1); in Esame
+// nessuna: Esame e' la preparazione.
+const ATTIVITA = { allenati: ['allenati', 'scegli', 'segnali'], carteggio: ['allenati', 'scegli', 'prova', 'tecniche'] };
+// Gli alias del §2.3, compresi quelli della stesura di P-107: il valore di
+// `sezione` che non e' una sezione, e dove porta.
+const ALIAS = {
+  quiz: { sezione: 'allenati' },
+  simulazione: { sezione: 'esame' },
+  cart: { sezione: 'carteggio' },
+  seg: { sezione: 'allenati', attivita: 'segnali' },
+  tec: { sezione: 'carteggio', attivita: 'tecniche' },
+  diag: { sezione: 'statistiche' },
+  progressi: { sezione: 'statistiche' },
+  oggi: { sezione: 'home' },
+  info: { sezione: 'home', pannello: 'info' },
+};
+// I segmenti di ieri, accettati soltanto per tradurre gli indirizzi di ieri (§2.3).
+const SEGMENTI_DI_IERI = { quiz: { sezione: 'allenati' }, carteggio: { sezione: 'carteggio' }, segnali: { sezione: 'allenati', attivita: 'segnali' } };
+// Le attivita' della stesura di P-107 sotto `simulazione` (§2.3).
+const SIMULAZIONE_DI_P107 = { 'prova-carteggio': { sezione: 'carteggio', attivita: 'prova' }, 'quiz-base': { sezione: 'esame' }, 'quiz-vela': { sezione: 'esame' }, 'base-e-vela': { sezione: 'esame' } };
+const PARAMETRI = ['sezione', 'segmento', 'attivita', 'fase', 'banca', 'temi', 'voci', 'n'];
+const LEGALI = { '/privacy': 'privacy', '/avvertenza': 'avvertenza' };
+const S = { righe: [], banca: [], prog: {}, oggi: '', conto: null, io: null, tappa: null, attivita: null, run: null, breve: null, segni: null, vela: { vela: false, toccato: false } };
+
+/**
+ * Da un indirizzo e un evento alla destinazione: pura, senza DOM, archivio o
+ * rete (porte-progetto §7.1). Senza `segmento` nel ritorno: le sezioni nuove
+ * non hanno segmenti, e il parametro si accetta solo per tradurre gli indirizzi di ieri.
+ *
+ * richiesta: { url, evento: 'carica' | 'tocco' | 'cronologia', contesto: { attivita, tappa } }
+ */
+function navigazioneSito(richiesta) {
+  const { url, evento, contesto } = richiesta || {};
+  const c = contesto || {};
+  const u = new URL(String(url || '/'), 'http://x');
+  const g = u.hash.match(/^#(verifica|password)=([A-Za-z0-9_-]+)$/);
+  const gettone = g ? { tipo: g[1], valore: g[2] } : null;
+  const base = { sezione: 'home', attivita: null, fase: null, pannello: null,
+    ritorno: c.tappa || null, effetto: 'apri', motivo: null, url: '/', gettone };
+  const indisponibile = (motivo) => ({ ...base, effetto: 'indisponibile', motivo });
+  const path = u.pathname;
+  const legale = path === '/avvertenza' && u.hash === '#condizioni' ? 'condizioni' : LEGALI[path];
+  if (legale) {
+    if (evento === 'carica') return indisponibile('rotta non servita');
+    const t = c.tappa || { sezione: 'home' };
+    return { ...base, sezione: t.sezione || 'home', attivita: t.attivita || null,
+      pannello: legale, effetto: evento === 'cronologia' ? 'ripristina' : 'apri', url: path + (legale === 'condizioni' ? '#condizioni' : '') };
+  }
+  if (path !== '/' && path !== '/app') return indisponibile('rotta non servita');
+  let sezione, attivita = null, pannello = null, fase = null;
+  if (path === '/app') {
+    sezione = 'allenati';
+  } else {
+    for (const k of u.searchParams.keys()) if (!PARAMETRI.includes(k)) return indisponibile('parametro sconosciuto');
+    sezione = (u.searchParams.get('sezione') || '').toLowerCase();
+    const segmento = (u.searchParams.get('segmento') || '').toLowerCase() || null;
+    attivita = u.searchParams.get('attivita') || null;
+    fase = u.searchParams.get('fase');
+    if (sezione === 'simulazione' && attivita) {
+      const a = SIMULAZIONE_DI_P107[attivita];
+      if (!a) return indisponibile('parametro sconosciuto');
+      sezione = a.sezione; attivita = a.attivita || null;
+    } else if (ALIAS[sezione]) {
+      const a = ALIAS[sezione];
+      sezione = a.sezione; attivita = a.attivita || attivita; pannello = a.pannello || null;
+    }
+    if (segmento) {
+      // Un segmento si traduce solo da Allenati, come negli indirizzi di ieri.
+      if (sezione !== 'allenati' || !SEGMENTI_DI_IERI[segmento]) return indisponibile('parametro sconosciuto');
+      const a = SEGMENTI_DI_IERI[segmento];
+      sezione = a.sezione; attivita = a.attivita || attivita;
+    }
+    if (!sezione) sezione = 'home';
+    if (!VISTE_RIDISEGNO.includes(sezione)) return indisponibile('parametro sconosciuto');
+    if (attivita && !(ATTIVITA[sezione] || []).includes(attivita)) return indisponibile('parametro sconosciuto');
+  }
+  if (u.hash === '#profilo') pannello = 'profilo';
+  let effetto = 'apri', motivo = null;
+  if (fase != null && fase !== 'preparazione') { effetto = 'indisponibile'; motivo = 'attivita non disponibile'; }
+  const faseOut = fase != null && attivita ? 'preparazione' : null;
+  const pezzi = [['sezione', sezione], attivita && ['attivita', attivita], faseOut && ['fase', faseOut]].filter(Boolean);
+  const canon = sezione === 'home' && pezzi.length === 1 ? '/' : '/?' + pezzi.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  if (effetto === 'apri' && evento !== 'carica' && !pannello) {
+    if (c.attivita && c.attivita.stato === 'in corso') effetto = 'chiedi-uscita';
+    else if (c.attivita && c.attivita.stato === 'conclusa' && evento === 'cronologia') effetto = 'mostra-risultato';
+    else if (evento === 'cronologia') effetto = 'ripristina';
+  } else if (effetto === 'apri' && evento === 'cronologia') effetto = 'ripristina';
+  return { sezione, attivita, fase: faseOut, pannello, ritorno: c.tappa || null, effetto, motivo, url: canon, gettone };
+}
+
+/**
+ * Lo stato di partenza del selettore della vela in Esame (porte-progetto §2.4):
+ * acceso con «Anche vela», spento con «Solo motore» e senza scelte. Pura: legge
+ * soltanto le scelte che riceve, mai il conseguimento, lo stato della pagina o uno storage.
+ * scelte: il risultato di scelteConfermate().
+ */
+function velaDiPartenza(scelte) {
+  return !!scelte && scelte.abilitazione === 'vela';
+}
+
+/**
+ * L'allenamento breve della Home: dieci quiz base, prima i mai visti.
+ * conf: { seme }; fonte: { items, prog, oggi, pesi, prove, esame } come selezioneQuiz().
+ */
+function preparaBreve(conf, fonte) {
+  const { items, prog, oggi } = fonte;
+  const pool = E.coda(items, prog, oggi, { kind: 'base', n: 0, includiChiusi: true });
+  const lista = E.estraiNuoviPrima(pool, prog, oggi, 10, conf.seme);
+  return { lista, quanti: lista.length, stato: lista.length === 10 ? 'pronta' : lista.length ? 'ridotta' : 'vuota' };
+}
+
+/** I segnalibri: lista e numero dalla stessa chiamata, senza tetto. richiesta: { banca, righe, kind } */
+function preparaSegnalibri(richiesta) {
+  const { banca, righe, kind } = richiesta;
+  const r = E.codaSegnalibri(banca, righe, { kind });
+  return { lista: r.lista, quanti: r.quanti, fuori: r.fuori, stato: r.quanti ? 'pronta' : 'vuota' };
+}
+
+/** Inizia sui segnalibri: la lista dell'anteprima, se e' ancora quella, id e ordine. */
+function avviaSegnalibri(preparazione, richiesta, avvia) {
+  const adesso = E.codaSegnalibri(richiesta.banca, richiesta.righe, { kind: richiesta.kind }).lista;
+  const stessa = adesso.length === preparazione.lista.length && adesso.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: 'cambiata' };
+  avvia(preparazione.lista, 'segnalibri', { origine: 'quiz' });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/** Cerca un quesito per numero del decreto: il testo com'e' digitato, il risultato com'e'. richiesta: { banca, testo, kind } */
+function ricercaNumero(richiesta) {
+  const { banca, testo, kind } = richiesta;
+  return E.cercaNumero(banca, testo, { kind });
+}
+
+/**
+ * Se un gesto — un tag, un segnalibro — si puo' scrivere con il server che la
+ * pagina ha davanti. fonte: { accesso: 'anonimo' | 'account', tipiRiga, io }
+ */
+function permessoGesto(riga, fonte) {
+  const tipi = fonte.accesso === 'account' ? (fonte.io && Array.isArray(fonte.io.tipi_riga) ? fonte.io.tipi_riga : null) : fonte.tipiRiga;
+  const motivo = E.rigaScrivibile(riga, tipi);
+  return { scrivibile: motivo === null, motivo };
+}
+
+/* ---- il collegamento con la pagina: letto dal banco, non eseguito ---- */
+
+function fonteQuiz() {
+  return { items: S.banca, prog: S.prog, oggi: S.oggi, pesi: S.meta && S.meta.pesi_esame, prove: S.meta && S.meta.prove, esame: S.esame || null };
+}
+
+function apri(lista, modo, opt = {}) {
+  S.run = { coda: lista, i: 0, modo, origine: opt.origine || null };
+}
+
+function scelteConfermate() { return S.scelte || { abilitazione: null, conseguimento: null }; }
+
+/** Il selettore nel contesto in memoria: { vela, toccato } (§7.2). */
+function dipingiVela() {
+  if (!S.vela.toccato) S.vela.vela = velaDiPartenza(scelteConfermate());
+  const n = S.meta && S.meta.prove && S.meta.prove.vela ? S.meta.prove.vela.n : '';
+  const b = document.getElementById('esame-vela');
+  b.textContent = 'Aggiungi le ' + n + ' domande di vela';
+  b.setAttribute('aria-checked', String(S.vela.vela));
+}
+
+function vai(url, evento) {
+  const d = navigazioneSito({ url, evento, contesto: { attivita: S.attivita, tappa: S.tappa } });
+  if (d.effetto === 'apri' || d.effetto === 'ripristina') {
+    for (const v of VISTE_RIDISEGNO) document.getElementById('v-' + v).classList.toggle('on', v === d.sezione);
+    S.tappa = { sezione: d.sezione, attivita: d.attivita, pannello: d.pannello };
+    if (d.sezione === 'esame') dipingiVela();
+    if (evento === 'tocco') history.pushState({ nav: 1 }, '', d.url);
+    else if (evento === 'carica') history.replaceState({ nav: 1 }, '', d.url);
+  }
+  return d;
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-v]');
+  if (b) { ev.preventDefault(); vai('/?sezione=' + b.dataset.v, 'tocco'); return; }
+  if (ev.target.closest('[data-vela]')) { S.vela = { vela: !S.vela.vela, toccato: true }; dipingiVela(); return; }
+  if (ev.target.closest('[data-breve]')) { S.breve = preparaBreve({ seme: Date.now() }, fonteQuiz()); return; }
+  if (ev.target.closest('[data-segnalibri]')) { S.segni = { richiesta: { banca: S.banca, righe: S.righe, kind: undefined }, preparazione: null }; S.segni.preparazione = preparaSegnalibri(S.segni.richiesta); return; }
+  if (ev.target.closest('[data-avvia-segnalibri]')) { avviaSegnalibri(S.segni.preparazione, S.segni.richiesta, apri); }
+});
+document.addEventListener('submit', (ev) => {
+  const f = ev.target.closest('[data-ricerca]');
+  if (!f) return;
+  ev.preventDefault();
+  S.ricerca = ricercaNumero({ banca: S.banca, testo: f.elements.numero.value, kind: undefined });
+});
+window.addEventListener('popstate', () => vai(location.pathname + location.search + location.hash, 'cronologia'));
+vai(location.pathname + location.search + location.hash, 'carica');
+</script>
