@@ -724,7 +724,7 @@ con l'ordine del piano.
 | Da dove | Dove | Che cosa | Quante | Ritorno | Contratto che resta |
 |---|---|---|---|---|---|
 | Statistiche → «Rifai N errori» (tema, voce, frase) | il `filtro` della riga di `quadro()` | Da rifare | Tutte | Torna alle Statistiche | R-MAPPA-15: N è `daRifare`, la lista è quella di `soloDaRifare` **senza tetto** |
-| Statistiche → «Allena» | il `filtro` della riga | Tutte | 20 | Torna alle Statistiche | R-MAPPA-18: una `coda()` con il filtro della riga e venti quesiti |
+| Statistiche → «Allena» | il `filtro` della riga | Mai viste | 20 | Torna alle Statistiche | R-MAPPA-18: una `coda()` con il filtro della riga e venti quesiti, che mette prima i mai visti; «Mai viste · 20» la dà uguale su 52 righe su 52 (P-114). Deciso il 7 dicembre 2026 (§10.3): fino ad allora qui c'era «Tutte», che cambiava la lista su 16 righe |
 | Allenati → un tema | quel tema | Tutte | 20 | Torna ad Allenati | A-1 |
 | Allenati → «Da rifare · N» | Tutto, la banca di base | Da rifare | Tutte | Torna ad Allenati | il «Ripasso degli errori» di oggi apre **tutti** gli errori di sempre (`soloSbagliate`); da domani «Da rifare» apre i deboli (§7.2) |
 | Allenati → «Segnate · N» | la banca | Segnate | Tutte | Torna ad Allenati | R-SEGNO-02, senza tetto |
@@ -1150,9 +1150,15 @@ non lo storico.
 Le righe nuove portano:
 - `mode: 'allenati'`: l'Allenamento consigliato (il nome del codice resta);
 - `mode: 'scegli'`: Scegli tu, qualunque «cosa»;
-- `mode: 'giro'`: Esercizi consigliati, com'è;
+- `mode: 'giro-tecniche'`: Esercizi consigliati, com'è oggi, ed è il nome che la
+  bozza del motore conosce (`BOZZA_CARTEGGIO.modi`); fino al 7 dicembre 2026 qui
+  c'era `'giro'`, che `nuovaBozza()` rifiuta;
 - `mode: 'tappeto'`: Scegli tu sulla carta con «Mai fatti, tutto il foglio»;
-- `mode: 'scelta'`: le altre configurazioni di Scegli tu sulla carta.
+- `mode: 'scelta'`: le altre configurazioni di Scegli tu sulla carta. È un modo
+  nuovo della bozza: deciso il 7 dicembre 2026 (§10.3), entra in
+  `BOZZA_CARTEGGIO.modi` con una sessione del motore prima di B-5b. Registrare
+  tutto come `'tappeto'` mentirebbe quando chi studia sceglie un argomento, una
+  carta o «Da rivedere».
 
 La simulazione non cambia `mode`: le due fasi scrivono le righe di oggi, con il
 loro `sim_uid` e la riga `_t: 's'` per prova.
@@ -1502,3 +1508,13 @@ del progetto è già scritto su queste.
 
 **Nessuna decisione resta aperta in questo progetto.** B-4a può partire quando
 la riga 42 (A-2) è fusa, come dice la coda.
+
+### 10.3 Prese il 7 dicembre 2026, dopo i controlli di B-4b
+
+P-114 ha trovato due punti del contratto che non reggevano alla misura (§7.10).
+**Presi dall'autore come proposti.**
+
+| # | Domanda | Decisa |
+|---|---|---|
+| 21 | Con quale `mode` si scrivono le righe di Scegli tu sulla carta che non sono «Mai fatti, tutto il foglio» | `'scelta'`, un modo nuovo della bozza: una riga in `BOZZA_CARTEGGIO.modi`, con i suoi test, in una sessione del motore dopo la merge di P-114 e prima di B-5b. Quel giorno la verifica del banco del Carteggio che oggi pretende l'avvio fermo su `nuovaBozza` diventa rossa apposta, e la stessa sessione la gira. Esercizi consigliati resta `'giro-tecniche'` (§7.4). Scartato: tutto `'tappeto'`, che mente con un filtro o con «Da rivedere» |
+| 22 | Che cosa apre «Allena» dalle Statistiche | «Mai viste · 20», come oggi: R-MAPPA-18 non cambia, e si corregge il §4.4, che scriveva «Tutte». Scartato: «Tutte · 20», che metteva prima gli errori aperti e cambiava la lista su 16 righe su 52 |
