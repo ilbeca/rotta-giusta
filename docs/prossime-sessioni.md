@@ -277,7 +277,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 46 | **Il motore per le due porte** (I-32): i cinque stati come selettore in `coda()`, `allenati()`, il giro delle tecniche con la precedenza a quelle andate male — tutto additivo (piano B-1) | Claude | un worktree da `main` | niente: non tocca la specifica, e i requisiti che propone li scrive B-4 | P-105 fuso il 18 novembre 2026 (`d692ab1`): `statiQuesito` in `coda()`, `allenati()`, `giroTecnicheDaRivedere()`; i requisiti proposti sono nel suo resoconto |
 | 47 | **I concetti su tutta la banca**: una sorgente per tema in `strumenti/concetti/`, composta in `site/dati/concetti.json`, con una seconda lettura indipendente del 10% (piano B-2) | Claude, una sessione per tema, in parallelo | un worktree da `main` per tema | niente: la riga 45 è fusa, la granularità decisa (C-2: concetti e famiglie) | P-106: **prima lettura fusa** il 19 novembre 2026, nove temi, 318 concetti in 118 famiglie, tutti i 1.722 quesiti etichettati; **seconde letture fuse** il 19 novembre 2026, nove temi: su 175 quesiti 161 uguali, 14 in parte, nessuno diverso; la prima lettura corretta in 5 tag (Navigazione 3, COLREG 1, Normativa 1), e la composizione rigenerata uguale a quella fusa |
 | 48 | **Il progetto del menu e delle due porte**, `docs/porte-progetto.md`: il menu, le porte, il pulsante unico per l'account (C-6) (piano B-3). **Il menu è deciso di nuovo dall'autore il 20 novembre 2026**: Home · Esame · Allenati · Carteggio · Statistiche, Esame con il solo selettore «aggiungi le 5 domande di vela», preselezionato da «che cosa stai preparando?» (piano §2.2) | Claude | un worktree da `main` | niente | P-107 fuso il 18 novembre 2026 (`5c759f8`), sul menu di C-0; **P-111 fuso** il 20 novembre 2026 (`fb7c686`, `4cc349c`), sul menu nuovo, con le nove decisioni del §10.2 prese dall'autore lo stesso giorno: la 8 cambiata — nel Carteggio la prova è la prima porta, «Simulazione d'esame», con il pulsante pieno —, la 20 di conseguenza, le altre come proposto |
-| 49 | **Il menu e le due porte, i controlli e la pagina**, in quattro sessioni come dice il §7 di `docs/porte-progetto.md`: B-4a i controlli del menu e dell'account, B-4b quelli delle porte, B-5a la pagina del menu e dell'account, B-5b la pagina delle porte; poi il rilascio v0.37.0 | Claude, quattro sessioni in fila | un worktree da `main` per ciascuna | P-111 è fuso (20 novembre 2026): la navigazione del progetto c'è. B-4a: A-2 fusa (i banchi sono gli stessi). B-4b: B-4a e la riga 53. B-5a: B-4b. B-5b: B-5a. Le 15 decisioni di `docs/porte-progetto.md` sono prese, come proposto (18 novembre 2026); le righe 46 e 48 sono fuse. B-5: B-4 | da scrivere |
+| 49 | **Il menu e le due porte, i controlli e la pagina**, in quattro sessioni come dice il §7 di `docs/porte-progetto.md`: B-4a i controlli del menu e dell'account, B-4b quelli delle porte, B-5a la pagina del menu e dell'account, B-5b la pagina delle porte; poi il rilascio v0.37.0 | Claude, quattro sessioni in fila | un worktree da `main` per ciascuna | P-111 è fuso (20 novembre 2026): la navigazione del progetto c'è. B-4a: A-2 fusa (i banchi sono gli stessi). B-4b: B-4a e la riga 53. B-5a: B-4b. B-5b: B-5a. Le 15 decisioni di `docs/porte-progetto.md` sono prese, come proposto (18 novembre 2026); le righe 46 e 48 sono fuse. B-5: B-4 | B-4a è **P-113**, scritto il 7 dicembre 2026, da lanciare; B-4b, B-5a e B-5b da scrivere |
 | 50 | **Il giro B del volto, domanda e riepilogo** (decisione 18 di `docs/volto-progetto.md`): controlli, poi pagina | Claude, poi Claude | un worktree da `main` per ciascuno | B-5 fusa: il fatto dei concetti va nel riepilogo nuovo | da scrivere |
 | 51 | **I concetti in pagina: il fatto nel riepilogo e il «dove» in *Scegli tu*** (piano B-6), poi il rilascio v0.38.0 | Claude, poi Claude | un worktree da `main` per ciascuno | la riga 47 completa, le righe 49 e 50 fuse, il nome in schermata è deciso (C-1: «punti da studiare») | da scrivere |
 | 52 | **La simulazione preseleziona le prove** da «che cosa stai preparando?» (C-5, «subito», deciso dall'autore il 18 novembre 2026; piano Q-4) | Claude | — | — | **ritirata** il 20 novembre 2026: con il menu nuovo la preselezione è lo stato di partenza del selettore di Esame, e la regola va nel progetto del menu (riga 48, P-111). P-109 non ha scritto niente |
@@ -8270,6 +8270,73 @@ Nessun file di tests/, del motore, di server/ o dei dati; la versione non si
 tocca. Le cinque suite verdi; l'interfaccia con la 8620 guardata libera per
 90 s, e il tempo di T-15 con RG_TEMPI=1. Voce in fondo a [Unreleased], un
 commit per nome, niente push. Resoconto nella forma di
+docs/prossime-sessioni.md.
+```
+
+### P-113 — Claude: il menu, Esame e l'account, i controlli (B-4a)
+
+**Dove:** un worktree da `main` aggiornato, con la penna su `tests/` e su
+`docs/specifica.md`: nessun'altra sessione le tiene. `site/index.html` non si
+tocca. **Nasce da:** P-111, il progetto del menu rifatto per il menu nuovo, con
+le decisioni del §10.2 di `docs/porte-progetto.md` prese il 20 novembre 2026; è
+il passo B-4a del §7.8 di quel progetto e di `docs/piano-2026-11.md` §4.
+**Aspetta:** niente: A-2 è fusa (P-112, `c083f58`) e rilasciata con la v0.36.0.
+**Sblocca:** B-4b, che aspetta anche la riga 53, fusa. Riga 49.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-113, il menu, Esame e l'account: i controlli (B-4a). Leggi
+AGENTS.md, docs/porte-progetto.md per intero — il §7 è il tuo contratto, il
+§7.8 dice che cosa è di B-4a e che cosa di B-4b, il §10 le decisioni, con la
+8 del §10.2: nel Carteggio la prima porta è «Simulazione d'esame», con il
+pulsante pieno «Prepara la simulazione» —, e della specifica il §6.2, il
+§9.4, il §9.9 e il §9.11.
+
+Il metodo è quello di P-80 e di P-97: i controlli prima della pagina.
+1. tests/regime_pagina.py riconosce per la transizione due liste esatte di
+   VISTE_RIDISEGNO (§7.1): quella di ottobre, regime «ridisegno», e
+   ['home', 'esame', 'allenati', 'carteggio', 'statistiche'], regime
+   «porte». Ogni altra forma è rossa con il motivo, com'è oggi. La pagina
+   vera resta nel «ridisegno» e passa i suoi controlli com'erano; il
+   regime «ridisegno» scade alla merge di B-5a, e lo toglie la regia dopo.
+2. Le pagine di riferimento passano al regime «porte», con quello che il
+   §7.8 elenca per B-4a: le cinque viste e la barra a cinque link, Esame
+   come preparazione con il selettore «Aggiungi le {n} domande di vela»
+   (velaDiPartenza, il contesto { vela, toccato } del §7.2), il Carteggio
+   con la Simulazione d'esame come prima porta, il pulsante unico e il
+   modulo unico dell'account (§3). Le porte dei quiz e della carta restano
+   quelle di oggi, spostate sotto Allenati e sotto il Carteggio: sono di
+   B-4b.
+3. I controlli del regime «porte», ciascuno provato contro sé stesso a ogni
+   esecuzione sulla pagina di riferimento e su rotture rosse per il loro
+   motivo, e con le difese tolte a mano una alla volta, come in P-85 e
+   P-104: tests/ridisegno.mjs (navigazione con gli alias del §2.3 e della
+   stesura di P-107, barra, porta /app, velaDiPartenza); N-01 per i compiti
+   01, 05, 07, 08, 09, 10 e 12 della tabella del §7.6; R-ESAME-01 con
+   N-01:scelte esteso; il gruppo nuovo di R-ACC-87/88, e C-04, C-05, C-08 e
+   C-20 sul modulo unico; T-12 sulle superfici nuove, T-07 e T-13:distanze
+   sulla barra a cinque voci a 320 e 375 px; le righe del menu di
+   test_porte_di_prima (§7.7), che sulla pagina vera, lette con le porte di
+   oggi, devono essere verdi: misuralo.
+4. La specifica: il §5, il §6, il §7.9 (Esame) e il §7.3 (Carteggio) con la
+   Simulazione d'esame come prima porta; le righe R-NAV-01, 03, 06, 09, 10,
+   12, R-ACC-02, 03, 41, 55, 75, 76, R-UX-01, R-UX-03 (per la prova),
+   R-RIF-19…22 come dice la tabella del §7.5, e le nuove R-ESAME-01,
+   R-ACC-87, R-ACC-88 e R-PORTE-05, ognuna con il nome del test che hai
+   scritto, letto in tests/. I due regimi si dicono come nel §6.2 di P-80;
+   una voce nel registro.
+
+Se un punto del contratto non regge alla misura — un conto di tocchi, un
+alias, la barra a 320 px —, fermati e scrivilo nel §7 di
+docs/porte-progetto.md con la misura: il progetto lo cambia l'autore, non
+questa sessione. Nessun file di site/, server/, del motore o dei dati; la
+versione non si tocca. Le cinque suite verdi; l'interfaccia con la 8620
+guardata libera per 90 s, e i tempi dei gruppi nuovi con RG_TEMPI=1: la
+suite oggi dura circa 6 minuti, di' quanto cresce. Voce in fondo a
+[Unreleased], un commit per nome, niente push. Resoconto nella forma di
 docs/prossime-sessioni.md.
 ```
 
