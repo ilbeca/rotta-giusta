@@ -27,6 +27,17 @@ compatibilita'. Un `app.html` che dichiara il ridisegno e' rosso: il ridisegno
 vive in `index.html`. `RG_PAGINA=<file>` sostituisce il canonico: il regime si
 legge dalla copia.
 
+**Due regimi di nuovo, dal 7 dicembre 2026 (P-113, B-4a).** Il menu nuovo
+(docs/porte-progetto.md §7.1) dichiara `VISTE_RIDISEGNO = ['home', 'esame',
+'allenati', 'carteggio', 'statistiche']`, cinque sezioni nell'ordine della
+barra: regime **«porte»**. Per la transizione la regola riconosce tutte e due le
+liste esatte, con il meccanismo di P-80: i controlli del regime «porte» si
+scrivono e si provano sulle pagine di riferimento mentre la pagina vera e'
+ancora nel «ridisegno», che continua a passare i suoi. **Il regime «ridisegno»
+scade alla merge di B-5a**, e lo toglie la regia, come P-89 ha tolto quello di
+prima. Ogni altra lista — le stesse cinque in un altro ordine comprese — e' a
+meta', rossa con il motivo.
+
 `RG_SITO=<cartella>` (P-84) sostituisce site/ intera — canonico, porta,
 manifest, pagine legali, dati, figure —, e il regime si legge dalla cartella
 con la stessa regola. Le due variabili insieme sono un errore, non una
@@ -65,6 +76,10 @@ def cartella_del_sito(radice, ambiente=None):
     return c, sito, ''
 
 VISTE_RIDISEGNO = ['home', 'allenati', 'esame', 'progressi']
+# Il menu nuovo (porte-progetto §2.1, §7.1): cinque sezioni nell'ordine della barra.
+VISTE_PORTE = ['home', 'esame', 'allenati', 'carteggio', 'statistiche']
+# Le viste di ogni regime, per chi deve sapere che cosa aspettarsi.
+VISTE_DEL_REGIME = {'ridisegno': VISTE_RIDISEGNO, 'porte': VISTE_PORTE}
 SEGMENTI = ['quiz', 'carteggio', 'segnali']
 # Le porte di oggi che possono restare come alias (tabella C del §10.1):
 # alias -> (sezione, segmento, attivita o pannello).
@@ -77,6 +92,23 @@ ALIAS_VISTE = {
     'oggi': ('home', None, None),
     'info': ('home', None, 'info'),
 }
+# Gli alias del regime «porte» (porte-progetto §2.3): i valori di `sezione` che
+# non sono una sezione e portano al posto giusto, compresi quelli della stesura
+# di P-107 (`simulazione`). alias -> (sezione, attivita o pannello).
+ALIAS_PORTE = {
+    'quiz': ('allenati', None),
+    'simulazione': ('esame', None),
+    'cart': ('carteggio', None),
+    'seg': ('allenati', 'segnali'),
+    'tec': ('carteggio', 'tecniche'),
+    'diag': ('statistiche', None),
+    'progressi': ('statistiche', None),
+    'oggi': ('home', None),
+    'info': ('home', 'info'),
+}
+ALIAS_DEL_REGIME = {'ridisegno': ALIAS_VISTE, 'porte': ALIAS_PORTE}
+# Dove porta /app in ogni regime (R-NAV-12): con il menu nuovo senza segmento (decisione 1).
+DESTINAZIONE_PORTA = {'ridisegno': '/?sezione=allenati&segmento=quiz', 'porte': '/?sezione=allenati'}
 # La pagina senza le due dichiarazioni: dalla merge di P-81 e' un rosso, non un regime.
 DI_PRIMA = ('senza navigazioneSito() e VISTE_RIDISEGNO: e\' la pagina di prima del ridisegno, che dalla merge di P-81 '
             '(20 ottobre 2026) non passa piu\' — il documento di studio e\' il ridisegno (specifica §6.2)')
@@ -105,7 +137,7 @@ def viste_dichiarate(testo):
 
 
 def regime_ridisegno(testo):
-    """('ridisegno' | 'di prima' | 'a metà', motivo).
+    """('ridisegno' | 'porte' | 'di prima' | 'a metà', motivo).
 
     'di prima' e' la pagina senza nessuna delle due dichiarazioni: non e' piu' un
     regime, e chi legge lo fa diventare un rosso con il motivo (P-89)."""
@@ -116,11 +148,14 @@ def regime_ridisegno(testo):
         return 'di prima', DI_PRIMA
     if nav and viste == VISTE_RIDISEGNO:
         return 'ridisegno', ''
+    if nav and viste == VISTE_PORTE:
+        return 'porte', ''
     if not nav:
         return 'a metà', 'VISTE_RIDISEGNO senza navigazioneSito(): il regime si legge da tutte e due'
     if viste is None:
         return 'a metà', 'navigazioneSito() senza VISTE_RIDISEGNO: il regime si legge da tutte e due'
-    return 'a metà', 'VISTE_RIDISEGNO e\' %s, non %s: quattro sezioni, in quest\'ordine (ridisegno-progetto §2)' % (viste, VISTE_RIDISEGNO)
+    return 'a metà', ('VISTE_RIDISEGNO e\' %s, non %s (ridisegno-progetto §2) ne\' %s (porte-progetto §7.1): '
+                      'le liste si riconoscono esatte, anche nell\'ordine' % (viste, VISTE_RIDISEGNO, VISTE_PORTE))
 
 
 def canonico(site, pagina_env=None):
@@ -141,15 +176,21 @@ def canonico(site, pagina_env=None):
     ri, mi = regime_ridisegno(index)
     app = (site / 'app.html').read_text(encoding='utf-8')
     ra, _ = regime_ridisegno(app)
-    if ri != 'ridisegno':
+    if ri not in VISTE_DEL_REGIME:
         return {'nome': 'index.html', 'testo': index, 'regime': ri, 'motivo': 'site/index.html: ' + mi, 'copia': None}
-    motivo = '' if ra != 'ridisegno' else ('anche site/app.html dichiara il ridisegno, e dev\'essere la porta: '
-                                           'una pagina sola e\' il documento di studio')
-    return {'nome': 'index.html', 'testo': index, 'regime': 'ridisegno', 'motivo': motivo, 'copia': None}
+    motivo = '' if ra not in VISTE_DEL_REGIME else ('anche site/app.html dichiara il ridisegno, e dev\'essere la porta: '
+                                                    'una pagina sola e\' il documento di studio')
+    return {'nome': 'index.html', 'testo': index, 'regime': ri, 'motivo': motivo, 'copia': None}
 
 
-def e_porta(testo):
-    """I difetti di `site/app.html` come porta di compatibilita' (ridisegno §3.2): [] se e' una porta."""
+def e_porta(testo, regime='ridisegno'):
+    """I difetti di `site/app.html` come porta di compatibilita' (ridisegno §3.2): [] se e' una porta.
+
+    La destinazione dipende dal regime del canonico che la porta accompagna: nel
+    «ridisegno» Allenati/Quiz, nel regime «porte» `/?sezione=allenati`, senza
+    segmento (porte-progetto §2.3, decisione 1); link e titolo non cambiano.
+    """
+    dest = DESTINAZIONE_PORTA.get(regime, DESTINAZIONE_PORTA['ridisegno'])
     t = senza_commenti(testo)
     difetti = []
     if re.search(r"import\s[^;]*from\s*['\"]/engine\.js['\"]|import\(['\"]/engine\.js", t):
@@ -162,10 +203,12 @@ def e_porta(testo):
         difetti.append('chiede la banca: la porta non la carica')
     if 'location.replace(' not in t:
         difetti.append('non fa location.replace() verso il canonico')
-    if '/?sezione=allenati&segmento=quiz' not in t:
-        difetti.append('non porta a /?sezione=allenati&segmento=quiz')
-    if not re.search(r'<a href="/\?sezione=allenati&(?:amp;)?segmento=quiz"[^>]*>Apri Allenati</a>', testo):
-        difetti.append('senza script non mostra il link «Apri Allenati»')
+    altre = [d for d in DESTINAZIONE_PORTA.values() if d != dest and d.startswith(dest)]
+    if not re.search(re.escape(dest) + r'(?![&\w])', t) or any(d in t for d in altre):
+        difetti.append('non porta a %s' % dest)
+    href = re.escape(dest.replace('&', '&amp;')).replace('&amp;', '&(?:amp;)?')
+    if not re.search(r'<a href="' + href + r'"[^>]*>Apri Allenati</a>', testo):
+        difetti.append('senza script non mostra il link «Apri Allenati» verso %s' % dest)
     if 'location.hash' not in t or 'replaceState(' not in t:
         difetti.append('non legge il frammento in memoria e non lo toglie con replaceState: un gettone resterebbe nell\'URL')
     m = re.search(r'<title>(.*?)</title>', testo, re.S)

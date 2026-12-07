@@ -36,6 +36,12 @@ const REALE = await import(MOTORE);
 import { funzioni, dipendenze, scriptModulo, chiusa } from './pagina_js.mjs';
 
 const VISTE = ['home', 'allenati', 'esame', 'progressi'];
+// Il regime «porte» (docs/porte-progetto.md §7.1, P-113): cinque sezioni
+// nell'ordine della barra, nessun segmento, gli alias del §2.3.
+const VISTE_PORTE = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];
+const ALIAS_PORTE = { quiz: ['allenati', null, null], simulazione: ['esame', null, null], cart: ['carteggio', null, null],
+  seg: ['allenati', 'segnali', null], tec: ['carteggio', 'tecniche', null], diag: ['statistiche', null, null],
+  progressi: ['statistiche', null, null], oggi: ['home', null, null], info: ['home', null, 'info'] };
 const SEGMENTI = ['quiz', 'carteggio', 'segnali'];
 const ALIAS = { quiz: ['allenati', 'quiz', null], cart: ['allenati', 'carteggio', null], seg: ['allenati', 'segnali', null],
   tec: ['allenati', 'carteggio', 'tecniche'], diag: ['progressi', null, null], oggi: ['home', null, null], info: ['home', null, 'info'] };
@@ -192,6 +198,72 @@ function statica(pagina) {
     '«Simula la prova» porta a Esame, e da li\' si apre la preparazione (ridisegno §5.2, §5.4)');
 }
 
+
+// --- 1-bis. la statica del regime «porte» (porte-progetto §2.1, §5.1, §6.1, §7.1) ---
+
+const INDIRIZZI_PORTE = { home: '/', esame: '/?sezione=esame', allenati: '/?sezione=allenati', carteggio: '/?sezione=carteggio', statistiche: '/?sezione=statistiche' };
+function sezioneDi(pagina, id) {
+  const m = pagina.match(new RegExp('<section class="[^"]*\\bview\\b[^"]*" id="' + id + '">([\\s\\S]*?)\\n</section>'));
+  return m ? m[1] : null;
+}
+function staticaPorte(pagina) {
+  const G = 'struttura';
+  const sezioni = [...pagina.matchAll(/<section class="[^"]*\bview\b[^"]*" id="(v-[a-z]+)"/g)].map((m) => m[1]);
+  check(G, 'cinque sezioni .view, con gli id del §2.1 e nessun\'altra', uguale([...sezioni].sort(), VISTE_PORTE.map((v) => 'v-' + v).sort()),
+    'trovate: ' + sezioni.join(', ') + ' — Home, Esame, Allenati, Carteggio, Statistiche (R-NAV-06)');
+  const nav = pagina.match(/<nav[^>]*>([\s\S]*?)<\/nav>/);
+  check(G, 'una barra di navigazione', !!nav, 'nessun <nav>');
+  if (nav) {
+    const voci = [...nav[1].matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/g)]
+      .map((m) => ({ tag: m[1], dest: (m[2].match(/\bdata-v="([a-z]+)"/) || [])[1], href: (m[2].match(/\bhref="([^"]*)"/) || [])[1], dentro: m[3] }))
+      .filter((x) => x.dest);
+    check(G, 'la barra ha le cinque voci, in ordine: Home · Esame · Allenati · Carteggio · Statistiche', uguale(voci.map((x) => x.dest), VISTE_PORTE),
+      'voci: ' + voci.map((x) => x.dest).join(', '));
+    const mute = voci.filter((x) => !x.dentro.replace(/<[^>]+>/g, '').trim()).map((x) => x.dest);
+    check(G, 'ogni voce della barra ha la parola intera, non la sola icona', !mute.length, 'solo icona: ' + mute.join(', '));
+    const pulsanti = voci.filter((x) => x.tag !== 'a').map((x) => x.dest);
+    check(G, 'ogni voce della barra e\' un link, non un pulsante', !pulsanti.length, 'un pulsante al posto di un link: ' + pulsanti.join(', '));
+    const storti = voci.filter((x) => x.tag === 'a').map((x) => {
+      const h = x.href == null ? null : x.href.replace(/&amp;/g, '&');
+      return h === INDIRIZZI_PORTE[x.dest] ? null : x.dest + ': href ' + h + ' invece di ' + INDIRIZZI_PORTE[x.dest];
+    }).filter(Boolean);
+    check(G, 'ogni link della barra porta all\'indirizzo canonico della sua sezione (§2.1)', !storti.length, storti.join('; '));
+  }
+  const segmenti = [...pagina.matchAll(/data-segmento="([a-z]+)"/g)].map((m) => m[1]);
+  check(G, 'nessun segmento: le sezioni nuove non ne hanno (§2.2)', !segmenti.length, 'segmenti: ' + segmenti.join(', '));
+  const porte = [...new Set([...pagina.matchAll(/data-v="([a-z]+)"/g)].map((m) => m[1]))];
+  const estranee = porte.filter((p) => !VISTE_PORTE.includes(p) && !ALIAS_PORTE[p]);
+  check(G, 'ogni [data-v] e\' una sezione o un alias del §2.3', !estranee.length, 'porte verso niente: ' + estranee.join(', '));
+  for (const v of VISTE_PORTE) check(G, 'la sezione «' + v + '» ha una porta', porte.includes(v), 'nessun [data-v="' + v + '"]');
+  const vecchie = ['oggi', 'quiz', 'cart', 'diag', 'tec', 'seg', 'info', 'progressi'].filter((v) => new RegExp('id="v-' + v + '"').test(pagina));
+  check(G, 'nessuna vista di ieri, nemmeno vuota: Progressi e\' Statistiche', !vecchie.length, 'ancora nel file: ' + vecchie.map((v) => '#v-' + v).join(', '));
+  // Esame e' la preparazione (§6.1): il selettore, l'avviso e «Inizia la prova» nella sezione.
+  const esame = sezioneDi(pagina, 'v-esame') || '';
+  const sel = esame.match(/<button\b[^>]*\bdata-vela\b[^>]*>/);
+  check(G, 'in Esame il selettore della vela: un interruttore con il suo stato (role="switch", aria-checked)',
+    !!sel && /role="switch"/.test(sel[0]) && /aria-checked="(true|false)"/.test(sel[0]), sel ? sel[0] : 'nessun [data-vela] in #v-esame');
+  check(G, 'in Esame «Inizia la prova» e\' l\'azione principale della sezione', /data-ruolo="principale"[^>]*>Inizia la prova</.test(esame), 'nessun «Inizia la prova» con data-ruolo="principale" in #v-esame');
+  check(G, 'Esame non apre piu\' una preparazione a parte: nessuna porta data-modo="sim" nella sezione', !/data-modo="sim"/.test(esame),
+    'Esame e\' la preparazione (§6.1, decisione 18)');
+  const scritto = pagina.match(/Aggiungi le \d+ domande di vela/);
+  check(G, 'il numero delle domande di vela non e\' scritto a mano: viene da meta.prove.vela.n', !scritto, 'nella pagina: «' + (scritto && scritto[0]) + '»');
+  check(G, 'Esame nomina la Simulazione d\'esame del Carteggio, con un link alla sezione (decisione 20)',
+    /data-v="carteggio"[^>]*>[^<]*Simulazione d'esame nel Carteggio/.test(esame), 'manca «… ha la sua Simulazione d\'esame nel Carteggio.» con data-v="carteggio"');
+  check(G, 'in Esame nessuna «Prova di carteggio»: il carteggio si simula nel Carteggio', !/data-cporta="prova"/.test(esame), 'la prova sta ancora in Esame');
+  // Il Carteggio (§5.1): la Simulazione d'esame e' la prima porta, la sola piena.
+  const cart = sezioneDi(pagina, 'v-carteggio') || '';
+  const cporte = [...cart.matchAll(/<button\b([^>]*\bdata-cporta="([a-z]+)"[^>]*)>([^<]*)</g)].map((m) => ({ attr: m[1], che: m[2], testo: m[3].trim() }));
+  check(G, 'nel Carteggio la prima porta e\' la Simulazione d\'esame, «Prepara la simulazione»', cporte[0] && cporte[0].che === 'prova' && cporte[0].testo === 'Prepara la simulazione',
+    'porte: ' + cporte.map((x) => x.che + ' «' + x.testo + '»').join(', '));
+  check(G, 'ed e\' la sola con data-ruolo="principale"', cporte.filter((x) => /data-ruolo="principale"/.test(x.attr)).map((x) => x.che).join() === 'prova',
+    'principali: ' + cporte.filter((x) => /data-ruolo="principale"/.test(x.attr)).map((x) => x.che).join(', '));
+  const giudica = cart.indexOf('Sei tu a giudicare'), prima = cart.indexOf('data-cporta');
+  check(G, 'nel Carteggio «Sei tu a giudicare» viene prima delle porte (R-UX-03)', giudica >= 0 && giudica < prima, 'non c\'e\', o viene dopo');
+  check(G, 'le porte della carta di oggi restano nel Carteggio: esercizi su carta e «Che tecnica serve?»', ['esercizi', 'tecniche'].every((c) => cporte.some((x) => x.che === c)),
+    'B-4a le sposta, B-4b le cambia (§7.8)');
+  check(G, 'i Segnali sono un riquadro di Allenati', /id="s-start"/.test(sezioneDi(pagina, 'v-allenati') || ''), 'nessun #s-start in #v-allenati');
+}
+
 // --- 2. la navigazione come funzione -----------------------------------------
 
 function navigazione(nav) {
@@ -262,6 +334,115 @@ function navigazione(nav) {
   const c1 = congela({ attivita: { stato: 'in corso', riferimento: 'z' }, tappa: { sezione: 'esame', segmento: null, pannello: null } });
   const a = chiedi('/?sezione=home', 'tocco', c1), b = chiedi('/?sezione=home', 'tocco', c1);
   check(G, 'e\' una funzione: stesso ingresso, stessa uscita, e il contesto non cambia', !!a && uguale(a, b) && uguale(c1, { attivita: { stato: 'in corso', riferimento: 'z' }, tappa: { sezione: 'esame', segmento: null, pannello: null } }), breve(a) + ' / ' + breve(b));
+}
+
+
+// --- 2-bis. la navigazione nel regime «porte» (porte-progetto §2.3, §7.1) ----
+
+function navigazionePorte(nav) {
+  const G = 'navigazione';
+  const chiedi = (url, evento = 'carica', contesto = {}) => {
+    const run = esegui(nav, congela({ url, evento, contesto }));
+    if (!riuscita(G, url + ' (' + evento + ')', run)) return null;
+    return run.esito;
+  };
+  const come = (nome, d, atteso) => {
+    if (!d) return;
+    const diff = Object.keys(atteso).filter((k) => !uguale(d[k], atteso[k])).map((k) => `${k}: ${breve(d[k])} invece di ${breve(atteso[k])}`);
+    check(G, nome, !diff.length, diff.join('; '));
+  };
+  const risultati = [];
+  const q = (url, evento, contesto) => { const d = chiedi(url, evento, contesto); if (d) risultati.push([url, d]); return d; };
+  const d0 = q('/');
+  come('/ e\' la Home', d0, { sezione: 'home', attivita: null, pannello: null, effetto: 'apri', url: '/', gettone: null, motivo: null });
+  check(G, 'segmento esce dal ritorno: le sezioni nuove non hanno segmenti (§7.1)', !!d0 && !('segmento' in d0), d0 ? 'il ritorno ha ancora segmento: ' + breve(d0.segmento) : '');
+  for (const s of VISTE_PORTE.filter((x) => x !== 'home')) {
+    come('/?sezione=' + s + ' apre ' + s + ', invariato', q('/?sezione=' + s), { sezione: s, attivita: null, url: '/?sezione=' + s, effetto: 'apri' });
+  }
+  // La tabella del §2.3: arriva, va, indirizzo canonico scritto.
+  const TABELLA = [
+    ['/?sezione=allenati&segmento=quiz', 'allenati', null, null, '/?sezione=allenati'],
+    ['/?sezione=allenati&segmento=carteggio', 'carteggio', null, null, '/?sezione=carteggio'],
+    ['/?sezione=allenati&segmento=segnali', 'allenati', 'segnali', null, '/?sezione=allenati&attivita=segnali'],
+    ['/?sezione=progressi', 'statistiche', null, null, '/?sezione=statistiche'],
+    ['/?sezione=quiz', 'allenati', null, null, '/?sezione=allenati'],
+    ['/?sezione=simulazione', 'esame', null, null, '/?sezione=esame'],
+    ['/?sezione=simulazione&attivita=prova-carteggio', 'carteggio', 'prova', null, '/?sezione=carteggio&attivita=prova'],
+    ['/?sezione=simulazione&attivita=quiz-base', 'esame', null, null, '/?sezione=esame'],
+    ['/?sezione=simulazione&attivita=quiz-vela', 'esame', null, null, '/?sezione=esame'],
+    ['/?sezione=simulazione&attivita=base-e-vela', 'esame', null, null, '/?sezione=esame'],
+    ['/?sezione=cart', 'carteggio', null, null, '/?sezione=carteggio'],
+    ['/?sezione=seg', 'allenati', 'segnali', null, '/?sezione=allenati&attivita=segnali'],
+    ['/?sezione=tec', 'carteggio', 'tecniche', null, '/?sezione=carteggio&attivita=tecniche'],
+    ['/?sezione=diag', 'statistiche', null, null, '/?sezione=statistiche'],
+    ['/?sezione=oggi', 'home', null, null, '/'],
+    ['/?sezione=info', 'home', null, 'info', '/'],
+    ['/app', 'allenati', null, null, '/?sezione=allenati'],
+    ['/app?x=1', 'allenati', null, null, '/?sezione=allenati'],
+  ];
+  for (const [url, sezione, attivita, pannello, canon] of TABELLA) {
+    come(url + ' → ' + sezione + (attivita ? ' · ' + attivita : '') + ', scritto ' + canon + ' (§2.3)', q(url), { sezione, attivita, pannello, url: canon, effetto: 'apri' });
+  }
+  come('/app#verifica=TOK porta il gettone in memoria e lo toglie dall\'indirizzo', q('/app#verifica=Abc-123_x'),
+    { sezione: 'allenati', gettone: { tipo: 'verifica', valore: 'Abc-123_x' }, url: '/?sezione=allenati' });
+  come('/#password=TOK sul canonico', q('/#password=tok9'), { sezione: 'home', gettone: { tipo: 'password', valore: 'tok9' }, url: '/' });
+  come('#profilo apre il Profilo sopra la sezione chiesta', q('/?sezione=carteggio#profilo'), { sezione: 'carteggio', pannello: 'profilo', url: '/?sezione=carteggio' });
+  // L'indirizzo non accende ne' spegne la vela: niente di chi studia sta nell'indirizzo (§2.3).
+  const vela = q('/?sezione=simulazione&attivita=quiz-vela');
+  check(G, 'un link di P-107 a «quiz-vela» non accende la vela: il ritorno non ne dice niente', !!vela && !Object.keys(vela).some((k) => /vela/i.test(k)) && !/vela/.test(vela.url || ''),
+    breve(vela) + ' — il selettore viene dalle scelte, non dall\'indirizzo');
+  come('un segmento con una sezione nuova e\' «parametro sconosciuto»', q('/?sezione=carteggio&segmento=quiz'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto' });
+  come('un segmento sconosciuto e\' «parametro sconosciuto»', q('/?sezione=allenati&segmento=boh'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto' });
+  come('un\'attivita\' in Esame e\' «parametro sconosciuto»: Esame e\' la preparazione', q('/?sezione=esame&attivita=prova'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto' });
+  come('un\'attivita\' che la sezione non ha e\' «parametro sconosciuto»', q('/?sezione=allenati&attivita=prova'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto' });
+  come('una sezione di ieri senza alias e\' «parametro sconosciuto»: /?sezione=vetrina', q('/?sezione=vetrina'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto' });
+  come('un parametro sconosciuto porta alla Home e lo dice', q('/?foo=1'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto', sezione: 'home' });
+  come('/allenati non e\' una rotta del sito', q('/allenati'), { effetto: 'indisponibile', motivo: 'rotta non servita', sezione: 'home', url: '/' });
+  come('/esame non e\' una rotta del sito', q('/esame'), { effetto: 'indisponibile', motivo: 'rotta non servita', sezione: 'home', url: '/' });
+  come('fase=runner non apre un runner: la preparazione della Simulazione d\'esame', q('/?sezione=carteggio&attivita=prova&fase=runner'),
+    { effetto: 'indisponibile', motivo: 'attivita non disponibile', fase: 'preparazione', sezione: 'carteggio', attivita: 'prova' });
+  come('fase=runner in Esame porta a Esame, non al runner', q('/?sezione=esame&fase=runner'), { effetto: 'indisponibile', motivo: 'attivita non disponibile', sezione: 'esame' });
+  const tappa = { sezione: 'carteggio', attivita: null, pannello: null };
+  come('/privacy toccata si apre sopra la tappa, che resta', q('/privacy', 'tocco', { tappa }), { pannello: 'privacy', sezione: 'carteggio', effetto: 'apri', ritorno: tappa, url: '/privacy' });
+  come('/privacy caricata la serve il file autonomo, non il canonico', q('/privacy', 'carica'), { effetto: 'indisponibile', motivo: 'rotta non servita' });
+  const inCorso = { attivita: { stato: 'in corso', riferimento: 'r1' }, tappa: { sezione: 'esame', attivita: null } };
+  come('con un\'attivita\' in corso un tocco che lascia la sezione chiede di uscire', q('/?sezione=statistiche', 'tocco', inCorso), { effetto: 'chiedi-uscita', sezione: 'statistiche' });
+  come('il profilo si apre sopra l\'attivita\' senza chiedere', q('/?sezione=esame#profilo', 'tocco', inCorso), { pannello: 'profilo', effetto: 'apri' });
+  const conclusa = { attivita: { stato: 'conclusa', riferimento: 'r1' }, tappa: { sezione: 'home' } };
+  come('Avanti su un tentativo concluso mostra il risultato', q('/?sezione=esame', 'cronologia', conclusa), { effetto: 'mostra-risultato' });
+  come('Indietro senza attivita\' ripristina la tappa', q('/?sezione=carteggio', 'cronologia', { tappa }), { effetto: 'ripristina', sezione: 'carteggio', ritorno: tappa });
+  const prodotti = risultati.map(([, d]) => d.url).filter(Boolean);
+  const non = prodotti.filter((u) => !(u === '/' || u.startsWith('/?') || u === '/privacy' || u === '/avvertenza' || u === '/avvertenza#condizioni'));
+  check(G, 'nessun indirizzo prodotto e\' una rotta che il server non serve', !non.length, 'prodotti: ' + non.join(', '));
+  const alias = prodotti.filter((u) => /sezione=(quiz|simulazione|cart|seg|tec|diag|progressi|oggi|info)\b|segmento=/.test(u));
+  check(G, 'nessun indirizzo prodotto e\' un alias: si scrive il canonico (§2.3)', !alias.length, 'alias scritti: ' + alias.join(', '));
+  check(G, 'nessun indirizzo prodotto porta un gettone', prodotti.every((u) => !/#(verifica|password)=/.test(u)), 'il gettone resta solo in memoria');
+}
+
+// --- 2-ter. velaDiPartenza (porte-progetto §2.4, §7.2) ------------------------
+
+function velaPartenza(fn) {
+  const G = 'vela';
+  const casi = [
+    ['«Anche vela»', { abilitazione: 'vela', conseguimento: null }, true],
+    ['«Anche vela» e prima patente', { abilitazione: 'vela', conseguimento: 'prima' }, true],
+    ['«Anche vela» ed estensione dalla entro 12', { abilitazione: 'vela', conseguimento: 'estensione_e12' }, true],
+    ['«Solo motore»', { abilitazione: 'motore', conseguimento: null }, false],
+    ['«Solo motore» ed estensione dalla entro 12: il conseguimento non conta', { abilitazione: 'motore', conseguimento: 'estensione_e12' }, false],
+    ['nessuna scelta', { abilitazione: null, conseguimento: null }, false],
+    ['solo il conseguimento', { abilitazione: null, conseguimento: 'estensione_e12' }, false],
+    ['scelte assenti (null)', null, false],
+    ['scelte assenti (undefined)', undefined, false],
+  ];
+  for (const [nome, scelte, atteso] of casi) {
+    const run = esegui(fn, scelte === null || scelte === undefined ? scelte : congela({ ...scelte }));
+    if (!riuscita(G, nome, run)) continue;
+    check(G, nome + ': ' + (atteso ? 'acceso' : 'spento'), run.esito === atteso,
+      'velaDiPartenza ha dato ' + breve(run.esito) + ' — acceso solo con «Anche vela», un booleano, mai il conseguimento (§2.4)');
+    check(G, nome + ': nessuna selezione del motore', !run.chiamate.length, 'chiamate: ' + nomi(run.chiamate));
+  }
+  const a = esegui(fn, congela({ abilitazione: 'vela' })), b = esegui(fn, congela({ abilitazione: 'vela' }));
+  check(G, 'e\' una funzione: stesso ingresso, stessa uscita', !a.errore && !b.errore && a.esito === b.esito, breve([a.esito, b.esito]));
 }
 
 // --- 3. il breve: dieci quiz base, prima i mai visti, da due chiamate ---------
@@ -453,20 +634,26 @@ check(G, 'la pagina ha uno script', script.length > 0, 'nessun <script type="mod
 const senza = script.replace(/\/\*[\s\S]*?\*\//g, ' ').split('\n').filter((r) => !/^\s*(\/\/|\*)/.test(r)).join('\n');
 const viste = (senza.match(/^const VISTE_RIDISEGNO = \[([^\]]*)\];/m) || [])[1];
 const dichiarate = viste == null ? null : [...viste.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
+// Il regime: la lista del ridisegno o quella del menu nuovo (porte-progetto
+// §7.1). Fino alla merge di B-5a valgono tutte e due; tests/regime_pagina.py
+// ha la stessa regola.
+const PORTE = uguale(dichiarate, VISTE_PORTE);
 check(G, 'la pagina dichiara navigazioneSito()', !!tutte.navigazioneSito, 'il regime si legge da navigazioneSito() e VISTE_RIDISEGNO insieme (ridisegno §10.1, A)');
-check(G, 'la pagina dichiara VISTE_RIDISEGNO con le quattro sezioni, in ordine', uguale(dichiarate, VISTE),
-  'dichiarate: ' + breve(dichiarate) + ' — home, allenati, esame, progressi');
+check(G, 'la pagina dichiara VISTE_RIDISEGNO con una delle due liste esatte', uguale(dichiarate, VISTE) || PORTE,
+  'dichiarate: ' + breve(dichiarate) + ' — home, allenati, esame, progressi (ridisegno), o home, esame, allenati, carteggio, statistiche (porte)');
 for (const f of RACCORDI) {
   check(G, 'la pagina dichiara ' + f + '()', !!tutte[f], 'i cinque raccordi aggiuntivi sono al primo livello, fuori da MODI (ridisegno §10.1, C e D)');
 }
-statica(pagina);
+if (PORTE) check(G, 'la pagina dichiara velaDiPartenza()', !!tutte.velaDiPartenza, 'nel regime «porte» lo stato di partenza del selettore della vela e\' una funzione pura di primo livello (porte-progetto §7.2)');
+if (PORTE) staticaPorte(pagina); else statica(pagina);
 const fn = {};
-for (const f of ['navigazioneSito', ...RACCORDI]) {
+for (const f of ['navigazioneSito', ...RACCORDI, ...(PORTE ? ['velaDiPartenza'] : [])]) {
   if (!tutte[f]) continue;
   try { fn[f] = new Function('E', '"use strict";\n' + conTutto(script, tutte, f) + '\nreturn ' + f + ';')(E); }
   catch (e) { check(G, f + ' si legge', false, e.message); }
 }
-if (fn.navigazioneSito) navigazione(fn.navigazioneSito);
+if (fn.navigazioneSito) (PORTE ? navigazionePorte : navigazione)(fn.navigazioneSito);
+if (fn.velaDiPartenza) velaPartenza(fn.velaDiPartenza);
 if (fn.preparaBreve) brevi(fn.preparaBreve);
 if (fn.preparaSegnalibri && fn.avviaSegnalibri) segnalibri(fn.preparaSegnalibri, fn.avviaSegnalibri);
 if (fn.ricercaNumero) ricerca(fn.ricercaNumero);

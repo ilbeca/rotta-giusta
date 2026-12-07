@@ -31,7 +31,8 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regime_pagina import (regime_ridisegno, canonico as _canonico, VISTE_RIDISEGNO, SEGMENTI,  # noqa: E402
-                           ALIAS_VISTE, e_porta, senza_commenti, cartella_del_sito)
+                           ALIAS_VISTE, e_porta, senza_commenti, cartella_del_sito,
+                           VISTE_PORTE, ALIAS_PORTE, VISTE_DEL_REGIME, ALIAS_DEL_REGIME)
 
 RADICE = Path(__file__).resolve().parent.parent
 # RG_SITO=<cartella> (P-84) fa leggere e servire quella cartella al posto di
@@ -2473,7 +2474,7 @@ def banco_client():
     # portava le rotture del client; ora le porta questa (CHANGELOG, P-89).
     base = {'ingresso': '/', 'regime': 'ridisegno', 'sito': {'/app': porta}, 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
     prove = [{'nome': 'app', 'pagina': app, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA,
-              'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI},
+              'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI + ['M-01']},
              {**base, 'nome': 'riferimento', 'pagina': rif,
               'gruppi': GRUPPI_CLIENT + ['C-19'] + GRUPPI_RIFINITURA + gruppi_raccordo(rif) + PARTI_NAV + PARTI_CONTI}]
     applicate = {}
@@ -2510,6 +2511,8 @@ def banco_client():
     # Il ridisegno (P-82): le rotture dei tragitti, le loro varianti, e la pagina
     # con le due dichiarazioni e senza il grafo.
     prove += prove_ridisegno(applicate)
+    # Il regime «porte» (P-113, B-4a): la pagina di riferimento nuova e le sue rotture.
+    prove += prove_porte(applicate)
     # Il regime di ogni pagina, letto dal suo testo (P-74): il banco guida E-01 e
     # P-01 con il raccordo o senza. E da P-82 quello del ridisegno, con la regola
     # di tests/regime_pagina.py: il banco lo riceve, non lo indovina.
@@ -3164,6 +3167,11 @@ def test_client_provato_al_contrario():
 # controllo lo dice invece di tacere; da P-81 gira anche sulla pagina vera.
 RIFERIMENTO_RIDISEGNO_CLIENT = RADICE / 'tests' / 'pagina-client-ridisegno.html'
 PORTA_RIFERIMENTO = RADICE / 'tests' / 'pagina-porta-app.html'
+# Il regime «porte» (P-113, B-4a): la pagina di riferimento del client con il
+# menu nuovo, Esame con il selettore, la Simulazione d'esame nel Carteggio e il
+# modulo unico dell'account; e la sua porta, verso /?sezione=allenati.
+RIFERIMENTO_CLIENT_PORTE = RADICE / 'tests' / 'pagina-client-porte.html'
+PORTA_PORTE = RADICE / 'tests' / 'pagina-porta-app-porte.html'
 # La pagina di riferimento del banco del ridisegno (P-80): le due dichiarazioni
 # e i raccordi, senza grafo, senza sezioni vere. Il regime letto e' il
 # ridisegno, e il gruppo deve essere rosso dal primo passo.
@@ -4389,6 +4397,10 @@ def test_rifinitura_provata_al_contrario():
 BANCO_RIDISEGNO = RADICE / 'tests' / 'ridisegno.mjs'
 RIFERIMENTO_RIDISEGNO = RADICE / 'tests' / 'pagina-ridisegno.html'
 GRUPPI_RIDISEGNO = ['regime', 'struttura', 'navigazione', 'breve', 'segnalibri', 'ricerca', 'gesto']
+# Il regime «porte» (P-113, docs/porte-progetto.md §7.8, B-4a): la pagina di
+# riferimento del banco sotto Node, e il gruppo in piu', velaDiPartenza.
+RIFERIMENTO_PORTE = RADICE / 'tests' / 'pagina-porte.html'
+GRUPPI_PORTE = GRUPPI_RIDISEGNO + ['vela']
 
 
 def test_regime_pagina():
@@ -4415,6 +4427,18 @@ def test_regime_pagina():
     # riferimento le due dichiarazioni, e con una tolta il suo rosso lo dice.
     rif = RIFERIMENTO_RIDISEGNO.read_text(encoding='utf-8')
     check('la pagina di riferimento del ridisegno e\' nel regime del ridisegno', regime_ridisegno(rif)[0] == 'ridisegno')
+    # Il regime «porte» (P-113, porte-progetto §7.1): la seconda lista esatta,
+    # in transizione fino alla merge di B-5a. Le stesse cinque in un altro
+    # ordine sono un'altra lista, quindi a meta': l'ordine e' quello della barra.
+    porte = "function navigazioneSito(r) { return r; }\nconst VISTE_RIDISEGNO = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];"
+    check('il regime «porte» si riconosce dalla lista del menu nuovo', regime_ridisegno(porte)[0] == 'porte', regime_ridisegno(porte))
+    altro = porte.replace("'esame', 'allenati'", "'allenati', 'esame'")
+    check('e le stesse cinque in un altro ordine sono a meta\', con il motivo', regime_ridisegno(altro)[0] == 'a metà' and 'ordine' in regime_ridisegno(altro)[1], regime_ridisegno(altro))
+    check('e la lista del menu nuovo senza navigazioneSito() e\' a meta\'', regime_ridisegno(porte.split('\n')[1])[0] == 'a metà')
+    check('e la lista di C-0 (Simulazione · Quiz · Carteggio · Statistiche) e\' a meta\'',
+          regime_ridisegno(porte.replace("'esame', 'allenati', 'carteggio'", "'simulazione', 'quiz', 'carteggio'"))[0] == 'a metà')
+    check('la pagina di riferimento del regime «porte» e\' nel regime «porte»', regime_ridisegno(RIFERIMENTO_PORTE.read_text(encoding='utf-8'))[0] == 'porte')
+    check('e quella del client nel regime «porte» anche', regime_ridisegno(RIFERIMENTO_CLIENT_PORTE.read_text(encoding='utf-8'))[0] == 'porte')
 
 
 def test_porta_app():
@@ -4426,8 +4450,15 @@ def test_porta_app():
     contrario su una porta finta, e in test_copia_del_sito() sull'app di
     v0.31.0 messa al posto della porta."""
     app = leggi('app.html')
-    difetti = e_porta(app)
-    check('site/app.html e\' la porta di compatibilita\'', not difetti, '; '.join(difetti))
+    difetti = e_porta(app, regime())
+    check('site/app.html e\' la porta di compatibilita\' (regime %s)' % regime(), not difetti, '; '.join(difetti))
+    # La porta del regime «porte» (decisione 1): verso /?sezione=allenati, senza
+    # segmento; link e titolo invariati. Quella di oggi, che va al segmento
+    # Quiz, non lo e', e la porta del regime «porte» non e' quella di oggi.
+    porta_nuova = PORTA_PORTE.read_text(encoding='utf-8')
+    check('la porta di riferimento del regime «porte» passa la regola della porta', not e_porta(porta_nuova, 'porte'), '; '.join(e_porta(porta_nuova, 'porte')))
+    check('e la porta di oggi, verso il segmento Quiz, non e\' quella del regime «porte»', bool(e_porta(PORTA_RIFERIMENTO.read_text(encoding='utf-8'), 'porte')))
+    check('e la porta del regime «porte» non e\' quella del ridisegno', bool(e_porta(porta_nuova, 'ridisegno')))
     porta = ('<!doctype html><title>Apri Allenati · Rotta Giusta</title>'
              '<p><a href="/?sezione=allenati&amp;segmento=quiz">Apri Allenati</a></p>'
              '<script>const h = location.hash; history.replaceState(null, "", location.pathname);'
@@ -4803,6 +4834,294 @@ def test_ridisegno_provato_al_contrario():
                   regime_ridisegno(rotta)[0])
 
 
+# --- 5-quinquies. il regime «porte», sotto Node (P-113, B-4a) ---------------------
+#
+# docs/porte-progetto.md §7.1, §7.2 e §7.8: il banco del ridisegno legge il
+# regime dalla lista di VISTE_RIDISEGNO, e nel regime «porte» guarda le cinque
+# sezioni, la barra a cinque link, nessun segmento, Esame come preparazione con
+# il selettore della vela, il Carteggio con la Simulazione d'esame come prima
+# porta; esegue navigazioneSito() sulla tabella del §2.3 — gli alias della
+# stesura di P-107 compresi — e velaDiPartenza() sulle scelte. La pagina vera e'
+# ancora nel «ridisegno»: qui gira sulla pagina di riferimento e sulle sue
+# rotture, e fino alla merge di B-5a la pagina vera passa i controlli di prima.
+
+_RID_PORTE = None
+
+
+def porte_riferimento():
+    global _RID_PORTE
+    if _RID_PORTE is None:
+        _RID_PORTE = banco_ridisegno(RIFERIMENTO_PORTE.read_text(encoding='utf-8'))
+    return _RID_PORTE
+
+
+def test_porte_navigazione():
+    """R-NAV-03, 06, 10 nel regime «porte»: la pagina di riferimento passa la
+    statica e navigazioneSito() sui casi del §2.3 e del §7.1, e i raccordi di
+    oggi, che restano fino a B-5b."""
+    v = porte_riferimento()
+    rossi = [x['gruppo'] + ' ' + x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
+    check('porte: la pagina di riferimento passa il banco del ridisegno nel regime «porte»', not rossi, '; '.join(rossi[:3]))
+    for g in GRUPPI_PORTE:
+        check('porte: il banco ha verifiche del gruppo «%s»' % g, any(x['gruppo'] == g for x in v))
+    check('porte: il banco ha eseguito la tabella del §2.3, non solo letto i nomi', sum(x['gruppo'] == 'navigazione' for x in v) >= 45,
+          'solo %d verifiche di navigazione' % sum(x['gruppo'] == 'navigazione' for x in v))
+
+
+def test_porte_vela_di_partenza():
+    """R-ESAME-01, la funzione: velaDiPartenza(scelte) acceso solo con «Anche
+    vela», un booleano, senza il conseguimento, senza lo stato della pagina."""
+    v = porte_riferimento()
+    vv = [x for x in v if x['gruppo'] == 'vela']
+    check('porte: velaDiPartenza() si esegue sulle nove combinazioni di scelte', len(vv) >= 18, '%d verifiche' % len(vv))
+    for x in vv:
+        check('porte vela: %s' % x['nome'], x['ok'], x.get('extra', ''))
+
+
+_VELA = "  return !!scelte && scelte.abilitazione === 'vela';"
+ROTTURE_PORTE = [
+    ('la barra senza Carteggio', [('<a href="/?sezione=carteggio" data-v="carteggio"><span>Carteggio</span></a>', '')], 'cinque voci'),
+    ('la barra nell\'ordine di ottobre', [('<a href="/?sezione=esame" data-v="esame"><span>Esame</span></a><a href="/?sezione=allenati" data-v="allenati"><span>Allenati</span></a>',
+                                          '<a href="/?sezione=allenati" data-v="allenati"><span>Allenati</span></a><a href="/?sezione=esame" data-v="esame"><span>Esame</span></a>')], 'cinque voci, in ordine'),
+    ('Statistiche verso l\'indirizzo di Progressi', [('<a href="/?sezione=statistiche" data-v="statistiche">', '<a href="/?sezione=progressi" data-v="statistiche">')], 'invece di /?sezione=statistiche'),
+    ('un segmento rimasto in Allenati', [('<section class="view" id="v-allenati"><h1>Allenati</h1>', '<section class="view" id="v-allenati"><h1>Allenati</h1>\n  <div role="tablist"><button data-segmento="quiz">Quiz</button></div>')], 'nessun segmento'),
+    ('la vista di Progressi lasciata nel file', [('<section class="view" id="v-statistiche">', '<section class="view" id="v-progressi"></section>\n<section class="view" id="v-statistiche">')], 'nessuna vista di ieri'),
+    ('il selettore della vela e\' un pulsante senza stato', [('<button id="esame-vela" role="switch" aria-checked="false" data-vela></button>', '<button id="esame-vela" data-vela></button>')], 'interruttore'),
+    ('il «5» scritto a mano', [("b.textContent = 'Aggiungi le ' + n + ' domande di vela';", "b.textContent = 'Aggiungi le 5 domande di vela';")], 'scritto a mano'),
+    ('la prova di carteggio resta in Esame', [('  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>', '  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>\n  <button data-cporta="prova">Prova di carteggio</button>')], 'si simula nel Carteggio'),
+    ('Esame apre ancora una preparazione', [('  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>', '  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>\n  <button data-modo="sim" data-prova="base">Simula il quiz base</button>')], 'preparazione a parte'),
+    ('in Esame manca la riga sul carteggio', [('<p><a href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio, la prima prova dell\'esame, ha la sua Simulazione d\'esame nel Carteggio.</a></p>', '')], 'decisione 20'),
+    ('nel Carteggio la Simulazione non e\' la prima porta', [('  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>\n  <button data-cporta="esercizi">Esercizi su carta</button>',
+                                                             '  <button data-cporta="esercizi">Esercizi su carta</button>\n  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>')], 'prima porta'),
+    ('nel Carteggio due porte piene', [('<button data-cporta="esercizi">Esercizi su carta</button>', '<button data-cporta="esercizi" data-ruolo="principale">Esercizi su carta</button>')], 'sola con data-ruolo'),
+    ('«Sei tu a giudicare» dopo le porte', [('  <p>Tu svolgi gli esercizi sulla carta. Sei tu a giudicare: il sito non corregge il carteggio.</p>\n', ''),
+                                           ('  <button id="c-start">Inizia la prova</button><button id="t-start">', '  <p>Sei tu a giudicare.</p>\n  <button id="c-start">Inizia la prova</button><button id="t-start">')], 'R-UX-03'),
+    ('i Segnali fuori da Allenati', [('  <section id="segnali-riquadro"><h2>Segnali</h2><p>Extra banca.</p><button id="s-start">Gioca ai Segnali</button></section>\n', '')], 's-start'),
+    ('l\'alias progressi porta alla Home', [("progressi: { sezione: 'statistiche' },", "progressi: { sezione: 'home' },")], '/?sezione=progressi'),
+    ('il segmento Segnali di ieri perde la preparazione', [("segnali: { sezione: 'allenati', attivita: 'segnali' } };", "segnali: { sezione: 'allenati' } };")], 'segmento=segnali'),
+    ('la prova di carteggio di P-107 diventa parametro sconosciuto', [("'prova-carteggio': { sezione: 'carteggio', attivita: 'prova' }, ", '')], 'prova-carteggio'),
+    ('il ritorno porta ancora segmento', [("return { sezione, attivita, fase: faseOut, pannello, ritorno: c.tappa || null, effetto, motivo, url: canon, gettone };",
+                                          "return { sezione, segmento: null, attivita, fase: faseOut, pannello, ritorno: c.tappa || null, effetto, motivo, url: canon, gettone };")], 'segmento esce'),
+    ('un link di P-107 accende la vela', [("'quiz-vela': { sezione: 'esame' },", "'quiz-vela': { sezione: 'esame', attivita: 'vela' },"),
+                                         ("const ATTIVITA = { allenati:", "const ATTIVITA = { esame: ['vela'], allenati:")], 'non accende la vela'),
+    ('un segmento tradotto anche con una sezione nuova', [("if (sezione !== 'allenati' || !SEGMENTI_DI_IERI[segmento])", "if (!SEGMENTI_DI_IERI[segmento])")], 'sezione nuova'),
+    ('un\'attivita\' in Esame accettata', [("const ATTIVITA = { allenati:", "const ATTIVITA = { esame: ['prova'], allenati:")], 'Esame e\' la preparazione'),
+    ('/app al segmento Quiz di ieri', [("    sezione = 'allenati';\n  } else {", "    return { ...base, sezione: 'allenati', url: '/?sezione=allenati&segmento=quiz' };\n  } else {")], '/app'),
+    ('velaDiPartenza guarda il conseguimento', [(_VELA, "  return !!scelte && (scelte.abilitazione === 'vela' || scelte.conseguimento === 'estensione_e12');")], 'conseguimento non conta'),
+    ('velaDiPartenza ignora le scelte', [(_VELA, '  return false;')], 'acceso'),
+    ('velaDiPartenza legge lo stato della pagina', [(_VELA, "  return !!S.vela.vela || (!!scelte && scelte.abilitazione === 'vela');")], 'lancia'),
+    ('velaDiPartenza non restituisce un booleano', [(_VELA, "  return scelte && scelte.abilitazione === 'vela';")], 'booleano'),
+    ('velaDiPartenza che manca', [('function velaDiPartenza(scelte) {', 'function velaDiPartenzaAltrove(scelte) {')], 'velaDiPartenza'),
+    ('VISTE_RIDISEGNO con le cinque in un altro ordine', [("const VISTE_RIDISEGNO = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];",
+                                                         "const VISTE_RIDISEGNO = ['home', 'allenati', 'esame', 'carteggio', 'statistiche'];")], 'una delle due liste'),
+]
+
+
+def test_porte_provato_al_contrario():
+    """R-NAV-13 nel regime «porte»: ogni rottura della pagina di riferimento si
+    applica ed e' rossa per il suo motivo; sulla lista in un altro ordine anche
+    il regime letto da Python e' a meta'."""
+    rif = RIFERIMENTO_PORTE.read_text(encoding='utf-8')
+    for cosa, sostituzioni, atteso in ROTTURE_PORTE:
+        rotta = rif
+        for vecchio, nuovo in sostituzioni:
+            check('rottura del regime «porte» «%s»: si applica alla pagina di riferimento' % cosa, vecchio in rotta,
+                  'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
+            rotta = rotta.replace(vecchio, nuovo, 1)
+        if rotta == rif:
+            continue
+        vr = banco_ridisegno(rotta)
+        rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vr if not x['ok']]
+        check('rottura del regime «porte» «%s»: il banco diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
+        check('rottura del regime «porte» «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi), 'rossi: ' + '; '.join(rossi[:3]))
+        if 'VISTE_RIDISEGNO' in cosa:
+            check('rottura del regime «porte» «%s»: anche il regime letto da Python e\' a meta\'' % cosa, regime_ridisegno(rotta)[0] == 'a metà', regime_ridisegno(rotta)[0])
+
+
+# --- 5-sexies. il banco del client nel regime «porte» (P-113, B-4a) -----------------------
+#
+# docs/porte-progetto.md §7.8: la pagina di riferimento del client nel regime
+# «porte», tests/pagina-client-porte.html, ha le cinque viste, la barra a cinque
+# parole, Esame come preparazione con il selettore della vela, la Simulazione
+# d'esame come prima porta del Carteggio e il modulo unico. Le porte dei quiz e
+# della carta sono quelle di oggi, spostate sotto Allenati e Carteggio: le
+# cambia B-4b. Ci girano i controlli che B-4a scrive — C-24 (R-ACC-87/88),
+# N-01:esame con N-01:scelte esteso (R-ESAME-01), M-01 (R-PORTE-05, le righe del
+# menu), i compiti 01, 05, 07, 08, 09, 10 e 12 di N-01, C-04, C-05, C-08, C-11
+# e C-20 sul modulo unico, T-12 sulle superfici nuove, T-07 e T-13:distanze
+# sulla barra a cinque voci —, ognuno provato contro se' stesso sulle rotture
+# qui sotto. La pagina di riferimento del ridisegno resta finche' la pagina vera
+# e' in quel regime: e' il precedente di P-82, che ha aggiunto la sua accanto a
+# quella di prima, tolta da P-89 alla scadenza. Gli altri gruppi del client sulla
+# pagina «porte» sono lavoro di B-4b e B-5a, e il §7.9 del progetto dice quali
+# oggi non passano.
+GRUPPI_PORTE_CLIENT = ['C-04', 'C-05', 'C-08', 'C-11', 'C-20', 'C-24', 'M-01', 'T-12', 'T-07:prova', 'T-13:distanze',
+                       'N-01:scelte', 'N-01:esame', 'N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA']
+# Quante verifiche fa ogni gruppo arrivando in fondo, sulla pagina «porte».
+VERIFICHE_PORTE = {'C-04': 20, 'C-05': 13, 'C-08': 18, 'C-08:cancella': 8, 'C-11': 8, 'C-20': 5,
+                   'C-24:intestazione': 5, 'C-24:esistente': 1, 'C-24:invito': 2, 'C-24:ritorno': 1, 'M-01': 11,
+                   'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1, 'T-12:aggancio': 2,
+                   'T-07:prova': 5, 'T-13:distanze': 1, 'N-01:scelte': 11, 'N-01:esame': 15,
+                   'N-01:tragitti-H0': 14, 'N-01:tragitti-H1': 14, 'N-01:tragitti-HA': 14}
+# Le rotture della pagina di riferimento «porte»: (che cosa, gruppi, sostituzioni,
+# parola che il rosso deve contenere).
+ROTTURE_CLIENT_PORTE = [
+    ('dall\'intestazione «Continua» prova prima la registrazione', ['C-24:intestazione'],
+     [("return S.modulo.origine === 'invito' ? registra() : accedi();", 'return registra();')], 'prova prima l\'accesso'),
+    ('dopo il 401 l\'account si crea da solo', ['C-24:intestazione'],
+     [("if (r.codice === 401 && S.modulo && S.modulo.origine === 'intestazione') return offriCreazione();",
+       "if (r.codice === 401 && S.modulo && S.modulo.origine === 'intestazione') return registra();")], 'POST /v1/registrazione 1'),
+    ('l\'offerta di creare l\'account senza le condizioni', ['C-24:intestazione'],
+     [('    <p>Email: ${esc(email)}</p>\n    ${FRASE_CONDIZIONI}\n', '    <p>Email: ${esc(email)}</p>\n')], 'condizioni visibili prima'),
+    ('accanto a «Continua» un secondo pulsante «Crea un account»', ['C-24:intestazione'],
+     [('    <button data-account="avanti">Continua</button>', '    <button data-account="avanti">Continua</button><button data-account="registra">Crea un account</button>')], 'un modulo solo'),
+    ('un invito che prova prima l\'accesso', ['C-24:invito'],
+     [("return S.modulo.origine === 'invito' ? registra() : accedi();", "return S.modulo.origine === 'invito' ? accedi().then(() => registra()) : accedi();")], 'prima la registrazione'),
+    ('il ritorno del modulo dice «Torna al riepilogo» senza un riepilogo', ['C-24:ritorno'],
+     [("  return ritornoDi(S.tappa || { sezione: 'home' });", "  return 'Torna al riepilogo';")], 'mai «Torna al riepilogo»'),
+    ('dal 409 di un invito «Accedi con questa password» riapre il modulo vuoto', ['C-05'],
+     [("if (a === 'accedi-stessa') return accedi();", "if (a === 'accedi-stessa') return moduloUnico('intestazione', S.modulo.email);")], 'senza chiederla di nuovo'),
+    ('il modulo unico senza le condizioni', ['C-20'],
+     [('    ${FRASE_CONDIZIONI}\n    <p id="account-esito" role="status"></p>\n    <button data-account="avanti">Continua</button>',
+       '    <p id="account-esito" role="status"></p>\n    <button data-account="avanti">Continua</button>')], '/avvertenza#condizioni'),
+    ('il selettore della vela ignora le scelte', ['N-01:esame'],
+     [('S.velaSel = { vela: velaDiPartenza(sc), toccato: false, chiave };', 'S.velaSel = { vela: false, toccato: false, chiave };')], 'parte acceso'),
+    ('il selettore della vela guarda il conseguimento', ['N-01:esame'],
+     [("  return !!scelte && scelte.abilitazione === 'vela';", "  return !!scelte && scelte.abilitazione === 'vela' && scelte.conseguimento !== 'estensione_e12';")], 'Estensione dalla entro 12'),
+    ('il tocco del selettore scrive le scelte', ['N-01:esame'],
+     [("S.velaSel = { ...S.velaSel, vela: !S.velaSel.vela, toccato: true }; dipingiEsame(); return true;",
+       "S.velaSel = { ...S.velaSel, vela: !S.velaSel.vela, toccato: true }; S.scelte = { ...S.scelte, abilitazione: S.velaSel.vela ? 'vela' : 'motore' }; "
+       "S.velaSel.chiave = S.scelte.abilitazione + '|' + S.scelte.conseguimento; dipingiEsame(); return true;")], 'non scrive le scelte'),
+    ('il selettore della vela nell\'indirizzo', ['N-01:esame'],
+     [("S.velaSel = { ...S.velaSel, vela: !S.velaSel.vela, toccato: true }; dipingiEsame(); return true;",
+       "S.velaSel = { ...S.velaSel, vela: !S.velaSel.vela, toccato: true }; history.replaceState(history.state, '', '/?sezione=esame&vela=' + (S.velaSel.vela ? 1 : 0)); dipingiEsame(); return true;")], 'indirizzo'),
+    ('il «5» del selettore scritto a mano', ['N-01:esame'],
+     [("$('esame-vela').textContent = `Aggiungi le ${p ? p.vela.n : ''} domande di vela`;", "$('esame-vela').textContent = 'Aggiungi le 5 domande di vela';")], 'meta.prove.vela.n'),
+    ('la prova di carteggio soltanto in Esame', ['M-01', 'N-01:tragitti-H0'],
+     [('    <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>', '    <button data-cporta="prova" data-ruolo="principale" hidden>Prepara la simulazione</button>')], 'Prova di carteggio'),
+    ('il pulsante dell\'intestazione apre un menu prima del modulo', ['N-01:tragitti-H0'],
+     [("if (t.id === 'conto-porta') return S.conto && !S.scaduto ? pannelloConto() : moduloUnico('intestazione', '', { voci: true });",
+       "if (t.id === 'conto-porta') return S.conto && !S.scaduto ? pannelloConto() : pannello('<h2>Profilo</h2><button data-conto=\"accedi\">Accedi o crea un account</button><button data-account=\"torna\">Torna alla Home</button>');")],
+     'Registrarsi dalla Home'),
+    ('Esame senza la riga sulla sola vela', ['M-01'],
+     [('  <p id="esame-sola-vela">La sola vela, senza il quiz base, si allena in Allenati, con i quiz vela.</p>', '')], 'sola vela'),
+    ('il segmento Segnali di ieri arriva in Allenati senza i Segnali', ['M-01'],
+     [("segnali: { sezione: 'allenati', attivita: 'segnali' } };", "segnali: { sezione: 'allenati' } };")], 'segmento=segnali'),
+    ('Esame si apre con il modulo aperto', ['T-12:esame'],
+     [('<details id="esame-modulo">', '<details id="esame-modulo" open>')], 'details chiuso'),
+    ('la barra a cinque colonne uguali', ['T-13:distanze'],
+     [('/* P-94: punto delle rotture */', '@media (max-width: 899px){#barra{grid-template-columns:repeat(5,1fr)}#barra a{min-width:0}}\n/* P-94: punto delle rotture */')], '0.00 px'),
+    ('la barra che non va a capo e sborda a 320 px', ['T-07:prova'],
+     [('/* P-94: punto delle rotture */', '@media (max-width: 899px){#barra a{min-width:80px}}\n/* P-94: punto delle rotture */')], '320'),
+]
+
+
+def prove_porte(applicate):
+    """La pagina di riferimento «porte» e le sue rotture, per il banco del client."""
+    rif = RIFERIMENTO_CLIENT_PORTE.read_text(encoding='utf-8')
+    base = {'ingresso': '/', 'regime': 'porte', 'sito': {'/app': PORTA_PORTE.read_text(encoding='utf-8')},
+            'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
+    out = [{**base, 'nome': 'porte', 'pagina': rif, 'gruppi': GRUPPI_PORTE_CLIENT}]
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT_PORTE:
+        rotta, ok = rif, True
+        for vecchio, nuovo in sostituzioni:
+            ok = ok and vecchio in rotta
+            rotta = rotta.replace(vecchio, nuovo, 1)
+        applicate['porte: ' + cosa] = ok
+        if ok and rotta != rif:
+            out.append({**base, 'nome': 'porte: rottura: ' + cosa, 'pagina': rotta, 'gruppi': gruppi})
+    return out
+
+
+def registra_porte(gruppi, etichetta, prova='porte'):
+    """Le verifiche di alcuni gruppi sulla pagina «porte», una per una, e il conto."""
+    _, out, _ = banco_client()
+    v = out.get(prova, [])
+    for x in v:
+        if x['gruppo'] in gruppi or x['gruppo'] == 'banco' or any(x['gruppo'].startswith(g + ':') for g in gruppi):
+            check('%s %s: %s' % (etichetta, x['gruppo'], x['nome']), x['ok'], x.get('extra', ''))
+    for g in VERIFICHE_PORTE:
+        if g in gruppi or g.split(':')[0] in gruppi:
+            n = sum(1 for x in v if x['gruppo'] == g)
+            check('%s %s: il giro e\' arrivato in fondo' % (etichetta, g), n >= VERIFICHE_PORTE[g],
+                  'troppo poche verifiche (%d su %d): il banco non l\'ha eseguito per intero' % (n, VERIFICHE_PORTE[g]))
+
+
+def test_client_porte_regime():
+    """La pagina di riferimento del client e' nel regime «porte», e la sua porta /app lo e' anche lei."""
+    rif = RIFERIMENTO_CLIENT_PORTE.read_text(encoding='utf-8')
+    check('porte: la pagina di riferimento del client e\' nel regime «porte»', regime_ridisegno(rif)[0] == 'porte', regime_ridisegno(rif)[1])
+    difetti = e_porta(PORTA_PORTE.read_text(encoding='utf-8'), 'porte')
+    check('porte: la sua porta /app manda ad Allenati', not difetti, '; '.join(difetti))
+
+
+def test_client_modulo_unico():
+    """R-ACC-87: un pulsante nell'intestazione, un modulo, «Continua» nell'ordine
+    dell'origine; dopo un 401 si offre di creare l'account e non lo si crea da
+    solo (C-24:intestazione, esistente, invito)."""
+    registra_porte(['C-24:intestazione', 'C-24:esistente', 'C-24:invito'], 'modulo unico, porte')
+
+
+def test_client_modulo_ritorno():
+    """R-ACC-88: il ritorno del modulo nomina l'origine vera (C-24:ritorno)."""
+    registra_porte(['C-24:ritorno'], 'ritorno del modulo, porte')
+
+
+def test_esame_selettore():
+    """R-ESAME-01: il selettore della vela in Esame, per ogni combinazione delle
+    scelte, dalla barra e dalla Home; il tocco che resta; il cambio di scelte che
+    lo fa ripartire; Inizia; nessuno storage (N-01:esame), e con l'account le
+    scelte del server (N-01:scelte esteso)."""
+    registra_porte(['N-01:esame', 'N-01:scelte'], 'selettore di Esame, porte')
+
+
+def test_porte_di_prima():
+    """R-PORTE-05, le righe del menu (porte-progetto §7.7): ogni porta di prima
+    arriva al posto nuovo sulla pagina «porte», e sulla pagina vera le stesse
+    righe lette con le porte di oggi sono verdi."""
+    registra_porte(['M-01'], 'porte di prima, porte')
+    _, out, _ = banco_client()
+    v = [x for x in out.get('app', []) if x['gruppo'] in ('M-01', 'banco')]
+    for x in v:
+        check('porte di prima, pagina vera con le porte di oggi %s: %s' % (x['gruppo'], x['nome']), x['ok'], x.get('extra', ''))
+    n = sum(1 for x in v if x['gruppo'] == 'M-01')
+    check('porte di prima, pagina vera: il giro e\' arrivato in fondo', n >= VERIFICHE_PORTE['M-01'], 'troppo poche verifiche (%d)' % n)
+
+
+def test_porte_tragitti():
+    """R-NAV-08 nel regime «porte»: i compiti 01, 05, 07, 08, 09, 10 e 12 del §7.6
+    del progetto, nei tre stati, con i tocchi del contratto."""
+    registra_porte(['N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA'], 'tragitti, porte')
+
+
+def test_porte_client():
+    """C-04, C-05, C-08, C-11 e C-20 sul modulo unico (R-ACC-41, 43, 45, 48, 75, 76)."""
+    registra_porte(['C-04', 'C-05', 'C-08', 'C-11', 'C-20'], 'client, porte')
+
+
+def test_porte_rifinitura():
+    """T-12 sulle superfici nuove (R-RIF-19…22), T-07 e T-13:distanze sulla barra
+    a cinque parole a 320 e 375 px (decisione 17)."""
+    registra_porte(['T-12', 'T-07:prova', 'T-13:distanze'], 'rifinitura, porte')
+
+
+def test_porte_client_provato_al_contrario():
+    """I controlli di B-4a si provano contro se' stessi: ogni rottura della pagina
+    di riferimento «porte» si applica, fa diventare rosso il gruppo che la
+    riguarda e nomina il difetto."""
+    _, out, applicate = banco_client()
+    for cosa, gruppi, _, atteso in ROTTURE_CLIENT_PORTE:
+        check('rottura «porte» «%s»: si applica alla pagina di riferimento' % cosa, applicate.get('porte: ' + cosa),
+              'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
+        vr = out.get('porte: rottura: ' + cosa)
+        if vr is None:
+            continue
+        rossi = [x['gruppo'] + ' ' + x['nome'] + ' — ' + x.get('extra', '') for x in vr if not x['ok']]
+        check('rottura «porte» «%s»: il banco diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
+        check('rottura «porte» «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
+              'rossi: ' + '; '.join(r[:200] for r in rossi[:3]))
+
+
 # --- 6. il motore non ha funzioni orfane (R-NAV-02) --------------------------------
 
 def orfani_dichiarati():
@@ -5085,6 +5404,9 @@ def main():
               test_ciclo_riepilogo, test_ciclo_riprova, test_ciclo_provato_al_contrario,
               test_mappa_righe, test_mappa_azioni, test_mappa_stati, test_mappa_provata_al_contrario,
               test_regime_pagina, test_porta_app, test_copia_del_sito, test_ridisegno_navigazione, test_ridisegno_raccordi, test_ridisegno_provato_al_contrario,
+              test_porte_navigazione, test_porte_vela_di_partenza, test_porte_provato_al_contrario,
+              test_client_porte_regime, test_client_modulo_unico, test_client_modulo_ritorno, test_esame_selettore, test_porte_di_prima,
+              test_porte_tragitti, test_porte_client, test_porte_rifinitura, test_porte_client_provato_al_contrario,
               test_carteggio_preparazione, test_carteggio_righe, test_carteggio_riepilogo,
               test_carteggio_senza_riprova, test_carteggio_ambito, test_carteggio_provato_al_contrario,
               test_client_nella_pagina, test_client_primo_ingresso, test_client_senza_account, test_client_email_registrata,
