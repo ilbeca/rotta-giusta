@@ -3217,3 +3217,12 @@ Vale `recupero-progetto.md` §10, per la parte che riguarda ancora il prodotto
   schema 6 invariato. `GET /v1/salute` dice 0.35.0, schema 6/6, la stessa
   epoca. Il server non cambia dalla v0.33.0. `/var/lib/rg/precedente` dice
   `v0.34.0`.
+- **6 dicembre 2026 — la v0.36.0 in esercizio.** `rg-aggiorna v0.36.0
+  a8182f2…` dalla regia, con il sì dell'autore e con `rg-aggiorna` e
+  `rg-torna` uguali a quelli del repo (SHA-256). Copia di prima
+  `aggiorna-20261206T210823Z.db` con `integrity_check` ok, 235 righe,
+  2 account, schema 6 invariato. `GET /v1/salute` dice 0.36.0, schema 6/6, la
+  stessa epoca, le sole scelte di preparazione accese. Il codice del server non
+  cambia dalla v0.33.0; cambia `engine.js`, che importa.
+  `/var/lib/rg/precedente` dice `v0.35.1` (la v0.35.1 era andata in esercizio
+  il 29 ottobre, annotata solo nel CHANGELOG).

@@ -11,6 +11,29 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+### Verificato — la v0.36.0, in linea
+
+- **Il tag e la pagina.** `v0.36.0` è un tag annotato su `a8182f2`, pushato con
+  `main` con il sì dell'autore del 6 dicembre, dopo le cinque suite rifatte
+  sull'albero del rilascio (motore 237/241 con i quattro skip previsti, server
+  89/89, dati 268, specifica 1.174, interfaccia 5.326). «Build now» su
+  statichost.eu l'ha premuto l'autore, perché il pannello chiede un CAPTCHA e un
+  codice per email: la build, 2 min 4 s, porta «release: v0.36.0». Da fuori
+  `meta.json` dice 0.36.0 su `rottagiusta.it` e su `.pages.dev`; la Home, la
+  porta `/app`, `engine.js`, `meta.json`, `quiz.json`, `concetti.json`,
+  `sw.js`, privacy, avvertenza e manifest sono identici byte per byte a
+  `v0.36.0:site/`, e `/?sezione=esame` risponde 200. Nel Chrome dell'autore la
+  Home al computer mostra la carta, il percorso a sei tappe e «Ferma il
+  movimento» nella testata, senza errori in console.
+- **Il server.** `rg-aggiorna v0.36.0 a8182f2…` lanciato dalla regia, con
+  `rg-aggiorna` e `rg-torna` uguali a quelli del repo (SHA-256). La copia di
+  prima è `aggiorna-20261206T210823Z.db`, con `integrity_check` ok, 235 righe,
+  2 account, schema 6. Da fuori `GET /v1/salute` dice 0.36.0, schema 6/6, la
+  stessa epoca e le sole scelte di preparazione accese; il CORS espone
+  `Retry-After` al sito. `/var/lib/rg/precedente` dice `v0.35.1`.
+- **Non guardato:** la Home al computer su Safari e su un iPad, e la pagina con
+  l'account vero dopo l'aggiornamento.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i
