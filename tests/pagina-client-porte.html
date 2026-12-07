@@ -160,6 +160,14 @@ html[data-volto="carta"] #luci{display:block;position:fixed;inset:0;z-index:2;po
 fieldset,legend{margin:0;padding:var(--s-8)}
 a.da-solo{margin:var(--s-4)}
 #temi button{text-transform:lowercase}
+/* B-4b (porte-progetto §4.1, R-RIF-22): gli argomenti come righe, con le domande
+   che portano nella prova; nel primo schermo stanno le due porte e i primi due
+   temi, gli altri scendono sotto. E nelle due preparazioni l'avvio occupa il
+   primo schermo, e le scelte scorrono sotto (§4.2, §4.3: piu' di quattro bersagli
+   non stanno nel primo schermo, e non si toglie una scelta). */
+#temi button{display:block;width:100%;min-height:72px;text-align:left;margin:var(--s-8) 0}
+#temi button small{display:block}
+#prep-testa,#prep-carta-testa{min-height:calc(100svh - 72px)}
 
 label{margin:var(--s-4)}
 
@@ -314,18 +322,17 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
 
 <section class="view" id="v-allenati">
   <h1>Allenati</h1>
-  <p>I quiz del Ministero, e i Segnali come extra.</p>
+  <p id="allenati-sotto">Le domande del Ministero, base e vela. Puoi lasciar decidere al sito, o scegliere tu.</p>
   <div id="seg-quiz">
-    <p>Scegli come esercitarti con i quiz base o vela. Puoi cambiare attività quando vuoi.</p>
-    <button data-modo="mirata">Allenamento consigliato</button>
-    <button data-modo="argomento">Scegli un argomento</button>
-    <button data-modo="sbagliate">Ripassa gli errori</button>
-    <details><summary>Altri modi di esercitarti</summary><button data-modo="screening">Un giro tra gli argomenti</button></details>
-    <h2>Gli argomenti</h2>
-    <div id="temi"></div>
-    <h2>Segnalibri</h2>
-    <button data-segnalibri>Segnalibri</button>
-    <div id="segnalibri-elenco" hidden></div>
+    <section id="porta-allenati"><h2>Allenamento consigliato</h2>
+      <p>Il sito sceglie le domande dalle tue risposte e ti dice perché ognuna è lì: prima esplora, poi ripara gli errori, poi conferma.</p>
+      <button data-porta="allenati" data-ruolo="principale">Allenamento consigliato</button></section>
+    <section id="porta-scegli"><h2>Scegli tu</h2>
+      <p>Decidi tu dove, che cosa e quante: un argomento, solo gli errori, le domande che hai segnato.</p>
+      <button data-porta="scegli" class="contorno">Scegli tu</button>
+      <h3>Gli argomenti</h3>
+      <div id="temi"></div>
+      <p id="scorciatoie"><button data-scorciatoia="rifare" hidden></button> <button data-scorciatoia="segnate" hidden></button></p></section>
     <h2>Cerca un quesito per numero</h2>
     <form data-ricerca><label>Numero del decreto <input name="numero" placeholder="1.1.1-24" autocomplete="off"></label>
       <label>Banca <select name="banca"><option value="">Tutte</option><option value="base">Base</option><option value="vela">Vela</option></select></label>
@@ -350,9 +357,15 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <h2>Simulazione d'esame</h2>
     <p id="c-simulazione"></p>
     <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>
-    <h2>Esercizi</h2>
-    <button data-cporta="esercizi">Esercizi su carta</button>
-    <button data-cporta="tecniche" data-v="tec">Che tecnica serve?</button>
+    <h2>Esercizi consigliati</h2>
+    <p>Il sito sceglie gli esercizi: un giro che tocca tutte le tecniche, prima quelle degli esercizi andati male.</p>
+    <button data-cporta="allenati" class="contorno">Esercizi consigliati</button>
+    <h2>Scegli tu</h2>
+    <p>Scegli tecnica, argomento o carta, e se rifare gli esercizi da rivedere o proseguire con quelli mai fatti.</p>
+    <button data-cporta="scegli" class="contorno">Scegli tu</button>
+    <h2>Che tecnica serve?</h2>
+    <p>Senza carte: riconosci come impostare il problema. Non equivale a svolgerlo.</p>
+    <button data-cporta="tecniche" data-v="tec" class="contorno">Che tecnica serve?</button>
     <p>Prima di cominciare: per la prova e gli esercizi su carta servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli.</p>
   </div>
 </section>
@@ -405,28 +418,30 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
 </main>
 
 <section id="prep" data-preparazione hidden aria-labelledby="prep-titolo">
+  <div id="prep-testa">
   <h1 id="prep-titolo" tabindex="-1"></h1>
   <p id="prep-testo"></p>
   <p id="prep-quanti" role="status"></p>
   <p id="prep-accesso" data-ruolo="avviso"></p>
   <button id="start" data-ruolo="principale">Inizia</button>
   <button data-prep="chiudi" id="prep-chiudi"></button>
+  </div>
   <div id="prep-controlli"></div>
 </section>
 
 <section id="prep-carta" data-preparazione hidden>
+  <div id="prep-carta-testa">
   <h1 id="prep-carta-titolo" tabindex="-1"></h1>
   <p>Sei tu a giudicare: il sito non corregge il carteggio.</p>
   <p id="prep-carta-testo"></p>
-
+  <p id="c-quanti" role="status"></p>
   <div id="prep-carta-accesso" data-ruolo="avviso"></div>
   <button id="c-start" data-ruolo="principale" hidden>Inizia la prova</button>
   <button id="c-esercizi" data-ruolo="principale" hidden>Inizia gli esercizi</button>
   <button id="t-start" data-ruolo="principale" hidden>Inizia il riconoscimento</button>
   <button data-prep="chiudi" id="prep-carta-chiudi"></button>
-  <fieldset id="c-modi" hidden><legend>Esercizi</legend>
-    <label><input type="radio" name="c-modo" value="giro" checked> Giro delle tecniche</label>
-    <label><input type="radio" name="c-modo" value="tappeto"> A tappeto</label></fieldset>
+  </div>
+  <div id="c-scelta" hidden></div>
 </section>
 
 <div id="quizrun">
@@ -436,6 +451,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <button id="r-auto" class="on" role="switch" aria-checked="true">Avanti da solo</button>
   <p data-save-warning role="alert" hidden>Non siamo riusciti a salvare le ultime risposte su questo dispositivo. Scarica le risposte adesso.</p>
   <p id="r-numero"></p>
+  <p id="r-perche"></p>
   <p id="r-nbp" hidden></p>
   <div id="r-text"></div>
   <div id="r-fig"></div>
@@ -636,6 +652,100 @@ function velaDiPartenza(scelte) {
   return !!scelte && scelte.abilitazione === 'vela';
 }
 
+// --- le due porte dei quiz (porte-progetto §4 e §7.2, P-114) ---------------------------
+//
+// I quattro raccordi della pagina di riferimento tests/pagina-quiz-porte.html,
+// gli stessi: il banco dei quiz sulle due porte gira anche qui, e N-01 guida in
+// Chrome la preparazione che li chiama.
+const PORTE = ['allenati', 'scegli'];
+const COSE = ['tutte', 'mai', 'rifare', 'confermare', 'segnate'];
+
+function bloccata(fonte) {
+  if (!Array.isArray(fonte.items) || !fonte.items.length) return 'banca non raggiungibile';
+  if (fonte.lettura === 'incompleta') return 'lettura incompleta';
+  return null;
+}
+
+function preparaAllenati(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], perche: [], fase: null, fasi: null, mancano: null, voci: null, quanti: 0 };
+  const r = E.allenati(fonte.items, fonte.prog, fonte.oggi, { n: conf.n, kind: conf.kind, seme: conf.seme });
+  const lista = r.lista.map((x) => x.it);
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, perche: r.lista.map((x) => x.perche),
+    fase: r.fase, fasi: r.fasi, mancano: r.mancano, voci: r.voci, quanti: lista.length };
+}
+
+function avviaAllenati(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const ora = preparaAllenati(preparazione.conf, fonte);
+  const stessa = ora.stato === 'pronta' && ora.lista.length === preparazione.lista.length
+    && ora.lista.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: ora.stato === 'bloccata' ? 'bloccata' : 'cambiata' };
+  avvia(preparazione.lista, 'allenati', { origine: preparazione.conf.origine || null, perche: preparazione.perche });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+function doveScelta(conf) {
+  return conf.kind === 'vela' ? { voci: conf.voci || [] } : { temi: conf.temi || [], voci: conf.voci || [] };
+}
+
+function selezioniScelta(conf, fonte) {
+  const { items, prog, oggi } = fonte;
+  const g = { kind: conf.kind, ...doveScelta(conf), soloFigura: !!conf.soloFigura };
+  const { kind, ...extra } = g;
+  return {
+    tutte: () => E.daAllenare(items, prog, oggi, kind, extra).lista,
+    mai: () => E.coda(items, prog, oggi, { ...g, stati: ['nuovo'], n: 0 }),
+    rifare: () => E.coda(items, prog, oggi, { ...g, soloDaRifare: true, n: 0 }),
+    confermare: () => E.coda(items, prog, oggi, { ...g, statiQuesito: ['incerto'], n: 0 }),
+    segnate: () => E.codaSegnalibri(items, fonte.righe, { kind: conf.kind }),
+  };
+}
+
+function origineDi(conf) {
+  const o = conf.origine;
+  if (!o || !o.filtro) return o || null;
+  const uguale = (a, b) => JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort());
+  const f = o.filtro;
+  return f.kind === conf.kind && f.cosa === conf.cosa && uguale(f.temi, conf.temi) && uguale(f.voci, conf.voci) ? o : null;
+}
+
+function preparaScelta(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], disponibili: null, quanti: 0, conteggi: null, fuori: null, origine: origineDi(conf) };
+  const sel = selezioniScelta(conf, fonte);
+  const conteggi = {}, liste = {};
+  let fuori = [];
+  for (const c of COSE) {
+    const r = sel[c]();
+    if (c === 'segnate') { liste[c] = r.lista; fuori = r.fuori; } else liste[c] = r;
+    conteggi[c] = liste[c].length;
+  }
+  const intera = liste[conf.cosa];
+  const lista = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, disponibili: intera.length,
+    quanti: lista.length, conteggi, fuori: conf.cosa === 'segnate' ? fuori : [], origine: origineDi(conf) };
+}
+
+function avviaScelta(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const conf = preparazione.conf;
+  if (bloccata(fonte)) return { avviata: false, stato: 'bloccata' };
+  const r = selezioniScelta(conf, fonte)[conf.cosa]();
+  const intera = conf.cosa === 'segnate' ? r.lista : r;
+  const ora = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  const stessa = ora.length === preparazione.lista.length && ora.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: 'cambiata' };
+  avvia(preparazione.lista, 'scegli', { origine: preparazione.origine || null });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/** La fonte dei raccordi delle due porte: la banca, le risposte della pagina o dell'account, e lo stato della lettura. */
+function fonteQuiz() {
+  return { items: S.banca.concat(S.vela), prog: S.prog || {}, righe: righeTutte(), oggi: oggi(),
+    lettura: S.letturaIncompleta ? 'incompleta' : 'completa', accesso: S.conto && !S.scaduto ? 'account' : 'anonimo' };
+}
+
 /** L'allenamento breve della Home: dieci quiz base, prima i mai visti. */
 function preparaBreve(conf, fonte) {
   const { items, prog, oggi } = fonte;
@@ -793,6 +903,25 @@ function iniziaEsame() {
   return avviaFase(fasi[0], prova, fasi.slice(1), origine);
 }
 
+/**
+ * Allenati (porte-progetto §4.1): il numero delle domande dalla banca caricata, e
+ * le scorciatoie «Da rifare · N» e «Segnate · N» solo con N maggiore di zero, dalla
+ * stessa preparazione che aprirebbero.
+ */
+function dipingiAllenati() {
+  const n = S.banca.length + S.vela.length;
+  $('allenati-sotto').textContent = n ? `Le ${n.toLocaleString('it-IT').replace(/^(\d)(\d{3})$/, '$1.$2')} domande del Ministero, base e vela. Puoi lasciar decidere al sito, o scegliere tu.`
+    : 'Le domande del Ministero, base e vela. Puoi lasciar decidere al sito, o scegliere tu.';
+  const pr = S.banca.length ? preparaScelta({ kind: 'base', temi: [], voci: [], cosa: 'tutte', soloFigura: false, n: 0 }, fonteQuiz()) : null;
+  for (const [k, parola] of [['rifare', 'Da rifare'], ['segnate', 'Segnate']]) {
+    const b = document.querySelector(`[data-scorciatoia="${k}"]`);
+    if (!b) continue;
+    const q = pr && pr.conteggi ? pr.conteggi[k] : 0;
+    b.hidden = !q;
+    b.textContent = `${parola} · ${q}`;
+  }
+}
+
 function mostraSezione(sezione, attivita) {
   if (sezione === 'esame') sommarioEsame();
   chiudiSuperfici();
@@ -803,6 +932,7 @@ function mostraSezione(sezione, attivita) {
   if (sezione === 'allenati') {
     const seg = attivita === 'segnali';
     $('seg-quiz').hidden = seg; $('segnali-riquadro').hidden = seg; $('seg-segnali').hidden = !seg;
+    if (!seg) dipingiAllenati();
   }
   if (sezione === 'carteggio') {
     const P = E.PROVA_CARTEGGIO;
@@ -1254,7 +1384,9 @@ function guasto(e) {
 
 /** La prima porta della Home: il breve senza account, la Mirata con (§5.1). Apre la preparazione. */
 function avvia() {
-  apriPreparazione({ modo: S.conto && !S.scaduto ? 'mirata' : 'breve' });
+  // Nel regime «porte» (§4.4, §7.6 compito 11): «Allenati con 10 domande» e la
+  // proposta della Home con l'account aprono l'Allenamento consigliato.
+  apriPreparazione({ modo: 'allenati', kind: 'base', n: S.conto && !S.scaduto ? 25 : 10 });
 }
 
 let rTick = null;
@@ -1298,7 +1430,7 @@ function apriRun(lista, mode, sim = false, fase = {}) {
   const kind = fase.kind || 'base';
   S.run = { id: fase.id || uid(), lista, i: 0, esiti: [], mode, sim, pronta: Date.now() + 200,
     auto: !sim && fase.auto !== false && !['breve', 'numero'].includes(mode),
-    kind, prova: fase.prova || null, resto: fase.resto || [], origineNav,
+    kind, prova: fase.prova || null, resto: fase.resto || [], origineNav, perche: fase.perche || null,
     scadenza: sim ? Date.now() + ((S.meta && S.meta.prove && S.meta.prove[kind] && S.meta.prove[kind].minuti) || (kind === 'vela' ? 15 : 30)) * 60000 : null };
   S.attivita = { stato: 'in corso', riferimento: S.run.id };
   nuovaVoce({ tipo: 'runner', attivita: S.run.id, origineNav }, location.pathname + location.search, { sostituisci: !!qui && (qui.tipo === 'preparazione' || qui.tipo === 'runner') });
@@ -1320,6 +1452,8 @@ function mostra() {
   const R = S.run, it = R.lista[R.i];
   $('r-pos').textContent = `${R.i + 1} / ${R.lista.length}`;
   $('r-numero').textContent = it.p ? `N. ${it.p}` : '';
+  // L'Allenamento consigliato: ogni domanda porta il suo perche' (§4.2), da allenati().
+  $('r-perche').textContent = R.perche ? R.perche[R.i] || '' : ''; $('r-perche').hidden = !R.perche;
   // La nota di prima si legge prima di rispondere: e' quella dell'oscuramento (§7.1).
   $('r-nbp').textContent = it.nbp || ''; $('r-nbp').hidden = !it.nbp;
   $('r-text').textContent = it.d;
@@ -1703,7 +1837,7 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 function avviaCart(esercizi = null) {
   const per = new Map();
   for (const e of S.cart) if (!per.has(e.argomento)) per.set(e.argomento, e);
-  const lista = esercizi ? (esercizi === 'tappeto' ? E.tappeto(S.cart, S.progCarta, 4) : E.giroTecniche(S.cart, S.progCarta).map((x) => x.e)) : [...per.values()], inizio = Date.now();
+  const lista = esercizi ? listaCarta(S.prepCarta).lista : [...per.values()], inizio = Date.now();
   const qui = voceQui(), origineNav = (qui && qui.origineNav) || PILA[POS];
   nuovaVoce({ tipo: 'runner', attivita: 'carta', origineNav }, location.pathname + location.search, { sostituisci: !!qui && qui.tipo === 'preparazione' });
   apriCart({ id: uid(), lista, inizio, scadenza: esercizi ? null : inizio + E.PROVA_CARTEGGIO.minuti * 60000, i: 0, esercizi, origineNav,
@@ -2976,10 +3110,15 @@ function gestoNuovo(t) {
   // «Simula il quiz base» della Home apre Esame (§2.5), e la prova torna alla Home (§7.6, compito 01).
   if (t.dataset.simHome !== undefined) { const da = PILA[POS]; vai('/?sezione=esame'); S.esameDa = { da, voce: PILA[POS] }; return true; }
   if (t.dataset.esame === 'cambia') { $('esame-modulo').open = true; $('esame-sommario').focus(); return true; }
-  if (t.dataset.tema) { apriPreparazione({ modo: 'argomento', temi: [t.dataset.tema] }); return true; }
+  if (t.dataset.tema) { apriPreparazione({ modo: 'scegli', temi: [t.dataset.tema], cosa: 'tutte', n: 20 }); return true; }
+  if (t.dataset.porta === 'allenati') { apriPreparazione({ modo: 'allenati', kind: 'base', n: 25 }); return true; }
+  if (t.dataset.porta === 'scegli') { apriPreparazione({ modo: 'scegli', cosa: 'tutte', n: 20 }); return true; }
+  if (t.dataset.scorciatoia) { apriPreparazione({ modo: 'scegli', cosa: t.dataset.scorciatoia, n: 0 }); return true; }
   if (t.dataset.prep === 'chiudi') { indietro(); return true; }
   if (t.dataset.cporta && !t.dataset.v) { apriPrepCarta(t.dataset.cporta); return true; }
-  if (t.id === 'c-esercizi') { avviaCart((document.querySelector('[name="c-modo"]:checked') || {}).value || 'giro'); return true; }
+  if (t.id === 'c-esercizi') { avviaCart(S.prepCarta.che); return true; }
+  if (t.dataset.cscelta) { S.prepCarta.cosa = t.dataset.cscelta; mostraPrepCarta(); return true; }
+  if (t.dataset.cquante) { S.prepCarta.n = Number(t.dataset.cquante); mostraPrepCarta(); return true; }
   if (t.dataset.crivedi !== undefined) { rivediCarta(); return true; }
   if (t.dataset.cfine === 'ritorno') { const o = S.cartUltima && S.cartUltima.P.origineNav; chiudiCart(); if (!tornaA(o)) vai('/'); return true; }
   if (t.dataset.segnalibri !== undefined) { apriSegnalibri(); return true; }
@@ -3022,7 +3161,10 @@ function rivediCarta() {
 // Gli argomenti del segmento Quiz, dalla banca: tre tocchi dalla Home alla domanda (A-1).
 fetch('/dati/meta.json').then((r) => r.json()).then((m) => {
   const temi = (m.temi || []).map((t) => t.tema || t.nome || t).filter((t) => typeof t === 'string');
-  $('temi').innerHTML = temi.map((t) => `<button data-tema="${esc(t)}">${esc(t)}</button>`).join('');
+  const pesi = m.pesi_esame || {};
+  // In ordine di peso d'esame (§4.1), a parita' nell'ordine della banca.
+  temi.sort((a, b) => (pesi[b] || 0) - (pesi[a] || 0));
+  $('temi').innerHTML = temi.map((t) => `<button data-tema="${esc(t)}">${esc(t)}${pesi[t] ? `<small>${pesi[t]} domande nella prova</small>` : ''}</button>`).join('');
 }).catch(() => {});
 
 const c0 = (t) => t.dataset.conto;
@@ -3197,7 +3339,8 @@ function dipingiProgressi() {
 // --- la preparazione comune (§5.2) --------------------------------------------------
 
 const TITOLI_MODO = { breve: 'Allenamento breve', mirata: 'Allenamento consigliato', argomento: 'Quiz per argomento', sbagliate: 'Ripasso degli errori',
-  screening: 'Un giro tra gli argomenti', sim: 'Simulazione', segnalibri: 'I miei segnalibri', numero: 'Quiz' };
+  screening: 'Un giro tra gli argomenti', sim: 'Simulazione', segnalibri: 'I miei segnalibri', numero: 'Quiz',
+  allenati: 'Allenamento consigliato', scegli: 'Scegli tu' };
 const TESTI_MODO = {
   breve: 'Un allenamento breve, con correzione dopo ogni risposta. Questa attività non è una simulazione.',
   mirata: 'Quiz base selezionati dalle risposte disponibili qui e dalla distribuzione dei quesiti per tema. La selezione non conosce lo studio che hai fatto altrove.',
@@ -3207,7 +3350,13 @@ const TESTI_MODO = {
   sim: 'Le domande sono estratte con le regole della prova scelta, senza tener conto delle tue risposte precedenti. La correzione arriva alla fine. Il risultato riguarda questa simulazione: non garantisce l\'esito dell\'esame.',
   segnalibri: 'I quesiti che hai segnato.',
   numero: 'Il quesito trovato con il numero del decreto.',
+  allenati: 'Il sito sceglie le domande dalle risposte che vede e ti dice, domanda per domanda, perché è lì. Tu scegli soltanto quante.',
+  scegli: 'Scegli dove, che cosa e quante. Vedi la risposta esatta dopo ogni domanda.',
 };
+// Le parole di «Che cosa» (§4.3), nell'ordine di COSE: quelle di Q-STATI come selettore.
+const PAROLE_COSE = { tutte: 'Tutte', mai: 'Mai viste', rifare: 'Da rifare', confermare: 'Da confermare', segnate: 'Segnate' };
+const FASI_TESTO = { esplora: 'Adesso il sito esplora: cerca prima di vedere ogni parte della banca.',
+  ripara: 'Adesso il sito ripara: riprende le domande sbagliate.', conferma: 'Adesso il sito conferma: rivede le domande prese giuste una volta sola.' };
 // Una funzione e non una costante: Esame la chiama gia' al caricamento, con
 // /?sezione=esame, prima che lo script arrivi fin qui.
 function ACCESSO() { return S.conto && !S.scaduto
@@ -3224,6 +3373,7 @@ function listaDi(P) {
   if (P.modo === 'screening') return E.screening(S.banca, prog, oggiS, 1, 'base', P.seme);
   if (P.modo === 'segnalibri') return P.preparazione.lista;
   if (P.modo === 'numero') return P.lista;
+  if (P.modo === 'allenati' || P.modo === 'scegli') return P.preparazione.lista;
   return [];
 }
 
@@ -3235,6 +3385,7 @@ function listaDi(P) {
 function apriPreparazione(cfg) {
   const origine = { ...S.tappa };
   const P = { seme: Date.now() % 997, ...cfg, origine };
+  if (P.modo === 'allenati' || P.modo === 'scegli') prepara(P);
   if (P.modo !== 'sim') P.lista = listaDi(P);
   S.prep = P;
   const voce = { tipo: 'preparazione', prep: P, sezione: origine.sezione, attivita: origine.attivita, origineNav: PILA[POS] };
@@ -3244,7 +3395,58 @@ function apriPreparazione(cfg) {
   riapriPreparazione(voce);
 }
 
-function riapriPreparazione(v) {
+/** Le due porte: la preparazione dal raccordo, ogni volta che la configurazione cambia. */
+function prepara(P) {
+  const conf = P.modo === 'allenati'
+    ? { kind: P.kind || 'base', n: P.n || 25, seme: P.seme, origine: P.da || null }
+    : { kind: P.kind || 'base', temi: P.temi || [], voci: P.voci || [], cosa: P.cosa || 'tutte', soloFigura: !!P.soloFigura, n: P.n ?? 20, origine: P.da || null };
+  P.preparazione = P.modo === 'allenati' ? preparaAllenati(conf, fonteQuiz()) : preparaScelta(conf, fonteQuiz());
+  P.lista = P.preparazione.lista;
+}
+
+/** I controlli delle due porte: banca, quante; e per Scegli tu «Che cosa» con i numeri e il filtro figure. */
+function controlliPorta(P) {
+  const pr = P.preparazione, kind = P.kind || 'base';
+  const radio = (nome, val, testo, su) => `<label><input type="radio" name="${nome}" value="${val}" ${su ? 'checked' : ''}> ${testo}</label>`;
+  const banca = `<fieldset data-porta-campo="kind"><legend>Banca</legend>${radio('p-kind', 'base', 'Quiz base', kind === 'base')}${radio('p-kind', 'vela', 'Quiz vela', kind === 'vela')}</fieldset>`;
+  if (P.modo === 'allenati') {
+    const quante = [10, 25, 50].map((n) => radio('p-n', n, n, (P.n || 25) === n)).join('');
+    const fase = pr.stato === 'bloccata' ? '' : `<p id="prep-fase">${FASI_TESTO[pr.fase] || ''}${pr.fase === 'esplora' && pr.mancano > 0
+      ? ` Ti mancano ${pr.mancano} risposte per vedere almeno ${E.ALLENATI_MIN_PER_VOCE} domande di ogni gruppo della banca (${pr.voci.totale} in tutto).` : ''}</p>`;
+    const pagina = S.conto && !S.scaduto ? '<p>Il sito sceglie dalle risposte del tuo account, anche quelle date su un altro dispositivo.</p>'
+      : '<p>Il sito vede solo le risposte date in questa pagina: per questo comincia quasi sempre esplorando.</p>';
+    return fase + pagina + banca + `<fieldset data-porta-campo="n"><legend>Quante</legend>${quante}</fieldset>`;
+  }
+  const c = pr.conteggi || {};
+  const cose = COSE.map((k) => radio('p-cosa', k, `${PAROLE_COSE[k]}${pr.conteggi ? ' · ' + c[k] : ''}`, (P.cosa || 'tutte') === k)).join('');
+  const quante = [[20, '20'], [50, '50'], [100, '100'], [0, 'Tutte']].map(([n, t]) => radio('p-n', n, t, (P.n ?? 20) === n)).join('');
+  const dove = P.cosa === 'segnate' ? '<p>I segnalibri si scelgono per banca.</p>'
+    : `<p>${(P.temi || []).length ? 'Argomenti: ' + P.temi.map(esc).join(', ') : 'Tutti gli argomenti'}</p>`;
+  const titolo = pr.origine && pr.origine.da === 'statistiche' ? '<p id="prep-origine">Scegli tu · da Statistiche</p>' : '';
+  return titolo + dove + banca + `<fieldset data-porta-campo="cosa"><legend>Che cosa</legend>${cose}</fieldset>`
+    + `<label><input type="checkbox" name="p-figura" ${P.soloFigura ? 'checked' : ''}> Solo quesiti con figura</label>`
+    + `<fieldset data-porta-campo="n"><legend>Quante</legend>${quante}</fieldset>`;
+}
+
+/** Un controllo delle due porte cambia: si rifa' la preparazione, sulla stessa tappa della cronologia. */
+document.addEventListener('change', (e) => {
+  if (e.target.matches && e.target.matches('[data-cdove]') && S.prepCarta) {
+    const [k, v] = e.target.value.split(':');
+    S.prepCarta.dove = k ? { [k]: v } : {};
+    mostraPrepCarta();
+    return;
+  }
+  const P = S.prep; const t = e.target;
+  if (!P || !(P.modo === 'allenati' || P.modo === 'scegli') || !t.closest || !t.closest('#prep-controlli')) return;
+  if (t.name === 'p-kind') P.kind = t.value;
+  if (t.name === 'p-n') P.n = Number(t.value);
+  if (t.name === 'p-cosa') P.cosa = t.value;
+  if (t.name === 'p-figura') P.soloFigura = t.checked;
+  prepara(P);
+  riapriPreparazione({ prep: P }, { fuoco: false });
+});
+
+function riapriPreparazione(v, { fuoco = true } = {}) {
   const P = v.prep;
   S.prep = P;
   for (const x of VISTE_RIDISEGNO) document.getElementById('v-' + x).classList.remove('on');
@@ -3266,6 +3468,17 @@ function riapriPreparazione(v) {
     $('prep-quanti').textContent = '';
     $('start').textContent = 'Inizia la prova';
     $('start').disabled = !S.banca.length;
+  } else if (P.modo === 'allenati' || P.modo === 'scegli') {
+    const pr = P.preparazione;
+    $('prep-titolo').textContent = TITOLI_MODO[P.modo];
+    c.innerHTML = controlliPorta(P);
+    $('prep-quanti').textContent = pr.stato === 'bloccata'
+      ? (pr.motivo === 'lettura incompleta' ? 'Non riusciamo a caricare tutte le risposte. Riprova prima di usare questi dati per scegliere un\'attività.'
+        : 'Non riusciamo a caricare la banca. Riprova con la rete disponibile.')
+      : pr.quanti ? (P.modo === 'scegli' ? `${pr.disponibili} quesiti con questa selezione. Ne aprirai ${pr.quanti}.` : `Ne aprirai ${pr.quanti}.`)
+        : 'Niente da fare con questa selezione.';
+    $('start').textContent = P.modo === 'allenati' ? 'Inizia l\'allenamento' : 'Inizia i quiz';
+    $('start').disabled = pr.stato !== 'pronta';
   } else {
     c.innerHTML = P.modo === 'argomento' ? `<p>${P.temi && P.temi.length ? 'Argomenti: ' + P.temi.map(esc).join(', ') : 'Tutti gli argomenti'}</p>` : '';
     const n = P.lista.length;
@@ -3273,6 +3486,7 @@ function riapriPreparazione(v) {
     $('start').textContent = P.modo === 'breve' || P.modo === 'mirata' ? 'Inizia l\'allenamento' : 'Inizia i quiz';
     $('start').disabled = !n;
   }
+  if (!fuoco) return;
   $('prep-titolo').focus({ preventScroll: true });
   scrollTo(0, 0);
 }
@@ -3281,6 +3495,11 @@ function riapriPreparazione(v) {
 function iniziaPreparazione() {
   const P = S.prep; if (!P) return;
   if (P.modo === 'sim') return avviaSim();
+  if (P.modo === 'allenati' || P.modo === 'scegli') {
+    const r = (P.modo === 'allenati' ? avviaAllenati : avviaScelta)(P.preparazione, fonteQuiz(), (lista, modo, opt) => apriRun(lista, modo, false, { perche: opt.perche }));
+    if (!r.avviata) $('prep-quanti').textContent = 'La selezione è cambiata. Torna alla preparazione per vedere la lista aggiornata.';
+    return;
+  }
   if (P.modo === 'segnalibri') {
     const r = avviaSegnalibri(P.preparazione, { banca: S.banca.concat(S.vela), righe: righeTutte(), kind: undefined }, (lista, modo) => apriRun(lista, modo));
     if (!r.avviata) $('prep-quanti').textContent = 'La selezione è cambiata. Torna alla preparazione per vedere la lista aggiornata.';
@@ -3291,12 +3510,19 @@ function iniziaPreparazione() {
 
 // --- la carta e le tecniche: le loro preparazioni (§5.3) ------------------------------
 
+/** La lista delle due porte della carta: giroTecnicheDaRivedere() o sceltaCarteggio(), com'e'. */
+function listaCarta(P) {
+  if (P.che === 'allenati') return { lista: E.giroTecnicheDaRivedere(S.cart, S.progCarta || {}).map((x) => x.e) };
+  if (P.che === 'scegli') return E.sceltaCarteggio(S.cart, S.progCarta || {}, { ...(P.dove || {}), cosa: P.cosa || 'tutti', n: P.n || 4 });
+  return { lista: [] };
+}
+
 function apriPrepCarta(che) {
   const origine = { ...S.tappa };
   const voce = { tipo: 'preparazione', carta: che, sezione: origine.sezione, attivita: origine.attivita, origineNav: PILA[POS] };
-  // Gli esercizi su carta di oggi stanno sotto il nome della porta che li sostituira', «allenati» (§7.1).
-  nuovaVoce(voce, `/?sezione=carteggio&attivita=${che === 'esercizi' ? 'allenati' : che}&fase=preparazione`);
-  S.prepCarta = { che, origine };
+  // Le porte della carta (§5): «allenati» sono le Esercizi consigliati, «scegli» Scegli tu sulla carta.
+  nuovaVoce(voce, `/?sezione=carteggio&attivita=${che}&fase=preparazione`);
+  S.prepCarta = { che, origine, cosa: 'tutti', n: 4, dove: {} };
   mostraPrepCarta();
 }
 
@@ -3305,16 +3531,36 @@ function mostraPrepCarta() {
   for (const x of VISTE_RIDISEGNO) document.getElementById('v-' + x).classList.remove('on');
   $('prep').hidden = true;
   $('prep-carta').hidden = false;
-  $('prep-carta-titolo').textContent = { prova: 'Simulazione d\'esame', esercizi: 'Esercizi su carta', tecniche: 'Che tecnica serve?' }[che];
+  $('prep-carta-titolo').textContent = { prova: 'Simulazione d\'esame', allenati: 'Esercizi consigliati', scegli: 'Scegli tu', tecniche: 'Che tecnica serve?' }[che];
   $('prep-carta-testo').textContent = che === 'prova'
     ? `La prova di carteggio come all'esame: ${E.PROVA_CARTEGGIO.esercizi} esercizi, uno per argomento, in ${E.PROVA_CARTEGGIO.minuti} minuti; servono ${E.PROVA_CARTEGGIO.soglia} giusti. ${E.PROVA_CARTEGGIO.assunzione}`
     : che === 'tecniche' ? 'Riconosci le tecniche necessarie per impostare il problema. La classificazione è del progetto, non del Ministero.'
-      : 'Scegli un giro fra tecniche diverse o prosegui nell\'ordine del foglio.';
+      : che === 'allenati' ? 'Un giro che tocca tutte le tecniche degli esercizi di questa banca. Prima vengono le tecniche degli esercizi che hai giudicato da rivedere. Svolgi gli esercizi sulla carta, senza limite di tempo; poi confronti e giudichi tu.'
+        : 'Scegli tecnica, argomento o carta, e se rifare gli esercizi da rivedere o proseguire con quelli mai fatti.';
+  // Le due porte della carta (§5.2, §5.3): la lista e i numeri dal motore, una chiamata.
+  const lista = listaCarta(S.prepCarta);
+  S.prepCarta.lista = lista.lista;
+  $('c-quanti').textContent = che === 'allenati' || che === 'scegli'
+    ? (lista.lista.length ? `${lista.lista.length} esercizi · Carte richieste: ${[...new Set(lista.lista.map((e) => e.carta))].join(', ')}`
+      : lista.motivo === 'foglio finito' ? 'Hai provato tutti gli esercizi di questa selezione.' : 'Niente da fare con questa selezione.') : '';
+  $('c-scelta').hidden = che !== 'scegli';
+  if (che === 'scegli') {
+    const c = lista.conteggi || {};
+    // Dove: tutto il foglio, un argomento o una carta, uno alla volta (§5.3); Che cosa con i numeri; Quante.
+    const d = S.prepCarta.dove || {};
+    const voce = d.argomento ? 'argomento:' + d.argomento : d.carta ? 'carta:' + d.carta : '';
+    const opz = [['', 'Tutto il foglio'], ...[...new Set(S.cart.map((e) => e.argomento))].map((a) => ['argomento:' + a, a]),
+      ...[...new Set(S.cart.map((e) => e.carta))].map((k) => ['carta:' + k, 'Carta ' + k])];
+    $('c-scelta').innerHTML = `<label>Dove <select data-cdove>${opz.map(([v, t]) => `<option value="${esc(v)}" ${v === voce ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`
+      + '<p>' + [['tutti', 'Tutti'], ['mai', 'Mai fatti'], ['rivedere', 'Da rivedere']]
+        .map(([k, t]) => `<button data-cscelta="${k}" aria-pressed="${S.prepCarta.cosa === k}">${t} · ${c[k] ?? 0}</button>`).join(' ') + '</p>'
+      + '<p>Quante ' + [1, 2, 4, 8].map((n) => `<button data-cquante="${n}" aria-pressed="${S.prepCarta.n === n}">${n}</button>`).join(' ') + '</p>';
+  }
   // Senza account la frase del §4.1, come in ogni preparazione (T-12), e quella del lavoro sulla carta.
   $('prep-carta-accesso').textContent = S.conto && !S.scaduto ? ACCESSO() : ACCESSO() + ' Il lavoro e i giudizi di questa attività restano solo nella pagina aperta. Se la chiudi o la ricarichi li perdi.';
-  $('c-modi').hidden = che !== 'esercizi';
   $('c-start').hidden = che !== 'prova';
-  $('c-esercizi').hidden = che !== 'esercizi';
+  $('c-esercizi').hidden = !(che === 'allenati' || che === 'scegli');
+  $('c-esercizi').disabled = (che === 'allenati' || che === 'scegli') && !S.prepCarta.lista.length;
   $('t-start').hidden = che !== 'tecniche';
   $('prep-carta-chiudi').textContent = ritornoDi(origine);
   $('prep-carta-titolo').focus({ preventScroll: true });

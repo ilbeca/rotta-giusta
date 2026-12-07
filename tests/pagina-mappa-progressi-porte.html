@@ -1,0 +1,251 @@
+<!doctype html>
+<!--
+  Nel regime «porte» (P-114, B-4b; docs/porte-progetto.md §4.4 e §6.2):
+  «Rifai» e «Allena» delle Statistiche aprono Scegli tu gia' compilato. La
+  pagina ha preparaScelta() del §7.2 — la stessa della pagina di riferimento dei
+  quiz sulle due porte — e sceltaDaRiga(riga, azione), che compila Scegli tu
+  dalla riga: numero e lista restano quelli di R-MAPPA-15 e R-MAPPA-18. «Allena»
+  compila «Mai viste · 20»: misurato, e' l'unica scelta che da' la lista di oggi
+  (§7 del progetto, nota di P-114). Le rotture sono in ROTTURE_MAPPA_PORTE.
+
+  La pagina di riferimento della mappa di Progressi: docs/area-5-progetto.md
+  §§4, 5 e 10.1, e dal 15 ottobre 2026 (P-80) anche il contratto del ridisegno,
+  docs/ridisegno-progetto.md §10.1: i cinque stati per aggregato e i due
+  raccordi di «Allena». Nel regime di oggi il banco li ignora; nel ridisegno li
+  pretende, e questa pagina li realizza. Non e' pubblicata e non e' un prototipo: e' il minimo che
+  soddisfa il controllo di tests/test_interfaccia.py, e serve a quel controllo
+  per provarsi al contrario a ogni esecuzione — questa pagina deve passare, e
+  ognuna delle sue rotture elencate in ROTTURE_MAPPA deve fallire.
+
+  Resta anche dopo P-23, che ha portato la mappa nella pagina vera, e per la
+  ragione per cui resta quella del client (P-40): le rotture sono sostituzioni
+  di testo, e sulla pagina vera, che e' dell'interfaccia, si spezzerebbero a
+  ogni suo ritocco. La forma del contratto, per chi lavora sulla pagina, ora e'
+  site/app.html; il contratto per esteso sta nel §10.1 del progetto.
+-->
+<title>Statistiche, Scegli tu gia' compilato: pagina di riferimento</title>
+<div id="d-mappa"></div>
+<script type="module">
+import * as E from '/engine.js';
+
+const S = { banca: [], prog: {}, meta: { pesi_esame: {} }, oggi: '', mappa: null, run: null };
+
+const VISTE_RIDISEGNO = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];
+// Il regime si legge da tutte e due le dichiarazioni (tests/regime_pagina.py): qui basta che ci siano.
+function navigazioneSito(r) { return r; }
+const PORTE = ['allenati', 'scegli'];
+const COSE = ['tutte', 'mai', 'rifare', 'confermare', 'segnate'];
+
+/** Una fonte che non si legge per intero non diventa uno storico vuoto (§4.2, §4.3). */
+function bloccata(fonte) {
+  if (!Array.isArray(fonte.items) || !fonte.items.length) return 'banca non raggiungibile';
+  if (fonte.lettura === 'incompleta') return 'lettura incompleta';
+  return null;
+}
+
+/**
+ * La porta «Allenamento consigliato»: una E.allenati(), e la lista, i perche',
+ * la fase e i conti da li'.
+ *
+ * conf  { kind: 'base' | 'vela', n: 10 | 25 | 50, seme, origine }
+ * fonte { items, prog, righe, oggi, lettura: 'completa' | 'incompleta', accesso }
+ */
+function preparaAllenati(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], perche: [], fase: null, fasi: null, mancano: null, voci: null, quanti: 0 };
+  const r = E.allenati(fonte.items, fonte.prog, fonte.oggi, { n: conf.n, kind: conf.kind, seme: conf.seme });
+  const lista = r.lista.map((x) => x.it);
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, perche: r.lista.map((x) => x.perche),
+    fase: r.fase, fasi: r.fasi, mancano: r.mancano, voci: r.voci, quanti: lista.length };
+}
+
+/** Inizia: la stessa E.allenati(), e la lista di prima se e' ancora quella, id e ordine. */
+function avviaAllenati(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const ora = preparaAllenati(preparazione.conf, fonte);
+  const stessa = ora.stato === 'pronta' && ora.lista.length === preparazione.lista.length
+    && ora.lista.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: ora.stato === 'bloccata' ? 'bloccata' : 'cambiata' };
+  avvia(preparazione.lista, 'allenati', { origine: preparazione.conf.origine || null, perche: preparazione.perche });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/** Per la vela le spunte sono voci: i suoi quesiti hanno tutti il tema VELA (R-SEL-09). */
+function dove(conf) {
+  return conf.kind === 'vela' ? { voci: conf.voci || [] } : { temi: conf.temi || [], voci: conf.voci || [] };
+}
+
+/** Le cinque selezioni di «Che cosa», intere: la lista di una, il numero di tutte. */
+function selezioniScelta(conf, fonte) {
+  const { items, prog, oggi } = fonte;
+  const g = { kind: conf.kind, ...dove(conf), soloFigura: !!conf.soloFigura };
+  const { kind, ...extra } = g;
+  return {
+    tutte: () => E.daAllenare(items, prog, oggi, kind, extra).lista,
+    mai: () => E.coda(items, prog, oggi, { ...g, stati: ['nuovo'], n: 0 }),
+    rifare: () => E.coda(items, prog, oggi, { ...g, soloDaRifare: true, n: 0 }),
+    confermare: () => E.coda(items, prog, oggi, { ...g, statiQuesito: ['incerto'], n: 0 }),
+    // I segnalibri si scelgono per banca: il motore non li filtra per tema, e la pagina non lo fa da se'.
+    segnate: () => E.codaSegnalibri(items, fonte.righe, { kind: conf.kind }),
+  };
+}
+
+/** L'origine resta finche' il filtro e' quello con cui si e' arrivati (§4.4). */
+function origineDi(conf) {
+  const o = conf.origine;
+  if (!o || !o.filtro) return o || null;
+  const uguale = (a, b) => JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort());
+  const f = o.filtro;
+  return f.kind === conf.kind && f.cosa === conf.cosa && uguale(f.temi, conf.temi) && uguale(f.voci, conf.voci) ? o : null;
+}
+
+/**
+ * La porta «Scegli tu»: dove, che cosa, quante.
+ *
+ * conf  { kind, temi, voci, cosa: COSE, soloFigura, n (0 = Tutte), origine }
+ * fonte come preparaAllenati
+ */
+function preparaScelta(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], disponibili: null, quanti: 0, conteggi: null, fuori: null, origine: origineDi(conf) };
+  const sel = selezioniScelta(conf, fonte);
+  const conteggi = {}, liste = {};
+  let fuori = [];
+  for (const c of COSE) {
+    const r = sel[c]();
+    if (c === 'segnate') { liste[c] = r.lista; fuori = r.fuori; } else liste[c] = r;
+    conteggi[c] = liste[c].length;
+  }
+  const intera = liste[conf.cosa];
+  const lista = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, disponibili: intera.length,
+    quanti: lista.length, conteggi, fuori: conf.cosa === 'segnate' ? fuori : [], origine: origineDi(conf) };
+}
+
+/** Inizia su Scegli tu: la stessa selezione, e la lista di prima se e' ancora quella. */
+function avviaScelta(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const conf = preparazione.conf;
+  if (bloccata(fonte)) return { avviata: false, stato: 'bloccata' };
+  const r = selezioniScelta(conf, fonte)[conf.cosa]();
+  const intera = conf.cosa === 'segnate' ? r.lista : r;
+  const ora = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  const stessa = ora.length === preparazione.lista.length && ora.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: 'cambiata' };
+  avvia(preparazione.lista, 'scegli', { origine: preparazione.origine || null });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/**
+ * Scegli tu gia' compilato da una riga delle Statistiche (porte-progetto §4.4):
+ * Dove = la riga, e per «Rifai» «Da rifare · Tutte», per «Allena» «Mai viste ·
+ * 20». L'origine porta il filtro, cosi' preparaScelta() la toglie appena cambia.
+ */
+function sceltaDaRiga(riga, azione) {
+  const f = riga.filtro;
+  const temi = f.kind === 'base' && f.tema ? [f.tema] : [];
+  const voci = f.voce ? [f.voce] : [];
+  const cosa = azione === 'rifai' ? 'rifare' : 'mai';
+  return { kind: f.kind, temi, voci, cosa, soloFigura: false, n: azione === 'rifai' ? 0 : 20,
+    origine: { da: 'statistiche', filtro: { kind: f.kind, temi, voci, cosa } } };
+}
+
+
+/** Una riga del motore, con l'azione del suo pulsante: mai un pulsante da zero. */
+function rigaProgressi(r) {
+  const out = { ...r, azione: r.daRifare > 0 ? { azione: 'rifai', quanti: r.daRifare, selezione: r.rifai } : null };
+  if (r.voci) out.voci = r.voci.map(rigaProgressi);
+  return out;
+}
+
+/**
+ * La mappa di Progressi: le righe e le selezioni, dal motore, senza rifarle.
+ *
+ * richiesta: { banca, progress, oggi, kind, pesi }
+ *   banca     la banca caricata
+ *   progress  lo specchio dell'account, ricalcolato con E.ripiega()
+ *   oggi      il giorno, 'AAAA-MM-GG'
+ *   kind      'base' | 'vela', il selettore della mappa
+ *   pesi      meta.pesi_esame, o null quando i metadati non li hanno
+ */
+function mappaProgressi(richiesta) {
+  const { banca, progress, oggi, kind, pesi } = richiesta;
+  const q = E.quadro(banca, progress, oggi, kind, pesi);
+  const d = kind === 'base' ? E.dovePesa(q) : { indicazione: null, assente: 'senza pesi' };
+  // I cinque stati (ridisegno §8.1, P-80): una contaStati() per aggregato, con
+  // il filtro della riga, e nessuna conversione dei cinque in tre in pagina.
+  const conStati = (r) => ({ ...r, stati: E.contaStati(banca, progress, r.filtro), voci: r.voci ? r.voci.map(conStati) : undefined });
+  const righe = q.righe.map(rigaProgressi).map(conStati);
+  for (const r of righe) if (r.voci === undefined) delete r.voci;
+  return {
+    kind,
+    righe,
+    totale: { ...q.totale, stati: E.contaStati(banca, progress, { kind }) },
+    indicazione: d.indicazione,
+    assente: d.assente,
+  };
+}
+
+/** «Allena»: i quesiti della riga, da coda() con il suo filtro e il tetto di venti. */
+function anteprimaAllenaProgressi(riga, richiesta) {
+  const { banca, progress, oggi } = richiesta;
+  const lista = E.coda(banca, progress, oggi, { ...riga.filtro, n: 20 });
+  return lista.length ? { stato: 'pronta', quanti: lista.length, lista } : { stato: 'vuota', quanti: 0, lista: [] };
+}
+
+/** Inizia su Allena: la lista dell'anteprima, se e' ancora quella, id e ordine. */
+function avviaAllenaProgressi(preparazione, richiesta, avvia) {
+  const adesso = anteprimaAllenaProgressi(preparazione.riga, richiesta).lista;
+  const stessa = adesso.length === preparazione.lista.length && adesso.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: 'cambiata' };
+  avvia(preparazione.lista, 'argomento', { origine: 'progressi' });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/** Quanti quesiti apre un pulsante adesso: la sua lista, o niente se i dati sono cambiati. */
+function anteprimaProgressi(azione, richiesta) {
+  const { banca, progress, oggi } = richiesta;
+  const lista = E.coda(banca, progress, oggi, azione.selezione);
+  if (!azione.quanti || lista.length !== azione.quanti) return { stato: 'cambiata', quanti: null, lista: [] };
+  return { stato: 'pronta', quanti: lista.length, lista };
+}
+
+/** Inizia: la lista dell'anteprima, o niente. */
+function avviaProgressi(azione, richiesta, avvia) {
+  const a = anteprimaProgressi(azione, richiesta);
+  if (a.stato !== 'pronta') return { avviata: false, stato: a.stato };
+  avvia(a.lista, azione.azione === 'mai visti' ? 'argomento' : 'sbagliate', { origine: 'diag' });
+  return { avviata: true, quanti: a.quanti };
+}
+
+/* ---- il collegamento con la pagina: letto dal controllo, non eseguito ---- */
+
+function richiestaProgressi(kind) {
+  return { banca: S.banca, progress: S.prog, oggi: S.oggi, kind, pesi: S.meta.pesi_esame || null };
+}
+
+function dipingiMappa(kind) {
+  S.mappa = { richiesta: richiestaProgressi(kind), vista: null };
+  S.mappa.vista = mappaProgressi(S.mappa.richiesta);
+}
+
+function apri(coda, modo, opt = {}) {
+  S.run = { coda, i: 0, modo, origine: opt.origine || null };
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-rifai]');
+  if (b) {
+    const azione = JSON.parse(b.dataset.rifai);
+    avviaProgressi(azione, S.mappa.richiesta, (lista, modo, o) => apri(lista, modo, o));
+  }
+  const a = ev.target.closest('[data-allena]');
+  if (a) {
+    const riga = S.mappa.vista.righe[Number(a.dataset.allena)];
+    S.allena = { riga, ...anteprimaAllenaProgressi(riga, S.mappa.richiesta) };
+  }
+  if (ev.target.closest('[data-avvia-allena]')) {
+    avviaAllenaProgressi(S.allena, S.mappa.richiesta, (lista, modo, o) => apri(lista, modo, o));
+  }
+});
+</script>

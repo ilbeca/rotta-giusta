@@ -1420,6 +1420,103 @@ della pagina di riferimento ha 111 parole nel primo schermo con la barra in
 basso; la pagina vera ne ha 62) e T-15:fuoco. Sono lavoro di B-4b e B-5a, e B-4a
 non li fa girare sulla pagina «porte».
 
+### 7.10 Nota di P-114 (B-4b), 7 dicembre 2026: le due porte, misurate
+
+**I due conti del §7.2 reggono.** Sulla banca vera, con uno storico sintetico
+che mette in ogni tema e ogni voce tutti e cinque gli stati:
+- «Mai viste», «Da rifare» e «Da confermare» di Scegli tu, cioè la lunghezza delle
+  tre selezioni senza tetto, coincidono con `contaStati()` — mai visti, deboli,
+  incerti — su 55 aggregati su 55: gli otto temi, le 44 voci della base e le tre
+  della vela;
+- Scegli tu da «Rifai», con il `filtro` della riga, apre la lista e il numero di
+  `rifai` di `quadro()` su 55 righe su 55.
+
+Il motore ha ragione per costruzione, e qui non ha dovuto: le due fonti dicono
+la stessa cosa. Il conto non copre «Solo con figura»: `contaStati()` non accetta
+`soloFigura`, quindi con il filtro acceso i tre numeri vengono soltanto dalle
+selezioni, senza un secondo conto del motore con cui confrontarli. Se l'autore lo
+vuole, serve un'opzione di `contaStati()`, nel motore.
+
+**Due punti del contratto che non reggono, per l'autore.**
+- **Il `mode` della carta (§7.4).** Il §7.4 scrive per le righe della carta
+  `'giro'`, `'tappeto'` e `'scelta'`. La bozza del motore conosce solo
+  `BOZZA_CARTEGGIO.modi` = `['simulazione', 'giro-tecniche', 'tappeto']`:
+  `nuovaBozza()` con `'giro'` o `'scelta'` lancia «modalità sconosciuta». Il banco
+  del Carteggio pretende `'giro-tecniche'` per le Esercizi consigliati — il
+  §5.2 dice «com'è» — e `'tappeto'` per «Mai fatti» su tutto il foglio; per
+  Scegli tu con un filtro pretende il `modo` `'scelta'` nella preparazione, e
+  dice che l'avvio oggi si ferma su `nuovaBozza` invece di tacerlo. Le strade:
+  `'scelta'` fra i modi della bozza (una riga nel motore, con i suoi test), oppure
+  il `mode` di Scegli tu sempre `'tappeto'`, che pero' mente quando c'è un
+  filtro o «Da rivedere». Il giorno della decisione la verifica del banco
+  diventa rossa, apposta.
+- **«Allena» dalle Statistiche (§4.4).** La tabella scrive «Tutte» e 20. Oggi
+  «Allena» (R-MAPPA-18) è una `coda()` con il filtro della riga e venti quesiti,
+  che mette prima i mai visti: è «Mai viste · 20» su 52 righe su 52, mentre
+  «Tutte · 20» — `daAllenare()`, che mette prima gli errori aperti — cambia la
+  lista su 16 righe. La pagina di riferimento compila «Mai viste», perché il
+  contratto che resta è R-MAPPA-18, «numero e lista come oggi»; se l'autore
+  vuole «Tutte», cambia R-MAPPA-18 e lo si dice.
+
+**Un raccordo in più.** «Rifai» e «Allena» compilano Scegli tu con
+`sceltaDaRiga(riga, azione)`, che il §7.2 non nomina: dal `filtro` della riga
+alla configurazione, con l'origine «da Statistiche». È la sola cosa nuova che la
+pagina dichiara; B-5b la tiene o la sostituisce con il banco della mappa.
+
+**Il primo schermo (R-RIF-22), misurato sulla pagina di riferimento del client a
+375×812.** Allenati con le due porte e i temi aveva 5 bersagli (tre temi nel
+primo schermo), Scegli tu 8 (Inizia, banca, cinque «Che cosa»), l'Allenamento
+consigliato 5 (Inizia, banca, Quante). Nessuna porta e nessuna scelta è stata
+tolta: i temi sono righe con le domande che portano nella prova, e nel primo
+schermo ne stanno due; nelle due preparazioni l'avvio — titolo, testo, conteggio,
+avviso, Inizia — occupa il primo schermo, e le scelte scorrono sotto. È una
+proposta di disegno per B-5a e B-5b, non un vincolo nuovo.
+
+**Il banco del client sulla pagina «porte».** I dodici compiti di N-01 nei tre
+stati, con i tocchi del §7.6: 72 verifiche verdi; 03 e 04 un tocco in meno,
+e in H0 il compito 11 trova nel runner la prima domanda e il suo perché di
+`allenati({ n: 10 })` per un seme della pagina. Le tredici righe delle porte di
+M-01 arrivano al posto nuovo, e sulla pagina vera, lette con le porte di oggi,
+sono verdi. T-12 sulle quattro preparazioni nuove e su Allenati, verde. Dei
+gruppi che il §7.9 dava rossi, diventano verdi quelli che passano dalle porte:
+C-01 (l'argomento da Scegli tu, la simulazione da Esame), C-02, T-16, il secondo
+posto dell'invito e la ricerca di N-01, e P-01:avvio, senza, visto e conti.
+Restano rossi, e sono di B-5a:
+- N-01:documento e N-01:indirizzi, che cercano Progressi e i segmenti di
+  Allenati del ridisegno;
+- N-01:cronologia, in una parte: Indietro durante la simulazione, aperta dalla
+  strada del ridisegno;
+- N-01:registrazione, che dalla Home arriva al modulo unico e non a «salvate»
+  con il flusso che il banco conosce;
+- N-01:stati e N-01:gesti, che leggono i cinque stati e i tag di prima in
+  Progressi con l'account;
+- T-13:home (111 parole nel primo schermo della Home della pagina di
+  riferimento, tetto 78) e T-15:fuoco (il primo fuoco dopo la testata), che sono
+  della Home;
+- P-01:prima, che nel giro fatto da solo si ferma sul limite delle registrazioni
+  del server (un `429`), cioè sul banco e non sulla pagina.
+
+**Le difese tolte a mano, una alla volta.** Sotto Node: senza il controllo
+«solo dentro i raccordi» la rottura di `E.allenati()` chiesta fuori passa verde;
+senza il confronto della lista con il motore, il tappeto fuori dall'ordine del
+foglio passa verde; confrontato sul solo numero, «Allena» con «Tutte · 20» passa
+verde. Si coprono a vicenda, e toglierne una sola non fa passare niente: il
+tetto (il controllo dei parametri e quello dei cinque numeri), Inizia che non
+rilegge (la risposta altrove, la lettura incompleta a Inizia, il conto delle
+chiamate), le Esercizi consigliati con `giroTecniche()` (la spia, i campi dal
+motore, lo storico da rivedere), «Segnate» filtrata per tema (il caso con un tema
+e i cinque numeri degli altri casi). In Chrome: senza il controllo di
+`allenati({ n: 10 })` nel compito 11, «Allenati con 10 domande» che apre ancora il
+breve passa verde; senza «Da rifare» letto come scelto nella riga «Ripassa gli
+errori» di M-01, la rottura che apre «Tutte» resta rossa soltanto per la riga dei
+segnalibri, e non nomina la sua.
+
+**Una misura del banco, corretta prima del commit.** Il primo giro intero
+dell'interfaccia è stato rosso sul compito 11 in H0, e i giri da soli no: nel
+giro intero il compito 11 viene dopo gli altri dieci nella stessa pagina, che ha
+già le loro risposte, mentre il banco ricalcola `allenati({ n: 10 })` a storico
+vuoto. Nel regime «porte» il compito 11 parte ora da una pagina sua.
+
 ---
 
 ## 8. Che cosa questo progetto non vede, e non decide

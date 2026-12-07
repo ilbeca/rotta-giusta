@@ -483,12 +483,17 @@ async function c01(b, ctx, v, parte) {
 
 async function giroQuiz(tab, v, g, prefisso, modo) {
   const sim = modo === 'sim';
-  const porta = (sim ? await portaSim(tab) : await apriPorta(tab, 'quiz') && await tab.attendi(visibile(`[data-modo="${modo}"]`), REAZIONE)
-    && await clic(tab, `[data-modo="${modo}"]`)) && await tab.attendi(js(`const b = [...document.querySelectorAll('#start')].find(V); return !!b && !b.disabled;`), REAZIONE);
+  // Nel regime «porte» (porte-progetto §4.1, §7.5) l'argomento e' Scegli tu, da
+  // Allenati; la simulazione e' Esame, con «Inizia la prova» (P-114, B-4b).
+  const P = await tab.valuta(IN_PORTE);
+  const MODO = P && !sim ? '[data-porta="scegli"]' : `[data-modo="${modo}"]`;
+  const INIZIA = P && sim ? '#esame-start' : '#start';
+  const porta = (sim ? await portaSim(tab) : await apriPorta(tab, 'quiz') && await tab.attendi(visibile(MODO), REAZIONE)
+    && await clic(tab, MODO)) && await tab.attendi(js(`const b = [...document.querySelectorAll(${q(INIZIA)})].find(V); return !!b && !b.disabled;`), REAZIONE);
   v.push({ gruppo: g, nome: `${prefisso}la porta dei Quiz apre la configurazione con Inizia`, ok: porta,
-    extra: `[data-v="quiz"], [data-modo="${modo}"] o #start abilitato non si trovano` });
+    extra: `[data-v="quiz"], ${MODO} o ${INIZIA} abilitato non si trovano` });
   if (!porta) return;
-  await clic(tab, '#start');
+  await clic(tab, INIZIA);
   const testo = await rispondiQuiz(tab, v, g, prefisso, { sim });
   if (!testo || !await chiudiQuiz(tab, v, g, prefisso, { sim })) return;
   v.push({ gruppo: g, nome: `${prefisso}la revisione mostra il quesito risposto`, ok: await revisione(tab, testo),
@@ -621,8 +626,10 @@ async function c02(b, ctx, v) {
     // «prima di ogni avvio»; decisione A del giro 1 delle regole di disegno, 24
     // ottobre 2026): fino ad allora la frase si cercava nella Home. Dove sta,
     // accanto all'azione e una volta sola, lo misura T-12.
-    const prep = pronto && await preparazioneDa(tab, SIM_HOME);
-    const prima = prep && await tab.valuta(frasePrima(PRIMA, INIZIA));
+    // Nel regime «porte» la preparazione della simulazione e' Esame, con «Inizia la prova» (§6.1).
+    const P = porte(ctx);
+    const prep = pronto && await preparazioneDa(tab, P ? SIM_HOME_PORTE : SIM_HOME, P ? '#esame-start' : INIZIA);
+    const prima = prep && await tab.valuta(frasePrima(PRIMA, P ? '#esame-start' : INIZIA));
     v.push({ gruppo: g, nome: 'prima di cominciare, nella preparazione della simulazione, la pagina dice che senza account non resta niente', ok: prima,
       extra: prep ? `la frase del §4.1 «${PRIMA}» non si vede nella preparazione prima di «Inizia»` : 'dalla Home la preparazione della simulazione non si apre' });
     const seg = await apriPorta(tab, 'seg') && await tab.attendi(visibile('#s-start'), REAZIONE);
@@ -4287,21 +4294,37 @@ const SUPERFICI_T12 = [
 // simulazione» come sola azione piena, i Segnali in Allenati, e le preparazioni
 // di oggi: B-4a sposta le porte, B-4b le cambia (§7.8).
 const SIM_HOME_PORTE = '#v-home [data-sim-home]';
-const PORTE_CARTEGGIO_PORTE = ['#v-carteggio [data-cporta="prova"]', '#v-carteggio [data-cporta="esercizi"]', '#v-carteggio [data-cporta="tecniche"][data-v="tec"]'];
+// Le porte della sezione Carteggio, nell'ordine in cui le usa il banco: la
+// Simulazione d'esame (B-4a), le Esercizi consigliati, «Che tecnica serve?» e
+// Scegli tu (B-4b, porte-progetto §5.1). L'indice 2 resta «Che tecnica serve?»,
+// come per le porte di oggi.
+const PORTE_CARTEGGIO_PORTE = ['#v-carteggio [data-cporta="prova"]', '#v-carteggio [data-cporta="allenati"]', '#v-carteggio [data-cporta="tecniche"][data-v="tec"]',
+  '#v-carteggio [data-cporta="scegli"]'];
+// Le due porte dei quiz in Allenati (porte-progetto §4.1, B-4b).
+const PORTE_QUIZ_PORTE = ['#v-allenati [data-porta="allenati"]', '#v-allenati [data-porta="scegli"]'];
 const SUPERFICI_T12_PORTE = [
   { dove: 'la Home', apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
   { dove: 'la Home al computer', dims: [[1280, 800], [1200, 700]], apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
   { dove: 'Esame', apri: (tab) => sezioneT12(tab, 'esame', '#esame-start'), porta: '#esame-start', avviso: PRIMA, scelte: true, esamePorte: true },
   { dove: 'il Carteggio', apri: (tab) => sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0]), porta: PORTE_CARTEGGIO_PORTE[0], avviso: null, carteggioPorte: true },
   { dove: 'Allenati · Segnali', apri: (tab) => sezioneT12(tab, 'seg', '#s-start'), porta: '#s-start', avviso: SEG_PRIMA },
-  { dove: 'la preparazione del breve', apri: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && preparazioneDa(tab, '[data-rotta-start]'),
+  // Allenati nel regime «porte» (R-RIF-22, §7.5): le due porte, i temi e le
+  // scorciatoie; l'Allenamento consigliato e' la sola azione piena, e nel primo
+  // schermo al piu' quattro bersagli — se due porte e due temi non ci stanno, i
+  // temi scendono, nessuna porta esce.
+  { dove: 'Allenati', apri: (tab) => sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0]), porta: PORTE_QUIZ_PORTE[0], avviso: null, scelte: true },
+  { dove: 'la preparazione dell\'Allenamento consigliato dalla Home', apri: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && preparazioneDa(tab, '[data-rotta-start]'),
     porta: INIZIA, avviso: PRIMA, scelte: true },
-  { dove: 'la preparazione di «Scegli un argomento»', apri: async (tab) => await sezioneT12(tab, 'quiz', '#seg-quiz [data-modo="argomento"]')
-    && preparazioneDa(tab, '#seg-quiz [data-modo="argomento"]'), porta: INIZIA, avviso: PRIMA, scelte: true },
+  { dove: 'la preparazione dell\'Allenamento consigliato', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0])
+    && preparazioneDa(tab, PORTE_QUIZ_PORTE[0]), porta: INIZIA, avviso: PRIMA, scelte: true },
+  { dove: 'la preparazione di Scegli tu', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[1])
+    && preparazioneDa(tab, PORTE_QUIZ_PORTE[1]), porta: INIZIA, avviso: PRIMA, scelte: true },
   { dove: 'la preparazione della Simulazione d\'esame', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0])
     && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[0], '#c-start'), porta: '#c-start', avviso: PRIMA, scelte: true },
-  { dove: 'la preparazione degli esercizi su carta', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1])
+  { dove: 'la preparazione delle Esercizi consigliati', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1])
     && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[1], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true },
+  { dove: 'la preparazione di Scegli tu sulla carta', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[3])
+    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[3], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true },
   { dove: 'la preparazione di «Che tecnica serve?»', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[2])
     && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[2], '#t-start'), porta: '#t-start', avviso: PRIMA, scelte: true },
 ];
@@ -6512,6 +6535,17 @@ async function e01salvato(b, ctx, v, g) {
 /** Quiz → Simula la prova → quale prova → Inizia. */
 async function apriSim(tab, prova) {
   if (!await portaSim(tab)) return false;
+  // Nel regime «porte» Esame e' la preparazione, con un selettore solo (§6.1):
+  // «Base e vela» e' il selettore acceso, il quiz base spento. La sola vela non
+  // ha una simulazione (decisione 19): la si allena in Allenati.
+  if (await tab.valuta(IN_PORTE)) {
+    if (prova === 'vela') return false;
+    const vuole = prova === 'entrambe';
+    const sel = '#v-esame [role="switch"]';
+    if (prova && !await tab.attendi(js(`const e = document.querySelector(${q(sel)}); if (!e) return false; if ((e.getAttribute('aria-checked') === 'true') !== ${vuole}) e.click(); return (e.getAttribute('aria-checked') === 'true') === ${vuole};`), REAZIONE)) return false;
+    await clic(tab, '#esame-start');
+    return tab.attendi(QUESITO_C, REAZIONE);
+  }
   if (prova) {
     const scelta = await tab.attendi(js(`const e = document.querySelector('input[name="quiz-prova"][value="${prova}"]'); if (!e) return false; if (!e.checked) e.click(); return e.checked;`), REAZIONE);
     if (!scelta) return false;
@@ -6647,7 +6681,8 @@ const senzaNegazione = (t) => String(t || '').split(NEGAZIONE).join('');
 const normale = (t) => String(t || '').replace(/\d+/g, '#').replace(/\b(minut|second|domand|rispost|error)[oaie]\b/gi, '$1*').replace(/\s+/g, ' ').trim();
 const TESTI_SIM = {
   // Nel ridisegno la preparazione e' una superficie sua, comune (§5.2).
-  prep: js(`const v = [...document.querySelectorAll('[data-preparazione], #v-quiz')].find(V); return v ? v.innerText : null;`),
+  // Nel regime «porte» la preparazione della simulazione e' Esame (§6.1).
+  prep: js(`const e = document.querySelector('#v-esame'); const v = [...document.querySelectorAll('[data-preparazione], #v-quiz')].find(V) || (document.querySelector('#esame-start') && V(e) ? e : null); return v ? v.innerText : null;`),
   // Domanda e risposte si tolgono dalla piu' lunga alla piu' corta (P-87): in
   // base-993 «in basso.» sta dentro «in alto e in basso.», e tolta per prima
   // lasciava «in alto e», un rosso che non diceva niente della pagina. Nella
@@ -6667,10 +6702,13 @@ const TESTI_SIM = {
 async function testiSim(tab) {
   const out = {};
   if (!await portaSim(tab)) return null;
-  await tab.attendi(js(`const e = document.querySelector('input[name="quiz-prova"][value="base"]'); if (!e) return false; if (!e.checked) e.click(); return e.checked;`), REAZIONE);
-  if (!await tab.attendi(js(`const b = document.querySelector('#start'); return V(b) && !b.disabled;`), REAZIONE)) return null;
+  // Nel regime «porte» Esame e' la preparazione: il selettore spento e' il quiz base (§6.1).
+  const P = await tab.valuta(IN_PORTE), INIZIA = P ? '#esame-start' : '#start';
+  if (P) await tab.attendi(js(`const e = document.querySelector('#v-esame [role="switch"]'); if (!e) return false; if (e.getAttribute('aria-checked') === 'true') e.click(); return e.getAttribute('aria-checked') !== 'true';`), REAZIONE);
+  else await tab.attendi(js(`const e = document.querySelector('input[name="quiz-prova"][value="base"]'); if (!e) return false; if (!e.checked) e.click(); return e.checked;`), REAZIONE);
+  if (!await tab.attendi(js(`const b = document.querySelector(${q(INIZIA)}); return V(b) && !b.disabled;`), REAZIONE)) return null;
   out.prep = await tab.valuta(TESTI_SIM.prep);
-  await clic(tab, '#start');
+  await clic(tab, INIZIA);
   if (!await tab.attendi(QUESITO_C, REAZIONE)) return null;
   out.runner = await tab.valuta(TESTI_SIM.runner);
   await clic(tab, '#r-close');
@@ -7007,6 +7045,28 @@ async function cicloAC(tab, T, ctx, dopo401 = false) {
 const LEGALE_VISTO = js(`const l = document.querySelector('#legale'); if (!V(l)) return null; const h = l.querySelector('h1'); return { titolo: h ? h.innerText.trim() : null, url: location.pathname + location.hash,
   ancora: !!l.querySelector('#condizioni') && V(l.querySelector('#condizioni')) };`);
 
+/**
+ * Nel runner dell'Allenamento consigliato aperto da «Allenati con 10 domande»: la
+ * prima domanda, il suo perche' e la lista di dieci sono quelli di allenati() con
+ * Quante = 10 per un seme della pagina (0…996), sulle risposte di adesso. Si
+ * calcola nella pagina con il motore che la pagina importa.
+ */
+const DIECI_DI_ALLENATI = `(async () => {
+  const E = await import('/engine.js');
+  const banca = await (await fetch('/dati/quiz.json')).json();
+  const pos = (document.querySelector('#r-pos').textContent.match(/(\\d+)\\s*\\/\\s*(\\d+)/) || []).slice(1).map(Number);
+  const testo = document.querySelector('#r-text').innerText.trim();
+  const perche = (document.querySelector('#r-perche') || {}).innerText || '';
+  const oggi = E.isoLocale().slice(0, 10);
+  // In H0 la pagina non ha risposte: lo specchio e' vuoto, e lo e' anche qui. Negli
+  // altri stati lo specchio lo ha la pagina, e il controllo non gira (§7.6 lo chiede per H0).
+  for (let s = 0; s < 997; s++) {
+    const r = E.allenati(banca, {}, oggi, { n: 10, kind: 'base', seme: s });
+    if (r.lista.length === pos[1] && r.lista[0].it.d.trim() === testo && r.lista[0].perche === perche.trim()) return { ok: true, seme: s };
+  }
+  return { ok: false, pos, testo: testo.slice(0, 60), perche };
+})()`;
+
 /** Un compito: { arrivo: {titolo, tocchi}, totale, ritorno: {...}, n } o { errore }. */
 async function compito(tab, ctx, stato, c) {
   const T = { n: 0 };
@@ -7036,10 +7096,14 @@ async function compito(tab, ctx, stato, c) {
     return r.ok ? { arrivo: a, totale: T.n, n: r.n } : { arrivo: a, errore: r.perche };
   }
   if (c === '02') {
+    // Nel regime «porte» (§7.6) il tema apre Scegli tu con «Dove» = quel tema: gli stessi tre tocchi.
     await tocca(tab, T, '#barra [data-v="allenati"]');
-    if (!await tab.attendi(visibile('[data-tema]'), REAZIONE)) return { errore: 'in Allenati · Quiz gli argomenti non ci sono (A-1: i temi nel segmento Quiz)' };
-    if (!await tocca(tab, T, '[data-tema]', { porta: true, testo: TEMA_02 })) return { errore: `nessun argomento «${TEMA_02}»` };
+    if (!await tab.attendi(visibile('[data-tema]'), REAZIONE)) return { errore: P ? 'in Allenati gli argomenti non ci sono (§4.1: le scorciatoie di Scegli tu)' : 'in Allenati · Quiz gli argomenti non ci sono (A-1: i temi nel segmento Quiz)' };
+    // Nel regime «porte» la riga del tema dice anche quante domande porta nella prova (§4.1): il tema si riconosce dal suo aggancio.
+    if (!await (P ? tocca(tab, T, `[data-tema="${TEMA_02}"]`, { porta: true }) : tocca(tab, T, '[data-tema]', { porta: true, testo: TEMA_02 }))) return { errore: `nessun argomento «${TEMA_02}»` };
     if (!await tab.attendi(js(`return V(document.querySelector('[data-preparazione] #start'))`), REAZIONE)) return { errore: 'la preparazione dell\'argomento non si apre' };
+    if (P && !await tab.attendi(js(`return document.querySelector('#prep-titolo').innerText.trim() === 'Scegli tu' && document.querySelector('[data-preparazione]').innerText.includes(${q(TEMA_02)});`), REAZIONE))
+      return { errore: `il tema non apre Scegli tu con «Dove» = ${TEMA_02}: ${await tab.valuta(TESTO_VISTO('[data-preparazione]'))}` };
     await tocca(tab, T, '[data-preparazione] #start');
     const a = await arrivo(`la prima domanda di ${TEMA_02}`, (await quesitoVisto(tab)).ok);
     if (!a) return { errore: 'Inizia non apre un quesito della banca' };
@@ -7047,10 +7111,20 @@ async function compito(tab, ctx, stato, c) {
     return r.ok ? { arrivo: a, totale: T.n, n: r.n } : { arrivo: a, errore: r.perche };
   }
   if (c === '03' || c === '04') {
+    if (P) {
+      // Nel regime «porte» (§5.2, §5.3, §7.6) il Carteggio e' nella barra: 03 apre
+      // Esercizi consigliati, 04 Scegli tu e poi «Mai fatti», che con tutto il foglio
+      // e' il tappeto. Un tocco in meno di oggi.
+      await tocca(tab, T, '#barra [data-v="carteggio"]');
+      if (!await tocca(tab, T, `#v-carteggio [data-cporta="${c === '03' ? 'allenati' : 'scegli'}"]`, { porta: true }))
+        return { errore: c === '03' ? '«Esercizi consigliati» non c\'e\' nel Carteggio' : '«Scegli tu» non c\'e\' nel Carteggio' };
+      if (c === '04' && !await tocca(tab, T, '[data-cscelta="mai"]')) return { errore: '«Mai fatti» non si sceglie in Scegli tu sulla carta' };
+    } else {
     await tocca(tab, T, '#barra [data-v="allenati"]');
     await tocca(tab, T, '[data-segmento="carteggio"]');
     if (!await tocca(tab, T, '[data-cporta="esercizi"]', { porta: true })) return { errore: '«Esercizi su carta» non c\'e\' nel Carteggio' };
     if (c === '04' && !await tocca(tab, T, 'input[name="c-modo"][value="tappeto"]')) return { errore: '«A tappeto» non si sceglie' };
+    }
     if (!await tocca(tab, T, '#c-esercizi')) return { errore: 'Inizia gli esercizi non c\'e\'' };
     const { ok } = await tab.attendiValore(js(`const t = document.querySelector('#c-testo'); return V(t) ? t.textContent.trim() : null;`), (x) => CARTEGGIO.has(x), REAZIONE);
     const a = await arrivo('il primo esercizio sulla carta', ok);
@@ -7072,7 +7146,8 @@ async function compito(tab, ctx, stato, c) {
   }
   if (c === '06') {
     await tocca(tab, T, '#barra [data-v="allenati"]');
-    await tocca(tab, T, '[data-segmento="segnali"]');
+    // Nel regime «porte» (§4.1) i Segnali sono un riquadro extra banca di Allenati, «Gioca ai Segnali».
+    await tocca(tab, T, P ? '#segnali-riquadro [data-v="seg"]' : '[data-segmento="segnali"]');
     if (!await tocca(tab, T, '#s-start', { porta: true })) return { errore: 'Inizia non c\'e\' nei Segnali' };
     const a = await arrivo('la prima situazione dei Segnali', await tab.attendi(visibile('#sr-ans button'), REAZIONE));
     if (!a) return { errore: 'la partita non si apre' };
@@ -7129,6 +7204,15 @@ async function compito(tab, ctx, stato, c) {
     await tocca(tab, T, '[data-preparazione] #start');
     const a = await arrivo('la prima domanda', (await quesitoVisto(tab)).ok);
     if (!a) return { errore: 'Inizia non apre un quesito della banca' };
+    // Nel regime «porte» (§7.6, «H0, il compito 11») «Allenati con 10 domande» apre
+    // l'Allenamento consigliato con Quante = 10: le domande sono quelle di
+    // allenati({ n: 10 }), non quelle di preparaBreve(). Il banco non conosce il seme
+    // della pagina: pretende che la prima domanda, il suo perche' nel runner e la
+    // lunghezza della lista siano quelli di allenati({ n: 10 }) per un seme.
+    if (P && stato === 'H0') {
+      const m = await tab.valuta(DIECI_DI_ALLENATI);
+      if (!m.ok) return { arrivo: a, errore: `la lista non e' quella di allenati({ n: 10 }): ${JSON.stringify(m)}` };
+    }
     if (!await gesto(tab, T, '#r-ans .ans', js(`return !!document.querySelector('#r-ans .ans.ok')`))) return { arrivo: a, errore: 'la risposta non ha effetto' };
     if (!await gesto(tab, T, '#r-close', RIEPILOGO)) return { arrivo: a, errore: '«Termina» non apre il risultato parziale' };
     if (!await gesto(tab, T, '[data-ciclo="ritorno"]', js(`return !V(document.querySelector('#r-fine'))`))) return { arrivo: a, errore: 'il ritorno non chiude il risultato' };
@@ -7153,6 +7237,11 @@ function attesi(stato, c, n, regime = 'ridisegno') {
   // Il regime «porte», per i compiti di B-4a (porte-progetto §7.6): 08 in H0 un
   // tocco in meno al modulo e uno in piu' dopo, il totale uguale; gli altri come oggi.
   if (regime === 'porte' && c === '08' && stato === 'H0') return { arrivo: 1, totale: 1 + AC + 1 };
+  // B-4b (§7.6): 03 e 04 un tocco in meno, perche' il Carteggio e' nella barra e
+  // le preparazioni della carta non passano piu' da «Esercizi su carta»; 02, 06 e
+  // 11 gli stessi tocchi da altre porte.
+  if (regime === 'porte' && c === '03') return { arrivo: 3, totale: 3 + CC };
+  if (regime === 'porte' && c === '04') return { arrivo: 4, totale: 4 + CC };
   switch (c) {
     case '01': return { arrivo: 2, totale: 2 + QB };
     case '02': return { arrivo: 3, totale: 3 + QA };
@@ -7173,6 +7262,11 @@ function attesi(stato, c, n, regime = 'ridisegno') {
 function ritornoAtteso(stato, c, regime = 'ridisegno') {
   // Nel regime «porte» la prova di carteggio torna al Carteggio, alla porta «Simulazione d'esame» (§7.6).
   if (regime === 'porte' && c === '05') return { sezione: 'carteggio', fuoco: true };
+  // B-4b (§7.6): 02 ad Allenati con tema, scorrimento e fuoco; 03 e 04 al Carteggio,
+  // alla loro porta; 06 ad Allenati, al riquadro dei Segnali. Senza segmenti.
+  if (regime === 'porte' && c === '02') return { sezione: 'allenati', fuoco: true, scroll: true };
+  if (regime === 'porte' && (c === '03' || c === '04')) return { sezione: 'carteggio', fuoco: true };
+  if (regime === 'porte' && c === '06') return { sezione: 'allenati', fuoco: true };
   switch (c) {
     case '01': case '11': return { sezione: 'home', fuoco: true };
     case '02': return { sezione: 'allenati', segmento: 'quiz', fuoco: true, scroll: true };
@@ -7214,11 +7308,14 @@ async function n01tragitti(b, ctx, v, stato, g = 'N-01') {
   const ids = (c) => ['Z', 'F', 'R'].map((p) => `${p}-${stato}-${c}`).join(' · ');
   // 07 e 08 registrano: ognuno parte da un contesto suo, nello stato giusto.
   // 12 per primo: Progressi deve trovare lo stato com'e', prima delle attivita' degli altri compiti.
-  // Nel regime «porte» B-4a guida i compiti del menu, di Esame e dell'account
-  // (porte-progetto §7.8): 01, 05, 07, 08, 09, 10, 12. Gli altri sono di B-4b.
-  const solo = porte(ctx) ? new Set(['01', '05', '07', '08', '09', '10', '12']) : null;
-  const gruppi = [['12', '01', '02', '03', '04', '05', '06', '09', '10', '11'], ['07'], ['08']]
-    .map((l) => (solo ? l.filter((c) => solo.has(c)) : l)).filter((l) => l.length);
+  // Nel regime «porte» B-4a guidava i compiti del menu, di Esame e dell'account
+  // (porte-progetto §7.8): 01, 05, 07, 08, 09, 10, 12. B-4b aggiunge 02, 03, 04,
+  // 06 e 11 sulle due porte (P-114): i dodici, come nel ridisegno.
+  // Nel regime «porte» il compito 11 parte da una pagina sua: in H0 il banco ricalcola
+  // allenati({ n: 10 }) a storico vuoto, e dopo gli altri compiti la pagina avrebbe
+  // gia' le loro risposte (misurato: nella suite intera la prima domanda non tornava).
+  const gruppi = porte(ctx) ? [['12', '01', '02', '03', '04', '05', '06', '09', '10'], ['11'], ['07'], ['08']]
+    : [['12', '01', '02', '03', '04', '05', '06', '09', '10', '11'], ['07'], ['08']];
   for (const lista of gruppi) {
     let x;
     try { x = await preparaStato(b, ctx, stato); } catch (e) { v.push({ gruppo: g, nome: `${stato}: lo stato di partenza si prepara`, ok: false, extra: e.message }); continue; }
@@ -7389,16 +7486,18 @@ async function n01cronologia(b, ctx, v, g) {
       const d = await segnaDocumento(tab), n0 = documenti(tab).length;
       await tocca(tab, null, '#barra [data-v="allenati"]');
       await tab.attendi(visibile('[data-tema]'), REAZIONE);
-      await tocca(tab, null, '[data-tema]', { porta: true, testo: TEMA_02 });
-      const prep = await tab.attendiValore(TESTO_VISTO('[data-preparazione]'), (x) => !!x && x.includes(TEMA_02), REAZIONE);
+      // Nel regime «porte» il tema apre Scegli tu (§4.4), e la sua riga dice anche le domande nella prova: si riconosce dall'aggancio.
+      const P = porte(ctx), TEMA = P ? [`[data-tema="${TEMA_02}"]`, { porta: true }] : ['[data-tema]', { porta: true, testo: TEMA_02 }];
+      await tocca(tab, null, ...TEMA);
+      const prep = await tab.attendiValore(TESTO_VISTO('[data-preparazione]'), (x) => !!x && x.toUpperCase().includes(TEMA_02), REAZIONE);
       w.push({ gruppo: g, nome: 'un argomento apre la sua preparazione, con l\'argomento scelto', ok: prep.ok, extra: String(prep.valore).slice(0, 200) });
       await tocca(tab, null, '[data-prep="chiudi"]');
-      const chiusa = await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === 'quiz' && x.fuoco, REAZIONE);
+      const chiusa = await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === (P ? null : 'quiz') && x.fuoco, REAZIONE);
       const sc = await tab.valuta('window.__bancoScroll');
       w.push({ gruppo: g, nome: 'Chiudi la preparazione riporta ad Allenati · Quiz, con il fuoco sull\'argomento e lo scorrimento di prima', ok: chiusa.ok && Math.abs(chiusa.valore.scroll - sc) <= 2,
         extra: JSON.stringify(chiusa.valore) + ` scorrimento atteso ${sc}` });
       // Inizia, una risposta, «Termina», il ritorno: lo stesso punto.
-      await tocca(tab, null, '[data-tema]', { porta: true, testo: TEMA_02 });
+      await tocca(tab, null, ...TEMA);
       await tab.attendi(visibile('[data-preparazione] #start'), REAZIONE);
       await clic(tab, '[data-preparazione] #start');
       await rispondiQuiz(tab, [], g, '');
@@ -7409,7 +7508,7 @@ async function n01cronologia(b, ctx, v, g) {
       w.push({ gruppo: g, nome: 'Indietro durante un allenamento passa dal gestore di uscita: il risultato parziale, senza voci in piu\'', ok: gestita && await tab.valuta('history.length') === lunghezza,
         extra: gestita ? `history.length ${lunghezza} → ${await tab.valuta('history.length')}` : `in schermata: ${await tab.valuta(inSchermata)}` });
       await clic(tab, '[data-ciclo="ritorno"]');
-      const tornata = await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === 'quiz' && x.fuoco, REAZIONE);
+      const tornata = await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === (P ? null : 'quiz') && x.fuoco, REAZIONE);
       w.push({ gruppo: g, nome: 'il ritorno riporta ad Allenati · Quiz, con il fuoco sull\'argomento', ok: tornata.ok, extra: JSON.stringify(tornata.valore) });
       // Avanti su un tentativo concluso: il risultato, mai una prova nuova.
       await tab.valuta('history.forward(); true');
@@ -7424,7 +7523,7 @@ async function n01cronologia(b, ctx, v, g) {
       await tab.valuta('history.back(); true');
       const home = await tab.attendiValore(DOVE, (x) => x && x.sezione === 'home', REAZIONE);
       w.push({ gruppo: g, nome: 'Indietro fino alla Home: la Home, all\'indirizzo /', ok: home.ok && home.valore.url === '/', extra: JSON.stringify(home.valore) });
-      const avanti = await tab.valuta('history.forward(); true') && await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === 'quiz', REAZIONE);
+      const avanti = await tab.valuta('history.forward(); true') && await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === (P ? null : 'quiz'), REAZIONE);
       w.push({ gruppo: g, nome: 'Avanti riporta ad Allenati · Quiz', ok: avanti.ok, extra: JSON.stringify(avanti.valore) });
       // La simulazione: Indietro chiede di consegnare, e «Continua la prova» lascia tutto com'era.
       await tocca(tab, null, '#barra [data-v="esame"]');
@@ -7597,8 +7696,8 @@ async function n01invito(b, ctx, v, g) {
       w.push({ gruppo: g, nome: 'la rinuncia nella Home tiene la memoria: Indietro non riapre l\'invito, e le risposte sono le stesse', ok: tenuta && stessi(prima, dopo), extra: `invito ${tenuta ? 'chiuso' : 'riaperto'}, uid ${prima && prima.size} → ${dopo && dopo.size}` });
       // Il secondo posto: il risultato di una simulazione, con la prima meta' della frase (A-6).
       await portaSim(tab);
-      await tab.attendi(visibile('[data-preparazione] #start'), REAZIONE);
-      await clic(tab, '[data-preparazione] #start');
+      await tab.attendi(visibile(INIZIA_SIM), REAZIONE);
+      await clic(tab, INIZIA_SIM);
       await rispondiQuiz(tab, [], g, '', { sim: true });
       await chiudiQuiz(tab, [], g, '', { sim: true });
       const sim = await tab.valuta(js(`const f = document.querySelector('#r-fine'); return f.innerText;`));
@@ -7668,7 +7767,8 @@ async function n01registrazione(b, ctx, v, g) {
       await unaRisposta(tab, [], g); await clic(tab, '[data-ciclo="ritorno"]');
       await tocca(tab, null, '#barra [data-v="allenati"]');
       await tab.attendi(visibile('[data-tema]'), REAZIONE);
-      await tocca(tab, null, '[data-tema]', { testo: TEMA_02 });
+      // Nel regime «porte» la riga del tema dice anche le domande nella prova (§4.1): si riconosce dall'aggancio.
+      await (porte(ctx) ? tocca(tab, null, `[data-tema="${TEMA_02}"]`) : tocca(tab, null, '[data-tema]', { testo: TEMA_02 }));
       await tab.attendi(visibile('[data-preparazione] #start'), REAZIONE); await tocca(tab, null, '[data-preparazione] #start');
       await rispondiQuiz(tab, [], g, ''); await chiudiQuiz(tab, [], g, ''); await clic(tab, '[data-ciclo="ritorno"]');
       const pagina = await uidPagina(tab, c);
@@ -7907,7 +8007,8 @@ async function n01ricerca(b, ctx, v, g) {
       w.push({ gruppo: g, nome: `il quesito oscurato ${oscurato.p} si apre, con il suo numero, e l'avviso compare prima della risposta`, ok: aperto.ok && !!aperto.valore.nbp && !aperto.valore.risposto && aperto.valore.numero.includes(oscurato.p),
         extra: JSON.stringify(aperto.valore) });
       await gesto(tab, null, '#r-close', js(`return !V(document.querySelector('#r-text'))`));
-      const ritorno = await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === 'quiz' && x.fuoco, REAZIONE);
+      // Nel regime «porte» Allenati non ha segmenti (§2.1).
+      const ritorno = await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === (porte(ctx) ? null : 'quiz') && x.fuoco, REAZIONE);
       w.push({ gruppo: g, nome: 'senza risposte il ritorno porta ad Allenati · Quiz, con il fuoco sul risultato della ricerca', ok: ritorno.ok, extra: JSON.stringify(ritorno.valore) });
     });
   } finally { await c.chiudi(); }
@@ -8406,6 +8507,92 @@ const RIGHE_M01 = [
       && ${dentro ? `[...document.querySelectorAll(${q(dentro)})].some(V)` : 'true'};`), REAZIONE) })),
 ];
 
+// --- le righe delle porte (B-4b, P-114; porte-progetto §7.7) -----------------------
+//
+// Le porte dei quiz e della carta che B-5b toglie: ognuna, dalla Home a pagina
+// vuota, fino alla preparazione, dove il banco legge il titolo e la configurazione
+// nel testo che si vede. Sulla pagina vera con le porte di oggi, nel regime
+// «porte» il posto nuovo. «Rifai» e «Allena» delle Statistiche li tiene il banco
+// della mappa sotto Node (R-PORTE-03, test_porte_statistiche): la pagina di
+// riferimento del client non ha la mappa.
+const PREP_DICE = (frasi) => js(`const p = [...document.querySelectorAll('[data-preparazione]')].find(V); if (!p) return false;
+  const t = p.innerText.toLowerCase(); return ${JSON.stringify(frasi.map((f) => f.toLowerCase()))}.every((f) => t.includes(f));`);
+const SCELTO = (nome, valore) => js(`const i = document.querySelector('[data-preparazione] input[name="${nome}"][value="${valore}"]'); return !!i && V(i) && i.checked;`);
+const CON_FIGURA = QUIZ_TUTTI.filter((it) => it.k === 'base' && it.f).length;
+/** Una risposta sbagliata e un segnalibro, nella pagina aperta: le scorciatoie di Allenati hanno un numero. */
+async function erroreESegno(tab) {
+  const it = UNIVOCI[3];
+  if (!await apriPerNumero(tab, it)) return false;
+  if (!await clic(tab, '#r-segno') || !await tab.attendi(js(`return document.querySelector('#r-segno').getAttribute('aria-pressed') === 'true'`), REAZIONE)) return false;
+  if (!await rispondiCome(tab, it, false) && !await tab.attendi(js(`return !!document.querySelector('#r-ans .ans.ok')`), REAZIONE)) return false;
+  await clic(tab, '#r-close');
+  if (!await tab.attendi(RIEPILOGO, REAZIONE)) return false;
+  await clic(tab, '[data-ciclo="ritorno"]');
+  return tab.attendi(js(`return !V(document.querySelector('#r-fine'))`), REAZIONE);
+}
+const allenatiQuiz = async (tab, P) => (P ? (await tocca(tab, null, '#barra [data-v="allenati"]'), tab.attendi(visibile('[data-porta="allenati"]'), REAZIONE))
+  : sezioneT12(tab, 'quiz', '#seg-quiz [data-modo="mirata"]'));
+const RIGHE_M01_PORTE = [
+  { nome: 'Allenamento consigliato', arrivo: 'la preparazione Allenamento consigliato, Quante = 25, una fase scritta',
+    ridisegno: async (tab) => await allenatiQuiz(tab, false) && await preparazioneDa(tab, '#seg-quiz [data-modo="mirata"]') && tab.attendi(PREP_DICE(['Allenamento consigliato']), REAZIONE),
+    porte: async (tab) => await allenatiQuiz(tab, true) && await preparazioneDa(tab, '[data-porta="allenati"]') && tab.attendi(PREP_DICE(['Allenamento consigliato']), REAZIONE)
+      && tab.attendi(SCELTO('p-n', 25), REAZIONE) && tab.attendi(js(`return V(document.querySelector('#prep-fase')) && /^Adesso il sito/.test(document.querySelector('#prep-fase').innerText);`), REAZIONE) },
+  { nome: 'Allenati con 10 domande, dalla Home', arrivo: 'la preparazione Allenamento consigliato, Quante = 10',
+    ridisegno: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && await preparazioneDa(tab, '[data-rotta-start]') && tab.attendi(PREP_DICE(['10']), REAZIONE),
+    porte: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && await preparazioneDa(tab, '[data-rotta-start]')
+      && tab.attendi(PREP_DICE(['Allenamento consigliato']), REAZIONE) && tab.attendi(SCELTO('p-n', 10), REAZIONE) },
+  { nome: 'Un giro tra gli argomenti', arrivo: 'la preparazione Allenamento consigliato, fase «esplora» a pagina vuota',
+    ridisegno: async (tab) => await allenatiQuiz(tab, false) && await tab.valuta(js(`document.querySelector('#quiz-altri').open = true; return true;`))
+      && await preparazioneDa(tab, '#quiz-altri [data-modo="screening"]') && tab.attendi(PREP_DICE(['Un giro tra gli argomenti']), REAZIONE),
+    porte: async (tab) => await allenatiQuiz(tab, true) && await preparazioneDa(tab, '[data-porta="allenati"]')
+      && tab.attendi(js(`return /^Adesso il sito esplora/.test((document.querySelector('#prep-fase') || {}).innerText || '');`), REAZIONE) },
+  { nome: 'Ripassa gli errori', arrivo: 'la preparazione Scegli tu, «Da rifare»',
+    ridisegno: async (tab) => await allenatiQuiz(tab, false) && await preparazioneDa(tab, '#seg-quiz [data-modo="sbagliate"]') && tab.attendi(PREP_DICE(['Ripassa gli errori']), REAZIONE),
+    porte: async (tab) => await erroreESegno(tab) && await allenatiQuiz(tab, true) && await tab.attendi(visibile('[data-scorciatoia="rifare"]'), REAZIONE)
+      && await preparazioneDa(tab, '[data-scorciatoia="rifare"]') && tab.attendi(PREP_DICE(['Scegli tu']), REAZIONE) && tab.attendi(SCELTO('p-cosa', 'rifare'), REAZIONE) },
+  { nome: `Scegli un argomento (${TEMA_02})`, arrivo: `la preparazione Scegli tu, Dove = ${TEMA_02}`,
+    ridisegno: async (tab) => await allenatiQuiz(tab, false) && await preparazioneDa(tab, `[data-tema="${TEMA_02}"]`) && tab.attendi(PREP_DICE([TEMA_02]), REAZIONE),
+    porte: async (tab) => await allenatiQuiz(tab, true) && await preparazioneDa(tab, `[data-tema="${TEMA_02}"]`) && tab.attendi(PREP_DICE(['Scegli tu', TEMA_02]), REAZIONE) },
+  { nome: 'Solo domande mai fatte', arrivo: 'la preparazione Scegli tu, «Mai viste» con il suo numero',
+    ridisegno: async (tab) => await allenatiQuiz(tab, false) && await preparazioneDa(tab, '#seg-quiz [data-modo="argomento"]')
+      && await clic(tab, '#quiz-filtri-porta') && tab.attendi(testoVisibile('Solo domande mai fatte'), REAZIONE),
+    porte: async (tab) => await allenatiQuiz(tab, true) && await preparazioneDa(tab, '[data-porta="scegli"]') && await clic(tab, '[data-preparazione] input[name="p-cosa"][value="mai"]')
+      && tab.attendi(SCELTO('p-cosa', 'mai'), REAZIONE) && tab.attendi(PREP_DICE(['Scegli tu', 'Mai viste · ']), REAZIONE) },
+  { nome: 'Solo quesiti con figura', arrivo: `la preparazione Scegli tu, il filtro acceso, ${CON_FIGURA} quesiti con figura`,
+    ridisegno: async (tab) => await allenatiQuiz(tab, false) && await preparazioneDa(tab, '#seg-quiz [data-modo="argomento"]')
+      && await clic(tab, '#quiz-filtri-porta') && tab.attendi(js(`return /con figura/i.test(document.body.innerText);`), REAZIONE),
+    porte: async (tab) => await allenatiQuiz(tab, true) && await preparazioneDa(tab, '[data-porta="scegli"]') && await clic(tab, '[data-preparazione] input[name="p-figura"]')
+      && tab.attendi(js(`return document.querySelector('[data-preparazione] input[name="p-figura"]').checked && document.querySelector('#prep-quanti').innerText.startsWith(${q(CON_FIGURA + ' quesiti')});`), REAZIONE) },
+  { nome: 'I miei segnalibri', arrivo: 'la preparazione Scegli tu, «Segnate»',
+    ridisegno: async (tab) => await allenatiQuiz(tab, false) && await clic(tab, '[data-segnalibri]') && tab.attendi(js(`return /segnalibr/i.test(document.body.innerText);`), REAZIONE),
+    porte: async (tab) => await erroreESegno(tab) && await allenatiQuiz(tab, true) && await tab.attendi(visibile('[data-scorciatoia="segnate"]'), REAZIONE)
+      && await preparazioneDa(tab, '[data-scorciatoia="segnate"]') && tab.attendi(PREP_DICE(['Scegli tu']), REAZIONE) && tab.attendi(SCELTO('p-cosa', 'segnate'), REAZIONE) },
+  { nome: 'Cerca un quesito per numero', arrivo: 'la casella in Allenati, e il risultato con «Inizia»',
+    ridisegno: async (tab) => { const it = UNIVOCI[0]; await tocca(tab, null, '#barra [data-v="allenati"]'); await tab.attendi(visibile('[data-ricerca]'), REAZIONE);
+      await tab.valuta(js(`document.querySelector('[data-ricerca]').elements.numero.value = ${q(it.p)}; return true;`)); await tocca(tab, null, '[data-ricerca] button');
+      return tab.attendi(visibile(`[data-trovato="${it.id}"]`), REAZIONE); },
+    porte: async (tab) => { const it = UNIVOCI[0]; await tocca(tab, null, '#barra [data-v="allenati"]'); await tab.attendi(visibile('#v-allenati [data-ricerca]'), REAZIONE);
+      await tab.valuta(js(`document.querySelector('[data-ricerca]').elements.numero.value = ${q(it.p)}; return true;`)); await tocca(tab, null, '[data-ricerca] button');
+      return tab.attendi(visibile(`[data-trovato="${it.id}"]`), REAZIONE); } },
+  { nome: 'Giro delle tecniche', arrivo: 'la preparazione Esercizi consigliati',
+    ridisegno: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO[1]) && await preparazioneDa(tab, PORTE_CARTEGGIO[1], '#c-esercizi')
+      && tab.attendi(js(`return !!document.querySelector('input[name="c-modo"][value="giro-tecniche"]');`), REAZIONE),
+    porte: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1]) && await preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[1], '#c-esercizi')
+      && tab.attendi(PREP_DICE(['Esercizi consigliati']), REAZIONE) },
+  { nome: 'A tappeto', arrivo: 'la preparazione Scegli tu sulla carta, con «Mai fatti»',
+    ridisegno: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO[1]) && await preparazioneDa(tab, PORTE_CARTEGGIO[1], '#c-esercizi')
+      && tab.attendi(js(`return !!document.querySelector('input[name="c-modo"][value="tappeto"]');`), REAZIONE),
+    porte: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[3]) && await preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[3], '#c-esercizi')
+      && tab.attendi(PREP_DICE(['Scegli tu']), REAZIONE) && tab.attendi(visibile('[data-cscelta="mai"]'), REAZIONE) },
+  { nome: 'Che tecnica serve?', arrivo: 'la preparazione «Che tecnica serve?», dal Carteggio',
+    ridisegno: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO[2]) && preparazioneDa(tab, PORTE_CARTEGGIO[2], '#t-start'),
+    porte: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[2]) && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[2], '#t-start') },
+  { nome: 'Segnali', arrivo: 'la preparazione dei Segnali, da Allenati',
+    ridisegno: async (tab) => sezioneT12(tab, 'seg', '#s-start'),
+    porte: async (tab) => (await tocca(tab, null, '#barra [data-v="allenati"]'), await tab.attendi(visibile('#segnali-riquadro [data-v="seg"]'), REAZIONE))
+      && await clic(tab, '#segnali-riquadro [data-v="seg"]') && tab.attendi(visibile('#s-start'), REAZIONE) },
+];
+
 async function m01(b, ctx, v) {
   const g = 'M-01';
   const P = ctx.regime === 'porte';
@@ -8413,7 +8600,7 @@ async function m01(b, ctx, v) {
   const c = await b.nuovoContesto();
   try {
     const tab = await c.apri(null);
-    for (const r of RIGHE_M01) {
+    for (const r of RIGHE_M01.concat(RIGHE_M01_PORTE)) {
       await tab.vai(ctx.sito + (r.indirizzo || '/'));
       const pronta = r.indirizzo ? true : await tab.attendi(PRONTO, CARICO);
       let ok = false, errore = '';
