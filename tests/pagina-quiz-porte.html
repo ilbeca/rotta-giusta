@@ -1,0 +1,129 @@
+<!doctype html>
+<!--
+  La pagina di riferimento dei quiz sulle due porte: l'Allenamento consigliato e
+  Scegli tu, docs/porte-progetto.md §4 e §7.2 (P-114, B-4b). Non e' pubblicata e
+  non e' un prototipo: e' il minimo che soddisfa il banco di tests/quiz_porte.mjs,
+  e serve a quel banco per provarsi al contrario a ogni esecuzione — questa pagina
+  deve passare, e ognuna delle sue rotture elencate in ROTTURE_QUIZ_PORTE di
+  tests/test_interfaccia.py deve fallire per il suo motivo. Fa anche da metro: la
+  pagina vera, nel regime «porte», deve fare almeno le verifiche che fa lei.
+
+  Accanto alla pagina di riferimento delle cinque intenzioni, che resta finche' la
+  pagina vera ha MODI: la toglie la regia dopo B-5b.
+
+  Mostra la forma del contratto a chi realizza B-5b: che cosa ricevono i quattro
+  raccordi e che cosa restituiscono. Il disegno, i testi e il flusso sono del
+  progetto, non di qui.
+-->
+<title>Quiz, due porte: pagina di riferimento</title>
+<button data-porta="allenati" data-ruolo="principale">Allenamento consigliato</button>
+<button data-porta="scegli">Scegli tu</button>
+<script type="module">
+import * as E from '/engine.js';
+
+const VISTE_RIDISEGNO = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];
+// Il regime si legge da tutte e due le dichiarazioni (tests/regime_pagina.py): qui basta che ci siano.
+function navigazioneSito(r) { return r; }
+const PORTE = ['allenati', 'scegli'];
+const COSE = ['tutte', 'mai', 'rifare', 'confermare', 'segnate'];
+
+/** Una fonte che non si legge per intero non diventa uno storico vuoto (§4.2, §4.3). */
+function bloccata(fonte) {
+  if (!Array.isArray(fonte.items) || !fonte.items.length) return 'banca non raggiungibile';
+  if (fonte.lettura === 'incompleta') return 'lettura incompleta';
+  return null;
+}
+
+/**
+ * La porta «Allenamento consigliato»: una E.allenati(), e la lista, i perche',
+ * la fase e i conti da li'.
+ *
+ * conf  { kind: 'base' | 'vela', n: 10 | 25 | 50, seme, origine }
+ * fonte { items, prog, righe, oggi, lettura: 'completa' | 'incompleta', accesso }
+ */
+function preparaAllenati(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], perche: [], fase: null, fasi: null, mancano: null, voci: null, quanti: 0 };
+  const r = E.allenati(fonte.items, fonte.prog, fonte.oggi, { n: conf.n, kind: conf.kind, seme: conf.seme });
+  const lista = r.lista.map((x) => x.it);
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, perche: r.lista.map((x) => x.perche),
+    fase: r.fase, fasi: r.fasi, mancano: r.mancano, voci: r.voci, quanti: lista.length };
+}
+
+/** Inizia: la stessa E.allenati(), e la lista di prima se e' ancora quella, id e ordine. */
+function avviaAllenati(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const ora = preparaAllenati(preparazione.conf, fonte);
+  const stessa = ora.stato === 'pronta' && ora.lista.length === preparazione.lista.length
+    && ora.lista.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: ora.stato === 'bloccata' ? 'bloccata' : 'cambiata' };
+  avvia(preparazione.lista, 'allenati', { origine: preparazione.conf.origine || null, perche: preparazione.perche });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/** Per la vela le spunte sono voci: i suoi quesiti hanno tutti il tema VELA (R-SEL-09). */
+function dove(conf) {
+  return conf.kind === 'vela' ? { voci: conf.voci || [] } : { temi: conf.temi || [], voci: conf.voci || [] };
+}
+
+/** Le cinque selezioni di «Che cosa», intere: la lista di una, il numero di tutte. */
+function selezioniScelta(conf, fonte) {
+  const { items, prog, oggi } = fonte;
+  const g = { kind: conf.kind, ...dove(conf), soloFigura: !!conf.soloFigura };
+  const { kind, ...extra } = g;
+  return {
+    tutte: () => E.daAllenare(items, prog, oggi, kind, extra).lista,
+    mai: () => E.coda(items, prog, oggi, { ...g, stati: ['nuovo'], n: 0 }),
+    rifare: () => E.coda(items, prog, oggi, { ...g, soloDaRifare: true, n: 0 }),
+    confermare: () => E.coda(items, prog, oggi, { ...g, statiQuesito: ['incerto'], n: 0 }),
+    // I segnalibri si scelgono per banca: il motore non li filtra per tema, e la pagina non lo fa da se'.
+    segnate: () => E.codaSegnalibri(items, fonte.righe, { kind: conf.kind }),
+  };
+}
+
+/** L'origine resta finche' il filtro e' quello con cui si e' arrivati (§4.4). */
+function origineDi(conf) {
+  const o = conf.origine;
+  if (!o || !o.filtro) return o || null;
+  const uguale = (a, b) => JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort());
+  const f = o.filtro;
+  return f.kind === conf.kind && f.cosa === conf.cosa && uguale(f.temi, conf.temi) && uguale(f.voci, conf.voci) ? o : null;
+}
+
+/**
+ * La porta «Scegli tu»: dove, che cosa, quante.
+ *
+ * conf  { kind, temi, voci, cosa: COSE, soloFigura, n (0 = Tutte), origine }
+ * fonte come preparaAllenati
+ */
+function preparaScelta(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], disponibili: null, quanti: 0, conteggi: null, fuori: null, origine: origineDi(conf) };
+  const sel = selezioniScelta(conf, fonte);
+  const conteggi = {}, liste = {};
+  let fuori = [];
+  for (const c of COSE) {
+    const r = sel[c]();
+    if (c === 'segnate') { liste[c] = r.lista; fuori = r.fuori; } else liste[c] = r;
+    conteggi[c] = liste[c].length;
+  }
+  const intera = liste[conf.cosa];
+  const lista = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, disponibili: intera.length,
+    quanti: lista.length, conteggi, fuori: conf.cosa === 'segnate' ? fuori : [], origine: origineDi(conf) };
+}
+
+/** Inizia su Scegli tu: la stessa selezione, e la lista di prima se e' ancora quella. */
+function avviaScelta(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const conf = preparazione.conf;
+  if (bloccata(fonte)) return { avviata: false, stato: 'bloccata' };
+  const r = selezioniScelta(conf, fonte)[conf.cosa]();
+  const intera = conf.cosa === 'segnate' ? r.lista : r;
+  const ora = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  const stessa = ora.length === preparazione.lista.length && ora.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: 'cambiata' };
+  avvia(preparazione.lista, 'scegli', { origine: preparazione.origine || null });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+</script>

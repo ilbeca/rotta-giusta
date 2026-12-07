@@ -141,3 +141,51 @@ export function conDipendenze(tutte, nome) {
 export function scriptModulo(pagina) {
   return [...pagina.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
 }
+
+// Spostate qui da tests/ridisegno.mjs con P-114, quando le ha volute anche
+// tests/quiz_porte.mjs: due copie dello stesso lettore divergono.
+/**
+ * Le costanti di primo livello dello script, `{nome: testo}`: `const NOME = …;`
+ * con un valore fra parentesi, graffe o quadre, o su una riga, e un nome in
+ * maiuscolo. Un raccordo le
+ * nomina — la tabella degli alias, l'elenco dei parametri, VISTE_RIDISEGNO — e
+ * il lettore di pagina_js.mjs prende solo le funzioni: senza di loro il
+ * raccordo lancerebbe un ReferenceError che non e' un difetto della pagina.
+ */
+export function costanti(script) {
+  const out = {};
+  // Solo i nomi in MAIUSCOLO, le tabelle: lo stato della pagina (`S`) resta
+  // fuori, cosi' un raccordo che lo legge lancia un ReferenceError, come nei
+  // banchi dei quiz e della mappa.
+  const re = /^const\s+([A-Z][A-Z0-9_]+)\s*=\s*/gm;
+  let m;
+  while ((m = re.exec(script))) {
+    const i = m.index + m[0].length;
+    let fine;
+    if ('([{'.includes(script[i])) {
+      const c = chiusa(script, i);
+      if (c < 0) continue;
+      fine = script.indexOf(';', c);
+    } else fine = script.indexOf(';', i);
+    if (fine < 0) continue;
+    out[m[1]] = script.slice(m.index, fine + 1);
+  }
+  return out;
+}
+
+/** Il testo della funzione, delle funzioni che nomina e delle costanti che queste nominano. */
+export function conTutto(script, tutte, nome) {
+  const cost = costanti(script);
+  const fns = [...dipendenze(tutte, nome)];
+  const prese = new Set();
+  let testo = fns.map((n) => tutte[n]).join('\n');
+  let cambiato = true;
+  while (cambiato) {
+    cambiato = false;
+    for (const [c, t] of Object.entries(cost)) {
+      if (prese.has(c)) continue;
+      if (new RegExp('(?<![\\w$.])' + c.replace(/\$/g, '\\$') + '\\b').test(testo)) { prese.add(c); testo += '\n' + t; cambiato = true; }
+    }
+  }
+  return [...prese].map((c) => cost[c]).join('\n') + '\n' + fns.map((n) => tutte[n]).join('\n\n');
+}

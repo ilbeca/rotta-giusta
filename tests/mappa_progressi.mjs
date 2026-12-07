@@ -45,7 +45,7 @@ import { readFileSync } from 'node:fs';
 import { MOTORE, nelSito } from './sito.mjs';
 // Il motore e la banca della cartella del sito: site/, o la copia di RG_SITO (P-84).
 const REALE = await import(MOTORE);
-import { funzioni, conDipendenze, dipendenze, scriptModulo } from './pagina_js.mjs';
+import { funzioni, conDipendenze, dipendenze, scriptModulo, conTutto } from './pagina_js.mjs';
 
 const RACCORDO = ['mappaProgressi', 'anteprimaProgressi', 'avviaProgressi'];
 const RACCORDO_ALLENA = ['anteprimaAllenaProgressi', 'avviaAllenaProgressi'];
@@ -520,6 +520,64 @@ function allena(fns, ricco) {
   }
 }
 
+// --- 2c. Scegli tu gia' compilato, nel regime «porte» (P-114, R-PORTE-03) ----
+//
+// porte-progetto §4.4 e §6.2: «Rifai» e «Allena» aprono Scegli tu gia'
+// compilato, e numero e lista restano quelli di R-MAPPA-15 e R-MAPPA-18. La
+// pagina ha preparaScelta() del §7.2 e sceltaDaRiga(riga, azione), che compila
+// la configurazione di Scegli tu dalla riga; il banco confronta, riga per riga, la
+// lista di Scegli tu con quella dell'anteprima di oggi, e guarda che l'origine
+// «da Statistiche» cada appena il filtro cambia. Quale «Che cosa» compila
+// «Allena» non lo fissa il banco: pretende la lista di oggi, e misurato la da'
+// soltanto «Mai viste» (§7 del progetto, nota di P-114).
+
+function porteStatistiche(fns, ricco) {
+  const G = 'porte';
+  const { preparaScelta, sceltaDaRiga } = fns;
+  if (!ricco || !preparaScelta || !sceltaDaRiga) return;
+  const casi = [];
+  const base = ricco.r.righe || [];
+  for (const r of base) { casi.push([r, richiesta(RICCO)]); for (const v of r.voci || []) casi.push([v, richiesta(RICCO)]); }
+  const vela = esegui(mappaProgressi, richiesta(RICCO, 'vela'));
+  for (const r of (vela.esito && vela.esito.righe) || []) casi.push([r, richiesta(RICCO, 'vela')]);
+  const fonte = (rr) => congela({ items: rr.banca, prog: rr.progress, righe: [], oggi: rr.oggi, lettura: 'completa', accesso: 'account' });
+  let rifai = 0, allena = 0;
+  for (const [riga, rr] of casi) {
+    if (!riga || !riga.filtro) continue;
+    const dove = `«${riga.nome}» (${rr.kind})`;
+    for (const azione of ['rifai', 'allena']) {
+      if (azione === 'rifai' && !riga.azione) continue;
+      const c = esegui(sceltaDaRiga, riga, azione);
+      if (!riuscita(G, `sceltaDaRiga su ${dove}, ${azione}`, c)) continue;
+      const conf = c.esito || {};
+      const p = esegui(preparaScelta, congela({ ...conf }), fonte(rr));
+      if (!riuscita(G, `Scegli tu da «${azione}» su ${dove}`, p)) continue;
+      const s = p.esito || {};
+      const oggi = azione === 'rifai' ? esegui(anteprimaProgressi, riga.azione, rr).esito : esegui(fns.anteprimaAllenaProgressi, riga, rr).esito;
+      const nome = azione === 'rifai' ? `«Rifai ${riga.azione.quanti} errori» su ${dove}` : `«Allena» su ${dove}`;
+      if (azione === 'rifai') rifai++; else allena++;
+      check(G, `${nome}: apre Scegli tu gia' compilato, con la lista e il numero di oggi`,
+        !!oggi && stessa(s.lista, oggi.lista) && s.quanti === oggi.quanti
+          && (azione === 'allena' || (s.disponibili === riga.daRifare && conf.n === 0)),
+        `Scegli tu ${Array.isArray(s.lista) ? s.lista.length : '—'} quesiti (disponibili ${s.disponibili}), oggi ${oggi && oggi.quanti}`
+          + (azione === 'rifai' ? ' — «Rifai» e\' «Da rifare» senza tetto: R-MAPPA-15' : ' — numero e lista restano quelli di R-MAPPA-18 (§4.4)'));
+      check(G, `${nome}: l'origine «da Statistiche», e Dove e' la riga`,
+        !!s.origine && s.origine.da === 'statistiche' && conf.kind === rr.kind,
+        `origine ${breve(s.origine)} — «Scegli tu · da Statistiche» e il ritorno «Torna alle Statistiche» (§4.4)`);
+      const altroTema = rr.kind === 'base' ? (base.find((x) => x.nome !== (riga.tema || riga.nome)) || {}).nome : null;
+      const cambiata = rr.kind === 'base'
+        ? { ...conf, temi: [...(conf.temi || []), altroTema] }
+        : { ...conf, voci: [...(conf.voci || []), ...((vela.esito.righe || []).filter((x) => x.nome !== riga.nome).slice(0, 1).map((x) => x.nome))] };
+      const p2 = esegui(preparaScelta, congela(cambiata), fonte(rr));
+      if (riuscita(G, `${nome}, con un argomento in piu'`, p2)) {
+        check(G, `${nome}: il titolo dell'origine sparisce appena il filtro cambia`, !!p2.esito && p2.esito.origine == null,
+          `origine ${breve(p2.esito && p2.esito.origine)} con il filtro cambiato — «Scegli tu · da Statistiche» diventa «Scegli tu» (§4.4)`);
+      }
+    }
+  }
+  check(G, 'il banco ha provato «Rifai» e «Allena» su temi, voci e vela', rifai >= 3 && allena >= 10, `${rifai} «Rifai», ${allena} «Allena»`);
+}
+
 // --- 3. la pagina: il raccordo, e come si collega ---------------------------
 
 function collegamento(script, tutte) {
@@ -551,7 +609,7 @@ function collegamento(script, tutte) {
 
 // --- la pagina ---------------------------------------------------------------
 
-const { pagina } = JSON.parse(readFileSync(0, 'utf8'));
+const { pagina, regime } = JSON.parse(readFileSync(0, 'utf8'));
 const script = scriptModulo(pagina);
 const tutte = funzioni(script);
 const G = 'raccordo';
@@ -579,6 +637,20 @@ if (RACCORDO.every((f) => tutte[f])) {
     const ricco = mappa();
     azioni(ricco);
     allena(sel, ricco);
+    if (regime === 'porte') {
+      // Nel regime «porte» (P-114): Scegli tu gia' compilato da «Rifai» e «Allena».
+      const nuove = ['preparaScelta', 'sceltaDaRiga'];
+      for (const f of nuove) check('porte', 'la pagina dichiara ' + f + '()', !!tutte[f],
+        '«Rifai» e «Allena» aprono Scegli tu gia\' compilato: preparaScelta() del §7.2 e sceltaDaRiga(riga, azione), che compila Scegli tu dalla riga (porte-progetto §4.4, nota di P-114)');
+      if (nuove.every((f) => tutte[f])) {
+        try {
+          for (const f of nuove) sel[f] = new Function('E', '"use strict";\n' + conTutto(script, tutte, f) + '\nreturn ' + f + ';')(E);
+          porteStatistiche(sel, ricco);
+        } catch (e) {
+          check('porte', 'Scegli tu gia\' compilato si legge', false, e.message);
+        }
+      }
+    }
   }
   collegamento(script, tutte);
 }

@@ -38,6 +38,21 @@
 // pagina che scrivesse in schermata numeri presi da un'altra parte invece che
 // dal risultato del raccordo passerebbe: del collegamento il banco legge solo
 // che il raccordo sia l'unico a chiedere selezioni, righe e dettaglio.
+//
+// Due regimi, da P-114 (B-4b). Il regime della pagina lo dice test_interfaccia
+// con la regola di tests/regime_pagina.py, e arriva nell'ingresso come
+// `regime`. Nel ridisegno le attivita' della carta sono quelle di oggi,
+// 'giro-tecniche' e 'tappeto'; nel regime «porte» (docs/porte-progetto.md §5 e
+// §7.2) sono le due porte, 'allenati' — Esercizi consigliati, da
+// giroTecnicheDaRivedere() — e 'scegli' — Scegli tu sulla carta, da
+// sceltaCarteggio(), che con «Mai fatti» e «Tutto il foglio» e' il tappeto,
+// nell'ordine del foglio. Due cose del contratto non reggono alla misura, e il
+// banco le dice invece di decidere (§7 del progetto, nota di P-114): il `mode`
+// del giro e' 'giro-tecniche', non il 'giro' del §7.4, e il banco pretende
+// quello di oggi, che il §5.2 chiama «com'e'»; e una bozza con il `mode`
+// 'scelta' il motore la rifiuta (nuovaBozza: «modalita' sconosciuta»), quindi
+// l'avvio di Scegli tu sulla carta con un filtro non si esercita finche'
+// l'autore non decide: la preparazione si', con il suo `modo`.
 
 import { readFileSync } from 'node:fs';
 import { MOTORE, nelSito } from './sito.mjs';
@@ -54,7 +69,9 @@ const RACCORDO = ['preparaCarteggio', 'avviaCarteggio', 'concludiCarteggio', 'ri
 // erroriSessione() per una riprova che il Carteggio non ha (§7.3).
 const REGISTRATE = ['provaCarteggio', 'giroTecniche', 'tappeto', 'coda', 'estrai', 'estraiNuoviPrima', 'rimescola',
   'attivitaCarteggio', 'dettaglioCarteggio', 'sessioni', 'erroriSessione', 'esito', 'nuovaBozza', 'concludiBozza',
-  'modificaBozza', 'daAllenare', 'mirata', 'screening', 'classifica'];
+  'modificaBozza', 'daAllenare', 'mirata', 'screening', 'classifica', 'giroTecnicheDaRivedere', 'sceltaCarteggio'];
+// Il regime della pagina, dall'ingresso: 'porte' cambia le attivita' della carta (vedi in testa).
+let PORTE_REG = false;
 
 const verifiche = [];
 function check(gruppo, nome, ok, extra = '') {
@@ -146,9 +163,11 @@ function riuscita(g, nome, run) {
 // --- 1. la preparazione: la lista annunciata, dal motore ---------------------
 
 const SELEZIONI = ['provaCarteggio', 'giroTecniche', 'tappeto', 'coda', 'estrai', 'estraiNuoviPrima', 'rimescola',
-  'daAllenare', 'mirata', 'screening'];
+  'daAllenare', 'mirata', 'screening', 'giroTecnicheDaRivedere', 'sceltaCarteggio'];
 const VUOTI = { carte: null, motivi: null, condizioni: null, assunzione: null, variante: null, argomenti: null,
-  mancanti: null, completamento: null, riprese: null };
+  mancanti: null, completamento: null, riprese: null, conteggi: null, modo: null, daRivedere: null };
+/** I filtri di Scegli tu sulla carta, come li riceve sceltaCarteggio(): uno solo alla volta (§5.3). */
+const doveDi = (scelta) => Object.fromEntries(['tecnica', 'argomento', 'carta'].filter((k) => scelta[k] != null).map((k) => [k, scelta[k]]));
 
 /** Che cosa la preparazione deve dire, dal motore sugli stessi dati: e' il riferimento, non una seconda implementazione. */
 function attesa(scelta, f) {
@@ -161,7 +180,20 @@ function attesa(scelta, f) {
     const r = provaDelBanco(banca, f.specchio, f.oggi, { seme: scelta.seme, nuoviPrima: !!scelta.nuoviPrima });
     return { stato: r.pronta ? 'pronta' : 'corta', lista: r.lista, carte: r.carte, motivi: null, condizioni: r.condizioni,
       assunzione: r.assunzione, variante: r.variante, argomenti: r.argomenti, mancanti: r.mancanti,
-      completamento: r.completamento, riprese: r.riprese, chiamata: 'provaCarteggio' };
+      completamento: r.completamento, riprese: r.riprese, conteggi: null, modo: null, daRivedere: null, chiamata: 'provaCarteggio' };
+  }
+  if (scelta.attivita === 'allenati') {
+    // Esercizi consigliati (§5.2): il giro, prima le tecniche degli esercizi da rivedere.
+    const g = REALE.giroTecnicheDaRivedere(banca, f.specchio);
+    const lista = g.map((x) => x.e);
+    return { stato: lista.length ? 'pronta' : 'vuota', lista, ...VUOTI, carte: carteDi(lista), motivi: g.map((x) => x.tecniche),
+      daRivedere: g.map((x) => x.daRivedere), chiamata: 'giroTecnicheDaRivedere' };
+  }
+  if (scelta.attivita === 'scegli') {
+    // Scegli tu sulla carta (§5.3): la lista, i tre numeri e il modo da una sceltaCarteggio().
+    const r = REALE.sceltaCarteggio(banca, f.specchio, { ...doveDi(scelta), cosa: scelta.cosa, n: scelta.n });
+    return { stato: r.lista.length ? 'pronta' : r.motivo, lista: r.lista, ...VUOTI, carte: carteDi(r.lista),
+      conteggi: r.conteggi, modo: r.modo, chiamata: 'sceltaCarteggio' };
   }
   if (scelta.attivita === 'giro-tecniche') {
     const g = REALE.giroTecniche(banca, f.specchio);
@@ -205,6 +237,9 @@ function preparazione(nome, scelta, f, premessa) {
       && c.args[3] && c.args[3].seme === scelta.seme && !!c.args[3].nuoviPrima === !!scelta.nuoviPrima
     : a.chiamata === 'giroTecniche' ? c.args[0] === banca && c.args[1] === f.specchio
     : a.chiamata === 'tappeto' ? c.args[0] === banca && c.args[1] === f.specchio && c.args[2] === 4
+    : a.chiamata === 'giroTecnicheDaRivedere' ? c.args[0] === banca && c.args[1] === f.specchio && c.args.length === 2
+    : a.chiamata === 'sceltaCarteggio' ? c.args[0] === banca && c.args[1] === f.specchio
+      && uguale(c.args[2], { ...doveDi(scelta), cosa: scelta.cosa, n: scelta.n })
     : c.args[1] === f.specchioTecniche && c.args[2] === f.oggi && c.args[3] && c.args[3].n === 15
       && Array.isArray(c.args[0]) && c.args[0].length === banca.length && c.args[0].every((x, i) => x && x._e === banca[i]));
   check(g, `${nome}: una sola selezione, E.${a.chiamata}(), con i dati della fonte`, sel.length === 1 && argomentiOk,
@@ -212,6 +247,8 @@ function preparazione(nome, scelta, f, premessa) {
       + ({ provaCarteggio: ' — la prova si compone con provaCarteggio(banca, specchio, oggi, { seme, nuoviPrima }), '
           + 'non con estrai() o una componiProva() della pagina (D-01)',
         tappeto: ' — il tappeto apre fino a 4 esercizi (§5.2)',
+        giroTecnicheDaRivedere: ' — Esercizi consigliati e\' giroTecnicheDaRivedere(banca, specchio), non il giro di sempre (porte-progetto §5.2)',
+        sceltaCarteggio: ' — Scegli tu sulla carta e\' una sceltaCarteggio(banca, specchio, { filtro, cosa, n }) con la scelta com\'e\' (§5.3)',
         coda: ' — il riconoscimento apre fino a 15 testi, dalle tecniche della fonte (§5.3)' }[a.chiamata] || ''));
   check(g, `${nome}: la lista e' quella del motore, con gli esercizi della banca e nel suo ordine`,
     uguale(ids(p.lista), ids(a.lista)) && Array.isArray(p.lista) && p.lista.every((e, i) => e === banca.find((x) => x.id === a.lista[i].id))
@@ -219,18 +256,58 @@ function preparazione(nome, scelta, f, premessa) {
     `lista ${breve(ids(p.lista))} invece di ${breve(ids(a.lista))}, quanti ${p.quanti}`);
   check(g, `${nome}: stato «${a.stato}»`, p.stato === a.stato,
     `stato ${breve(p.stato)}` + (a.stato === 'corta' ? ' — una prova che il motore non da\' pronta non si avvia chiamandola esame (§5.1)' : ''));
-  const campi = ['carte', 'motivi', 'condizioni', 'assunzione', 'variante', 'argomenti', 'mancanti', 'completamento', 'riprese'];
+  const campi = ['carte', 'motivi', 'condizioni', 'assunzione', 'variante', 'argomenti', 'mancanti', 'completamento', 'riprese']
+    .concat(PORTE_REG ? ['conteggi', 'modo', 'daRivedere'] : []);
   const diversi = campi.filter((k) => !uguale(p[k], a[k]));
   check(g, `${nome}: carte, motivi, condizioni, assunzione, variante, argomenti, mancanti, completamento e riprese dal motore`,
     !diversi.length,
     diversi.slice(0, 3).map((k) => `${k} ${breve(p[k])} invece di ${breve(a[k])}`).join('; ')
       + (diversi.includes('assunzione') || diversi.includes('condizioni')
         ? ' — condizioni e assunzione di Q-CART4 vengono da provaCarteggio() / PROVA_CARTEGGIO, non si scrivono in pagina' : '')
-      + (diversi.includes('riprese') ? ' — nella prova cieca le riprese non si contano: null, non zero (R-SEL-14)' : ''));
+      + (diversi.includes('riprese') ? ' — nella prova cieca le riprese non si contano: null, non zero (R-SEL-14)' : '')
+      + (diversi.includes('conteggi') ? ' — i tre numeri accanto a «Tutti», «Mai fatti», «Da rivedere» vengono dalla stessa sceltaCarteggio() (§5.3)' : '')
+      + (diversi.includes('daRivedere') ? ' — le tecniche da rivedere di ogni esercizio vengono da giroTecnicheDaRivedere() (§5.2)' : ''));
   return p;
 }
 
 const P = (attivita, extra = {}) => congela({ attivita, seme: 7, nuoviPrima: false, ...extra });
+
+// Nel regime «porte» (P-114): le due porte della carta al posto del giro e del
+// tappeto di oggi. DA_RIVEDERE ha esercizi giudicati da rivedere, con le loro
+// tecniche: senza, Esercizi consigliati sarebbe il giro di sempre e non si
+// vedrebbe se la pagina chiama quello.
+const sbagliati = CART.filter((e) => e.argomento === 'correnti' && (e.tecniche || []).length).slice(0, 3).map((e) => e.id);
+const DA_RIVEDERE = (() => {
+  const p = JSON.parse(JSON.stringify(QUALCHE));
+  for (const id of sbagliati) REALE.applica(p, id, false, 600000, '2026-09-22');
+  return congela(p);
+})();
+
+function porteCarta(out, senzaTec) {
+  const g = 'preparazione';
+  out.giro = preparazione('Esercizi consigliati', P('allenati'), fonte());
+  out.giroRivedere = preparazione('Esercizi consigliati con esercizi da rivedere', P('allenati'), fonte({ specchio: DA_RIVEDERE }), (a) => {
+    const vero = REALE.giroTecniche(CART, DA_RIVEDERE).map((x) => x.e);
+    check(g, 'il banco: con esercizi da rivedere Esercizi consigliati non e\' il giro di sempre, e le prime tecniche sono da rivedere',
+      !uguale(ids(a.lista), ids(vero)) && Array.isArray(a.daRivedere) && a.daRivedere[0] && a.daRivedere[0].length > 0,
+      breve({ consigliati: ids(a.lista), sempre: ids(vero), daRivedere: a.daRivedere }));
+  });
+  preparazione('Esercizi consigliati su una banca senza tecniche', P('allenati'), fonte({ banca: senzaTec }));
+  out.tappeto = preparazione('Scegli tu sulla carta, Mai fatti, tutto il foglio', P('scegli', { cosa: 'mai', n: 4 }), fonte(), (a) =>
+    check(g, 'il banco: «Mai fatti» su tutto il foglio e\' il tappeto, nell\'ordine del foglio, dal primo mai fatto',
+      a.modo === 'tappeto' && a.lista[0] && a.lista[0].id === CART[3].id && uguale(ids(a.lista), ids(REALE.tappeto(CART, QUALCHE, 4))),
+      breve({ modo: a.modo, lista: ids(a.lista) })));
+  preparazione('Scegli tu sulla carta, Mai fatti, a foglio finito', P('scegli', { cosa: 'mai', n: 4 }), fonte({ specchio: TUTTO }), (a) =>
+    check(g, 'il banco: a foglio finito il motore dice «foglio finito»', a.stato === 'foglio finito', a.stato));
+  out.scelta = preparazione('Scegli tu sulla carta, le correnti, Da rivedere', P('scegli', { argomento: 'correnti', cosa: 'rivedere', n: 2 }),
+    fonte({ specchio: DA_RIVEDERE }), (a) => check(g, 'il banco: tre esercizi di correnti da rivedere, due aperti, modo «scelta»',
+      a.conteggi && a.conteggi.rivedere === 3 && a.lista.length === 2 && a.modo === 'scelta', breve({ conteggi: a.conteggi, modo: a.modo })));
+  preparazione('Scegli tu sulla carta, niente da rivedere', P('scegli', { cosa: 'rivedere', n: 4 }), fonte(), (a) =>
+    check(g, 'il banco: senza giudizi negativi «niente da rivedere»', a.stato === 'niente da rivedere', a.stato));
+  preparazione('Scegli tu sulla carta, la carta 42/D, Tutti, 8', P('scegli', { carta: '42/D', cosa: 'tutti', n: 8 }), fonte());
+  const tec = CART[0].tecniche[0];
+  preparazione(`Scegli tu sulla carta, la tecnica «${tec}», Mai fatti, 2`, P('scegli', { tecnica: tec, cosa: 'mai', n: 2 }), fonte());
+}
 
 function preparazioni() {
   const out = {};
@@ -247,26 +324,36 @@ function preparazioni() {
       a.stato === 'pronta' && uguale(a.mancanti, ['carburante']) && a.completamento.length === 1, breve(a.mancanti)));
   preparazione('La prova cieca con la lettura fallita', P('prova'), fonte({ letturaFallita: true, specchio: congela({}) }));
   preparazione('La variante con la lettura fallita', P('prova', { nuoviPrima: true }), fonte({ letturaFallita: true, specchio: congela({}) }));
-  out.giro = preparazione('Il giro delle tecniche', P('giro-tecniche'), fonte());
   const senzaTec = congela(CART.map((e) => ({ ...e, tecniche: [] })));
-  preparazione('Il giro su una banca senza tecniche', P('giro-tecniche'), fonte({ banca: senzaTec }));
-  out.tappeto = preparazione('Il tappeto', P('tappeto'), fonte(), (a) =>
-    check('preparazione', 'il banco: il tappeto salta i tre esercizi gia\' provati', a.lista[0] && a.lista[0].id === CART[3].id,
-      breve(ids(a.lista))));
-  preparazione('Il tappeto a foglio finito', P('tappeto'), fonte({ specchio: TUTTO }));
+  if (PORTE_REG) porteCarta(out, senzaTec);
+  else {
+    out.giro = preparazione('Il giro delle tecniche', P('giro-tecniche'), fonte());
+    preparazione('Il giro su una banca senza tecniche', P('giro-tecniche'), fonte({ banca: senzaTec }));
+    out.tappeto = preparazione('Il tappeto', P('tappeto'), fonte(), (a) =>
+      check('preparazione', 'il banco: il tappeto salta i tre esercizi gia\' provati', a.lista[0] && a.lista[0].id === CART[3].id,
+        breve(ids(a.lista))));
+    preparazione('Il tappeto a foglio finito', P('tappeto'), fonte({ specchio: TUTTO }));
+  }
   out.tecniche = preparazione('Il riconoscimento delle tecniche', P('tecniche'), fonte());
-  for (const [att, nome] of [['giro-tecniche', 'Il giro'], ['tappeto', 'Il tappeto'], ['tecniche', 'Il riconoscimento']]) {
-    preparazione(`${nome} con la lettura fallita`, P(att), fonte({ letturaFallita: true, specchio: congela({}), specchioTecniche: congela({}) }));
+  const giroT = PORTE_REG ? [['allenati', 'Esercizi consigliati'], ['scegli', 'Scegli tu sulla carta']] : [['giro-tecniche', 'Il giro'], ['tappeto', 'Il tappeto']];
+  for (const [att, nome] of [...giroT, ['tecniche', 'Il riconoscimento']]) {
+    preparazione(`${nome} con la lettura fallita`, P(att, att === 'scegli' ? { cosa: 'mai', n: 4 } : {}),
+      fonte({ letturaFallita: true, specchio: congela({}), specchioTecniche: congela({}) }));
   }
   preparazione('La prova senza la banca', P('prova'), fonte({ banca: null }));
-  preparazione('Il tappeto su una banca vuota', P('tappeto'), fonte({ banca: congela([]) }));
+  preparazione(PORTE_REG ? 'Scegli tu sulla carta su una banca vuota' : 'Il tappeto su una banca vuota',
+    PORTE_REG ? P('scegli', { cosa: 'mai', n: 4 }) : P('tappeto'), fonte({ banca: congela([]) }));
   preparazione('Il riconoscimento senza la banca delle tecniche', P('tecniche'), fonte({ tecniche: null }));
   return out;
 }
 
 // --- 2. l'avvio: la stessa lista, con un'identita' nuova ---------------------
 
-const MODI = { prova: 'simulazione', 'giro-tecniche': 'giro-tecniche', tappeto: 'tappeto', tecniche: 'tecnica' };
+const MODI = { prova: 'simulazione', 'giro-tecniche': 'giro-tecniche', tappeto: 'tappeto', tecniche: 'tecnica',
+  // Nel regime «porte»: Esercizi consigliati tiene il mode del giro di oggi (§5.2, «com'e'»; il 'giro' del §7.4 la
+  // bozza non lo accetta); Scegli tu sulla carta scrive il `modo` di sceltaCarteggio(), 'tappeto' o 'scelta' (§7.4).
+  allenati: 'giro-tecniche' };
+const modoDi = (prep, f) => (prep.attivita === 'scegli' ? attesa(prep.scelta, f).modo : MODI[prep.attivita]);
 
 /** Inizia con la fonte `f`: restituisce l'opt passato ad avvia, o null. */
 function avvio(nome, prep, f, atteso) {
@@ -287,7 +374,7 @@ function avvio(nome, prep, f, atteso) {
   check(g, `${nome}: Inizia avvia una volta la lista annunciata`, avvii.length === 1 && lista === prep.lista && e.avviata === true,
     `${avvii.length} avvii, lista ${breve(ids(lista))} invece di ${breve(ids(prep.lista))}, avviata ${e.avviata}`);
   if (!opt) return null;
-  const modoAtteso = MODI[prep.attivita];
+  const modoAtteso = modoDi(prep, f);
   check(g, `${nome}: la modalita' e' «${modoAtteso}», con l'identita' e la quantita' proposta`,
     modo === modoAtteso && typeof opt.simUid === 'string' && !!opt.simUid && e.simUid === opt.simUid && opt.proposti === prep.quanti,
     `modo ${breve(modo)}, simUid ${breve(opt.simUid)} (restituito ${breve(e.simUid)}), proposti ${breve(opt.proposti)}`
@@ -323,8 +410,25 @@ function avvii(pr) {
         + 'cucirebbe due tentativi in un\'attivita\' ambigua');
   }
   out.nuovi = avvio('La prova «prima i mai provati»', pr.nuovi, fonte(), 'pronta');
-  out.giro = avvio('Il giro delle tecniche', pr.giro, fonte(), 'pronta');
-  out.tappeto = avvio('Il tappeto', pr.tappeto, fonte(), 'pronta');
+  out.giro = avvio(PORTE_REG ? 'Esercizi consigliati' : 'Il giro delle tecniche', pr.giro, fonte(), 'pronta');
+  out.tappeto = avvio(PORTE_REG ? 'Scegli tu sulla carta, Mai fatti, tutto il foglio' : 'Il tappeto', pr.tappeto, fonte(), 'pronta');
+  if (PORTE_REG && pr.scelta) {
+    // Il modo «scelta» di Scegli tu sulla carta con un filtro: la bozza del motore
+    // lo rifiuta, e l'avvio si ferma li'. Il banco lo dice invece di tacere (§7.4,
+    // nota di P-114): quando l'autore decide — 'scelta' fra i modi della bozza, o un
+    // altro modo — questa verifica diventa rossa, e il banco va aggiornato.
+    const run = esegui(avviaCarteggio, pr.scelta, fonte({ specchio: DA_RIVEDERE }), () => {});
+    check('avvio', 'il banco: Scegli tu sulla carta con un filtro scrive il modo «scelta», che la bozza oggi rifiuta — l\'avvio si ferma su nuovaBozza',
+      !!run.errore && /^nuovaBozza: modalit/.test(run.errore.message),
+      `${run.errore ? 'lancia: ' + run.errore.message : 'parte: ' + breve(run.esito)} — la modalita' della riga di Scegli tu con un filtro e' «scelta» (§7.4), e `
+        + 'BOZZA_CARTEGGIO.modi del motore non la conosce: e\' una decisione dell\'autore, non della pagina');
+  }
+  if (PORTE_REG && pr.giroRivedere) {
+    const av = avvio('Esercizi consigliati con esercizi da rivedere', pr.giroRivedere, fonte({ specchio: DA_RIVEDERE }), 'pronta');
+    if (av) check('avvio', 'Esercizi consigliati porta al runner le tecniche da rivedere di ogni esercizio',
+      uguale(av.opt.daRivedere, pr.giroRivedere.daRivedere),
+      `daRivedere ${breve(av.opt.daRivedere)} — nel runner «da rivedere: …» accanto a «porta al giro: …» (§5.2)`);
+  }
   out.tecniche = avvio('Il riconoscimento delle tecniche', pr.tecniche, fonte(), 'pronta');
 
   // Fra un clic e l'altro. Cose che non cambiano la lista: per la prova cieca
@@ -339,7 +443,7 @@ function avvii(pr) {
   }
   if (pr.giro && pr.giro.lista && pr.giro.lista[0]) {
     const dopo = specchio([...Object.keys(QUALCHE), pr.giro.lista[0].id]);
-    const cambia = !uguale(ids(REALE.giroTecniche(CART, dopo).map((x) => x.e)), ids(pr.giro.lista));
+    const cambia = !uguale(ids((PORTE_REG ? REALE.giroTecnicheDaRivedere : REALE.giroTecniche)(CART, dopo).map((x) => x.e)), ids(pr.giro.lista));
     check('avvio', 'il banco: il giro cambia quando il suo primo esercizio e\' fatto altrove', cambia, '');
     avvio('Il giro dopo un suo esercizio fatto altrove', pr.giro, fonte({ specchio: dopo }), 'cambiata');
   }
@@ -595,7 +699,7 @@ function collegamento(script, tutte) {
   const dentro = new Set(RACCORDO.filter((f) => tutte[f]).flatMap((f) => [...dipendenze(tutte, f)]));
   let resto = script;
   for (const f of dentro) resto = resto.replace(tutte[f], '');
-  const fuori = ['provaCarteggio', 'giroTecniche', 'tappeto', 'dettaglioCarteggio', 'nuovaBozza', 'concludiBozza']
+  const fuori = ['provaCarteggio', 'giroTecniche', 'tappeto', 'giroTecnicheDaRivedere', 'sceltaCarteggio', 'dettaglioCarteggio', 'nuovaBozza', 'concludiBozza']
     .filter((f) => new RegExp('\\bE\\.' + f + '\\b').test(resto));
   check(G, 'selezioni, bozza nuova, righe finali e dettaglio del Carteggio si chiedono solo dentro il raccordo', !fuori.length,
     'fuori dal raccordo: ' + fuori.map((f) => 'E.' + f).join(', ') + ' — una seconda fonte per la stessa lista o gli stessi numeri');
@@ -625,7 +729,9 @@ function collegamento(script, tutte) {
 
 // --- la pagina ---------------------------------------------------------------
 
-const pagina = JSON.parse(readFileSync(0, 'utf8')).pagina;
+const ingresso = JSON.parse(readFileSync(0, 'utf8'));
+const pagina = ingresso.pagina;
+PORTE_REG = ingresso.regime === 'porte';
 const script = scriptModulo(pagina);
 const tutte = funzioni(script);
 const G = 'raccordo';

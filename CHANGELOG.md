@@ -115,6 +115,87 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   di sistema (il server non è toccato, la LTS 24 non rifatta), dati 268,
   specifica **1.190** (erano 1.174), guardiano verde.
 
+### Test — P-114 (B-4b): le due porte dei quiz e della carta, i controlli prima della pagina
+
+- **Perché adesso.** Il 18 e il 20 novembre l'autore ha deciso che Allenati ha
+  due porte, l'Allenamento consigliato e Scegli tu, e che il Carteggio ha le
+  Esercizi consigliati e Scegli tu accanto alla Simulazione d'esame
+  (`docs/porte-progetto.md` §4 e §5). Le otto porte dei quiz di oggi escono con
+  B-5b: prima che escano, i controlli delle porte nuove devono esserci, e
+  devono dire dove arriva ognuna delle vecchie. Nessun file di `site/`, del
+  motore, del server o dei dati; versione intatta.
+- **I quiz sulle due porte, `tests/quiz_porte.mjs`**, con la sua pagina di
+  riferimento: esegue `preparaAllenati`, `avviaAllenati`, `preparaScelta` e
+  `avviaScelta` del §7.2 contro il motore vero con una spia. «Che cosa» e «Solo
+  con figura» arrivano solo a Scegli tu; i cinque numeri senza tetto; «Segnate»
+  per banca, non per tema; la lista cambiata fra la preparazione e Inizia, e la
+  lettura incompleta, non avviano niente; il `mode` `'allenati'` e `'scegli'`. Le
+  porte si leggono dal raccordo, e una pagina «porte» senza raccordi è rossa con
+  il motivo. 236 verifiche, sedici rotture rosse per il loro motivo.
+  `quiz_intenzioni.mjs` resta finché la pagina vera ha `MODI`.
+- **I due conti del §7.2, misurati, reggono.** «Mai viste», «Da rifare» e «Da
+  confermare» coincidono con `contaStati()` su 55 aggregati su 55 (otto temi, 44
+  voci, tre voci della vela); Scegli tu da «Rifai» apre la lista e il numero di
+  `rifai` di `quadro()` su 55 righe su 55. Il conto non copre «Solo con figura»:
+  `contaStati()` non accetta `soloFigura`.
+- **Il Carteggio e le Statistiche riconoscono il regime «porte».** Il banco del
+  Carteggio guida le Esercizi consigliati (`giroTecnicheDaRivedere()`) e Scegli
+  tu sulla carta (`sceltaCarteggio()`, con «Mai fatti» e tutto il foglio il
+  tappeto, nell'ordine del foglio), con i tre numeri e il foglio finito dalla
+  stessa chiamata; nove rotture. Il banco della mappa guida «Rifai» e «Allena»
+  che aprono Scegli tu già compilato, con la lista e il numero di oggi su ogni
+  riga della banca vera, e il titolo dell'origine che sparisce quando il filtro
+  cambia; sei rotture.
+- **Due punti del contratto non reggono, e sono nel §7.10 del progetto per
+  l'autore.** Il `mode` della carta: il §7.4 scrive `'giro'` e `'scelta'`, la
+  bozza del motore conosce `'giro-tecniche'` e `'tappeto'` e lancia sugli altri;
+  il banco pretende `'giro-tecniche'` e dice che l'avvio di Scegli tu con un
+  filtro oggi si ferma su `nuovaBozza`. E «Allena»: il §4.4 scrive «Tutte · 20»,
+  ma la lista di oggi (R-MAPPA-18) è «Mai viste · 20» su 52 righe su 52, mentre
+  «Tutte · 20» la cambia su 16; la pagina di riferimento compila «Mai viste».
+- **La pagina di riferimento del client «porte»** ha le porte del §4 e del §5:
+  Allenati con le due porte, i temi in ordine di peso d'esame, «Da rifare · N» e
+  «Segnate · N» solo sopra zero, la ricerca e il riquadro dei Segnali extra
+  banca; il Carteggio con le Esercizi consigliati, Scegli tu e «Che tecnica
+  serve?». Il banco dei quiz ci passa per intero.
+- **Il banco del client.** I dodici compiti di N-01 nei tre stati (72 verifiche,
+  erano 42): 03 e 04 un tocco in meno, e in H0 il compito 11 trova nel runner la
+  prima domanda e il suo perché di `allenati({ n: 10 })`. Tredici righe delle porte
+  in M-01 (24, erano 11), verdi anche sulla pagina vera con le porte di oggi. T-12
+  su Allenati e sulle quattro preparazioni nuove. Verdi sulle porte anche C-01,
+  C-02, T-16, l'invito e la ricerca di N-01. Quattro rotture in più: le tre del
+  §7.7 — la scorciatoia «Segnate» tolta, «Da rifare» che apre «Tutte», il Carteggio
+  senza «Che tecnica serve?» — e «Allenati con 10 domande» che apre ancora il
+  breve.
+- **Misurato, R-RIF-22:** sulla pagina di riferimento a 375×812 Allenati con tre
+  temi nel primo schermo aveva 5 bersagli, Scegli tu 8, l'Allenamento consigliato
+  5. Nessuna porta e nessuna scelta tolte: i temi sono righe con le domande nella
+  prova, e nelle preparazioni l'avvio occupa il primo schermo e le scelte
+  scorrono sotto. È una proposta per B-5a e B-5b.
+- **Restano rossi sulla pagina «porte», e sono di B-5a** (§7.10): N-01:documento,
+  indirizzi, cronologia in una parte, registrazione, stati e gesti, che passano
+  da Progressi, dai segmenti o dalla Home del ridisegno; T-13:home e T-15:fuoco.
+- **Le difese tolte a mano.** Senza il controllo «solo dentro i raccordi»
+  `E.allenati()` chiesta fuori passa verde; senza il confronto della lista con il
+  motore passa verde il tappeto rovesciato; confrontato sul solo numero, «Allena»
+  con «Tutte · 20»; in Chrome, senza il controllo di `allenati({ n: 10 })`, il
+  breve. Le altre si coprono a vicenda, e il §7.10 dice come. Il primo giro
+  intero era rosso sul compito 11 in H0, che veniva dopo gli altri compiti nella
+  stessa pagina, con le loro risposte: nel regime «porte» parte ora da una pagina
+  sua.
+- **La specifica.** Entrano R-PORTE-01…04; R-NAV-04, 05, 07, 08, 11, 13 e 14,
+  R-SEL-17, R-MAPPA-15 e 18, R-UX-04, R-RIF-19…22 e R-PORTE-05 dicono che cosa
+  vale con le due porte, con il nome del test; il §5, il §6.2 e il registro.
+- **Suite.** Interfaccia **6.491** verdi in 359 s (erano 5.751 in 355 s con
+  P-113), con la 8620 guardata libera per 90 s prima di ogni giro e
+  `RG_TEMPI=1`: cresce di 4 s. La pagina «porte» del client somma 130 s di gruppi
+  (i tre giri dei tragitti 25–27 s ciascuno) e le sue 25 rotture altri 152 s,
+  nelle corsie libere; i banchi sotto Node delle due porte, del Carteggio e della
+  mappa «porte» costano pochi secondi. Il primo giro intero, 6.489 su 6.491, era
+  rosso solo sul compito 11 in H0, qui sopra. Motore 237/241 con i quattro skip
+  previsti, server 89/89 con il Node di sistema (il server non è toccato, la LTS
+  24 non rifatta), dati 268, specifica **1.206** (erano 1.190), guardiano verde.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i

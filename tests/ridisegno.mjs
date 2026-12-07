@@ -33,7 +33,7 @@ import { readFileSync } from 'node:fs';
 import { MOTORE, nelSito } from './sito.mjs';
 // Il motore e la banca della cartella del sito: site/, o la copia di RG_SITO (P-84).
 const REALE = await import(MOTORE);
-import { funzioni, dipendenze, scriptModulo, chiusa } from './pagina_js.mjs';
+import { funzioni, dipendenze, scriptModulo, chiusa, costanti, conTutto } from './pagina_js.mjs';
 
 const VISTE = ['home', 'allenati', 'esame', 'progressi'];
 // Il regime «porte» (docs/porte-progetto.md §7.1, P-113): cinque sezioni
@@ -55,52 +55,6 @@ const REGISTRATE = ['coda', 'estraiNuoviPrima', 'estrai', 'codaSegnalibri', 'seg
 // di P-73 dice 'a' e non 'b', il server di oggi li dice tutti.
 const TIPI_P73 = ['q', 'c', 't', 's', 'g', 'a'];
 
-
-/**
- * Le costanti di primo livello dello script, `{nome: testo}`: `const NOME = …;`
- * con un valore fra parentesi, graffe o quadre, o su una riga, e un nome in
- * maiuscolo. Un raccordo le
- * nomina — la tabella degli alias, l'elenco dei parametri, VISTE_RIDISEGNO — e
- * il lettore di pagina_js.mjs prende solo le funzioni: senza di loro il
- * raccordo lancerebbe un ReferenceError che non e' un difetto della pagina.
- */
-function costanti(script) {
-  const out = {};
-  // Solo i nomi in MAIUSCOLO, le tabelle: lo stato della pagina (`S`) resta
-  // fuori, cosi' un raccordo che lo legge lancia un ReferenceError, come nei
-  // banchi dei quiz e della mappa.
-  const re = /^const\s+([A-Z][A-Z0-9_]+)\s*=\s*/gm;
-  let m;
-  while ((m = re.exec(script))) {
-    const i = m.index + m[0].length;
-    let fine;
-    if ('([{'.includes(script[i])) {
-      const c = chiusa(script, i);
-      if (c < 0) continue;
-      fine = script.indexOf(';', c);
-    } else fine = script.indexOf(';', i);
-    if (fine < 0) continue;
-    out[m[1]] = script.slice(m.index, fine + 1);
-  }
-  return out;
-}
-
-/** Il testo della funzione, delle funzioni che nomina e delle costanti che queste nominano. */
-function conTutto(script, tutte, nome) {
-  const cost = costanti(script);
-  const fns = [...dipendenze(tutte, nome)];
-  const prese = new Set();
-  let testo = fns.map((n) => tutte[n]).join('\n');
-  let cambiato = true;
-  while (cambiato) {
-    cambiato = false;
-    for (const [c, t] of Object.entries(cost)) {
-      if (prese.has(c)) continue;
-      if (new RegExp('(?<![\\w$.])' + c.replace(/\$/g, '\\$') + '\\b').test(testo)) { prese.add(c); testo += '\n' + t; cambiato = true; }
-    }
-  }
-  return [...prese].map((c) => cost[c]).join('\n') + '\n' + fns.map((n) => tutte[n]).join('\n\n');
-}
 
 const verifiche = [];
 function check(gruppo, nome, ok, extra = '') {

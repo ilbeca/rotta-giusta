@@ -770,6 +770,153 @@ def test_intenzioni_provate_al_contrario():
               'rossi: ' + '; '.join(rossi[:3]))
 
 
+# --- 5-bis. i quiz sulle due porte (P-114, B-4b; porte-progetto §4 e §7.2) -------
+#
+# Nel regime «porte» Allenati ha due porte, l'Allenamento consigliato e Scegli
+# tu, ognuna con i suoi raccordi del §7.2: tests/quiz_porte.mjs li estrae e li
+# esegue contro il motore vero con una spia sulle chiamate, con le porte lette dai
+# raccordi e mai dal nome di un pulsante (P-51). Misura anche i due conti del
+# §7.2: «mai», «rifare» e «confermare» di Scegli tu contro contaStati() su ogni
+# tema e ogni voce, e Scegli tu da «Rifai» contro `rifai` di quadro(), riga per
+# riga. Gira sulla sua pagina di riferimento, sulla pagina di riferimento del
+# client «porte» e, quando e' nel regime «porte», sulla pagina vera: una pagina
+# «porte» senza i raccordi e' rossa con il motivo, ed e' lo stato di main fra
+# B-5a e B-5b, che B-5a dichiarera' («Lo chiude B-5b»). tests/quiz_intenzioni.mjs
+# resta finche' la pagina vera ha MODI.
+BANCO_QUIZ_PORTE = RADICE / 'tests' / 'quiz_porte.mjs'
+RIFERIMENTO_QUIZ_PORTE = RADICE / 'tests' / 'pagina-quiz-porte.html'
+GRUPPI_QUIZ_PORTE = ['porte', 'allenati', 'scelta', 'filtri', 'conti', 'raccordo']
+
+
+def banco_quiz_porte(testo):
+    """Le verifiche delle due porte, eseguite sotto Node sulla pagina data."""
+    try:
+        p = subprocess.run(['node', str(BANCO_QUIZ_PORTE)], input=json.dumps({'pagina': testo}),
+                           capture_output=True, text=True, timeout=180)
+        out = json.loads(p.stdout) if p.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        return [{'gruppo': 'porte', 'nome': 'il banco dei quiz sulle due porte parte', 'ok': False, 'extra': str(e)}]
+    if out is None:
+        return [{'gruppo': 'porte', 'nome': 'il banco dei quiz sulle due porte parte', 'ok': False,
+                 'extra': (p.stderr or '').strip()[-400:]}]
+    return out
+
+
+_QUIZ_PORTE = {}
+
+
+def quiz_porte(chi):
+    """Le verifiche delle due porte su 'riferimento', 'client' (la pagina «porte» del client) o 'app'."""
+    if chi not in _QUIZ_PORTE:
+        testo = {'riferimento': lambda: RIFERIMENTO_QUIZ_PORTE.read_text(encoding='utf-8'),
+                 'client': lambda: RIFERIMENTO_CLIENT_PORTE.read_text(encoding='utf-8'),
+                 'app': pagina}[chi]()
+        _QUIZ_PORTE[chi] = banco_quiz_porte(testo)
+    return _QUIZ_PORTE[chi]
+
+
+def registra_quiz_porte(gruppi, etichetta):
+    """I gruppi sulla pagina di riferimento e su quella del client «porte», e il conto; sulla pagina vera solo nel regime «porte»."""
+    rif = quiz_porte('riferimento')
+    chi = [('riferimento', 'pagina di riferimento'), ('client', 'pagina «porte» del client')]
+    if regime() == 'porte':
+        chi.append(('app', 'pagina vera'))
+    for k, dove in chi:
+        v = quiz_porte(k)
+        for x in v:
+            if x['gruppo'] in gruppi:
+                check('%s, %s: %s' % (etichetta, dove, x['nome']), x['ok'], x.get('extra', ''))
+        for g in gruppi:
+            n = sum(x['gruppo'] == g for x in v)
+            attese = sum(x['gruppo'] == g for x in rif)
+            check('%s, %s: il gruppo «%s» ha fatto tutte le verifiche' % (etichetta, dove, g), attese > 0 and n >= attese,
+                  'troppo poche verifiche (%d su %d): il banco non ha eseguito i raccordi della pagina' % (n, attese))
+
+
+def test_porte_quiz():
+    """R-NAV-04 nel regime «porte»: in Allenati due porte, PORTE e COSE dichiarate,
+    i quattro raccordi del §7.2, e E.allenati() chiesto solo dentro di loro."""
+    registra_quiz_porte(['porte', 'raccordo'], 'quiz, due porte')
+
+
+def test_porte_allenamento():
+    """R-PORTE-01: l'Allenamento consigliato da una sola E.allenati(), con la
+    lista, i perche', la fase e «mancano» da li'; la lettura incompleta che blocca
+    senza chiamare il motore; Inizia che rilegge, con il mode 'allenati'."""
+    registra_quiz_porte(['allenati'], 'quiz, Allenamento consigliato')
+
+
+def test_porte_scelta():
+    """R-PORTE-02: Scegli tu, una selezione per «Che cosa», i cinque numeri senza
+    tetto, «Segnate» per banca, Inizia con il mode 'scegli', l'origine che sparisce;
+    e i due conti del §7.2, misurati su ogni tema, ogni voce e ogni riga di quadro()."""
+    registra_quiz_porte(['scelta', 'conti'], 'quiz, Scegli tu')
+
+
+def test_porte_filtri():
+    """R-NAV-05 nel regime «porte»: «Che cosa» e «Solo con figura» arrivano solo a Scegli tu."""
+    registra_quiz_porte(['filtri'], 'quiz, filtri delle porte')
+
+
+ROTTURE_QUIZ_PORTE = [
+    # (che cosa si rompe, testo da sostituire, sostituzione, frammento atteso fra i rossi)
+    ('un conteggio con il tetto', "stati: ['nuovo'], n: 0 })", "stati: ['nuovo'], n: 20 })", 'senza tetto'),
+    ('«Da rifare» apre soloSbagliate', 'soloDaRifare: true, n: 0 })', 'soloSbagliate: true, n: 0 })', 'soloDaRifare'),
+    ('«Segnate» filtrato per tema in pagina',
+     "segnate: () => E.codaSegnalibri(items, fonte.righe, { kind: conf.kind }),",
+     "segnate: () => { const r = E.codaSegnalibri(items, fonte.righe, { kind: conf.kind }); "
+     "return { ...r, lista: r.lista.filter((x) => !(conf.temi || []).length || conf.temi.includes(x.t)) }; },",
+     'senza filtrarla in pagina per tema'),
+    ('«Da confermare» dai chiusi invece che dagli incerti', "statiQuesito: ['incerto'], n: 0 })", "stati: ['chiuso'], includiChiusi: true, n: 0 })",
+     'una selezione per ogni «Che cosa»'),
+    ('l\'Allenamento consigliato riceve «Solo con figura»', '{ n: conf.n, kind: conf.kind, seme: conf.seme }',
+     '{ n: conf.n, kind: conf.kind, seme: conf.seme, soloFigura: conf.soloFigura }', 'non arrivano all\'Allenamento consigliato'),
+    ('l\'Allenamento consigliato con un seme suo', '{ n: conf.n, kind: conf.kind, seme: conf.seme }',
+     '{ n: conf.n, kind: conf.kind, seme: 1 }', 'seme della configurazione'),
+    ('la lettura incompleta diventa uno storico vuoto', "  if (fonte.lettura === 'incompleta') return 'lettura incompleta';\n", '',
+     'senza chiamare il motore'),
+    ('Inizia non rilegge l\'Allenamento consigliato',
+     "  const ora = preparaAllenati(preparazione.conf, fonte);\n  const stessa = ora.stato === 'pronta'",
+     "  const ora = preparazione;\n  const stessa = ora.stato === 'pronta'", 'cambiata'),
+    ('Scegli tu scrive le righe con un altro mode', "avvia(preparazione.lista, 'scegli',", "avvia(preparazione.lista, 'argomento',",
+     'mode «scegli»'),
+    ('Scegli tu non taglia a «Quante»', 'const lista = conf.n > 0 ? intera.slice(0, conf.n) : intera;\n  return { conf, stato',
+     'const lista = intera;\n  return { conf, stato', 'tagliata a'),
+    ('la vela riceve gli argomenti come temi', "conf.kind === 'vela' ? { voci: conf.voci || [] }", "conf.kind === 'vela' ? { temi: conf.voci || [] }",
+     'solo le voci'),
+    ('l\'origine resta anche con un altro filtro', "if (!o || !o.filtro) return o || null;", 'return o || null;', 'perde appena'),
+    ('E.allenati chiesto fuori dai raccordi', '/** Inizia: la stessa E.allenati()',
+     "function proposta(f) { return E.allenati(f.items, f.prog, f.oggi, { n: 25 }); }\n\n/** Inizia: la stessa E.allenati()",
+     'solo dentro i raccordi'),
+    ('una terza porta', "const PORTE = ['allenati', 'scegli'];", "const PORTE = ['allenati', 'scegli', 'screening'];", 'PORTE'),
+    ('Scegli tu senza ingresso', '<button data-porta="scegli">Scegli tu</button>', '', 'ingresso'),
+    ('una pagina «porte» senza i raccordi di Scegli tu', 'function preparaScelta(conf, fonte) {', 'function preparaSceltaAltrove(conf, fonte) {',
+     'dichiara preparaScelta'),
+]
+
+
+def test_porte_quiz_provato_al_contrario():
+    """R-NAV-07 nel regime «porte»: la pagina di riferimento passa il banco delle due
+    porte, e ciascuna rottura si applica e lo fa diventare rosso per il suo motivo."""
+    rif = RIFERIMENTO_QUIZ_PORTE.read_text(encoding='utf-8')
+    v = quiz_porte('riferimento')
+    rossi = [x['gruppo'] + ' ' + x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
+    check('quiz, due porte: la pagina di riferimento passa il banco', not rossi, '; '.join(rossi[:3]))
+    check('quiz, due porte: il banco ha eseguito i raccordi, non solo letto i nomi', len(v) >= 200, 'solo %d verifiche' % len(v))
+    for g in GRUPPI_QUIZ_PORTE:
+        check('quiz, due porte: il banco ha verifiche del gruppo «%s»' % g, any(x['gruppo'] == g for x in v))
+    for cosa, vecchio, nuovo, atteso in ROTTURE_QUIZ_PORTE:
+        check('rottura delle due porte «%s»: si applica alla pagina di riferimento' % cosa, vecchio in rif,
+              'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
+        if vecchio not in rif:
+            continue
+        vr = banco_quiz_porte(rif.replace(vecchio, nuovo, 1))
+        rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vr if not x['ok']]
+        check('rottura delle due porte «%s»: il banco diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
+        check('rottura delle due porte «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
+              'rossi: ' + '; '.join(rossi[:3]))
+
+
 # --- 5b. il ciclo dei quiz: riepilogo, revisione, riprova (R-FLU-01, R-FLU-10) --
 
 def banco_ciclo(testo):
@@ -993,7 +1140,7 @@ def banco_mappa(testo):
     raccordi di «Allena» (P-80); fino a P-89 solo nel ridisegno.
     """
     try:
-        p = subprocess.run(['node', str(BANCO_MAPPA)], input=json.dumps({'pagina': testo}),
+        p = subprocess.run(['node', str(BANCO_MAPPA)], input=json.dumps({'pagina': testo, 'regime': regime_ridisegno(testo)[0]}),
                            capture_output=True, text=True, timeout=120)
         out = json.loads(p.stdout) if p.returncode == 0 else None
     except (OSError, ValueError, subprocess.TimeoutExpired) as e:
@@ -1255,6 +1402,73 @@ def test_mappa_provata_al_contrario():
               'rossi: ' + '; '.join(rossi[:3]))
 
 
+# --- 5b-bis. le Statistiche aprono Scegli tu gia' compilato (P-114, R-PORTE-03) --
+#
+# porte-progetto §4.4 e §6.2: nel regime «porte» «Rifai» e «Allena» aprono
+# Scegli tu gia' compilato, con il numero e la lista di oggi (R-MAPPA-15,
+# R-MAPPA-18). Il banco della mappa, nel regime «porte», pretende preparaScelta()
+# e sceltaDaRiga(riga, azione), e li confronta riga per riga con le anteprime
+# di oggi; e il titolo dell'origine sparisce appena il filtro cambia.
+RIFERIMENTO_MAPPA_PORTE = RADICE / 'tests' / 'pagina-mappa-progressi-porte.html'
+_MAPPA_PORTE = None
+
+
+def mappa_porte():
+    global _MAPPA_PORTE
+    if _MAPPA_PORTE is None:
+        _MAPPA_PORTE = verifiche_mappa(RIFERIMENTO_MAPPA_PORTE.read_text(encoding='utf-8'))
+    return _MAPPA_PORTE
+
+
+def test_porte_statistiche():
+    """R-PORTE-03: «Rifai» e «Allena» aprono Scegli tu gia' compilato, con la
+    lista e il numero di oggi su ogni riga della mappa, base e vela, e l'origine
+    «da Statistiche» che sparisce quando il filtro cambia."""
+    v = mappa_porte()
+    rossi = [x['gruppo'] + ' ' + x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
+    check('Statistiche, porte: la pagina di riferimento passa il banco della mappa nel regime «porte»', not rossi, '; '.join(rossi[:3]))
+    vp = [x for x in v if x['gruppo'] == 'porte']
+    check('Statistiche, porte: il banco ha provato Scegli tu gia\' compilato riga per riga', len(vp) >= 150, '%d verifiche' % len(vp))
+    for x in vp:
+        if not x['ok']:
+            check('Statistiche, porte: %s' % x['nome'], False, x.get('extra', ''))
+    if regime() == 'porte':
+        for x in mappa_app():
+            if x['gruppo'] == 'porte':
+                check('Statistiche, porte, pagina vera: %s' % x['nome'], x['ok'], x.get('extra', ''))
+        n = sum(x['gruppo'] == 'porte' for x in mappa_app())
+        check('Statistiche, porte, pagina vera: il gruppo ha fatto tutte le verifiche', n >= len(vp), '%d su %d' % (n, len(vp)))
+
+
+ROTTURE_MAPPA_PORTE = [
+    ('«Allena» compila «Tutte · 20»', "  const cosa = azione === 'rifai' ? 'rifare' : 'mai';", "  const cosa = azione === 'rifai' ? 'rifare' : 'tutte';",
+     'lista e il numero di oggi'),
+    ('«Rifai» con il tetto di venti', "n: azione === 'rifai' ? 0 : 20,", 'n: 20,', 'R-MAPPA-15'),
+    ('«Rifai» compila «Tutte»', "  const cosa = azione === 'rifai' ? 'rifare' : 'mai';", "  const cosa = azione === 'rifai' ? 'tutte' : 'mai';",
+     'R-MAPPA-15'),
+    ('Dove non e\' la riga', "  const temi = f.kind === 'base' && f.tema ? [f.tema] : [];", '  const temi = [];', 'lista e il numero di oggi'),
+    ('l\'origine senza il filtro della riga', "origine: { da: 'statistiche', filtro: { kind: f.kind, temi, voci, cosa } } };",
+     "origine: { da: 'statistiche' } };", 'sparisce'),
+    ('senza sceltaDaRiga', 'function sceltaDaRiga(riga, azione) {', 'function sceltaDallaRiga(riga, azione) {', 'dichiara sceltaDaRiga'),
+]
+
+
+def test_porte_statistiche_provato_al_contrario():
+    """R-PORTE-03 contro se' stesso: ogni rottura della pagina di riferimento si
+    applica ed e' rossa per il suo motivo."""
+    rif = RIFERIMENTO_MAPPA_PORTE.read_text(encoding='utf-8')
+    for cosa, vecchio, nuovo, atteso in ROTTURE_MAPPA_PORTE:
+        check('rottura delle Statistiche «porte» «%s»: si applica alla pagina di riferimento' % cosa, vecchio in rif,
+              'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
+        if vecchio not in rif:
+            continue
+        vr = verifiche_mappa(rif.replace(vecchio, nuovo, 1))
+        rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vr if not x['ok']]
+        check('rottura delle Statistiche «porte» «%s»: il controllo diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
+        check('rottura delle Statistiche «porte» «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
+              'rossi: ' + '; '.join(rossi[:3]))
+
+
 # --- 5b''. il Carteggio: preparazione, righe, riepilogo (area 4, D-04) ------------
 
 def banco_carteggio(testo):
@@ -1265,7 +1479,9 @@ def banco_carteggio(testo):
     parte, e' un rosso.
     """
     try:
-        p = subprocess.run(['node', str(BANCO_CARTEGGIO)], input=json.dumps({'pagina': testo}),
+        # Il regime della pagina, con la regola di tests/regime_pagina.py: nel regime
+        # «porte» le attivita' della carta sono le due porte (P-114).
+        p = subprocess.run(['node', str(BANCO_CARTEGGIO)], input=json.dumps({'pagina': testo, 'regime': regime_ridisegno(testo)[0]}),
                            capture_output=True, text=True, timeout=120)
         out = json.loads(p.stdout) if p.returncode == 0 else None
     except (OSError, ValueError, subprocess.TimeoutExpired) as e:
@@ -1542,6 +1758,82 @@ def test_carteggio_provato_al_contrario():
         rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vr if not x['ok']]
         check('rottura del Carteggio «%s»: il controllo diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
         check('rottura del Carteggio «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
+              'rossi: ' + '; '.join(rossi[:3]))
+
+
+# --- 5b-ter. il Carteggio sulle due porte (P-114, B-4b; porte-progetto §5 e §7.2) ---
+#
+# Nel regime «porte» le attivita' della carta sono 'allenati' — Esercizi
+# consigliati, da giroTecnicheDaRivedere() — e 'scegli' — Scegli tu sulla carta,
+# da sceltaCarteggio(), il tappeto con «Mai fatti» e «Tutto il foglio» —, accanto
+# alla prova e a «Che tecnica serve?». Il banco del Carteggio lo sa dal regime
+# letto dalla pagina, e la pagina di riferimento «porte» passa le stesse verifiche
+# di preparazione, avvio, righe e riepilogo. Gira sulla pagina vera quando e' nel
+# regime «porte».
+RIFERIMENTO_CARTEGGIO_PORTE = RADICE / 'tests' / 'pagina-ciclo-carteggio-porte.html'
+_CARTEGGIO_PORTE = None
+
+
+def carteggio_porte():
+    global _CARTEGGIO_PORTE
+    if _CARTEGGIO_PORTE is None:
+        _CARTEGGIO_PORTE = verifiche_carteggio(RIFERIMENTO_CARTEGGIO_PORTE.read_text(encoding='utf-8'))
+    return _CARTEGGIO_PORTE
+
+
+def test_porte_carteggio():
+    """R-PORTE-04 e R-SEL-17 nel regime «porte»: Esercizi consigliati e'
+    giroTecnicheDaRivedere(); Scegli tu sulla carta e' sceltaCarteggio(), e con
+    «Mai fatti» e «Tutto il foglio» il tappeto nell'ordine del foglio; i tre numeri
+    dalla stessa chiamata; il foglio finito detto; i mode di oggi."""
+    v = carteggio_porte()
+    rossi = [x['gruppo'] + ' ' + x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
+    check('Carteggio, due porte: la pagina di riferimento passa il banco del Carteggio nel regime «porte»', not rossi, '; '.join(rossi[:3]))
+    for g in ('preparazione', 'avvio', 'righe', 'riepilogo', 'riprova', 'raccordo'):
+        check('Carteggio, due porte: il banco ha verifiche del gruppo «%s»' % g, any(x['gruppo'] == g for x in v))
+    check('Carteggio, due porte: il banco ha preparato Esercizi consigliati e Scegli tu sulla carta',
+          any('Esercizi consigliati' in x['nome'] for x in v) and any('Scegli tu sulla carta' in x['nome'] for x in v))
+    check('Carteggio, due porte: il banco ha eseguito il giro, non solo letto i nomi', len(v) >= 260, 'solo %d verifiche' % len(v))
+    if regime() == 'porte':
+        registra_carteggio(('preparazione', 'avvio', 'raccordo', 'righe', 'riepilogo'))
+
+
+_SCEGLI_CARTA = ("    const r = E.sceltaCarteggio(banca, fonte.specchio, { ...dove, cosa: scelta.cosa, n: scelta.n });")
+ROTTURE_CARTEGGIO_PORTE = [
+    ('Esercizi consigliati chiama giroTecniche', [('const g = E.giroTecnicheDaRivedere(banca, fonte.specchio);',
+                                                  'const g = E.giroTecniche(banca, fonte.specchio);')], 'giroTecnicheDaRivedere'),
+    ('il tappeto fuori dall\'ordine del foglio', [(_SCEGLI_CARTA, _SCEGLI_CARTA + "\n    if (r.modo === 'tappeto') r.lista = [...r.lista].reverse();")],
+     'nel suo ordine'),
+    ('i tre numeri di Scegli tu rifatti in pagina', [('      conteggi: r.conteggi, modo: r.modo };',
+                                                     '      conteggi: { tutti: banca.length, mai: r.lista.length, rivedere: 0 }, modo: r.modo };')], 'stessa sceltaCarteggio'),
+    ('il foglio finito spegne il pulsante in silenzio', [("stato: r.lista.length ? 'pronta' : r.motivo,", "stato: r.lista.length ? 'pronta' : 'vuota',")],
+     'foglio finito'),
+    ('Scegli tu ignora il filtro', [('{ ...dove, cosa: scelta.cosa, n: scelta.n }', '{ cosa: scelta.cosa, n: scelta.n }')], 'con la scelta com'),
+    ('Scegli tu apre sempre quattro esercizi', [('{ ...dove, cosa: scelta.cosa, n: scelta.n }', '{ ...dove, cosa: scelta.cosa, n: 4 }')], 'con la scelta com'),
+    ('Scegli tu scrive sempre «tappeto»', [("  const modo = preparazione.attivita === 'scegli' ? preparazione.modo",
+                                            "  const modo = preparazione.attivita === 'scegli' ? 'tappeto'")], 'modalita\''),
+    ('Esercizi consigliati senza le tecniche da rivedere', [('      motivi: g.map((x) => x.tecniche), daRivedere: g.map((x) => x.daRivedere) };',
+                                                           '      motivi: g.map((x) => x.tecniche) };')], 'giroTecnicheDaRivedere()'),
+    ('Scegli tu sulla carta con un\'attivita\' di ieri', [("  if (attivita === 'scegli') {", "  if (attivita === 'tappeto') {")], 'si esegue'),
+]
+
+
+def test_porte_carteggio_provato_al_contrario():
+    """R-FLU-26 nel regime «porte»: ogni rottura della pagina di riferimento del
+    Carteggio «porte» si applica ed e' rossa per il suo motivo."""
+    rif = RIFERIMENTO_CARTEGGIO_PORTE.read_text(encoding='utf-8')
+    for cosa, sostituzioni, atteso in ROTTURE_CARTEGGIO_PORTE:
+        rotta = rif
+        for vecchio, nuovo in sostituzioni:
+            check('rottura del Carteggio «porte» «%s»: si applica alla pagina di riferimento' % cosa, vecchio in rotta,
+                  'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
+            rotta = rotta.replace(vecchio, nuovo, 1)
+        if rotta == rif:
+            continue
+        vr = verifiche_carteggio(rotta)
+        rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vr if not x['ok']]
+        check('rottura del Carteggio «porte» «%s»: il controllo diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
+        check('rottura del Carteggio «porte» «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
               'rossi: ' + '; '.join(rossi[:3]))
 
 
@@ -4956,13 +5248,16 @@ def test_porte_provato_al_contrario():
 # pagina «porte» sono lavoro di B-4b e B-5a, e il §7.9 del progetto dice quali
 # oggi non passano.
 GRUPPI_PORTE_CLIENT = ['C-04', 'C-05', 'C-08', 'C-11', 'C-20', 'C-24', 'M-01', 'T-12', 'T-07:prova', 'T-13:distanze',
-                       'N-01:scelte', 'N-01:esame', 'N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA']
+                       'N-01:scelte', 'N-01:esame', 'N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA',
+                       # B-4b (P-114): le attivita' sulle porte nuove, che il §7.9 dava rosse.
+                       'C-01', 'C-02', 'T-16', 'N-01:invito', 'N-01:ricerca']
 # Quante verifiche fa ogni gruppo arrivando in fondo, sulla pagina «porte».
 VERIFICHE_PORTE = {'C-04': 20, 'C-05': 13, 'C-08': 18, 'C-08:cancella': 8, 'C-11': 8, 'C-20': 5,
-                   'C-24:intestazione': 5, 'C-24:esistente': 1, 'C-24:invito': 2, 'C-24:ritorno': 1, 'M-01': 11,
+                   'C-24:intestazione': 5, 'C-24:esistente': 1, 'C-24:invito': 2, 'C-24:ritorno': 1, 'M-01': 24,
                    'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1, 'T-12:aggancio': 2,
                    'T-07:prova': 5, 'T-13:distanze': 1, 'N-01:scelte': 11, 'N-01:esame': 15,
-                   'N-01:tragitti-H0': 14, 'N-01:tragitti-H1': 14, 'N-01:tragitti-HA': 14}
+                   'N-01:tragitti-H0': 24, 'N-01:tragitti-H1': 24, 'N-01:tragitti-HA': 24,
+                   'C-01': 28, 'C-02': 16, 'T-16': 4, 'N-01:invito': 11, 'N-01:ricerca': 11}
 # Le rotture della pagina di riferimento «porte»: (che cosa, gruppi, sostituzioni,
 # parola che il rosso deve contenere).
 ROTTURE_CLIENT_PORTE = [
@@ -5009,6 +5304,16 @@ ROTTURE_CLIENT_PORTE = [
      [("segnali: { sezione: 'allenati', attivita: 'segnali' } };", "segnali: { sezione: 'allenati' } };")], 'segmento=segnali'),
     ('Esame si apre con il modulo aperto', ['T-12:esame'],
      [('<details id="esame-modulo">', '<details id="esame-modulo" open>')], 'details chiuso'),
+    # B-4b (P-114): le quattro rotture del §7.7 sulle righe delle porte, e il compito
+    # 11 che pretende le dieci domande di allenati({ n: 10 }).
+    ('la scorciatoia «Segnate» tolta da Allenati', ['M-01'],
+     [('<button data-scorciatoia="segnate" hidden></button>', '')], 'I miei segnalibri'),
+    ('«Da rifare · N» apre Scegli tu con «Tutte»', ['M-01'],
+     [("apriPreparazione({ modo: 'scegli', cosa: t.dataset.scorciatoia, n: 0 })", "apriPreparazione({ modo: 'scegli', cosa: 'tutte', n: 0 })")], 'Ripassa gli errori'),
+    ('il Carteggio senza «Che tecnica serve?»', ['M-01'],
+     [('    <button data-cporta="tecniche" data-v="tec" class="contorno">Che tecnica serve?</button>', '')], 'Che tecnica serve?'),
+    ('«Allenati con 10 domande» apre ancora la preparazione del breve', ['N-01:tragitti-H0'],
+     [("  apriPreparazione({ modo: 'allenati', kind: 'base', n: S.conto && !S.scaduto ? 25 : 10 });", "  apriPreparazione({ modo: S.conto && !S.scaduto ? 'allenati' : 'breve', kind: 'base', n: 25 });")], 'allenati({ n: 10 })'),
     ('la barra a cinque colonne uguali', ['T-13:distanze'],
      [('/* P-94: punto delle rotture */', '@media (max-width: 899px){#barra{grid-template-columns:repeat(5,1fr)}#barra a{min-width:0}}\n/* P-94: punto delle rotture */')], '0.00 px'),
     ('la barra che non va a capo e sborda a 320 px', ['T-07:prova'],
@@ -5089,9 +5394,19 @@ def test_porte_di_prima():
 
 
 def test_porte_tragitti():
-    """R-NAV-08 nel regime «porte»: i compiti 01, 05, 07, 08, 09, 10 e 12 del §7.6
-    del progetto, nei tre stati, con i tocchi del contratto."""
+    """R-NAV-08 nel regime «porte»: i dodici compiti del §7.6 del progetto, nei tre
+    stati, con i tocchi del contratto — 01, 05, 07, 08, 09, 10 e 12 da B-4a; 02, 03,
+    04, 06 e 11 sulle due porte da B-4b, e in H0 il compito 11 apre le dieci
+    domande di allenati({ n: 10 })."""
     registra_porte(['N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA'], 'tragitti, porte')
+
+
+def test_porte_attivita():
+    """B-4b (P-114): sulla pagina «porte» le attivita' passano dalle porte nuove —
+    C-01 (l'argomento da Scegli tu, la simulazione da Esame), C-02 (la frase prima
+    di «Inizia la prova»), T-16 (la scelta che si cambia in simulazione), il secondo
+    posto dell'invito e la ricerca per numero di N-01. Il §7.9 le dava rosse."""
+    registra_porte(['C-01', 'C-02', 'T-16', 'N-01:invito', 'N-01:ricerca'], 'attivita\' sulle porte, porte')
 
 
 def test_porte_client():
@@ -5401,14 +5716,17 @@ def main():
     for t in (test_viste_dichiarate, test_ogni_vista_ha_una_porta,
               test_voci_barra, test_scala_css, test_modalita_quiz, test_selettori,
               test_intenzioni_provate_al_contrario,
+              test_porte_quiz, test_porte_allenamento, test_porte_scelta, test_porte_filtri, test_porte_quiz_provato_al_contrario,
               test_ciclo_riepilogo, test_ciclo_riprova, test_ciclo_provato_al_contrario,
               test_mappa_righe, test_mappa_azioni, test_mappa_stati, test_mappa_provata_al_contrario,
+              test_porte_statistiche, test_porte_statistiche_provato_al_contrario,
               test_regime_pagina, test_porta_app, test_copia_del_sito, test_ridisegno_navigazione, test_ridisegno_raccordi, test_ridisegno_provato_al_contrario,
               test_porte_navigazione, test_porte_vela_di_partenza, test_porte_provato_al_contrario,
               test_client_porte_regime, test_client_modulo_unico, test_client_modulo_ritorno, test_esame_selettore, test_porte_di_prima,
-              test_porte_tragitti, test_porte_client, test_porte_rifinitura, test_porte_client_provato_al_contrario,
+              test_porte_tragitti, test_porte_client, test_porte_attivita, test_porte_rifinitura, test_porte_client_provato_al_contrario,
               test_carteggio_preparazione, test_carteggio_righe, test_carteggio_riepilogo,
               test_carteggio_senza_riprova, test_carteggio_ambito, test_carteggio_provato_al_contrario,
+              test_porte_carteggio, test_porte_carteggio_provato_al_contrario,
               test_client_nella_pagina, test_client_primo_ingresso, test_client_senza_account, test_client_email_registrata,
               test_client_invito_e_viste, test_client_tutte_le_attivita, test_client_registrazione, test_riepilogo_frasi,
               test_client_dispositivo_condiviso, test_client_coda, test_client_uscita,
