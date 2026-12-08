@@ -2689,7 +2689,11 @@ export const BOZZA_CARTEGGIO = Object.freeze({
   tipo: 'bozza-carteggio',
   versione: 1,
   chiave: 'bozza-carteggio:',
-  modi: Object.freeze(['simulazione', 'giro-tecniche', 'tappeto']),
+  // 'scelta' e' Scegli tu sulla carta con un filtro (decisione 21 del §10.3 di
+  // docs/porte-progetto.md, P-115): un allenamento come il tappeto, senza
+  // variante, scadenza ne' riga di prova. Ogni regola qui sotto distingue la
+  // prova con `modo === 'simulazione'`, quindi un modo nuovo e' un allenamento.
+  modi: Object.freeze(['simulazione', 'giro-tecniche', 'tappeto', 'scelta']),
   // Un uid di riga sta in 64 caratteri (validaRiga): le righe finali sono
   // `id:pos`, quindi l'id ne lascia quattro.
   idMax: 60,
@@ -2709,7 +2713,7 @@ const istante = (n) => Number.isFinite(n) && n > 0;
  *   tipo, versione  'bozza-carteggio', 1
  *   id              l'identita' dell'attivita': diventa `sim_uid` delle righe
  *                   finali, e nella prova l'uid della riga `_t: 's'` (P-33)
- *   modo            'simulazione' | 'giro-tecniche' | 'tappeto'
+ *   modo            'simulazione' | 'giro-tecniche' | 'tappeto' | 'scelta'
  *   lista           gli id degli esercizi, congelati all'avvio
  *   variante        solo nella prova (P-32); altrimenti null
  *   inizio          l'istante dell'avvio, in millisecondi

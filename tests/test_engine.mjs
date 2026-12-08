@@ -3675,6 +3675,82 @@ test('concludiBozza: un testo troppo lungo per una riga non autorizza la conclus
   assert.throws(() => E.concludiBozza(b, { ts: 'ieri' }), /data/);
 });
 
+/* --- P-115: «scelta», il modo di Scegli tu sulla carta con un filtro ----------- */
+//
+// Decisione 21 del §10.3 di docs/porte-progetto.md, 7 dicembre 2026: le righe di
+// Scegli tu sulla carta che non sono «Mai fatti, tutto il foglio» portano
+// `mode: 'scelta'` (§7.4), e sceltaCarteggio() lo dice gia' nel suo `modo`.
+// Registrarle come 'tappeto' mentirebbe con un argomento, una carta o «Da
+// rivedere». E' un allenamento come il tappeto: nessuna variante, nessuna
+// scadenza, nessuna riga di prova, e un riepilogo senza esito.
+
+test('bozza: «scelta» nasce, si scrive, si riprende senza scadenza, e si conclude in un allenamento senza esito', () => {
+  assert.ok(E.BOZZA_CARTEGGIO.modi.includes('scelta'), "'scelta' e' fra i modi della bozza (decisione 21)");
+  // La lista di sceltaCarteggio() con un filtro, e il suo modo: e' la strada della pagina.
+  const sc = E.sceltaCarteggio(CARTE, {}, { argomento: CARTE[0].argomento, cosa: 'tutti', n: 2 });
+  assert.equal(sc.modo, 'scelta');
+  const lista = sc.lista.map((e) => e.id);
+  assert.equal(lista.length, 2);
+  let b = E.nuovaBozza({ id: 'scelta-A', modo: sc.modo, lista, inizio: T0, variante: 'cieca' });
+  assert.equal(E.validaBozza(b), null);
+  assert.equal(b.modo, 'scelta'); assert.deepEqual(b.lista, lista);
+  assert.equal(b.scadenza, null, 'un allenamento non ha scadenza');
+  assert.equal(b.variante, null, 'la variante e\' solo della prova, anche se il chiamante la passa');
+  // Si scrive, come ogni bozza: la regola della transazione la accoglie.
+  b = E.modificaBozza(b, { posizione: 1, testi: ['Rv 120°', 'Lat 42°50,0N'] });
+  const w = E.sostituisciBozza(null, b, 0);
+  assert.equal(w.motivo, null); assert.equal(w.bozza.revisione, 1);
+  // Riaperta dopo una ricarica, anche dopo giorni: nessuna scadenza, il lavoro com'era.
+  const r = E.riprendiBozza(w.bozza, T0 + 400 * 86400000);
+  assert.equal(r.scaduta, false); assert.equal(r.restanteMs, null);
+  assert.equal(r.bozza.fase, 'lavoro'); assert.equal(r.bozza.posizione, 1);
+  assert.deepEqual(r.bozza.testi, ['Rv 120°', 'Lat 42°50,0N']);
+  // Si conclude nelle righe di P-33, con mode 'scelta', e nessuna riga di prova.
+  let c = E.modificaBozza(r.bozza, { fase: 'confronto', consegna: T0 + 20 * 60000 });
+  c = E.modificaBozza(c, { giudizi: [1, 0] });
+  const ts = '2026-09-30T10:21:00+02:00';
+  const { righe, motivo } = E.concludiBozza(c, { ts, quesiti: ID_CARTE });
+  assert.equal(motivo, null);
+  assert.deepEqual(righe.map((x) => x._t), ['c', 'c'], 'nessuna riga _t:\'s\' per un allenamento');
+  for (const x of righe) assert.equal(E.validaRiga(x, { quesiti: ID_CARTE }), null, x.uid);
+  assert.ok(righe.every((x) => x.mode === 'scelta' && x.sim_uid === 'scelta-A' && x.proposti === 2 && x.ts === ts && !('variante' in x)));
+  assert.deepEqual(righe.map((x) => x.uid), ['scelta-A:0', 'scelta-A:1']);
+  assert.deepEqual(righe.map((x) => x.pos), [0, 1]);
+  // E le righe sono un'attivita' sola, registrata, con il suo modo e senza prova.
+  const att = E.attivitaCarteggio(righe, { tipo: 'c' });
+  assert.equal(att.length, 1);
+  const [a] = att;
+  assert.equal(a.id, 'scelta-A'); assert.equal(a.fonte, 'sim_uid'); assert.equal(a.mode, 'scelta');
+  assert.equal(a.prova, null); assert.equal(a.ambigua, false); assert.deepEqual(a.motivi, []);
+  assert.equal(a.ordine, 'registrato'); assert.equal(a.proposti, 2); assert.equal(a.variante, null);
+  const d = E.dettaglioCarteggio(righe, CARTE, 'scelta-A', { tipo: 'c' });
+  assert.equal(d.trovata, true); assert.equal(d.ambigua, false); assert.equal(d.mode, 'scelta');
+  assert.equal(d.esito, null, 'un allenamento non ha soglia: nessun esito');
+  assert.equal(d.conteggi.coincidenti, 1); assert.equal(d.conteggi.daRivedere, 1); assert.equal(d.conteggi.senzaGiudizio, 0);
+  // Accanto a un tappeto con gli stessi esercizi, sono due attivita': il modo le separa, non le mescola.
+  let t = E.nuovaBozza({ id: 'tap-A', modo: 'tappeto', lista, inizio: T0 });
+  t = E.modificaBozza(E.modificaBozza(t, { fase: 'confronto', consegna: T0 + 1000 }), { giudizi: [1, 1] });
+  const insieme = [...righe, ...E.concludiBozza(t, { ts, quesiti: ID_CARTE }).righe];
+  const due = E.attivitaCarteggio(insieme, { tipo: 'c' });
+  assert.equal(due.length, 2); assert.ok(due.every((x) => !x.ambigua && x.prova === null));
+  assert.deepEqual(due.map((x) => x.mode).sort(), ['scelta', 'tappeto']);
+});
+
+test('validaBozza: una bozza «scelta» con variante o con scadenza e rifiutata come un tappeto', () => {
+  for (const modo of ['tappeto', 'scelta']) {
+    const b = E.nuovaBozza({ id: `v-${modo}`, modo, lista: QUATTRO.slice(0, 2), inizio: T0 });
+    assert.equal(E.validaBozza(b), null, modo);
+    assert.equal(E.validaBozza({ ...b, variante: 'cieca' }), 'variante non valida', `${modo} con variante`);
+    assert.equal(E.validaBozza({ ...b, scadenza: T0 + E.PROVA_CARTEGGIO.minuti * 60000 }), 'tempo non valido', `${modo} con scadenza`);
+    assert.throws(() => E.modificaBozza(b, { scadenza: T0 + 1 }), /non si cambia/);
+    // E una riga di prova scritta a mano con il sim_uid dell'allenamento e' estranea: l'attivita' e' ambigua.
+    const c = E.modificaBozza(E.modificaBozza(b, { fase: 'confronto', consegna: T0 + 1000 }), { giudizi: [1, 1] });
+    const rr = E.concludiBozza(c, { ts: '2026-09-30T10:21:00+02:00' }).righe;
+    const s = { _t: 's', uid: b.id, kind: 'carteggio', ts: '2026-09-30T10:21:00+02:00', score: 2, total: 2, passed: 1, ms: 1000 };
+    assert.deepEqual(E.attivitaCarteggio([...rr, s], { tipo: 'c' })[0].motivi, ['riga di prova estranea'], modo);
+  }
+});
+
 // --- le previsioni registrate (P-72) ------------------------------------------------
 //
 // docs/esito-esame-progetto.md §4 e §10.1, A-1. A Inizia di ogni simulazione

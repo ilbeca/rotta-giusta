@@ -196,6 +196,73 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   previsti, server 89/89 con il Node di sistema (il server non è toccato, la LTS
   24 non rifatta), dati 268, specifica **1.206** (erano 1.190), guardiano verde.
 
+### Aggiunto — P-115: «scelta» fra i modi della bozza del Carteggio
+
+- **Perché.** Il 7 dicembre l'autore ha deciso (decisione 21, §10.3 di
+  `docs/porte-progetto.md`) che le righe di Scegli tu sulla carta con un filtro —
+  un argomento, una carta, una tecnica, «Da rivedere» — portano `mode: 'scelta'`,
+  il `modo` che `sceltaCarteggio()` dice già. Registrarle come `'tappeto'`
+  mentirebbe. Ma la bozza conosceva solo `['simulazione', 'giro-tecniche',
+  'tappeto']`, e `nuovaBozza()` con `'scelta'` lanciava «modalità sconosciuta»:
+  B-5b non avrebbe potuto avviare la porta. Ora `BOZZA_CARTEGGIO.modi` ha
+  `'scelta'`. Nessun file di `site/` fuori dal motore; versione intatta.
+- **I chiamanti, prima.** `BOZZA_CARTEGGIO.modi` lo legge soltanto
+  `validaBozza()`, e da lei `nuovaBozza()`, `modificaBozza()`,
+  `sostituisciBozza()`, `riprendiBozza()` e `concludiBozza()`; nella pagina lo
+  usano il raccordo del Carteggio (`avviaCarteggio()`, `concludiCarteggio()`) e
+  la copia dell'account, che passa da `validaBozza()`. Per nessuno cambia
+  qualcosa con i modi di prima: il modo nuovo si aggiunge e basta.
+- **Chi tratta i modi in modo diverso, eseguito e non letto.** Nel motore ogni
+  regola distingue la prova con `modo === 'simulazione'` (variante, scadenza, riga
+  `_t: 's'`) e `attivitaCarteggio()` riconosce una riga di prova solo con il mode
+  `'simulazione'`: nessun punto distingue `'tappeto'` da un modo sconosciuto,
+  quindi `'scelta'` cade fra gli allenamenti senza un'altra riga. Misurato: una
+  bozza `'scelta'` nasce senza variante né scadenza anche se il chiamante passa
+  la variante, si riprende dopo 400 giorni senza scadere, e si conclude in due
+  righe `_t: 'c'` con `mode: 'scelta'` che `validaRiga()` accetta — quindi anche
+  il server, che la importa — e che `attivitaCarteggio()` e
+  `dettaglioCarteggio()` leggono come un'attività sola, registrata, senza prova e
+  senza esito; accanto a un tappeto con gli stessi esercizi sono due attività,
+  non un legame ambiguo.
+- **Prima i test, rossi uno per uno:** due nuovi in `tests/test_engine.mjs` — il
+  giro intero della bozza `'scelta'`, dalla lista di `sceltaCarteggio()` al
+  dettaglio, e la bozza `'scelta'` con variante o con scadenza rifiutata come un
+  tappeto, con una riga di prova estranea che fa l'attività ambigua —, rossi per
+  «non è fra i modi» e «modalità sconosciuta». **Provati al contrario su tre
+  rotture del motore**, una per volta, tutte rosse nel test che le riguarda:
+  `'scelta'` tolto dai modi (due rossi), `'scelta'` trattato come simulazione in
+  `validaBozza()` e `nuovaBozza()` (due rossi), una riga di prova scritta per
+  `'scelta'` in `concludiBozza()` (rosso su «nessuna riga _t:'s' per un
+  allenamento», `['c', 'c', 's']`).
+- **La verifica del banco del Carteggio, girata.** Fino a qui pretendeva che
+  l'avvio di Scegli tu con un filtro si fermasse su `nuovaBozza`; con `'scelta'`
+  fra i modi è diventata rossa apposta. Al suo posto il banco fa il giro come per
+  il tappeto: l'avvio con la lista della preparazione, il modo `'scelta'` e
+  un'identità nuova, diversa da quella del tappeto; la conclusione nelle righe di
+  `concludiBozza()`, un'attività sola con il modo `'scelta'` e senza prova; il
+  riepilogo, con «Rivedi» e senza esito. Sulla pagina di riferimento «porte» 293
+  verifiche verdi; con il motore di prima, servito da una copia di `site/` con
+  `RG_SITO`, la stessa pagina è rossa su «si esegue — lancia: nuovaBozza:
+  modalità sconosciuta». Il commento in testa al banco e il §7.10 del progetto,
+  che dicevano il contrario, sono riscritti, e il §7.4 dice che il modo c'è.
+- **Per B-5b:** R-SEL-17 della specifica dice ancora che «il 'scelta' del §7.4
+  la bozza non lo conosce»; il requisito proposto è nel resoconto, e lo porta
+  B-5b con la pagina.
+- **Suite.** Motore **239/243** (erano 237/241) con i quattro skip previsti,
+  server 89/89, tutti e due con Node 26.13 e con la **24.23.0 LTS**, scaricata
+  da nodejs.org e confrontata con il suo `SHASUMS256.txt`; dati 268, specifica
+  1.206, guardiano verde. Interfaccia **6.491** verdi in 359 s, con la 8620
+  guardata libera per 90 s; il conto non cresce perché le verifiche del banco
+  del Carteggio si registrano per gruppo. **Il primo giro era rosso in 4
+  verifiche, tutte di `P-01:visto` sulle pagine di riferimento del client, e
+  non di questa sessione:** il banco toglie le risposte dal testo del runner, e
+  base-290 (1.3.3-18) ha la risposta «3», che toglie le cifre anche dal numero
+  del quesito — «N. 1..-18» in una simulazione, «N. 1.3.3-18» nell'altra. È la
+  famiglia di base-993 (P-87); nella banca base i quesiti non oscurati con una
+  risposta contenuta nel proprio progressivo sono quattro (base-279, 290, 628,
+  1456). Il secondo giro, rifatto dopo altri 90 s di porta libera, è verde. La
+  correzione è un seguito.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i

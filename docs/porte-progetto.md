@@ -1155,8 +1155,9 @@ Le righe nuove portano:
   c'era `'giro'`, che `nuovaBozza()` rifiuta;
 - `mode: 'tappeto'`: Scegli tu sulla carta con «Mai fatti, tutto il foglio»;
 - `mode: 'scelta'`: le altre configurazioni di Scegli tu sulla carta. È un modo
-  nuovo della bozza: deciso il 7 dicembre 2026 (§10.3), entra in
-  `BOZZA_CARTEGGIO.modi` con una sessione del motore prima di B-5b. Registrare
+  nuovo della bozza: deciso il 7 dicembre 2026 (§10.3), è in
+  `BOZZA_CARTEGGIO.modi` da P-115 (8 dicembre), un allenamento come il tappeto,
+  senza variante, scadenza né riga di prova. Registrare
   tutto come `'tappeto'` mentirebbe quando chi studia sceglie un argomento, una
   carta o «Da rivedere».
 
@@ -1445,11 +1446,17 @@ vuole, serve un'opzione di `contaStati()`, nel motore.
   del Carteggio pretende `'giro-tecniche'` per le Esercizi consigliati — il
   §5.2 dice «com'è» — e `'tappeto'` per «Mai fatti» su tutto il foglio; per
   Scegli tu con un filtro pretende il `modo` `'scelta'` nella preparazione, e
-  dice che l'avvio oggi si ferma su `nuovaBozza` invece di tacerlo. Le strade:
-  `'scelta'` fra i modi della bozza (una riga nel motore, con i suoi test), oppure
-  il `mode` di Scegli tu sempre `'tappeto'`, che pero' mente quando c'è un
-  filtro o «Da rivedere». Il giorno della decisione la verifica del banco
-  diventa rossa, apposta.
+  diceva che l'avvio si fermava su `nuovaBozza` invece di tacerlo. Le strade
+  erano `'scelta'` fra i modi della bozza, oppure il `mode` di Scegli tu sempre
+  `'tappeto'`, che pero' mente quando c'è un filtro o «Da rivedere».
+  **Deciso il 7 dicembre (decisione 21), e nel motore da P-115 (8 dicembre):**
+  `BOZZA_CARTEGGIO.modi` = `['simulazione', 'giro-tecniche', 'tappeto',
+  'scelta']`. La verifica del banco è diventata rossa apposta ed è stata girata:
+  ora il banco pretende che l'avvio di Scegli tu con un filtro parta con la lista
+  della preparazione, il modo `'scelta'` e un'identità nuova, come il tappeto, e
+  ne fa la conclusione — le righe di `concludiBozza()` con `mode: 'scelta'`,
+  senza riga di prova — e il riepilogo, un'attività sola, registrata, senza
+  esito.
 - **«Allena» dalle Statistiche (§4.4).** La tabella scrive «Tutte» e 20. Oggi
   «Allena» (R-MAPPA-18) è una `coda()` con il filtro della riga e venti quesiti,
   che mette prima i mai visti: è «Mai viste · 20» su 52 righe su 52, mentre

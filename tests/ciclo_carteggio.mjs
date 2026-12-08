@@ -46,13 +46,15 @@
 // §7.2) sono le due porte, 'allenati' — Esercizi consigliati, da
 // giroTecnicheDaRivedere() — e 'scegli' — Scegli tu sulla carta, da
 // sceltaCarteggio(), che con «Mai fatti» e «Tutto il foglio» e' il tappeto,
-// nell'ordine del foglio. Due cose del contratto non reggono alla misura, e il
-// banco le dice invece di decidere (§7 del progetto, nota di P-114): il `mode`
-// del giro e' 'giro-tecniche', non il 'giro' del §7.4, e il banco pretende
-// quello di oggi, che il §5.2 chiama «com'e'»; e una bozza con il `mode`
-// 'scelta' il motore la rifiuta (nuovaBozza: «modalita' sconosciuta»), quindi
-// l'avvio di Scegli tu sulla carta con un filtro non si esercita finche'
-// l'autore non decide: la preparazione si', con il suo `modo`.
+// nell'ordine del foglio. Il `mode` del giro e' 'giro-tecniche', non il 'giro'
+// che il §7.4 scriveva fino al 7 dicembre: il banco pretende quello di oggi, che
+// il §5.2 chiama «com'e'». Scegli tu sulla carta con un filtro scrive il `mode`
+// 'scelta', un modo della bozza dalla decisione 21 (§10.3, P-115): il banco ne
+// fa il giro intero come per il tappeto — l'avvio con la lista della
+// preparazione, il modo 'scelta' e un'identita' nuova, la conclusione nelle righe
+// di concludiBozza() senza riga di prova, e un riepilogo senza esito. Fino a
+// P-115 la bozza lo rifiutava («modalita' sconosciuta»), e il banco pretendeva
+// che l'avvio si fermasse li'.
 
 import { readFileSync } from 'node:fs';
 import { MOTORE, nelSito } from './sito.mjs';
@@ -350,8 +352,8 @@ function preparazioni() {
 // --- 2. l'avvio: la stessa lista, con un'identita' nuova ---------------------
 
 const MODI = { prova: 'simulazione', 'giro-tecniche': 'giro-tecniche', tappeto: 'tappeto', tecniche: 'tecnica',
-  // Nel regime «porte»: Esercizi consigliati tiene il mode del giro di oggi (§5.2, «com'e'»; il 'giro' del §7.4 la
-  // bozza non lo accetta); Scegli tu sulla carta scrive il `modo` di sceltaCarteggio(), 'tappeto' o 'scelta' (§7.4).
+  // Nel regime «porte»: Esercizi consigliati tiene il mode del giro di oggi (§5.2, «com'e'»); Scegli tu sulla carta
+  // scrive il `modo` di sceltaCarteggio(), 'tappeto' o 'scelta' (§7.4, decisione 21: tutti e due modi della bozza).
   allenati: 'giro-tecniche' };
 const modoDi = (prep, f) => (prep.attivita === 'scegli' ? attesa(prep.scelta, f).modo : MODI[prep.attivita]);
 
@@ -413,15 +415,17 @@ function avvii(pr) {
   out.giro = avvio(PORTE_REG ? 'Esercizi consigliati' : 'Il giro delle tecniche', pr.giro, fonte(), 'pronta');
   out.tappeto = avvio(PORTE_REG ? 'Scegli tu sulla carta, Mai fatti, tutto il foglio' : 'Il tappeto', pr.tappeto, fonte(), 'pronta');
   if (PORTE_REG && pr.scelta) {
-    // Il modo «scelta» di Scegli tu sulla carta con un filtro: la bozza del motore
-    // lo rifiuta, e l'avvio si ferma li'. Il banco lo dice invece di tacere (§7.4,
-    // nota di P-114): quando l'autore decide — 'scelta' fra i modi della bozza, o un
-    // altro modo — questa verifica diventa rossa, e il banco va aggiornato.
-    const run = esegui(avviaCarteggio, pr.scelta, fonte({ specchio: DA_RIVEDERE }), () => {});
-    check('avvio', 'il banco: Scegli tu sulla carta con un filtro scrive il modo «scelta», che la bozza oggi rifiuta — l\'avvio si ferma su nuovaBozza',
-      !!run.errore && /^nuovaBozza: modalit/.test(run.errore.message),
-      `${run.errore ? 'lancia: ' + run.errore.message : 'parte: ' + breve(run.esito)} — la modalita' della riga di Scegli tu con un filtro e' «scelta» (§7.4), e `
-        + 'BOZZA_CARTEGGIO.modi del motore non la conosce: e\' una decisione dell\'autore, non della pagina');
+    // Scegli tu sulla carta con un filtro: il modo «scelta» (§7.4), un modo della
+    // bozza dalla decisione 21 (P-115). L'avvio parte come il tappeto, con la lista
+    // della preparazione, il modo e un'identita' nuova; fino a P-115 si fermava su
+    // nuovaBozza, e il banco lo pretendeva.
+    out.scelta = avvio('Scegli tu sulla carta, le correnti, Da rivedere', pr.scelta, fonte({ specchio: DA_RIVEDERE }), 'pronta');
+    if (out.scelta && out.tappeto) {
+      check('avvio', 'Scegli tu con un filtro e il tappeto hanno due identita\' e due modi',
+        out.scelta.simUid !== out.tappeto.simUid && out.scelta.modo === 'scelta' && out.tappeto.modo === 'tappeto',
+        `simUid ${breve(out.scelta.simUid)} e ${breve(out.tappeto.simUid)}, modi ${breve(out.scelta.modo)} e ${breve(out.tappeto.modo)}`
+          + ' — registrare un filtro come «tappeto» mentirebbe (decisione 21)');
+    }
   }
   if (PORTE_REG && pr.giroRivedere) {
     const av = avvio('Esercizi consigliati con esercizi da rivedere', pr.giroRivedere, fonte({ specchio: DA_RIVEDERE }), 'pronta');
@@ -541,6 +545,20 @@ function righe(av) {
       'le righe dell\'allenamento, senza riga di prova');
     if (r && Array.isArray(r.righe)) out.carta.push(...r.righe);
   }
+  if (av.scelta) {
+    const L = av.scelta.opt.lavoro;
+    const r = conclusione('Scegli tu con un filtro, giudicato tutto', giudicato('Scegli tu con un filtro', L, (i) => (i === 0 ? 0 : 1)), fonte(),
+      'le righe dell\'allenamento, con il modo «scelta» e senza riga di prova');
+    if (r && Array.isArray(r.righe)) {
+      const a = REALE.attivitaCarteggio(r.righe, { tipo: 'c' });
+      check(g, 'Le righe di Scegli tu con un filtro si leggono come un\'attivita\' sola, registrata, con il modo «scelta» e senza prova',
+        r.righe.length === L.lista.length && r.righe.every((x) => x._t === 'c' && x.mode === 'scelta')
+          && a.length === 1 && a[0].id === L.id && a[0].fonte === 'sim_uid' && a[0].mode === 'scelta' && a[0].prova === null
+          && a[0].ordine === 'registrato' && !a[0].ambigua,
+        breve({ righe: r.righe.map((x) => [x._t, x.mode]), attivita: a.map((x) => ({ id: x.id, mode: x.mode, prova: !!x.prova, motivi: x.motivi })) }));
+      out.carta.push(...r.righe);
+    }
+  }
   if (av.tecniche) {
     const { opt, lista } = av.tecniche;
     const corsa = congela({ simUid: opt.simUid, lista, proposti: opt.proposti });
@@ -656,6 +674,7 @@ function riepiloghi(av, nuove) {
   const casi = [];
   if (av.cieca) casi.push(['La prova appena conclusa', { id: av.cieca.simUid, tipo: 'c' }]);
   if (av.tappeto) casi.push(['Il tappeto appena concluso', { id: av.tappeto.simUid, tipo: 'c' }]);
+  if (av.scelta) casi.push(['Scegli tu con un filtro, appena concluso', { id: av.scelta.simUid, tipo: 'c' }]);
   casi.push(['Una prova di prima di P-32', { id: 'VECCHIA', tipo: 'c' }]);
   casi.push(['Un giro di prima, ricostruito', { id: 'r:g0', tipo: 'c' }]);
   casi.push(['Un legame ambiguo', { id: 'AMBIGUA', tipo: 'c' }]);
@@ -677,6 +696,12 @@ function riepiloghi(av, nuove) {
   check('riepilogo', 'il banco: la prova ha un esito, il tappeto no, e tutti e due hanno «da rivedere»',
     pr && pr.esito && ta && ta.esito === null && pr.conteggi.daRivedere === 1 && ta.conteggi.daRivedere === 2,
     breve(pr && { esito: pr.esito, d: pr.conteggi && pr.conteggi.daRivedere }));
+  if (av.scelta) {
+    const sc = REALE.dettaglioCarteggio(tutte, CART, av.scelta.simUid, { tipo: 'c' });
+    check('riepilogo', 'il banco: Scegli tu con un filtro e\' un\'attivita\' «scelta» senza esito, con un «da rivedere»',
+      sc.trovata && !sc.ambigua && sc.mode === 'scelta' && sc.esito === null && sc.conteggi.daRivedere === 1,
+      breve({ trovata: sc.trovata, mode: sc.mode, esito: sc.esito, d: sc.conteggi && sc.conteggi.daRivedere }));
+  }
   check('riepilogo', 'il banco: c\'e\' una prova vecchia senza variante, un giro ricostruito, un\'ambigua e un mancante',
     REALE.dettaglioCarteggio(tutte, CART, 'VECCHIA', { tipo: 'c' }).proposti === 4
       && REALE.dettaglioCarteggio(tutte, CART, 'r:g0', { tipo: 'c' }).fonte === 'risposte'
