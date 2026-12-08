@@ -277,7 +277,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 46 | **Il motore per le due porte** (I-32): i cinque stati come selettore in `coda()`, `allenati()`, il giro delle tecniche con la precedenza a quelle andate male — tutto additivo (piano B-1) | Claude | un worktree da `main` | niente: non tocca la specifica, e i requisiti che propone li scrive B-4 | P-105 fuso il 18 novembre 2026 (`d692ab1`): `statiQuesito` in `coda()`, `allenati()`, `giroTecnicheDaRivedere()`; i requisiti proposti sono nel suo resoconto |
 | 47 | **I concetti su tutta la banca**: una sorgente per tema in `strumenti/concetti/`, composta in `site/dati/concetti.json`, con una seconda lettura indipendente del 10% (piano B-2) | Claude, una sessione per tema, in parallelo | un worktree da `main` per tema | niente: la riga 45 è fusa, la granularità decisa (C-2: concetti e famiglie) | P-106: **prima lettura fusa** il 19 novembre 2026, nove temi, 318 concetti in 118 famiglie, tutti i 1.722 quesiti etichettati; **seconde letture fuse** il 19 novembre 2026, nove temi: su 175 quesiti 161 uguali, 14 in parte, nessuno diverso; la prima lettura corretta in 5 tag (Navigazione 3, COLREG 1, Normativa 1), e la composizione rigenerata uguale a quella fusa |
 | 48 | **Il progetto del menu e delle due porte**, `docs/porte-progetto.md`: il menu, le porte, il pulsante unico per l'account (C-6) (piano B-3). **Il menu è deciso di nuovo dall'autore il 20 novembre 2026**: Home · Esame · Allenati · Carteggio · Statistiche, Esame con il solo selettore «aggiungi le 5 domande di vela», preselezionato da «che cosa stai preparando?» (piano §2.2) | Claude | un worktree da `main` | niente | P-107 fuso il 18 novembre 2026 (`5c759f8`), sul menu di C-0; **P-111 fuso** il 20 novembre 2026 (`fb7c686`, `4cc349c`), sul menu nuovo, con le nove decisioni del §10.2 prese dall'autore lo stesso giorno: la 8 cambiata — nel Carteggio la prova è la prima porta, «Simulazione d'esame», con il pulsante pieno —, la 20 di conseguenza, le altre come proposto |
-| 49 | **Il menu e le due porte, i controlli e la pagina**, in quattro sessioni come dice il §7 di `docs/porte-progetto.md`: B-4a i controlli del menu e dell'account, B-4b quelli delle porte, B-5a la pagina del menu e dell'account, B-5b la pagina delle porte; poi il rilascio v0.37.0 | Claude, quattro sessioni in fila | un worktree da `main` per ciascuna | P-111 è fuso (20 novembre 2026): la navigazione del progetto c'è. B-4a: A-2 fusa (i banchi sono gli stessi). B-4b: B-4a e la riga 53. B-5a: B-4b. B-5b: B-5a. Le 15 decisioni di `docs/porte-progetto.md` sono prese, come proposto (18 novembre 2026); le righe 46 e 48 sono fuse. B-5: B-4 | B-4a è **P-113**, **fuso** il 7 dicembre 2026 (`68a72dd`, merge `7937c03`): il regime «porte» con le sue pagine di riferimento e i controlli del menu, di Esame e dell'account; da decidere il testo della riga «Simula il quiz vela» (§7.9 di `docs/porte-progetto.md`). B-4b è **P-114**, **fuso** il 7 dicembre 2026 (`792dacb`, merge `3e2d3d3`): i controlli delle due porte dei quiz e della carta, con le decisioni 21 e 22 dell'autore (§10.3 di `docs/porte-progetto.md`). Prima di B-5b serve una sessione del motore piccola: `'scelta'` fra i modi della bozza, e la verifica del banco del Carteggio girata (decisione 21). B-5a e B-5b da scrivere |
+| 49 | **Il menu e le due porte, i controlli e la pagina**, in quattro sessioni come dice il §7 di `docs/porte-progetto.md`: B-4a i controlli del menu e dell'account, B-4b quelli delle porte, B-5a la pagina del menu e dell'account, B-5b la pagina delle porte; poi il rilascio v0.37.0 | Claude, quattro sessioni in fila | un worktree da `main` per ciascuna | P-111 è fuso (20 novembre 2026): la navigazione del progetto c'è. B-4a: A-2 fusa (i banchi sono gli stessi). B-4b: B-4a e la riga 53. B-5a: B-4b. B-5b: B-5a. Le 15 decisioni di `docs/porte-progetto.md` sono prese, come proposto (18 novembre 2026); le righe 46 e 48 sono fuse. B-5: B-4 | B-4a è **P-113**, **fuso** il 7 dicembre 2026 (`68a72dd`, merge `7937c03`): il regime «porte» con le sue pagine di riferimento e i controlli del menu, di Esame e dell'account; da decidere il testo della riga «Simula il quiz vela» (§7.9 di `docs/porte-progetto.md`). B-4b è **P-114**, **fuso** il 7 dicembre 2026 (`792dacb`, merge `3e2d3d3`): i controlli delle due porte dei quiz e della carta, con le decisioni 21 e 22 dell'autore (§10.3 di `docs/porte-progetto.md`). Prima di B-5b la sessione del motore piccola, **P-115**, scritta l'8 dicembre 2026: `'scelta'` fra i modi della bozza, e la verifica del banco del Carteggio girata (decisione 21); aspetta niente. B-5a e B-5b da scrivere |
 | 50 | **Il giro B del volto, domanda e riepilogo** (decisione 18 di `docs/volto-progetto.md`): controlli, poi pagina | Claude, poi Claude | un worktree da `main` per ciascuno | B-5 fusa: il fatto dei concetti va nel riepilogo nuovo | da scrivere |
 | 51 | **I concetti in pagina: il fatto nel riepilogo e il «dove» in *Scegli tu*** (piano B-6), poi il rilascio v0.38.0 | Claude, poi Claude | un worktree da `main` per ciascuno | la riga 47 completa, le righe 49 e 50 fuse, il nome in schermata è deciso (C-1: «punti da studiare») | da scrivere |
 | 52 | **La simulazione preseleziona le prove** da «che cosa stai preparando?» (C-5, «subito», deciso dall'autore il 18 novembre 2026; piano Q-4) | Claude | — | — | **ritirata** il 20 novembre 2026: con il menu nuovo la preselezione è lo stato di partenza del selettore di Esame, e la regola va nel progetto del menu (riga 48, P-111). P-109 non ha scritto niente |
@@ -8455,6 +8455,64 @@ tocca. Le cinque suite verdi, l'interfaccia con la 8620 guardata libera per
 90 s. Misura i tempi dei gruppi nuovi con RG_TEMPI=1: la suite oggi dura
 circa 6 minuti, di' quanto cresce. Voce in fondo a [Unreleased], un commit
 per nome, niente push. Resoconto nella forma di docs/prossime-sessioni.md.
+```
+
+### P-115 — Claude: `'scelta'` fra i modi della bozza del Carteggio
+
+**Dove:** un worktree da `main` aggiornato, con la penna su `site/engine.js`,
+su `tests/test_engine.mjs` e su `tests/ciclo_carteggio.mjs`. `site/index.html`
+e `docs/specifica.md` non si toccano. **Nasce da:** la decisione 21 del §10.3
+di `docs/porte-progetto.md`, presa dall'autore il 7 dicembre 2026: le righe di
+Scegli tu sulla carta che non sono «Mai fatti, tutto il foglio» si scrivono con
+il `mode` `'scelta'`, un modo nuovo della bozza. Oggi `BOZZA_CARTEGGIO.modi`
+(`site/engine.js:2692`) conosce solo `'simulazione'`, `'giro-tecniche'` e
+`'tappeto'`, e `nuovaBozza()` lancia «modalità sconosciuta» su `'scelta'`.
+**Aspetta:** niente: P-114 è fuso (`3e2d3d3`). **Sblocca:** B-5b, la pagina
+delle porte. Riga 49.
+
+```
+Questo prompt è per Claude, in un worktree da main. Se sei un altro agente,
+o sei nel checkout principale ~/Software/rotta-giusta, fermati e dillo,
+senza scrivere niente.
+
+Sessione P-115, 'scelta' fra i modi della bozza del Carteggio. Leggi
+AGENTS.md; in docs/porte-progetto.md il §7.4 (i mode delle righe), il §7.10
+(la nota di P-114) e la decisione 21 del §10.3; in site/engine.js
+BOZZA_CARTEGGIO, validaBozza(), nuovaBozza(), riprendiBozza(), concludiBozza()
+e sceltaCarteggio(), che dice già modo: 'scelta'; in tests/ciclo_carteggio.mjs
+il commento in testa e la verifica intorno alla riga 421, «l'avvio si ferma su
+nuovaBozza»; in tests/test_engine.mjs i test della bozza (R-BOZZA-01…04).
+
+Aggiungi 'scelta' a BOZZA_CARTEGGIO.modi. È un allenamento come il tappeto:
+nessuna variante, nessuna scadenza, nessuna riga di prova _t:'s', e un
+riepilogo senza esito. Prima di cambiare una funzione elenca i chiamanti; poi
+guarda, eseguendo e non leggendo, chi tratta in modo diverso i modi: le righe
+finali di concludiBozza() con mode 'scelta', lette da attivitaCarteggio() e
+dettaglioCarteggio(), devono essere un'attività sola, registrata, senza
+esito; validaRiga() deve accettarle, quindi anche il server, che la importa.
+Se un punto distingue 'tappeto' da un modo sconosciuto e 'scelta' ci cade
+male, dillo e correggilo nello stesso commit.
+
+Prima i test, rossi uno per uno: una bozza 'scelta' nasce, si scrive, si
+riprende dopo una ricarica senza scadenza, si conclude nelle righe di P-33 con
+mode 'scelta', e quelle righe sono un'attività sola senza esito; una bozza
+'scelta' con variante o con scadenza è rifiutata come lo è un tappeto. Poi
+gira la verifica del banco del Carteggio: oggi pretende che l'avvio di Scegli
+tu con un filtro si fermi su nuovaBozza, e con 'scelta' fra i modi diventa
+rossa apposta. Al suo posto il banco pretende che l'avvio parta con la lista
+della preparazione, il mode 'scelta' e un'identità nuova, come per il tappeto;
+riscrivi il commento in testa al banco e il §7.10 del progetto, che dicono il
+contrario. Prova al contrario le rotture del motore — 'scelta' tolto dai modi,
+'scelta' trattato come simulazione, una riga di prova scritta per 'scelta' —,
+una per volta, tutte rosse nel test che le riguarda; e la verifica girata del
+banco, rossa con il motore di prima.
+
+Nessun file di site/ fuori da engine.js, né del server o dei dati; la versione
+non si tocca. Le cinque suite verdi, il motore e il server anche con la LTS
+pari di Node; l'interfaccia con la 8620 guardata libera per 90 s. Il requisito
+che proponi per docs/specifica.md scrivilo nel resoconto: lo porta B-5b. Voce
+in fondo a [Unreleased], un commit per nome, niente push. Resoconto nella
+forma di docs/prossime-sessioni.md.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
