@@ -6692,11 +6692,23 @@ const TESTI_SIM = {
   // simulazioni, e con lei «regolamento», che la ricerca delle parole da
   // previsione prendeva per «regola» (fermo di P-81, 20 ottobre 2026: 5 rossi
   // su 24 giri sulla pagina di riferimento).
-  runner: js(`const r = document.querySelector('#quizrun'); if (!V(r)) return null; let t = r.innerText;
-    const pezzi = [document.querySelector('#r-text'), document.querySelector('#r-nbp'), ...document.querySelectorAll('#r-ans .ans')]
-      .filter((e) => e && e.innerText).map((e) => e.innerText).sort((a, b) => b.length - a.length);
-    for (const p of pezzi) t = t.split(p).join('');
-    return t;`),
+  //
+  // Dal 9 dicembre 2026 non si tolgono piu' come testo: si nascondono come elementi. La
+  // sostituzione, anche dalla piu' lunga alla piu' corta, toglieva una risposta
+  // da tutto il runner, e una risposta corta e' anche un pezzo del resto: in
+  // base-290 la risposta «3» faceva di «N. 1.3.3-18» «N. 1..-18», e in base-1456
+  // la risposta «1» avrebbe tolto la cifra da «1 / 20». Un rosso in una sola
+  // delle due simulazioni, che non diceva niente della pagina (P-115, un giro
+  // su due). Ora domanda, nota e risposte si rendono `visibility: hidden` per
+  // il tempo di leggere `innerText`, che non le conta, e si rimettono com'erano
+  // nello stesso istante: niente ridisegna in mezzo. Il resto del runner si
+  // confronta intero, numero del quesito compreso, con le cifre ridotte a «#»
+  // da normale().
+  runner: js(`const r = document.querySelector('#quizrun'); if (!V(r)) return null;
+    const pezzi = [document.querySelector('#r-text'), document.querySelector('#r-nbp'), ...document.querySelectorAll('#r-ans .ans')].filter(Boolean);
+    const prima = pezzi.map((e) => e.style.visibility);
+    try { pezzi.forEach((e) => { e.style.visibility = 'hidden'; }); return r.innerText; }
+    finally { pezzi.forEach((e, i) => { e.style.visibility = prima[i]; }); }`),
   riepilogo: js(`const f = document.querySelector('#r-fine'); return V(f) ? f.innerText : null;`),
 };
 async function testiSim(tab) {

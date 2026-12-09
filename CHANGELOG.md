@@ -196,6 +196,42 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   previsti, server 89/89 con il Node di sistema (il server non è toccato, la LTS
   24 non rifatta), dati 268, specifica **1.206** (erano 1.190), guardiano verde.
 
+### Test — P-01:visto toglie domanda e risposte come elementi, non come testo
+
+- **Un altro rosso falso del banco nella famiglia di base-993.** `P-01:visto`
+  confronta il runner di due simulazioni, con e senza riga d'avvio, dopo aver
+  tolto domanda, nota e risposte. Da P-87 le toglieva come stringhe, dalla più
+  lunga alla più corta, da tutto il testo del runner: una risposta corta era
+  anche un pezzo del resto. In base-290 la risposta «3» faceva di
+  «N. 1.3.3-18» «N. 1..-18» in una sola delle due simulazioni, e la verifica
+  era rossa senza che la pagina avesse niente. L'ha trovato P-115, un giro su
+  due, 4 verifiche rosse sulle pagine di riferimento del client. Nella banca
+  base i quesiti non oscurati con una risposta contenuta nel proprio
+  progressivo sono quattro: base-279, 290, 628 e 1456. E togliere il solo numero
+  non sarebbe bastato: la risposta «1» di base-1456 avrebbe tolto la cifra anche
+  dal contatore «1 / 20».
+- **Prima il rosso.** Una variante nuova della pagina di riferimento del
+  client, accanto a quella di base-993, apre con base-290 la sola simulazione
+  con il server che dichiara la riga d'avvio: con il banco di prima rossa 2
+  volte su 2, «N. #..-#» contro «N. #.#.#-#». Resta fra le varianti che devono
+  restare verdi.
+- **La correzione:** domanda (`#r-text`), nota (`#r-nbp`) e risposte
+  (`#r-ans .ans`) si rendono `visibility: hidden` per il tempo di leggere
+  `innerText`, che non le conta, e si rimettono com'erano nello stesso istante,
+  senza che niente ridisegni in mezzo. Il resto del runner si confronta intero,
+  numero del quesito compreso, con le cifre ridotte a «#». Dopo: le varianti di
+  base-290 e di base-993 verdi 2 volte su 2, con i due testi identici.
+- **Che cosa il banco non vede più, e non vedeva nemmeno prima:** una previsione
+  scritta dentro la domanda, la nota o un pulsante di risposta. **Che cosa vede
+  adesso e prima no:** una copia del testo di una risposta fuori dall'area delle
+  risposte non si cancella più, quindi resta nel confronto; e il numero del
+  quesito resta sempre intero. Le rotture di `P-01:visto` stanno tutte nel
+  riepilogo, e restano rosse per il loro motivo.
+- **Suite.** Interfaccia **6.493** verdi (erano 6.491: le due verifiche della
+  variante), circa 6 min, con la 8620 guardata libera per 90 s prima; motore
+  237/241 con i quattro skip previsti, dati 268, specifica 1.206. Server non
+  toccato e non rifatto. Solo `tests/`.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i
