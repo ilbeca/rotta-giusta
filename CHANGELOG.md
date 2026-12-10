@@ -262,6 +262,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   risposta contenuta nel proprio progressivo sono quattro (base-279, 290, 628,
   1456). Il secondo giro, rifatto dopo altri 90 s di porta libera, è verde. La
   correzione è un seguito.
+
 ### Test — P-01:visto toglie domanda e risposte come elementi, non come testo
 
 - **Un altro rosso falso del banco nella famiglia di base-993.** `P-01:visto`
