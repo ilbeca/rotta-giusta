@@ -277,7 +277,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 46 | **Il motore per le due porte** (I-32): i cinque stati come selettore in `coda()`, `allenati()`, il giro delle tecniche con la precedenza a quelle andate male — tutto additivo (piano B-1) | Claude | un worktree da `main` | niente: non tocca la specifica, e i requisiti che propone li scrive B-4 | P-105 fuso il 18 novembre 2026 (`d692ab1`): `statiQuesito` in `coda()`, `allenati()`, `giroTecnicheDaRivedere()`; i requisiti proposti sono nel suo resoconto |
 | 47 | **I concetti su tutta la banca**: una sorgente per tema in `strumenti/concetti/`, composta in `site/dati/concetti.json`, con una seconda lettura indipendente del 10% (piano B-2) | Claude, una sessione per tema, in parallelo | un worktree da `main` per tema | niente: la riga 45 è fusa, la granularità decisa (C-2: concetti e famiglie) | P-106: **prima lettura fusa** il 19 novembre 2026, nove temi, 318 concetti in 118 famiglie, tutti i 1.722 quesiti etichettati; **seconde letture fuse** il 19 novembre 2026, nove temi: su 175 quesiti 161 uguali, 14 in parte, nessuno diverso; la prima lettura corretta in 5 tag (Navigazione 3, COLREG 1, Normativa 1), e la composizione rigenerata uguale a quella fusa |
 | 48 | **Il progetto del menu e delle due porte**, `docs/porte-progetto.md`: il menu, le porte, il pulsante unico per l'account (C-6) (piano B-3). **Il menu è deciso di nuovo dall'autore il 20 novembre 2026**: Home · Esame · Allenati · Carteggio · Statistiche, Esame con il solo selettore «aggiungi le 5 domande di vela», preselezionato da «che cosa stai preparando?» (piano §2.2) | Claude | un worktree da `main` | niente | P-107 fuso il 18 novembre 2026 (`5c759f8`), sul menu di C-0; **P-111 fuso** il 20 novembre 2026 (`fb7c686`, `4cc349c`), sul menu nuovo, con le nove decisioni del §10.2 prese dall'autore lo stesso giorno: la 8 cambiata — nel Carteggio la prova è la prima porta, «Simulazione d'esame», con il pulsante pieno —, la 20 di conseguenza, le altre come proposto |
-| 49 | **Il menu e le due porte, i controlli e la pagina**, in quattro sessioni come dice il §7 di `docs/porte-progetto.md`: B-4a i controlli del menu e dell'account, B-4b quelli delle porte, B-5a la pagina del menu e dell'account, B-5b la pagina delle porte; poi il rilascio v0.37.0 | Claude, quattro sessioni in fila | un worktree da `main` per ciascuna | P-111 è fuso (20 novembre 2026): la navigazione del progetto c'è. B-4a: A-2 fusa (i banchi sono gli stessi). B-4b: B-4a e la riga 53. B-5a: B-4b. B-5b: B-5a. Le 15 decisioni di `docs/porte-progetto.md` sono prese, come proposto (18 novembre 2026); le righe 46 e 48 sono fuse. B-5: B-4 | B-4a è **P-113**, **fuso** il 7 dicembre 2026 (`68a72dd`, merge `7937c03`): il regime «porte» con le sue pagine di riferimento e i controlli del menu, di Esame e dell'account; da decidere il testo della riga «Simula il quiz vela» (§7.9 di `docs/porte-progetto.md`). B-4b è **P-114**, **fuso** il 7 dicembre 2026 (`792dacb`, merge `3e2d3d3`): i controlli delle due porte dei quiz e della carta, con le decisioni 21 e 22 dell'autore (§10.3 di `docs/porte-progetto.md`). Prima di B-5b la sessione del motore piccola, **P-115**, **fuso** il 10 dicembre 2026 (`d572b68`, merge `788bdad`): `'scelta'` fra i modi della bozza, e la verifica del banco del Carteggio girata (decisione 21); il testo nuovo di R-SEL-17 lo porta B-5b. Fuso lo stesso giorno anche il rosso falso di P-01:visto (`c68a3e3`, merge `236865b`): il banco nasconde domanda e risposte come elementi, e il numero del quesito resta intero. B-5a è **P-116**, scritto il 10 dicembre 2026: la pagina del menu, di Esame e dell'account; aspetta niente. B-5b da scrivere |
+| 49 | **Il menu e le due porte, i controlli e la pagina**, in quattro sessioni come dice il §7 di `docs/porte-progetto.md`: B-4a i controlli del menu e dell'account, B-4b quelli delle porte, B-5a la pagina del menu e dell'account, B-5b la pagina delle porte; poi il rilascio v0.37.0 | Claude, quattro sessioni in fila | un worktree da `main` per ciascuna | P-111 è fuso (20 novembre 2026): la navigazione del progetto c'è. B-4a: A-2 fusa (i banchi sono gli stessi). B-4b: B-4a e la riga 53. B-5a: B-4b. B-5b: B-5a. Le 15 decisioni di `docs/porte-progetto.md` sono prese, come proposto (18 novembre 2026); le righe 46 e 48 sono fuse. B-5: B-4 | B-4a è **P-113**, **fuso** il 7 dicembre 2026 (`68a72dd`, merge `7937c03`): il regime «porte» con le sue pagine di riferimento e i controlli del menu, di Esame e dell'account; da decidere il testo della riga «Simula il quiz vela» (§7.9 di `docs/porte-progetto.md`). B-4b è **P-114**, **fuso** il 7 dicembre 2026 (`792dacb`, merge `3e2d3d3`): i controlli delle due porte dei quiz e della carta, con le decisioni 21 e 22 dell'autore (§10.3 di `docs/porte-progetto.md`). Prima di B-5b la sessione del motore piccola, **P-115**, **fuso** il 10 dicembre 2026 (`d572b68`, merge `788bdad`): `'scelta'` fra i modi della bozza, e la verifica del banco del Carteggio girata (decisione 21); il testo nuovo di R-SEL-17 lo porta B-5b. Fuso lo stesso giorno anche il rosso falso di P-01:visto (`c68a3e3`, merge `236865b`): il banco nasconde domanda e risposte come elementi, e il numero del quesito resta intero. B-5a è **P-116**, scritto e lanciato il 10 dicembre 2026: la pagina del menu, di Esame e dell'account. Si è fermata prima del commit: 231 rossi che la tabella delle dichiarazioni non sa leggere, nessuno della pagina (§7.11 di `docs/porte-progetto.md`, sul suo ramo). L'autore ha scelto la strada (c): P-116 committa sul suo ramo, poi **P-117**, scritto lo stesso giorno, porta i controlli al menu nuovo e rende dichiarabili le porte di B-5b; P-116 si fonde dopo P-117. B-5b da scrivere |
 | 50 | **Il giro B del volto, domanda e riepilogo** (decisione 18 di `docs/volto-progetto.md`): controlli, poi pagina | Claude, poi Claude | un worktree da `main` per ciascuno | B-5 fusa: il fatto dei concetti va nel riepilogo nuovo | da scrivere |
 | 51 | **I concetti in pagina: il fatto nel riepilogo e il «dove» in *Scegli tu*** (piano B-6), poi il rilascio v0.38.0 | Claude, poi Claude | un worktree da `main` per ciascuno | la riga 47 completa, le righe 49 e 50 fuse, il nome in schermata è deciso (C-1: «punti da studiare») | da scrivere |
 | 52 | **La simulazione preseleziona le prove** da «che cosa stai preparando?» (C-5, «subito», deciso dall'autore il 18 novembre 2026; piano Q-4) | Claude | — | — | **ritirata** il 20 novembre 2026: con il menu nuovo la preselezione è lo stato di partenza del selettore di Esame, e la regola va nel progetto del menu (riga 48, P-111). P-109 non ha scritto niente |
@@ -8637,6 +8637,100 @@ si tocca. Le cinque suite verdi, con le sole righe «Lo chiude B-5b»;
 l'interfaccia con la 8620 guardata libera per 90 s, e i tempi con
 RG_TEMPI=1: la suite oggi dura circa 6 minuti. Voce in fondo a
 [Unreleased], un commit per nome, niente push. Resoconto nella forma di
+docs/prossime-sessioni.md.
+```
+
+### P-117 — Claude: i controlli portati al menu nuovo, e le porte di B-5b dichiarabili
+
+**Dove:** un worktree da `main` aggiornato, con la penna su `tests/` e su
+`docs/specifica.md`: nessun'altra sessione le tiene. `site/` non si tocca.
+**Nasce da:** P-116 (B-5a), fermata prima del commit il 10 dicembre 2026. La sua
+pagina, nel regime «porte», ha 231 rossi su 6.653 nella suite dell'interfaccia,
+e nessuno è della pagina. Lo dice il §7.11 di `docs/porte-progetto.md`, sul ramo
+`claude/p116-menu-pagina-625404`. L'autore ha scelto la strada (c) del §7.11:
+P-116 committa la pagina sul suo ramo, questa sessione porta i controlli, e
+B-5a si fonde dopo. **Aspetta:** il commit di P-116 sul suo ramo. **Sblocca:** la
+chiusura di B-5a, cioè le righe «Lo chiude B-5b» in
+`docs/eccezioni-interfaccia.md` e la merge di P-116; poi B-5b. Riga 49.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-117, i controlli portati al menu nuovo, e le porte di B-5b
+dichiarabili. Leggi AGENTS.md e docs/porte-progetto.md per intero, e il
+§7.11 dal ramo claude/p116-menu-pagina-625404 (git show
+claude/p116-menu-pagina-625404:docs/porte-progetto.md): è la nota di
+P-116, e il tuo punto di partenza. Il contratto della pagina è il §7; il
+taglio fra B-5a e B-5b è il §7.8.
+
+Il metro sono due pagine:
+- la pagina vera di main, ancora nel regime «ridisegno»: deve restare
+  verde com'è;
+- la pagina di P-116, nel regime «porte». Misurala con RG_SITO su una copia
+  di site/ presa dal suo ramo (git archive claude/p116-menu-pagina-625404
+  site), mai sul suo worktree.
+
+1. Prima la misura, sulla copia di P-116: i 231 rossi, divisi nelle tre
+   famiglie del §7.11. Se i conti non tornano, dillo con i tuoi.
+2. La famiglia 2, i controlli statici rimasti al ridisegno:
+   test_viste_dichiarate, test_ogni_vista_ha_una_porta, test_voci_barra
+   e, in tests/test_dati.py, test_indirizzi, che deve passare il regime del
+   canonico a regime_pagina.e_porta(). Nel regime «porte» chiedono quello
+   che chiedono già i controlli di P-113 (le cinque viste, la barra a
+   cinque link, gli alias del §2.3, /app verso /?sezione=allenati). Nel
+   regime «ridisegno» restano come sono, fino alla merge di B-5a.
+3. La famiglia 3, le parti del banco del client rimaste al ridisegno:
+   - N-01:documento, indirizzi, cronologia, registrazione, stati e gesti;
+   - T-15:fuoco, che riconosce l'azione principale della Home da
+     [data-sim-home] nel regime «porte».
+   Nel regime «porte» seguono il contratto del §2.3 e del §7.6: l'indirizzo
+   canonico, Statistiche al posto di Progressi, la simulazione da Esame, il
+   modulo unico. Verdi sulla pagina di riferimento del client «porte» e
+   sulla copia di P-116. Rossi, con il motivo, sulle rotture che servono a
+   provarli.
+4. Le porte di B-5b, dichiarabili una verifica alla volta, con «Lo chiude
+   B-5b». La tabella «Difetti aperti dichiarati» oggi si legge solo per
+   scala-css, C-19…C-22 e T-*. Estendila, con la stessa regola delle righe
+   di oggi: la verifica dichiarata gira sulla pagina vera ed è rossa per il
+   motivo giusto, e quando diventa verde la riga mente e la suite lo dice.
+   Deve coprire:
+   - il banco delle due porte (tests/quiz_porte.mjs);
+   - il banco della carta e quello delle Statistiche nel regime «porte»;
+   - le righe delle porte di M-01;
+   - i compiti 02, 03 e 04 di N-01 nei tre stati, e l'11 in H0;
+   - C-01 «Quiz per argomento».
+   T-12 e T-13 oggi si fermano sulla prima preparazione che non si apre, e
+   fanno rosse tutte le loro verifiche. Devono invece misurare ogni
+   superficie a sé: una preparazione di B-5b che non si apre è rossa da
+   sola, e la Home, Esame e il Carteggio, che sono di B-5a, restano
+   misurati. Lo stesso per «T-13 misura le superfici richieste senza
+   intoppi», che oggi è una verifica di gruppo per prova.
+5. Ogni controllo nuovo o cambiato va provato contro sé stesso, come in
+   P-113 e P-114: le rotture rosse ognuna per il suo motivo, e le difese
+   tolte a mano una alla volta. Per la tabella almeno:
+   - una riga che dichiara una verifica che non esiste è rossa;
+   - una riga su una verifica che diventa verde è rossa;
+   - una riga che dichiara un controllo del menu, di Esame o dell'account
+     non spegne niente: questi sono di B-5a, e non si dichiarano.
+6. Alla fine, sulla copia di P-116 restano rossi soltanto i controlli delle
+   porte di B-5b, ognuno con un nome che la tabella sa leggere. Scrivi
+   l'elenco, una riga per verifica, nel §7 di docs/porte-progetto.md: sono
+   le righe che P-116 metterà in docs/eccezioni-interfaccia.md prima della
+   merge. Non le metti tu: docs/eccezioni-interfaccia.md è di P-116.
+7. La specifica: le righe che cambiano per questi controlli, con il nome
+   del test letto in tests/, e una voce nel registro.
+
+Se un controllo della famiglia 2 o 3 ti sembra giusto e la pagina di P-116
+sbagliata, fermati e scrivilo nel §7 di docs/porte-progetto.md, con la
+misura: la pagina la cambia P-116, non questa sessione.
+
+Nessun file di site/, server/, del motore o dei dati; la versione non si
+tocca. Le cinque suite verdi sulla pagina vera di main; sulla copia di
+P-116 solo i rossi del punto 6. L'interfaccia con la 8620 guardata libera
+per 90 s, e i tempi con RG_TEMPI=1. Voce in fondo a [Unreleased], un
+commit per nome, niente push. Resoconto nella forma di
 docs/prossime-sessioni.md.
 ```
 
