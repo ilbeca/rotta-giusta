@@ -2710,6 +2710,19 @@ VARIANTI_CLIENT = [
        "const lista = kind === 'base' && S.io && Array.isArray(S.io.tipi_riga) && S.io.tipi_riga.includes('a')\n"
        "    ? S.banca.filter((q) => q.id === 'base-993').concat(E.estrai(S.banca.filter((q) => q.id !== 'base-993'), {}, oggi(), 19, Date.now() % 991))\n"
        "    : E.estrai(kind === 'vela' ? S.vela : S.banca, {}, oggi(), kind === 'vela' ? 5 : 20, Date.now() % 991);")]),
+    # P-01:visto (trovato da P-115 l'8 dicembre 2026): la stessa
+    # sostituzione toglieva le risposte da tutto il testo del runner, quindi anche
+    # dal numero del quesito. base-290 ha la risposta «3», e «N. 1.3.3-18»
+    # diventava «N. 1..-18» in una sola delle due simulazioni: un rosso che non
+    # diceva niente della pagina, un giro su due per P-115. Nella banca base i
+    # quesiti non oscurati con una risposta contenuta nel proprio progressivo sono
+    # quattro: base-279, 290, 628 e 1456. Come per base-993, base-290 apre la sola
+    # simulazione con il server che dichiara la riga d'avvio.
+    ('la simulazione con la riga d\'avvio si apre con base-290', ['P-01:visto'],
+     [("const lista = E.estrai(kind === 'vela' ? S.vela : S.banca, {}, oggi(), kind === 'vela' ? 5 : 20, Date.now() % 991);",
+       "const lista = kind === 'base' && S.io && Array.isArray(S.io.tipi_riga) && S.io.tipi_riga.includes('a')\n"
+       "    ? S.banca.filter((q) => q.id === 'base-290').concat(E.estrai(S.banca.filter((q) => q.id !== 'base-290'), {}, oggi(), 19, Date.now() % 991))\n"
+       "    : E.estrai(kind === 'vela' ? S.vela : S.banca, {}, oggi(), kind === 'vela' ? 5 : 20, Date.now() % 991);")]),
     # T-13:distanze (fermo di P-95, 24 ottobre 2026): a 375×812 la porta
     # «Allenati» della Home passa sotto «Home» della barra fissa, e il banco
     # confrontava i due rettangoli interi: 0 px, mentre in quel punto si tocca
