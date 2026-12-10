@@ -220,6 +220,18 @@ select,input{background:var(--bg3);border:1px solid var(--line);color:var(--fg);
 .pill.crono{background:var(--amber-soft);border-color:var(--amber-dark);color:var(--warn);font-variant-numeric:tabular-nums}
 .pill.crono.rosso{background:var(--danger-soft);border-color:var(--ko);color:var(--ko)}
 
+/* Esame (porte-progetto §6.1): il selettore della vela e' un interruttore, come
+   «Avanti da solo»: lo stato si legge da aria-checked e dalla forma del pallino,
+   pieno o vuoto, non dal solo colore (R-RIF-13). */
+.interruttore{display:inline-flex;align-items:center;gap:var(--s-12);min-height:44px;margin:var(--s-8) 0;padding:var(--s-8) var(--s-16);border:1.5px solid var(--line);border-radius:99px;background:var(--surface);color:var(--fg);font-size:var(--t-16);font-weight:var(--w-600);text-align:left}
+.interruttore .pallino{flex:0 0 auto;width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;background:transparent}
+.interruttore[aria-checked="true"]{border-color:var(--acc);color:var(--acc);background:var(--sky-soft)}
+.interruttore[aria-checked="true"] .pallino{background:currentColor}
+.esame-prova p{margin:var(--s-4) 0}
+.esame-carteggio{margin:var(--s-16) 0}
+.cart-simulazione{margin:var(--s-16) 0}
+.cart-simulazione h2{margin-top:0}
+
 /* --- riepilogo di fine prova ---------------------------------------------- */
 .fine{display:none;position:absolute;inset:0;background:var(--bg);z-index:5;overflow-y:auto;
       padding:var(--s-16)}
@@ -870,7 +882,10 @@ p.cart-memoria{font-size:var(--t-16)}
 #s-modi{margin-top:var(--s-16)}
 #info [data-info-chiudi]{margin-bottom:var(--s-8)}
 @media(max-width:760px){
-  .app-nav{padding:0;align-items:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr var(--safe-b);row-gap:0;height:calc(70px + var(--safe-b))}
+  /* B-5a (porte-progetto §2.1, decisione 17): cinque parole, colonne larghe quanto la
+     parola con un minimo di 44 px. Con cinque colonne uguali, a 320 px «Statistiche»
+     uscirebbe di 3,8 px; cosi' le parole stanno fra 12 e 308 px, 9,9 px fra l'una e l'altra. */
+  .app-nav{padding:0 var(--s-12);align-items:stretch;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;grid-template-rows:1fr var(--safe-b);row-gap:0;column-gap:0;height:calc(70px + var(--safe-b))}
   #quizrun,#cartrun,#segrun,#rivedi{padding-bottom:var(--s-24)}
 }
 
@@ -947,7 +962,7 @@ h1,h2,h3{letter-spacing:-.03em}
   [data-luce]{opacity:1}[data-rotta]{stroke-dashoffset:0}
 }
 @media(max-width:760px){
-  .app-nav a{flex-direction:column;gap:var(--s-4);padding:var(--s-8) var(--s-4);border-bottom:0;border-top:3px solid transparent}
+  .app-nav a{flex-direction:column;gap:var(--s-4);padding:var(--s-8) 0;min-width:44px;border-bottom:0;border-top:3px solid transparent}
   .app-nav .ico{display:block;width:22px;height:22px}
   .app-nav a.on{border-top-color:var(--acc)}
 }
@@ -1093,12 +1108,13 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Zm-4 9 3 3 5-6"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-squadra" viewBox="0 0 24 24"><path d="M3 21V5l16 16Z"/><path d="M7 17v-4l4 4Z"/><path d="m16 3 3 3-6 6"/></symbol>
   <symbol id="i-signals" viewBox="0 0 24 24"><path d="m6 17 6-8 6 8-6 4Z"/><path d="M12 4v2"/><circle cx="5" cy="11" r="2" fill="currentColor" stroke="none"/><circle cx="19" cy="11" r="2" fill="currentColor" stroke="none"/></symbol>
 </defs></svg>
 
 <header class="app-header">
   <div class="app-header-inner">
-<a class="app-brand" id="marchio" data-v="home" href="/" aria-label="Rotta Giusta, Home"><img src="/marchio.svg" alt=""><span class="brand-name"><b>ROTTA</b> GIUSTA</span></a><nav class="app-nav" id="barra" aria-label="Navigazione principale"><a href="/" data-v="home"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span>Home</span></a><a href="/?sezione=allenati" data-v="allenati"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span>Allenati</span></a><a href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Esame</span></a><a href="/?sezione=progressi" data-v="progressi"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progressi</span></a></nav><button type="button" class="ferma-movimento" id="ferma-movimento" aria-pressed="false">Ferma il movimento</button><span data-avatar><button class="app-info" id="conto-porta" data-account="porta"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span id="conto-etichetta">Accedi</span></button><span class="ndot" id="nav-info-dot"></span><span id="nav-save-status" hidden>Salvataggio da controllare</span></span>
+<a class="app-brand" id="marchio" data-v="home" href="/" aria-label="Rotta Giusta, Home"><img src="/marchio.svg" alt=""><span class="brand-name"><b>ROTTA</b> GIUSTA</span></a><nav class="app-nav" id="barra" aria-label="Navigazione principale"><a href="/" data-v="home"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span>Home</span></a><a href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Esame</span></a><a href="/?sezione=allenati" data-v="allenati"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span>Allenati</span></a><a href="/?sezione=carteggio" data-v="carteggio"><svg class="ico" aria-hidden="true"><use href="#i-squadra"/></svg><span>Carteggio</span></a><a href="/?sezione=statistiche" data-v="statistiche"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Statistiche</span></a></nav><button type="button" class="ferma-movimento" id="ferma-movimento" aria-pressed="false">Ferma il movimento</button><span data-avatar><button class="app-info" id="conto-porta" data-account="porta"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span id="conto-etichetta">Accedi</span></button><span class="ndot" id="nav-info-dot"></span><span id="nav-save-status" hidden>Salvataggio da controllare</span></span>
   </div>
 </header>
 <p id="conto-stato" role="status" aria-live="polite"></p>
@@ -1168,21 +1184,21 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 </g>
 </svg>
 </div>
-<div class="home-prova"><h2>La prova d'esame dei quiz</h2><div id="home-scandagli" class="home-scandagli"></div><button class="btn primary" data-ruolo="principale" data-modo="sim" data-prova="base">Simula il quiz base</button><p class="home-nota">La correzione arriva alla fine, come all'esame.</p></div>
+<div class="home-prova"><h2>La prova d'esame dei quiz</h2><div id="home-scandagli" class="home-scandagli"></div><button class="btn primary" data-ruolo="principale" data-sim-home>Simula il quiz base</button><p class="home-nota">La correzione arriva alla fine, come all'esame.</p></div>
 <div class="home-breve"><button class="text-btn link-freccia" data-rotta-start disabled>Allenati con 10 domande</button><p id="home-breve-testo">Con la correzione dopo ogni risposta.</p></div>
-<section id="home-consiglio" hidden><h2>Allenamento consigliato</h2><p>Quiz base selezionati dalle risposte disponibili qui. La selezione non conosce lo studio che hai fatto altrove.</p><p id="home-consiglio-n"></p><details><summary>Come vengono scelte le domande?</summary><p>La selezione può includere domande da ripassare, domande mai incontrate qui e conferme. Il motivo di ciascuna compare durante l'attività.</p></details><button class="btn" data-v="progressi">Vedi i Progressi</button></section>
+<section id="home-consiglio" hidden><h2>Allenamento consigliato</h2><p>Quiz base selezionati dalle risposte disponibili qui. La selezione non conosce lo studio che hai fatto altrove.</p><p id="home-consiglio-n"></p><details><summary>Come vengono scelte le domande?</summary><p>La selezione può includere domande da ripassare, domande mai incontrate qui e conferme. Il motivo di ciascuna compare durante l'attività.</p></details><button class="btn" data-v="statistiche">Vedi le Statistiche</button></section>
 <section class="route-section" id="rotta-last" hidden><h2 id="rotta-last-title">Le attività di questa pagina</h2><div id="rotta-last-card"></div></section>
 <section id="invito-home" class="account-invite" hidden><h2>Conserva le risposte.</h2><p id="invito-home-n"></p><p>Le risposte saranno legate alla tua email e conservate sul nostro server, in chiaro. Il titolare può leggerle per supporto e statistiche.</p><button class="btn primary" data-account="registra">Conserva le risposte</button><button class="btn" data-invito-rinuncia data-invito="rinuncia">Continua senza account</button></section>
 
 <p class="home-gratis home-telefono">Gratis e open source.</p>
 </div></section>
 <nav id="home-percorso" aria-label="Le tappe della Home"><a href="#home-inizio" aria-label="Inizio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Inizio</span></a><a href="#home-tappa-1" aria-label="Da dove si comincia"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Da dove si comincia</span></a><a href="#home-tappa-2" aria-label="Una domanda"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Una domanda</span></a><a href="#home-tappa-3" aria-label="Il carteggio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Il carteggio</span></a><a href="#home-tappa-4" aria-label="Quello che non torna"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Quello che non torna</span></a><a href="#home-tappa-5" aria-label="Con l’account"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Con l’account</span></a></nav><div id="home-luci"><button id="home-faro" aria-label="Il faro: leggi la sua sigla" aria-expanded="false"></button><button id="home-boa" aria-label="La boa cardinale est: leggi la sua sigla" aria-expanded="false"></button><div id="home-sigla" aria-live="polite"></div></div><div id="volto-luci"><div id="volto-luci-carta"><button type="button" id="volto-faro" data-luce-pulsante="faro" aria-expanded="false" aria-label="Il faro: leggi la sua sigla"></button><button type="button" id="volto-boa" data-luce-pulsante="boa" aria-expanded="false" aria-label="La boa cardinale est: leggi la sua sigla"></button></div><div id="volto-sigla" aria-live="polite"></div></div>
-<section class="home-pannello home-tappa" id="home-tappa-1"><div class="home-contenuto"><h2 tabindex="-1">Da dove si comincia</h2><p>All’esame le prove sono tre: il carteggio, il quiz base e, se prendi anche la vela, il quiz vela.<span class="solo-anonimo"> Per cominciare non serve registrarsi: bastano dieci domande.</span></p><ul class="mappa"><li><b>Allenati</b> — ti eserciti su quiz, carteggio e segnali, un argomento alla volta o sugli errori.</li><li><b>Esame</b> — fai le prove come all’esame, nell’ordine in cui le sostieni.</li><li><b>Progressi</b> — vedi che cosa hai fatto e dove sbagli.</li></ul><button class="text-btn link-freccia" data-home-breve data-rotta-start disabled id="volto-breve">Allenati con 10 domande</button><div class="miniatura mini-prove" id="mini-prove" aria-hidden="true"></div></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-2"><div class="home-contenuto"><h2 tabindex="-1">Come funziona una domanda</h2><p>Rispondi toccando, o con i tasti 1, 2 e 3. Vedi subito se è giusta, accanto alla risposta esatta. Nella simulazione, invece, la correzione arriva alla fine.</p><p>Dopo un errore puoi segnare perché: «Non lo sapevo» o «Svista». Poi lo riapri da «Ripassa gli errori».</p><p>Con il segnalibro tieni da parte una domanda. Se studi sul libro, la ritrovi dal suo numero.</p><div class="miniatura mini-domanda" id="mini-domanda" aria-hidden="true"></div></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-3"><div class="home-contenuto"><h2 tabindex="-1">Il carteggio, al tavolo</h2><p id="volto-prova-carta"></p><p id="volto-carta"></p><p>Al telefono, senza carte, puoi allenarti a capire che tecnica serve.</p><p id="volto-esempio"></p><button class="text-btn link-freccia" data-v="cart">Apri il Carteggio</button><button type="button" class="contorno" data-rivedi-carta>Rivedi l’esercizio sulla carta</button></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-1"><div class="home-contenuto"><h2 tabindex="-1">Da dove si comincia</h2><p>All’esame le prove sono tre: il carteggio, il quiz base e, se prendi la vela, il quiz vela.<span class="solo-anonimo"> Per cominciare non serve registrarsi.</span></p><ul class="mappa"><li><b>Esame</b> — fai il quiz come all’esame, anche con la vela.</li><li><b>Allenati</b> — ti eserciti sui quiz: decide il sito, o scegli tu.</li><li><b>Carteggio</b> — fai gli esercizi e la simulazione d’esame.</li><li><b>Statistiche</b> — vedi che cosa hai fatto e dove sbagli.</li></ul><button class="text-btn link-freccia" data-home-breve data-rotta-start disabled id="volto-breve">Allenati con 10 domande</button><div class="miniatura mini-prove" id="mini-prove" aria-hidden="true"></div></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-2"><div class="home-contenuto"><h2 tabindex="-1">Come funziona una domanda</h2><p>Rispondi toccando, o con i tasti 1, 2 e 3. Vedi subito se è giusta, accanto alla risposta esatta. In Esame, invece, la correzione arriva alla fine.</p><p>Dopo un errore puoi segnare perché: «Non lo sapevo» o «Svista». Poi lo ritrovi in Allenati, fra quelle da rifare.</p><p>Con il segnalibro tieni da parte una domanda. Sul libro, la ritrovi dal suo numero.</p><div class="miniatura mini-domanda" id="mini-domanda" aria-hidden="true"></div></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-3"><div class="home-contenuto"><h2 tabindex="-1">Il carteggio, al tavolo</h2><p id="volto-prova-carta"></p><p id="volto-carta"></p><p>Al telefono, senza carte, puoi allenarti a capire che tecnica serve.</p><p id="volto-esempio"></p><button class="text-btn link-freccia" data-v="carteggio">Apri il Carteggio</button><button type="button" class="contorno" data-rivedi-carta>Rivedi l’esercizio sulla carta</button></div></section>
 <section class="home-pannello home-tappa" id="home-tappa-4"><div class="home-contenuto"><h2 tabindex="-1">Quello che non torna</h2><p id="volto-banca"></p><p id="volto-note"></p><button class="text-btn link-freccia" data-info-section="difetti" data-v="info" data-profilo="info">Leggi note e fonti</button><div class="miniatura mini-oscurata" id="mini-oscurata" aria-hidden="true"></div></div></section>
-<section class="home-pannello home-tappa" id="home-tappa-5"><div class="home-contenuto"><h2 tabindex="-1">Con l’account, le risposte restano</h2><p>Ritrovi le tue risposte quando torni, anche da un altro telefono. In Progressi vedi, argomento per argomento, che cosa hai preso, che cosa è da rifare e che cosa non hai mai visto.</p><div class="miniatura mini-schermi" id="mini-schermi" aria-hidden="true"></div></div></section>
-<section class="home-righe"><h2>Che cosa trovi qui</h2><div id="home-banca-righe"></div><a class="home-riga" href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span><b>Le prove, in ordine</b><small>Carteggio, quiz base, quiz vela</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><button class="text-btn" data-come-funziona>Come funziona</button></section><section class="home-leggi"><h2>Una luce, una sigla</h2><p>Sulla carta ogni luce ha una sigla che dice come lampeggia. Tocca il faro o la boa per leggerla.</p><div id="home-carta-posto"></div></section><div id="home-carta"><div class="home-carta-in"><svg id="home-carta-svg" role="img" aria-label="Carta illustrativa: faro a settori, boa cardinale est e rotta" viewBox="0 0 600 380"><rect width="100%" height="100%" fill="#0A4F6E"/><g id="home-carta-forme">
+<section class="home-pannello home-tappa" id="home-tappa-5"><div class="home-contenuto"><h2 tabindex="-1">Con l’account, le risposte restano</h2><p>Ritrovi le tue risposte quando torni, anche da un altro telefono. In Statistiche vedi, argomento per argomento, che cosa hai preso, che cosa è da rifare e che cosa non hai mai visto.</p><div class="miniatura mini-schermi" id="mini-schermi" aria-hidden="true"></div></div></section>
+<section class="home-righe"><h2>Che cosa trovi qui</h2><div id="home-banca-righe"></div><a class="home-riga" href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span><b>La prova dei quiz</b><small>Quiz base, e se prendi la vela il quiz vela</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><button class="text-btn" data-come-funziona>Come funziona</button></section><section class="home-leggi"><h2>Una luce, una sigla</h2><p>Sulla carta ogni luce ha una sigla che dice come lampeggia. Tocca il faro o la boa per leggerla.</p><div id="home-carta-posto"></div></section><div id="home-carta"><div class="home-carta-in"><svg id="home-carta-svg" role="img" aria-label="Carta illustrativa: faro a settori, boa cardinale est e rotta" viewBox="0 0 600 380"><rect width="100%" height="100%" fill="#0A4F6E"/><g id="home-carta-forme">
 <defs>
 <pattern id="dis-reticolo" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/></pattern>
 <radialGradient id="dis-alone"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FFE7A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient>
@@ -1231,27 +1247,13 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 <g fill="#FFFFFF" stroke="#FF6A1A" stroke-width="3"><circle cx="236" cy="374" r="7"/><circle cx="300" cy="300" r="7"/><circle cx="279" cy="191" r="7"/></g>
 <path d="m339 158 14 6-11 10" fill="none" stroke="#FF6A1A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-</g></svg><div class="home-velo"></div></div></div><section class="home-limiti route-section"><h2>I limiti, detti prima</h2><div class="home-limiti-nota"><p>La banca è del 2022. I limiti si dichiarano, quesito per quesito. All'esame vale la risposta del decreto.</p><div id="home-limiti"></div><p>Il carteggio lo giudichi tu: il sito non corregge il lavoro sulla carta.</p><p>Nessuna newsletter e nessun cookie di tracciamento.</p><button class="text-btn link-freccia" data-info-section="difetti" data-v="info" data-profilo="info">Note, fonti e riferimenti</button></div></section></section><section class="view" id="v-allenati"><h1>Allenati</h1><p class="sub">Quiz, lavoro sulla carta, riconoscimento dei segnali.</p><div class="segmenti" role="tablist" aria-label="Allenati"><a role="tab" href="/?sezione=allenati&amp;segmento=quiz" data-segmento="quiz" aria-selected="true">Quiz</a><a role="tab" href="/?sezione=allenati&amp;segmento=carteggio" data-segmento="carteggio" aria-selected="false">Carteggio</a><a role="tab" href="/?sezione=allenati&amp;segmento=segnali" data-segmento="segnali" aria-selected="false">Segnali</a></div><div id="quiz-alerts" aria-live="polite"></div><div id="seg-quiz" data-pannello-segmento="quiz"><p>Scegli come esercitarti con i quiz base o vela. Puoi cambiare attività quando vuoi.</p>    <div id="quiz-menu">
+</g></svg><div class="home-velo"></div></div></div><section class="home-limiti route-section"><h2>I limiti, detti prima</h2><div class="home-limiti-nota"><p>La banca è del 2022. I limiti si dichiarano, quesito per quesito. All'esame vale la risposta del decreto.</p><div id="home-limiti"></div><p>Il carteggio lo giudichi tu: il sito non corregge il lavoro sulla carta.</p><p>Nessuna newsletter e nessun cookie di tracciamento.</p><button class="text-btn link-freccia" data-info-section="difetti" data-v="info" data-profilo="info">Note, fonti e riferimenti</button></div></section></section><section class="view" id="v-allenati"><h1>Allenati</h1><p class="sub">I quiz del Ministero, e i Segnali come extra.</p><div id="quiz-alerts" aria-live="polite"></div><div id="seg-quiz"><p>Scegli come esercitarti con i quiz base o vela. Puoi cambiare attività quando vuoi.</p>    <div id="quiz-menu">
       <div id="f-modo"></div>
       <details id="quiz-altri"><summary>Altri modi di esercitarti</summary><div id="quiz-giro-porta"></div></details>
     </div>
-<h2>Gli argomenti</h2><div id="temi" class="temi-porte"></div><h2>Segnalibri</h2><button class="btn" data-segnalibri>Segnalibri</button><div id="segnalibri-elenco" hidden></div><h2>Cerca un quesito per numero</h2><form data-ricerca><label>Numero del decreto<input name="numero" placeholder="1.1.1-24" autocomplete="off"></label><label>Banca<select name="banca"><option value="">Tutte</option><option value="base">Base</option><option value="vela">Vela</option></select></label><button class="btn" type="submit">Cerca</button></form><div id="ricerca-esito" role="status"></div></div>  <div id="seg-carteggio" data-pannello-segmento="carteggio" hidden>
-    <h2>Carteggio</h2>
-    <p class="sub">Tu svolgi gli esercizi sulla carta. Rotta Giusta ti propone una selezione e mostra la risposta ministeriale per confrontare il risultato. <strong>Sei tu a giudicare:</strong> il sito non corregge il carteggio.</p>
-    <div class="cart-doors" id="c-doors" data-ruolo="principale">
-      <button class="go" data-cporta="prova"><b>Prova di carteggio</b><span>Quattro esercizi a tempo, poi confronto e giudizio tuo</span></button>
-      <button class="go" data-cporta="esercizi"><b>Esercizi su carta</b><span>Scegli un giro fra tecniche diverse o prosegui nell'ordine del foglio</span></button>
-      <button class="go" data-cporta="tecniche" data-v="tec"><b>Che tecnica serve?</b><span>Riconosci come impostare il problema, senza carte. Non equivale a svolgerlo</span></button>
-    </div>
-    <div class="card"><h2>Prima di cominciare</h2><p>Per la prova e gli esercizi su carta servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli. Il sito mostra il problema: il tracciamento si fa sulla carta.</p><p>Verifica con la tua scuola il materiale e le condizioni della prova.</p></div>
-    <div class="row cart-actions"><button class="btn" data-cguida>Come funziona</button><button class="btn" data-cesempio>Vedi un esempio</button><button class="btn" data-cporta="giro-tecniche">Ho carta e strumenti</button><button class="btn" data-cporta="tecniche">Sono senza strumenti</button></div>
-    <div id="c-guida" class="card" hidden></div>
-    <div id="c-stat"></div>
-    <section id="c-bozze" class="card" hidden></section>
-    <section id="c-storico" class="card" hidden></section>
-  </div>
+<h2>Gli argomenti</h2><div id="temi" class="temi-porte"></div><h2>Segnalibri</h2><button class="btn" data-segnalibri>Segnalibri</button><div id="segnalibri-elenco" hidden></div><h2>Cerca un quesito per numero</h2><form data-ricerca><label>Numero del decreto<input name="numero" placeholder="1.1.1-24" autocomplete="off"></label><label>Banca<select name="banca"><option value="">Tutte</option><option value="base">Base</option><option value="vela">Vela</option></select></label><button class="btn" type="submit">Cerca</button></form><div id="ricerca-esito" role="status"></div></div><section class="card extra-card" id="segnali-riquadro"><h2>Segnali</h2><p>Fanali, segnali diurni e suoni da riconoscere a colpo d'occhio. Non sono quesiti del Ministero e non entrano nelle Statistiche.</p><button class="btn" data-v="seg">Gioca ai Segnali</button></section>
 
-  <div id="seg-segnali" data-pannello-segmento="segnali" hidden>
+  <div id="seg-segnali" hidden>
     <h2>Riconosci fanali e segnali</h2>
     <p class="sub">Fanali, segnali diurni e segnali sonori del Regolamento per prevenire gli
       abbordi in mare, da riconoscere a colpo d'occhio: un'immagine, tre risposte.
@@ -1273,10 +1275,28 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
     <div class="card" id="s-punti"></div>
   </div>
 
-</section><section class="view" id="v-esame"><h1>Esame</h1><p class="sub">Le prove sono nell'ordine in cui si sostengono. Qui puoi prepararle in parallelo, senza sblocchi.</p><div><h2>Le prove</h2><div class="exam-porte" data-ruolo="principale"><button class="go" data-cporta="prova"><b>Prova di carteggio</b><span>Il lavoro è sulla carta, il giudizio è tuo.</span></button><button class="go" data-modo="sim" data-prova="base"><b>Simula il quiz base</b><span class="condizioni-base"></span><span id="base-facoltativo"></span></button><button class="go" data-modo="sim" data-prova="vela"><b>Simula il quiz vela</b><span class="condizioni-vela"></span><span>Se prepari anche la vela</span></button><button class="go" data-modo="sim" data-prova="entrambe"><b>Quiz base e vela</b><span>Prima i quiz base, poi i quiz vela. Due prove, con timer ed esito separati. Il carteggio non è incluso.</span></button></div></div><details class="card" id="esame-modulo"><summary id="esame-sommario">Non l'hai detto</summary><h2>Che cosa stai preparando?</h2><p>Le scelte sono facoltative e non limitano le attività.</p><div id="esame-scelte"></div><label for="esame-data">Data d'esame (facoltativa)</label><div class="row"><input type="date" id="esame-data"><button class="btn" id="esame-rimuovi" hidden>Togli la data</button></div><p id="esame-sub"></p><p id="esame-scelte-esito" role="status"></p></details><div><h2>Com'è fatto l'esame</h2><p id="sintesi-esame">Stiamo caricando le condizioni delle prove…</p><details><summary>Approfondisci</summary><p>Le condizioni dei quiz e il ruolo propedeutico del carteggio sono descritti nel DM 10 agosto 2021 n. 323, art. 6 e Allegato C; le estensioni nell'art. 7. Il programma della categoria A è nell'Allegato A. La banca dei quesiti è l'Allegato A al DD 131/2022. La composizione della prova di carteggio del sito, un esercizio per argomento, è un'assunzione del progetto: verifica con la tua scuola. Le carte e il materiale richiesto possono dipendere dalla sede. Il sito non certifica il procedimento svolto né la preparazione alla prova pratica.</p><p>Fonti controllate nel dossier il 9 settembre 2026.</p><ul id="fonti-esame"><li><a href="https://www.gazzettaufficiale.it/eli/id/2021/09/28/21A05657/sg" target="_blank" rel="noopener">DM 10 agosto 2021 n. 323 — Gazzetta Ufficiale</a></li><li><a href="https://www.mit.gov.it/normativa/decreto-dirigenziale-numero-131-del-31052022" target="_blank" rel="noopener">DD 131 del 31 maggio 2022 — banca dei quesiti</a></li></ul></details></div><div><h2 id="esame-fatte-title">Prove di questa pagina</h2><div id="esame-fatte"></div></div></section>  <section class="view" id="v-progressi">
-    <div id="progressi-porta"><h1>Progressi</h1><div id="progressi-pagina"></div><button class="btn" data-v="allenati">Vai ad Allenati</button><details><summary>Perché qui manca lo storico</summary><p>I Progressi nel tempo descrivono le attività salvate nel tuo account. Senza account puoi fare tutte le attività e rivedere quelle della pagina aperta. Con l'account ritrovi le risposte accolte dal server anche quando torni e da un altro dispositivo. Le misure compaiono solo quando ci sono abbastanza dati.</p></details></div>
+</section><section class="view" id="v-carteggio"><h1>Carteggio</h1>
+  <div id="seg-carteggio">
+    <p class="sub" id="c-giudizio">Tu svolgi gli esercizi sulla carta. Rotta Giusta ti propone una selezione e mostra la risposta ministeriale per confrontare il risultato. <strong>Sei tu a giudicare:</strong> il sito non corregge il carteggio.</p>
+    <div class="card cart-simulazione"><h2>Simulazione d'esame</h2><p id="c-simulazione">La prova di carteggio come all'esame: è la prima prova dell'esame, e va superata per andare avanti. Poi confronti con la risposta ministeriale e giudichi tu.</p><button class="btn primary" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button></div>
+    <div class="cart-doors" id="c-doors">
+      <button class="go" data-cporta="esercizi"><b>Esercizi su carta</b><span>Scegli un giro fra tecniche diverse o prosegui nell'ordine del foglio</span></button>
+      <button class="go" data-cporta="tecniche" data-v="tec"><b>Che tecnica serve?</b><span>Riconosci come impostare il problema, senza carte. Non equivale a svolgerlo</span></button>
+    </div>
+    <div class="card"><h2>Prima di cominciare</h2><p>Per la prova e gli esercizi su carta servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli. Il sito mostra il problema: il tracciamento si fa sulla carta.</p><p>Verifica con la tua scuola il materiale e le condizioni della prova.</p></div>
+    <div class="row cart-actions"><button class="btn" data-cguida>Come funziona</button><button class="btn" data-cesempio>Vedi un esempio</button><button class="btn" data-cporta="giro-tecniche">Ho carta e strumenti</button><button class="btn" data-cporta="tecniche">Sono senza strumenti</button></div>
+    <div id="c-guida" class="card" hidden></div>
+    <div id="c-stat"></div>
+    <section id="c-bozze" class="card" hidden></section>
+    <section id="c-storico" class="card" hidden></section>
+  </div>
+
+</section><section class="view" id="v-esame"><h1>Esame</h1><p class="sub">La prova dei quiz come all'esame: le domande sono estratte con le regole del decreto, senza guardare le tue risposte, e la correzione arriva alla fine. Il risultato riguarda questa simulazione: non garantisce l'esito dell'esame.</p><div class="card esame-prova"><p id="esame-prova"><b>Quiz base</b> · <span class="condizioni-base"></span></p><p id="base-facoltativo"></p><button type="button" class="interruttore" id="esame-vela" role="switch" aria-checked="false" data-vela><span class="pallino" aria-hidden="true"></span><span id="esame-vela-testo">Aggiungi le domande di vela</span></button><p id="esame-vela-riga" hidden></p><p id="esame-perche"></p></div><p id="esame-quanti" role="status"></p><div class="note prova-avviso" id="esame-accesso" data-ruolo="avviso"></div><button class="btn primary" id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button><p id="esame-sola-vela" class="note">La sola vela, senza il quiz base, si allena in Allenati, con i quiz vela.</p><p class="esame-carteggio"><a class="link-freccia" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio, la prima prova dell'esame, ha la sua Simulazione d'esame nel Carteggio.</a></p><details class="card" id="esame-modulo"><summary id="esame-sommario">Che cosa stai preparando? Non l'hai detto</summary><h2>Che cosa stai preparando?</h2><p>Le scelte sono facoltative: decidono come parte la vela qui sopra, e non limitano le attività.</p><div id="esame-scelte"></div><label for="esame-data">Data d'esame (facoltativa)</label><div class="row"><input type="date" id="esame-data"><button class="btn" id="esame-rimuovi" hidden>Togli la data</button></div><p id="esame-sub"></p><p id="esame-scelte-esito" role="status"></p></details><div><h2>Com'è fatto l'esame</h2><p id="sintesi-esame">Stiamo caricando le condizioni delle prove…</p><p>La prova di carteggio la simuli nel Carteggio, in «Simulazione d'esame».</p><details><summary>Approfondisci</summary><p>Le condizioni dei quiz e il ruolo propedeutico del carteggio sono descritti nel DM 10 agosto 2021 n. 323, art. 6 e Allegato C; le estensioni nell'art. 7. Il programma della categoria A è nell'Allegato A. La banca dei quesiti è l'Allegato A al DD 131/2022. La composizione della prova di carteggio del sito, un esercizio per argomento, è un'assunzione del progetto: verifica con la tua scuola. Le carte e il materiale richiesto possono dipendere dalla sede. Il sito non certifica il procedimento svolto né la preparazione alla prova pratica.</p><p>Fonti controllate nel dossier il 9 settembre 2026.</p><ul id="fonti-esame"><li><a href="https://www.gazzettaufficiale.it/eli/id/2021/09/28/21A05657/sg" target="_blank" rel="noopener">DM 10 agosto 2021 n. 323 — Gazzetta Ufficiale</a></li><li><a href="https://www.mit.gov.it/normativa/decreto-dirigenziale-numero-131-del-31052022" target="_blank" rel="noopener">DD 131 del 31 maggio 2022 — banca dei quesiti</a></li></ul></details></div><div><h2 id="esame-fatte-title">Prove di questa pagina</h2><div id="esame-fatte"></div></div>
+</section>
+<section class="view" id="v-statistiche">
+    <div id="progressi-porta"><h1>Statistiche</h1><div id="progressi-pagina"></div><button class="btn" data-v="allenati">Vai ad Allenati</button><details><summary>Perché qui manca lo storico</summary><p>Le Statistiche nel tempo descrivono le attività salvate nel tuo account. Senza account puoi fare tutte le attività e rivedere quelle della pagina aperta. Con l'account ritrovi le risposte accolte dal server anche quando torni e da un altro dispositivo. Le misure compaiono solo quando ci sono abbastanza dati.</p></details></div>
     <div id="progressi-contenuto" hidden>
-      <h1>Progressi</h1>
+      <h1>Statistiche</h1>
       <p class="sub">Le risposte date qui, lette come fatti. Copertura e risultati sono cose diverse.</p>
       <div id="progressi-stato" role="status" aria-live="polite"></div>
       <div id="progressi-mappa-contenuto">
@@ -1302,7 +1322,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
         </div>
       </div>
     </div>
-  </section>
+</section>
 
 <footer class="foot">Rotta Giusta <span id="foot-ver"></span> · <a href="https://github.com/ilbeca/rotta-giusta">codice sorgente</a> · <a href="/privacy">Privacy</a> · <a href="/avvertenza#condizioni">Condizioni per l'account</a> · <a href="/avvertenza">Avvertenza</a></footer></main>
     <section data-preparazione id="quiz-conf" hidden aria-labelledby="quiz-title">
@@ -1334,7 +1354,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
       <h2 id="quiz-panel-title" tabindex="-1"></h2>
       <div id="quiz-panel-body"></div>
       <div class="row"><button class="btn primary" data-quiz-apply>Applica</button><button class="btn" data-quiz-cancel>Annulla</button></div>
-    </dialog>    <section data-preparazione id="c-preparazione" hidden class="card" aria-live="polite"><h1 id="c-prep-title" tabindex="-1">Prova di carteggio</h1><div id="c-prep-intro">Caricamento degli esercizi di carteggio…</div><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><button class="btn primary" id="c-start" data-ruolo="principale" disabled>Inizia la prova</button><button class="btn primary" id="c-esercizi" data-ruolo="principale" hidden disabled>Inizia gli esercizi</button><button class="btn" data-ctorna data-prep="chiudi">Cambia attività</button><div id="c-prep"></div></section>
+    </dialog>    <section data-preparazione id="c-preparazione" hidden class="card" aria-live="polite"><h1 id="c-prep-title" tabindex="-1">Simulazione d'esame</h1><div id="c-prep-intro">Caricamento degli esercizi di carteggio…</div><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><button class="btn primary" id="c-start" data-ruolo="principale" disabled>Inizia la prova</button><button class="btn primary" id="c-esercizi" data-ruolo="principale" hidden disabled>Inizia gli esercizi</button><button class="btn" data-ctorna data-prep="chiudi">Cambia attività</button><div id="c-prep"></div></section>
   <section id="prep-tecniche" data-preparazione hidden>
     <h1>Che tecnica serve?</h1>
     <p class="sub">Leggi il problema e scegli tutte le tecniche che ritieni necessarie, anche più di una. Il riscontro confronta le scelte con la classificazione di Rotta Giusta: non è un elenco ministeriale di procedimenti. Non svolgi il problema sulla carta e questa attività non conta come esercizio risolto.</p>
@@ -1348,7 +1368,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 
   <section class="account-panel" id="info" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden><div class="account-card">
     <h2 id="info-title" tabindex="-1">Info e diagnostica</h2><button class="btn" data-info-chiudi>Chiudi</button>
-    <button class="text-btn" data-v="diag">Vedi i progressi</button>
+    <button class="text-btn" data-v="statistiche">Vedi le Statistiche</button>
     <p class="sub">Versione e archivio delle risposte. Quando qualcosa non torna,
       la risposta comincia da qui — e il pallino ambra sull’avatar si accende da solo.</p>
 
@@ -1398,7 +1418,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
     <p>Nei quiz scegli una risposta e vedi quella ufficiale dopo ogni domanda.</p>
     <p>Nel carteggio svolgi gli esercizi sulla carta e valuti il risultato confrontandolo con quello ufficiale.</p>
     <p>Il sito affianca la scuola o il manuale: qui trovi esercizi e riscontri, non un corso completo.</p>
-    <p id="come-storage">Non serve un account per provare. Senza account le risposte e le preferenze valgono solo finché questa pagina resta aperta. Con l'account salvi sul server e vedi i Progressi.</p>
+    <p id="come-storage">Non serve un account per provare. Senza account le risposte e le preferenze valgono solo finché questa pagina resta aperta. Con l'account salvi sul server e vedi le Statistiche.</p>
     <button class="btn primary" id="come-close">Torna alla Home</button>
   </div>
 </div>
@@ -1534,25 +1554,34 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 <script type="module">
 import * as E from '/engine.js';
 
-const VISTE_RIDISEGNO = ['home', 'allenati', 'esame', 'progressi'];
-const SEGMENTI = ['quiz', 'carteggio', 'segnali'];
-// Gli alias delle porte di oggi (tabella C): quiz/cart/seg/tec/diag/oggi/info.
+const VISTE_RIDISEGNO = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];
+// Le attivita' che un indirizzo puo' nominare, per sezione (§7.1); in Esame
+// nessuna: Esame e' la preparazione.
+const ATTIVITA = { allenati: ['allenati', 'scegli', 'segnali'], carteggio: ['allenati', 'scegli', 'prova', 'tecniche'] };
+// Gli alias del §2.3, compresi quelli della stesura di P-107: il valore di
+// `sezione` che non e' una sezione, e dove porta.
 const ALIAS = {
-  quiz: { sezione: 'allenati', segmento: 'quiz' },
-  cart: { sezione: 'allenati', segmento: 'carteggio' },
-  seg: { sezione: 'allenati', segmento: 'segnali' },
-  tec: { sezione: 'allenati', segmento: 'carteggio', attivita: 'tecniche' },
-  diag: { sezione: 'progressi' },
+  quiz: { sezione: 'allenati' },
+  simulazione: { sezione: 'esame' },
+  cart: { sezione: 'carteggio' },
+  seg: { sezione: 'allenati', attivita: 'segnali' },
+  tec: { sezione: 'carteggio', attivita: 'tecniche' },
+  diag: { sezione: 'statistiche' },
+  progressi: { sezione: 'statistiche' },
   oggi: { sezione: 'home' },
   info: { sezione: 'home', pannello: 'info' },
 };
+// I segmenti di ieri, accettati soltanto per tradurre gli indirizzi di ieri (§2.3).
+const SEGMENTI_DI_IERI = { quiz: { sezione: 'allenati' }, carteggio: { sezione: 'carteggio' }, segnali: { sezione: 'allenati', attivita: 'segnali' } };
+// Le attivita' della stesura di P-107 sotto `simulazione` (§2.3).
+const SIMULAZIONE_DI_P107 = { 'prova-carteggio': { sezione: 'carteggio', attivita: 'prova' }, 'quiz-base': { sezione: 'esame' }, 'quiz-vela': { sezione: 'esame' }, 'base-e-vela': { sezione: 'esame' } };
 const PARAMETRI = ['sezione', 'segmento', 'attivita', 'fase', 'banca', 'temi', 'voci', 'n'];
 const LEGALI = { '/privacy': 'privacy', '/avvertenza': 'avvertenza' };
 
 /**
  * Da un indirizzo e un evento alla destinazione: pura, senza DOM, archivio o
- * rete. Il contratto per esteso e' nel §10.1 del progetto, «Contratto
- * consegnato da P-80».
+ * rete (porte-progetto §7.1). Senza `segmento` nel ritorno: le sezioni nuove
+ * non hanno segmenti, e il parametro si accetta solo per tradurre gli indirizzi di ieri.
  *
  * richiesta: { url, evento: 'carica' | 'tocco' | 'cronologia', contesto: { attivita, tappa } }
  */
@@ -1562,49 +1591,67 @@ function navigazioneSito(richiesta) {
   const u = new URL(String(url || '/'), 'http://x');
   const g = u.hash.match(/^#(verifica|password)=([A-Za-z0-9_-]+)$/);
   const gettone = g ? { tipo: g[1], valore: g[2] } : null;
-  const base = { sezione: 'home', segmento: null, attivita: null, fase: null, pannello: null,
+  const base = { sezione: 'home', attivita: null, fase: null, pannello: null,
     ritorno: c.tappa || null, effetto: 'apri', motivo: null, url: '/', gettone };
   const indisponibile = (motivo) => ({ ...base, effetto: 'indisponibile', motivo });
   const path = u.pathname;
   const legale = path === '/avvertenza' && u.hash === '#condizioni' ? 'condizioni' : LEGALI[path];
   if (legale) {
-    // Un caricamento di /privacy lo serve il file autonomo, non il canonico.
     if (evento === 'carica') return indisponibile('rotta non servita');
-    const t = c.tappa || { sezione: 'home', segmento: null };
-    return { ...base, sezione: t.sezione || 'home', segmento: t.sezione === 'allenati' ? t.segmento || 'quiz' : null,
+    const t = c.tappa || { sezione: 'home' };
+    return { ...base, sezione: t.sezione || 'home', attivita: t.attivita || null,
       pannello: legale, effetto: evento === 'cronologia' ? 'ripristina' : 'apri', url: path + (legale === 'condizioni' ? '#condizioni' : '') };
   }
   if (path !== '/' && path !== '/app') return indisponibile('rotta non servita');
-  let sezione, segmento = null, attivita = null, pannello = null, fase = null;
+  let sezione, attivita = null, pannello = null, fase = null;
   if (path === '/app') {
-    sezione = 'allenati'; segmento = 'quiz';
+    sezione = 'allenati';
   } else {
     for (const k of u.searchParams.keys()) if (!PARAMETRI.includes(k)) return indisponibile('parametro sconosciuto');
     sezione = (u.searchParams.get('sezione') || '').toLowerCase();
-    segmento = (u.searchParams.get('segmento') || '').toLowerCase() || null;
+    const segmento = (u.searchParams.get('segmento') || '').toLowerCase() || null;
     attivita = u.searchParams.get('attivita') || null;
     fase = u.searchParams.get('fase');
-    if (ALIAS[sezione]) {
+    if (sezione === 'simulazione' && attivita) {
+      const a = SIMULAZIONE_DI_P107[attivita];
+      if (!a) return indisponibile('parametro sconosciuto');
+      sezione = a.sezione; attivita = a.attivita || null;
+    } else if (ALIAS[sezione]) {
       const a = ALIAS[sezione];
-      sezione = a.sezione; segmento = a.segmento || segmento; attivita = a.attivita || attivita; pannello = a.pannello || null;
+      sezione = a.sezione; attivita = a.attivita || attivita; pannello = a.pannello || null;
     }
-    if (!sezione) sezione = attivita ? 'allenati' : 'home';
+    if (segmento) {
+      // Un segmento si traduce solo da Allenati, come negli indirizzi di ieri.
+      if (sezione !== 'allenati' || !SEGMENTI_DI_IERI[segmento]) return indisponibile('parametro sconosciuto');
+      const a = SEGMENTI_DI_IERI[segmento];
+      sezione = a.sezione; attivita = a.attivita || attivita;
+    }
+    if (!sezione) sezione = 'home';
     if (!VISTE_RIDISEGNO.includes(sezione)) return indisponibile('parametro sconosciuto');
-    if (sezione === 'allenati') { segmento = segmento || 'quiz'; if (!SEGMENTI.includes(segmento)) return indisponibile('parametro sconosciuto'); }
-    else segmento = null;
+    if (attivita && !(ATTIVITA[sezione] || []).includes(attivita)) return indisponibile('parametro sconosciuto');
   }
   if (u.hash === '#profilo') pannello = 'profilo';
   let effetto = 'apri', motivo = null;
   if (fase != null && fase !== 'preparazione') { effetto = 'indisponibile'; motivo = 'attivita non disponibile'; }
-  const faseOut = fase != null ? 'preparazione' : null;
-  const pezzi = [['sezione', sezione], segmento && ['segmento', segmento], attivita && ['attivita', attivita], faseOut && ['fase', faseOut]].filter(Boolean);
+  const faseOut = fase != null && attivita ? 'preparazione' : null;
+  const pezzi = [['sezione', sezione], attivita && ['attivita', attivita], faseOut && ['fase', faseOut]].filter(Boolean);
   const canon = sezione === 'home' && pezzi.length === 1 ? '/' : '/?' + pezzi.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
   if (effetto === 'apri' && evento !== 'carica' && !pannello) {
     if (c.attivita && c.attivita.stato === 'in corso') effetto = 'chiedi-uscita';
     else if (c.attivita && c.attivita.stato === 'conclusa' && evento === 'cronologia') effetto = 'mostra-risultato';
     else if (evento === 'cronologia') effetto = 'ripristina';
   } else if (effetto === 'apri' && evento === 'cronologia') effetto = 'ripristina';
-  return { sezione, segmento, attivita, fase: faseOut, pannello, ritorno: c.tappa || null, effetto, motivo, url: canon, gettone };
+  return { sezione, attivita, fase: faseOut, pannello, ritorno: c.tappa || null, effetto, motivo, url: canon, gettone };
+}
+
+/**
+ * Lo stato di partenza del selettore della vela in Esame (porte-progetto §2.4):
+ * acceso con «Anche vela», spento con «Solo motore» e senza scelte. Pura: legge
+ * soltanto le scelte che riceve, mai il conseguimento, lo stato della pagina o uno storage.
+ * scelte: il risultato di scelteConfermate().
+ */
+function velaDiPartenza(scelte) {
+  return !!scelte && scelte.abilitazione === 'vela';
 }
 
 /**
@@ -1835,26 +1882,67 @@ const esitoAccount = (t) => { const el = document.getElementById('account-esito'
 const avvisoProva = 'Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.';
 const invitoBreve = 'Prova quiz e carteggio senza account; crea un account per salvare i progressi.';
 
-function moduloRegistrazione(email = '') {
-  if (!API) return pannelloAccount('<h2 id="account-title">Account non disponibile qui</h2><p>Scarica le risposte di questa pagina e apri <a href="https://rottagiusta.it/" target="_blank" rel="noopener">rottagiusta.it</a> per registrarti.</p><button class="btn" data-account="torna">Torna all’attività</button>');
-  pannelloAccount(`<h2 id="account-title">Crea un account</h2><p>Salva le risposte di questa pagina e ritrovale quando torni.</p>
-    <label>Email<input type="email" name="email" autocomplete="username" value="${esc(email)}"></label>
-    <label>Password<input type="password" name="password" autocomplete="new-password"></label>
-    <button class="btn" data-account="mostra">Mostra password</button>
-    <p>Almeno 15 caratteri, al massimo 256. Puoi usare una frase di tre o quattro parole. Non servono maiuscole, numeri o simboli obbligatori.</p>
-    <p>L'email serve per accedere, recuperare la password e ricevere gli avvisi sull'account. Nessuna newsletter. Puoi scaricare e cancellare i tuoi dati; dopo due anni di inattività ti avvisiamo prima di cancellarli. <a href="/privacy">Come trattiamo i dati</a></p>
-    <p>Creando l'account accetti le <a href="/avvertenza#condizioni">condizioni per l'account</a>; l'account è per chi ha compiuto 18 anni.</p>
-    <p id="account-esito" role="status" aria-live="polite"></p>
-    <div class="account-actions"><button class="btn primary" data-account="crea">Crea l'account e salva</button><button class="btn" data-account="torna">Torna al riepilogo</button></div>`);
+const FRASE_CONDIZIONI = '<p>Creando l\'account accetti le <a href="/avvertenza#condizioni">condizioni per l\'account</a>; l\'account è per chi ha compiuto 18 anni.</p>';
+/**
+ * Il ritorno del modulo nomina l'origine vera (porte-progetto §3.2, R-ACC-88): il
+ * risultato se il modulo si e' aperto da un riepilogo, l'attivita' se ce n'e' una
+ * in corso, altrimenti la sezione. Mai «Torna al riepilogo» senza un riepilogo.
+ */
+function ritornoModulo() {
+  const riepilogo = (el('r-fine').classList.contains('on') && el('quizrun').classList.contains('on'))
+    || (el('c-fine').classList.contains('on') && el('cartrun').classList.contains('on'))
+    || (el('sr-fine').classList.contains('on') && el('segrun').classList.contains('on'));
+  if (riepilogo) return 'Torna al risultato';
+  if (NAV_UI.runner && !NAV_UI.terminee) return 'Torna all\'attività';
+  return ritornoSezione(NAV_UI.sezione);
 }
-function moduloAccesso(email = '') {
-  queueMicrotask(aggiungiPorteProfilo);
-  if (!API) return moduloRegistrazione(email);
-  pannelloAccount(`<h2 id="account-title">Accedi</h2>
+/**
+ * Il modulo unico (porte-progetto §3.2, C-6): un modulo, un pulsante pieno,
+ * «Continua», e la strada la trova il sito nell'ordine dell'origine —
+ * dall'intestazione prima l'accesso, dai tre posti dell'invito prima la
+ * registrazione. Nessun account nasce senza un tocco su un pulsante che lo dice,
+ * con le condizioni e i 18 anni visibili prima. Il server non cambia.
+ */
+function moduloUnico(origine = 'intestazione', email = '') {
+  if (!API) return pannelloAccount('<h2 id="account-title">Account non disponibile qui</h2><p>Scarica le risposte di questa pagina e apri <a href="https://rottagiusta.it/" target="_blank" rel="noopener">rottagiusta.it</a> per registrarti.</p><button class="btn" data-account="torna">Torna all’attività</button>');
+  S.modulo = { origine, email, password: '' };
+  if (origine === 'intestazione') queueMicrotask(aggiungiPorteProfilo);
+  pannelloAccount(`<h2 id="account-title">${origine === 'invito' ? 'Conserva le risposte' : 'Accedi o crea un account'}</h2>${origine === 'invito' ? '<p>Salva le risposte di questa pagina e ritrovale quando torni.</p>' : ''}
     <label>Email<input type="email" name="email" autocomplete="username" value="${esc(email)}"></label>
-    <label>Password<input type="password" name="password" autocomplete="current-password"></label>
-    <button class="btn" data-account="mostra">Mostra password</button><p id="account-esito" role="status" aria-live="polite"></p>
-    <div class="account-actions"><button class="btn primary" data-account="entra">Accedi</button><button class="btn" data-account="reimposta">Ho dimenticato la password</button><button class="btn" data-account="crea-da-accedi">Crea un account</button><button class="btn" data-account="torna">Torna all'attività</button></div>`);
+    <label>Password<input type="password" name="password" autocomplete="${origine === 'invito' ? 'new-password' : 'current-password'}"></label>
+    <button class="btn" data-account="mostra">Mostra password</button>
+    <p>Se non hai ancora un account, lo crei con questa email e questa password. Almeno 15 caratteri: puoi usare una frase di tre o quattro parole.</p>
+    <p>L'email serve per accedere, recuperare la password e ricevere gli avvisi sull'account. Nessuna newsletter. Puoi scaricare e cancellare i tuoi dati; dopo due anni di inattività ti avvisiamo prima di cancellarli. <a href="/privacy">Come trattiamo i dati</a></p>
+    ${FRASE_CONDIZIONI}
+    <p id="account-esito" role="status" aria-live="polite"></p>
+    <div class="account-actions"><button class="btn primary" data-account="avanti">Continua</button><button class="btn" data-account="reimposta">Ho dimenticato la password</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>`);
+}
+// I nomi di ieri, per i chiamanti che restano: un modulo solo, con l'origine.
+function moduloRegistrazione(email = '') { return moduloUnico('invito', email); }
+function moduloAccesso(email = '') { return moduloUnico('intestazione', email); }
+/** I dati scritti nel modulo, tenuti in memoria per la seconda strada: mai in uno storage. */
+function datiModulo() {
+  const panel = document.getElementById('account');
+  const e = panel.querySelector('[name=email]'), p = panel.querySelector('[name=password]');
+  S.modulo ||= { origine: 'intestazione' };
+  if (e && p) { S.modulo.email = e.value; S.modulo.password = p.value; }
+  return S.modulo;
+}
+/** «Continua»: l'ordine dipende dall'origine (§3.2). */
+function avantiModulo() {
+  datiModulo();
+  return S.modulo.origine === 'invito' ? registraConto() : accediConto();
+}
+/** Dall'intestazione, un 401: l'account non lo si crea da solo, lo si offre (§3.2, R-ACC-87). */
+function offriCreazione() {
+  const { email } = S.modulo;
+  pannelloAccount(`<h2 id="account-title">Accedi o crea un account</h2>
+    <p role="alert">Non troviamo un account con questa email e questa password.</p>
+    <p>Email: ${esc(email)}</p>
+    <p>Se è la prima volta, puoi creare l'account con questi dati.</p>
+    ${FRASE_CONDIZIONI}
+    <p id="account-esito" role="status" aria-live="polite"></p>
+    <div class="account-actions"><button class="btn primary" data-account="crea-dati">Crea l'account con questi dati</button><button class="btn" data-account="reimposta" data-email="${esc(email)}">Ho dimenticato la password</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>`);
 }
 
 async function fermaConto() {
@@ -1925,7 +2013,7 @@ function mostraVerifica() {
   const risultato=document.querySelector('#r-fine.on');if(risultato&&!risultato.querySelector('[data-verifica-account]'))risultato.insertAdjacentHTML('afterbegin','<div data-verifica-account></div>');
   const scadenza = S.conto.scade_se_non_verificata
     ? new Date(S.conto.scade_se_non_verificata).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }) : 'una data non disponibile';
-  el.innerHTML = `Conferma ${esc(S.conto.email)} entro il ${scadenza}. Se non lo fai, l'account e tutte le sue risposte saranno cancellati. Nel frattempo puoi allenarti, salvare e vedere i Progressi. <button class="btn" data-account="stato">Ho confermato: verifica lo stato</button> <button class="btn" data-account="rinvia">Rimanda la mail</button>${S.verificaEsito ? `<span role="status"> ${esc(S.verificaEsito)}</span>` : ''}`;
+  el.innerHTML = `Conferma ${esc(S.conto.email)} entro il ${scadenza}. Se non lo fai, l'account e tutte le sue risposte saranno cancellati. Nel frattempo puoi allenarti, salvare e vedere le Statistiche. <button class="btn" data-account="stato">Ho confermato: verifica lo stato</button> <button class="btn" data-account="rinvia">Rimanda la mail</button>${S.verificaEsito ? `<span role="status"> ${esc(S.verificaEsito)}</span>` : ''}`;
   el.hidden = false;
   document.querySelectorAll('[data-verifica-account]').forEach(x=>{x.innerHTML=el.innerHTML;x.hidden=false;});
 }
@@ -2117,31 +2205,38 @@ async function registratoConto(io, postaFallita = false) {
 async function registraConto() {
   const panel = document.getElementById('account');
   S.dataProposta = LS.get('esame', null) || document.getElementById('esame-data')?.value || null;
-  const email = panel.querySelector('[name=email]')?.value || '';
-  const password = panel.querySelector('[name=password]')?.value || '';
-  const b = panel.querySelector('[data-account=crea]');
-  if (b.disabled) return;
+  const { email = '', password = '' } = datiModulo();
+  const b = panel.querySelector('[data-account=avanti], [data-account=crea-dati]');
+  if (!b || b.disabled) return;
   b.disabled = true; esitoAccount('Creazione dell’account in corso…');
   const r = await chiamaApi('POST', '/v1/registrazione', { email, password });
   b.disabled = false;
   if (r.codice === 0) return dopoRegistrazionePersa();
-  if (r.codice === 409 && r.corpo?.errore === 'email_registrata') return pannelloAccount(`<h2 id="account-title">Crea un account</h2><p role="alert"><b>Questa email è già registrata.</b> Accedi per conservare le risposte di questa pagina, oppure reimposta la password se non la ricordi.</p>
-    <div class="account-actions"><button class="btn" data-account="accedi" data-email="${esc(email)}">Accedi</button><button class="btn" data-account="reimposta" data-email="${esc(email)}">Reimposta la password</button><button class="btn" data-account="torna">Torna al riepilogo</button></div>`);
+  // Il caso si riconosce dal codice e da `errore`, non dal testo. Da un invito
+  // «Accedi con questa password», senza riscriverla; dall'intestazione la
+  // password non e' quella giusta (porte-progetto §3.2, R-ACC-41).
+  if (r.codice === 409 && r.corpo?.errore === 'email_registrata') return S.modulo.origine === 'invito'
+    ? pannelloAccount(`<h2 id="account-title">Conserva le risposte</h2><p role="alert"><b>Questa email è già registrata.</b> Accedi per conservare le risposte di questa pagina, oppure reimposta la password se non la ricordi.</p><p id="account-esito" role="status" aria-live="polite"></p>
+    <div class="account-actions"><button class="btn primary" data-account="accedi-stessa">Accedi con questa password</button><button class="btn" data-account="reimposta" data-email="${esc(email)}">Reimposta la password</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>`)
+    : pannelloAccount(`<h2 id="account-title">Accedi o crea un account</h2><p role="alert"><b>Questa email è già registrata: la password non è quella giusta.</b></p>
+    <div class="account-actions"><button class="btn primary" data-account="reimposta" data-email="${esc(email)}">Reimposta la password</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>`);
   if (r.codice === 201 || (r.codice === 503 && r.corpo?.chiave_locale)) return registratoConto(r.corpo, r.codice === 503);
   esitoAccount(r.corpo?.messaggio || 'La registrazione non è riuscita. Le risposte sono ancora qui: riprova.');
 }
 
 async function accediConto() {
   const panel = document.getElementById('account');
-  const email = panel.querySelector('[name=email]')?.value || '';
-  const password = panel.querySelector('[name=password]')?.value || '';
-  const b = panel.querySelector('[data-account=entra]');
-  if (b.disabled) return;
-  b.disabled = true; esitoAccount('Accesso in corso…');
+  const { email = '', password = '' } = datiModulo();
+  const b = panel.querySelector('[data-account=avanti], [data-account=accedi-stessa]');
+  if (b?.disabled) return;
+  if (b) b.disabled = true;
+  esitoAccount('Accesso in corso…');
   const r = await chiamaApi('POST', '/v1/accesso', { email, password });
-  b.disabled = false;
+  if (b) b.disabled = false;
+  // Dall'intestazione un 401 offre di creare l'account con gli stessi dati (§3.2).
+  if (r.codice === 401 && S.modulo?.origine === 'intestazione') return offriCreazione();
   if (r.codice !== 200) {
-    esitoAccount(r.codice === 401 ? 'Email o password non corrette. Riprova oppure reimposta la password.' :
+    esitoAccount(r.codice === 401 ? 'Non troviamo un account con questa email e questa password.' :
       r.codice === 429 ? `Troppi tentativi. Puoi riprovare fra ${r.attesa ? `${r.attesa} secondi` : 'qualche minuto'}` :
       r.corpo?.messaggio || "L'accesso non è riuscito. Riprova.");
     if (r.codice === 403) document.getElementById('account-esito')?.insertAdjacentHTML('afterend', '<button class="btn" data-account="reimposta">Reimposta la password</button>');
@@ -2285,8 +2380,11 @@ async function azioneAccount(t) {
   if (a === 'copia-cart-uscita') return copiaRisultatiCart();
   if (a === 'scarta-cart-uscita') { S.uscitaBozzeConfermata = true; return uscitaConto(); }
   if (a === 'porta') return apriProfilo();
-  if (a === 'registra' || a === 'crea-da-accedi') return moduloRegistrazione();
-  if (a === 'accedi') return moduloAccesso(t.dataset.email || '');
+  if (a === 'registra' || a === 'crea-da-accedi') return moduloUnico('invito');
+  if (a === 'accedi') return moduloUnico('intestazione', t.dataset.email || '');
+  if (a === 'avanti') return avantiModulo();
+  if (a === 'crea-dati') return registraConto();
+  if (a === 'accedi-stessa') return accediConto();
   if (a === 'reimposta') return moduloRecupero(t.dataset.email || document.querySelector('#account [name=email]')?.value || '');
   if (a === 'torna') return chiudiAccount();
   if (a === 'continua') { const risultato=t.closest('#c-fine,#sr-fine');if(risultato)risultato.dataset.invitoRifiutato='si'; t.closest('.account-invite')?.remove(); if(CICLO.ctx)CICLO.ctx.rinuncia=true; return; }
@@ -2831,7 +2929,7 @@ function dipingiStatoRotta() {
     '<button class="text-btn" data-retry-load>Riprova</button><button class="text-btn" data-info-section="importa">Controlla l\'archivio</button>', true));
   if (S.cartStato === 'errore') righe.push(alert(
     '<strong>Gli esercizi di carteggio non sono disponibili in questa apertura.</strong>',
-    '<button class="text-btn" data-v="cart">Apri Carteggio</button>'));
+    '<button class="text-btn" data-v="carteggio">Apri il Carteggio</button>'));
   if (box) box.innerHTML = righe.join('');
   document.getElementById('quiz-alerts').innerHTML = righe.join('');
 
@@ -2845,7 +2943,7 @@ function dipingiStatoRotta() {
   const come = document.getElementById('come-storage');
   if (come) come.textContent = ARCH.errore
     ? "Le ultime risposte potrebbero non essere salvate. Scarica i progressi prima di chiudere la pagina e controlla l'archivio."
-    : 'Non serve un account per provare. Senza account le risposte e le preferenze valgono solo finché questa pagina resta aperta. Con l’account salvi sul server e vedi i Progressi.';
+    : 'Non serve un account per provare. Senza account le risposte e le preferenze valgono solo finché questa pagina resta aperta. Con l’account salvi sul server e vedi le Statistiche.';
 }
 
 function dipingiPercorsoNonPronto() {
@@ -2986,8 +3084,8 @@ function dipingi() {
   }
   document.getElementById('base-facoltativo').textContent = scelteConfermate().conseguimento === 'estensione_e12' ? 'Accesso libero, facoltativo' : '';
   document.getElementById('esame-fatte-title').textContent = S.conto ? 'Le prove fatte' : 'Prove di questa pagina';
-  document.getElementById('esame-fatte').innerHTML = proveSostenute().map(x=>rigaProva(x,x.kind==='carteggio'?'Esiti autovalutati':`Quiz ${x.kind}`)).join('') || '<p>Non hai concluso prove in questa pagina.</p>';
-  dipingiDiag(); dipingiTec(); dipingiCart();
+  document.getElementById('esame-fatte').innerHTML = proveSostenute().filter(x=>x.kind!=='carteggio').map(x=>rigaProva(x,`Quiz ${x.kind}`)).join('') || '<p>Non hai concluso simulazioni dei quiz in questa pagina.</p>';
+  dipingiEsame(); dipingiDiag(); dipingiTec(); dipingiCart();
 }
 
 /**
@@ -3290,6 +3388,76 @@ function selezioneQuiz(intenzione, conf, fonte) {
   throw new Error('intenzione sconosciuta: ' + intenzione);
 }
 
+/**
+ * La simulazione da Esame (porte-progetto §6.1, §7.2): il ramo 'sim' di
+ * selezioneQuiz() con prova = vela ? 'entrambe' : 'base'. Le due fasi, i due
+ * timer e i due esiti di «Base e vela» com'erano; la vela da sola non e' piu'
+ * una prova che la pagina apre (decisione 19).
+ * conf: { vela: boolean, seme }; fonte come selezioneQuiz().
+ */
+function selezioneSimulazione(conf, fonte) {
+  const prova = conf.vela ? 'entrambe' : 'base';
+  const fasi = (prova === 'entrambe' ? ['base', 'vela'] : ['base'])
+    .map((k) => ({ nome: k, ...selezioneQuiz('sim', { prova: k, seme: conf.seme }, fonte), condizioni: { ...fonte.prove[k] } }));
+  return { prova, fasi };
+}
+
+/**
+ * Esame, la preparazione della simulazione (porte-progetto §6.1, §2.4). Il
+ * selettore della vela sta nel contesto in memoria come { vela, toccato, chiave }
+ * (§7.2): finche' chi studia non lo tocca segue velaDiPartenza(scelteConfermate());
+ * toccato resta, finche' le scelte non cambiano. Mai in uno storage, in
+ * history.state o nell'indirizzo.
+ */
+function statoVela() {
+  const sc = scelteConfermate() || {};
+  const chiave = (sc.abilitazione ?? null) + '|' + (sc.conseguimento ?? null);
+  if (!NAV_UI.velaSel || NAV_UI.velaSel.chiave !== chiave) NAV_UI.velaSel = { vela: velaDiPartenza(sc), toccato: false, chiave };
+  else if (!NAV_UI.velaSel.toccato) NAV_UI.velaSel.vela = velaDiPartenza(sc);
+  return NAV_UI.velaSel;
+}
+function avvisoAvvio() {
+  return ARCH.errore ? 'Le ultime risposte potrebbero non essere salvate. Apri Info e scarica i progressi adesso.'
+    : S.conto ? 'Puoi fermarti quando vuoi. Le risposte vengono inviate al tuo account; la prova non si riprende dopo una ricarica.' : avvisoProva;
+}
+function dipingiEsame() {
+  const sc = scelteConfermate() || {}, v = statoVela(), p = S.meta?.prove;
+  const pronta = !S.caricamento && !S.bancaErrore && S.banca.length > 0 && proveQuizValide();
+  el('esame-vela-testo').textContent = `Aggiungi le ${p ? p.vela.n : ''} domande di vela`;
+  el('esame-vela').setAttribute('aria-checked', String(v.vela));
+  el('esame-vela-riga').hidden = !v.vela || !p;
+  el('esame-vela-riga').textContent = p ? `Dopo il quiz base, il quiz vela: ${p.vela.n} domande · ${p.vela.minuti} minuti · al più ${p.vela.errori_max} ${p.vela.errori_max === 1 ? 'errore' : 'errori'}. Due prove, con timer ed esito separati.` : '';
+  el('esame-perche').innerHTML = sc.abilitazione === 'vela' ? 'Acceso perché hai detto che prepari anche la vela. <button class="text-btn" data-esame-cambia>Cambia</button>'
+    : sc.abilitazione === 'motore' ? 'Spento perché hai detto solo motore. <button class="text-btn" data-esame-cambia>Cambia</button>' : '';
+  el('esame-quanti').textContent = S.caricamento ? 'Caricamento dei quiz…' : !pronta ? 'Non riusciamo a caricare la prova. Controlla la connessione e riprova.'
+    : `Quiz base: ${p.base.n} domande${v.vela ? `, poi quiz vela: ${p.vela.n}` : ''}`;
+  el('esame-accesso').textContent = avvisoAvvio();
+  el('esame-start').disabled = !pronta || !!S.run;
+}
+/**
+ * «Inizia la prova»: la stessa selezione che il conteggio dice, con le
+ * condizioni da meta.prove. Da «Simula il quiz base» della Home il ritorno e'
+ * la Home; dalla barra, Esame (porte-progetto §7.6, compito 01).
+ */
+function iniziaEsame() {
+  if (S.run || !proveQuizValide()) return;
+  const v = statoVela(), fonte = fonteQuiz();
+  const r = selezioneSimulazione({ vela: v.vela, seme: Date.now() % 100000 }, fonte);
+  if (r.fasi.some((f) => f.lista.length !== f.condizioni.n)) { el('esame-quanti').textContent = 'Non possiamo verificare le condizioni della prova. Riprova a caricare i dati.'; return; }
+  const da = NAV_UI.esameDa && NAV_UI.esameDa.voce === NAV_UI.pila[NAV_UI.pos] ? NAV_UI.esameDa : null;
+  ricordaNavigazione();
+  NAV_UI.origine = da ? da.origine : { id: NAV_UI.pila[NAV_UI.pos], sezione: 'esame', segmento: null, fuoco: el('esame-start'), scroll: scrollY };
+  QUIZ.origine = 'esame';
+  el('esame-start').disabled = true;
+  avviaSim(r.fasi[0], r.fasi.slice(1));
+}
+function simulaDallaHome(t) {
+  ricordaNavigazione();
+  const origine = { id: NAV_UI.pila[NAV_UI.pos], sezione: 'home', segmento: null, fuoco: t, scroll: scrollY };
+  naviga('/?sezione=esame');
+  if (NAV_UI.sezione === 'esame') NAV_UI.esameDa = { voce: NAV_UI.pila[NAV_UI.pos], origine };
+}
+
 // Configurazioni e liste future vivono soltanto nella pagina aperta.
 const QUIZ = { modo: null, conf: {}, snapshot: null, origine: null, porta: null, bozza: null, pannello: null };
 function defaultQuiz(modo) {
@@ -3327,7 +3495,7 @@ function costruisciFiltri() {
   const porta = ([k, t, d]) => `<article class="quiz-porta ${k === 'mirata' ? 'quiz-consiglio' : ''}"><h2>${t}</h2><p>${d}</p><button class="btn ${k === 'mirata' ? 'primary' : ''}" data-modo="${k}">${k === 'mirata' ? 'Apri l’allenamento consigliato' : t}</button></article>`;
   // Non ricreare il controllo d'origine mentre la configurazione è aperta.
   if (!document.getElementById('f-modo').children.length) {
-    document.getElementById('f-modo').innerHTML = MODI.slice(0, 3).map(porta).join('') + '<button class="btn" data-v="esame">Simula la prova</button>';
+    document.getElementById('f-modo').innerHTML = MODI.slice(0, 3).map(porta).join('');
     document.getElementById('quiz-giro-porta').innerHTML = porta(MODI[4]);
   }
   document.getElementById('quiz-menu').hidden = false;
@@ -3446,7 +3614,7 @@ function anteprima() {
   if (m === 'sbagliate') el.textContent = n ? `${r.totale} quesiti sbagliati almeno una volta con questa selezione. Ne aprirai ${n}.` : restringe ? 'Non ci sono quesiti sbagliati con questi filtri. Puoi cambiare argomenti o rimuovere i filtri.' : 'Non ci sono quesiti sbagliati nelle risposte disponibili qui. Puoi scegliere un argomento o simulare una prova.';
   if (m === 'screening') el.textContent = `Quiz ${f.kind}: ${n} domande. Il giro comprende tutte le voci della banca.`;
   if (m === 'sim') el.textContent = fasi.map(p => `Quiz ${p.nome}: ${p.lista.length} domande`).join(' · ');
-  if (!n) vide.innerHTML = m === 'argomento' || (m === 'sbagliate' && restringe) ? '<button class="btn" data-quiz-panel="argomenti">Modifica i filtri</button><button class="btn" data-quiz-clear>Rimuovi tutti i filtri</button>' : '<button class="btn" data-modo="argomento">Scegli un argomento</button><button class="btn" data-modo="sim">Simula la prova</button>';
+  if (!n) vide.innerHTML = m === 'argomento' || (m === 'sbagliate' && restringe) ? '<button class="btn" data-quiz-panel="argomenti">Modifica i filtri</button><button class="btn" data-quiz-clear>Rimuovi tutti i filtri</button>' : '<button class="btn" data-modo="argomento">Scegli un argomento</button><button class="btn" data-v="esame">Apri Esame</button>';
   if (n && m !== 'sim') {
     const kind = m === 'mirata' ? 'base' : f.kind;
     const ritmo = E.ritmo(S.archivio.filter(r => r._t === 'q' && r.kind === kind));
@@ -4378,6 +4546,7 @@ function ufficiale(e) { return String((e && e.risposta_ufficiale) || '').trim();
 
 function dipingiCart() {
   const stat = document.getElementById('c-stat'); if (!stat) return;
+  { const P = E.PROVA_CARTEGGIO; el('c-simulazione').textContent = `La prova di carteggio come all'esame: ${P.esercizi} esercizi in ${P.minuti} minuti, almeno ${P.soglia} giusti. È la prima prova dell'esame, e va superata per andare avanti. Poi confronti con la risposta ministeriale e giudichi tu.`; }
   if (S.cartStato !== 'pronto' || !S.cart.length) {
     document.getElementById('c-start').disabled = true;
     document.getElementById('c-prep').innerHTML = S.cartStato === 'caricamento'
@@ -4400,7 +4569,7 @@ function dipingiCart() {
     .sort((a, b) => String(b.fine).localeCompare(String(a.fine)));
   if (!attivita.length) { storico.hidden = true; return; }
   storico.hidden = false;
-  storico.innerHTML = `<h2>${S.conto ? 'Esiti autovalutati' : 'Attività di questa pagina'}</h2>` + attivita.slice(0, 20).map(a => `<button class="go" data-catt="${esc(a.id)}" data-ctipo="${a.righe[0]?._t === 't' ? 't' : 'c'}"><b>${a.mode === 'simulazione' ? 'Prova di carteggio' : a.mode === 'tecnica' ? 'Che tecnica serve?' : 'Esercizi su carta'}</b><span>${esc(String(a.fine).slice(0, 16))} · ${a.n} risposte${a.fonte === 'risposte' ? ' · attività ricostruita' : ''}</span></button>`).join('');
+  storico.innerHTML = `<h2>${S.conto ? 'Esiti autovalutati' : 'Attività di questa pagina'}</h2>` + attivita.slice(0, 20).map(a => `<button class="go" data-catt="${esc(a.id)}" data-ctipo="${a.righe[0]?._t === 't' ? 't' : 'c'}"><b>${a.mode === 'simulazione' ? 'Simulazione d\'esame' : a.mode === 'tecnica' ? 'Che tecnica serve?' : 'Esercizi su carta'}</b><span>${esc(String(a.fine).slice(0, 16))} · ${a.n} risposte${a.fonte === 'risposte' ? ' · attività ricostruita' : ''}</span></button>`).join('');
 }
 
 /** Le prove sostenute (simulazioni dei quiz e prove di carteggio), dalla piu'
@@ -4510,7 +4679,7 @@ function testoRitornoRevisione(r) {
   if (!r) return 'Chiudi';
   if (r.corrente) return 'Torna al riepilogo';
   if (r.percorso || r.vista === 'oggi') return 'Torna alla Home';
-  if (r.vista === 'diag') return 'Torna ai Progressi';
+  if (r.vista === 'diag') return 'Torna alle Statistiche';
   if (r.vista === 'cart') return 'Torna al Carteggio';
   return 'Chiudi';
 }
@@ -4912,12 +5081,12 @@ function scegliCarteggio(attivita, controllo = null, nuoviPrima = false) {
 }
 function dipingiPreparazioneCart() {
   const p = CART.preparazione; if (!p) return;
-  const titolo = { prova: 'Prova di carteggio', 'giro-tecniche': 'Esercizi su carta', tappeto: 'Esercizi su carta', tecniche: 'Che tecnica serve?' }[p.attivita];
+  const titolo = { prova: 'Simulazione d\'esame', 'giro-tecniche': 'Esercizi su carta', tappeto: 'Esercizi su carta', tecniche: 'Che tecnica serve?' }[p.attivita];
   document.getElementById('c-prep-title').textContent = titolo;
   const parti = [];
   if (p.attivita === 'prova') {
     const c = p.condizioni || E.PROVA_CARTEGGIO;
-    parti.push(`<p>Sei tu a giudicare: il sito non corregge il carteggio.</p><p>${c.esercizi} esercizi indipendenti, ${c.minuti} minuti, soglia di ${c.soglia} risultati corretti su ${c.esercizi}. Il tempo parte solo quando premi Inizia la prova; alla scadenza si apre il confronto con ciò che hai scritto. La risposta ministeriale compare dopo la consegna e il giudizio è tuo.</p>`);
+    parti.push(`<p>La prova di carteggio come all'esame: ${c.esercizi} esercizi, uno per argomento, in ${c.minuti} minuti; servono ${c.soglia} giusti. Sei tu a giudicare: il sito non corregge il carteggio.</p><p>${c.esercizi} esercizi indipendenti, ${c.minuti} minuti, soglia di ${c.soglia} risultati corretti su ${c.esercizi}. Il tempo parte solo quando premi Inizia la prova; alla scadenza si apre il confronto con ciò che hai scritto. La risposta ministeriale compare dopo la consegna e il giudizio è tuo.</p>`);
     parti.push(`<p class="cart-memoria">${esc(p.assunzione || E.PROVA_CARTEGGIO.assunzione)}</p>`);
     parti.push(`<details><summary>Altre opzioni</summary><label><input id="c-nuovi" type="checkbox" ${p.scelta.nuoviPrima ? 'checked' : ''}> Dai precedenza agli esercizi mai provati ${S.conto ? 'qui' : 'in questa pagina aperta'}</label><p>È una variante di allenamento: la selezione tiene conto delle risposte disponibili qui; può riproporre esercizi già provati quando non ne restano di nuovi in un argomento.</p></details>`);
     if (p.variante === 'nuoviPrima') parti.push('<p>Variante di allenamento, con precedenza ai mai provati.</p>');
@@ -4972,7 +5141,7 @@ function cronoCart() {
 function mostraCart() {
   const R = S.cprova; if (!R) return;
   const b = R.lavoro, e = R.coda[b.posizione];
-  document.getElementById('c-mode').textContent = b.modo === 'simulazione' ? `Prova di carteggio${b.variante === 'nuoviPrima' ? ' · prima i mai provati' : ''}` : 'Esercizi su carta';
+  document.getElementById('c-mode').textContent = b.modo === 'simulazione' ? `Simulazione d'esame${b.variante === 'nuoviPrima' ? ' · prima i mai provati' : ''}` : 'Esercizi su carta';
   document.getElementById('c-pos').textContent = `Esercizio ${b.posizione + 1} di ${b.lista.length}`;
   document.getElementById('c-carta').textContent = `n. ${e.id} · carta ${e.carta}`;
   document.getElementById('c-testo').textContent = e.testo;
@@ -5180,7 +5349,7 @@ function mostraRiepilogoCart(r) {
   NAV_UI.terminee = true;
   const R = S.cprova, c = r.conteggi; if (!c) return;
   const prova = R?.lavoro.modo === 'simulazione';
-  document.getElementById('c-fine').innerHTML = `<h1 tabindex="-1">${prova ? R.scaduta ? 'Tempo della prova scaduto' : 'Prova di carteggio consegnata' : 'Attività conclusa'}</h1><p>${c.proposti ?? 'Quantità non registrata'} esercizi proposti · ${c.scritti} risultati scritti · ${c.vuoti} campi vuoti</p><h2>Esiti autovalutati</h2><p>Secondo la tua valutazione: ${c.coincidenti} risultati coincidenti · ${c.daRivedere} da rivedere.</p>${r.esito ? `<p>${r.esito.raggiunta ? 'Soglia raggiunta' : 'Soglia non raggiunta'} secondo la tua valutazione: ${r.esito.coincidenti} su ${r.esito.su}, soglia ${r.esito.soglia}. Questa simulazione usa una composizione assunta dal sito.</p>` : ''}<button class="btn primary" data-crivedi="tutti">Rivedi i risultati</button>${r.rivedi ? `<button class="btn" data-crivedi="${r.rivedi.filtro}">Rivedi quelli da rivedere (${r.rivedi.quanti})</button>` : ''}<button class="btn" data-cnuova>Prepara un'altra attività</button><button class="btn" data-cfine="ritorno">${ritornoSezione(NAV_UI.origine?.sezione||'allenati',NAV_UI.origine?.segmento||'carteggio')}</button>`;
+  document.getElementById('c-fine').innerHTML = `<h1 tabindex="-1">${prova ? R.scaduta ? 'Tempo della simulazione scaduto' : 'Simulazione d\'esame consegnata' : 'Attività conclusa'}</h1><p>${c.proposti ?? 'Quantità non registrata'} esercizi proposti · ${c.scritti} risultati scritti · ${c.vuoti} campi vuoti</p><h2>Esiti autovalutati</h2><p>Secondo la tua valutazione: ${c.coincidenti} risultati coincidenti · ${c.daRivedere} da rivedere.</p>${r.esito ? `<p>${r.esito.raggiunta ? 'Soglia raggiunta' : 'Soglia non raggiunta'} secondo la tua valutazione: ${r.esito.coincidenti} su ${r.esito.su}, soglia ${r.esito.soglia}. Questa simulazione usa una composizione assunta dal sito.</p>` : ''}<button class="btn primary" data-crivedi="tutti">Rivedi i risultati</button>${r.rivedi ? `<button class="btn" data-crivedi="${r.rivedi.filtro}">Rivedi quelli da rivedere (${r.rivedi.quanti})</button>` : ''}<button class="btn" data-cnuova>Prepara un'altra attività</button><button class="btn" data-cfine="ritorno">${ritornoSezione(NAV_UI.origine?.sezione||'allenati',NAV_UI.origine?.segmento||'carteggio')}</button>`;
   document.getElementById('c-fine').classList.add('on'); sfondoInerte(); document.querySelector('#c-fine h1')?.focus();
 }
 
@@ -5739,7 +5908,7 @@ document.addEventListener('click', (ev) => {
     return segnala('data d\'esame tolta');
   }
   if (t.dataset.rottaTopics !== undefined) return apriQuizDallaRotta('argomento',t);
-  if (t.dataset.rottaExam !== undefined) return apriQuizDallaRotta('sim',t);
+  if (t.dataset.rottaExam !== undefined) return naviga('/?sezione=esame');
   if (t.dataset.rottaQuiz !== undefined) return (mostraVista('quiz'), menuQuiz());
   if (t.dataset.v) {
     if (t.dataset.v === 'quiz') menuQuiz();
@@ -5771,7 +5940,7 @@ document.addEventListener('click', (ev) => {
   }
   if (t.dataset.voce !== undefined) {
     const vk = t.dataset.vk || 'base', voce = t.dataset.voce;
-    return apriConfigurazioneQuiz('argomento',t,{vista:t.closest('#v-progressi') ? 'diag' : 'oggi',controllo:t},
+    return apriConfigurazioneQuiz('argomento',t,{vista:t.closest('#v-statistiche') ? 'diag' : 'oggi',controllo:t},
       {...defaultQuiz('argomento'),kind:vk,voci:[voce],n:0});
   }
   if (t.dataset.modo) return apriConfigurazioneQuiz(t.dataset.modo,t,QUIZ.origine);
@@ -6078,7 +6247,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 addEventListener('offline', () => { if (QUIZ.modo) anteprima(); });
 // La cronologia contiene soltanto riferimenti. Liste, righe, campi, fuoco e
 // posizione restano nella memoria di questo documento (ridisegno §3.3).
-const NAV_UI = {sezione:'home',segmento:'quiz',superficie:null,origine:null,runner:null,terminee:false,rinunciaHome:null,scelte:{},extra:null,salto:false,rinviati:[],seq:0,pos:0,pila:[],voci:new Map()};
+const NAV_UI = {sezione:'home',segmento:null,velaSel:null,esameDa:null,superficie:null,origine:null,runner:null,terminee:false,rinunciaHome:null,scelte:{},extra:null,salto:false,rinviati:[],seq:0,pos:0,pila:[],voci:new Map()};
 const STATI = [['mai_visto','mai visti'],['debole','da rifare'],['incerto','da confermare'],['sistemato','recuperati'],['ok','acquisiti']];
 const LEGENDA_STATI = 'Mai visti: nessuna risposta. Da rifare: l’ultima risposta è sbagliata. Da confermare: hai risposto correttamente ma manca una conferma. Recuperati: dopo l’ultimo errore hai dato due risposte giuste distanti almeno 12 ore. Acquisiti: non ci sono errori e hai dato due risposte giuste distanti almeno 12 ore. Una risposta sbagliata riapre il quesito. Le 12 ore sono una scelta pratica del sito, da rivedere con i dati. Gli stati descrivono risposte qui, non la padronanza dell’argomento.';
 const el = id => document.getElementById(id);
@@ -6097,7 +6266,13 @@ function htmlAttivitaPagina(r) {
   if(r.vuoto)return '<p>Nessuna risposta in questa pagina. Puoi fare tutte le attività senza account e rivederle qui finché la pagina resta aperta.</p>';
   return `<p>${r.risposte.totale} ${r.risposte.totale===1?'risposta':'risposte'} in questa pagina · Quiz ${r.risposte.quiz} · Carta ${r.risposte.carteggio} · Tecniche ${r.risposte.tecniche}</p><ul>${r.attivita.map(a=>`<li>${a.tipo==='q'?`Quiz ${esc(a.kind)}`:a.tipo==='c'?'Esiti autovalutati':'Riconoscimento tecniche'} · ${a.n} ${a.n===1?'risposta':'risposte'} · ${giornoIt(String(a.fine).slice(0,10))} ${a.ambigua?'· Confine ambiguo':a.fonte==='risposte'?'· Attività ricostruita dalle risposte':''}<button class="text-btn" ${a.tipo==='q'?`data-rivedi="${esc(a.id)}"`:`data-catt="${esc(a.id)}" data-ctipo="${a.tipo}"`}>Rivedi le risposte</button></li>`).join('')}</ul>`;
 }
-function ritornoSezione(sezione,segmento) {return sezione==='allenati'?`Torna ad Allenati · ${{quiz:'Quiz',carteggio:'Carteggio',segnali:'Segnali'}[segmento||'quiz']}`:{home:'Torna alla Home',esame:'Torna a Esame',progressi:'Torna ai Progressi'}[sezione]||'Torna alla Home';}
+// I ritorni nominano la sezione, senza segmenti (porte-progetto §2.5): dentro
+// Allenati c'e' ancora la preparazione dei Segnali, ma il ritorno e' Allenati.
+const RITORNI = {home:'Torna alla Home',esame:'Torna a Esame',allenati:'Torna ad Allenati',carteggio:'Torna al Carteggio',statistiche:'Torna alle Statistiche'};
+function ritornoSezione(sezione) {return RITORNI[sezione]||'Torna alla Home';}
+// Nel regime «porte» le sezioni non hanno segmenti: NAV_UI.segmento tiene
+// soltanto l'attivita' che un indirizzo puo' aprire dentro Allenati, i Segnali.
+function segDi(d) {return d.sezione==='allenati'&&d.attivita==='segnali'?'segnali':null;}
 function voceAttuale() {return NAV_UI.voci.get(NAV_UI.pila[NAV_UI.pos]);}
 function ricordaNavigazione() {
   const v=voceAttuale(); if(v){v.scroll=scrollY;v.titolo=document.title; const c=document.activeElement; if(c && c!==document.body)v.fuoco=c;}
@@ -6113,7 +6288,7 @@ function saltoA(id) {
   NAV_UI.salto=true;history.go(pos-NAV_UI.pos);return true;
 }
 function ripristinaPosto(v) {requestAnimationFrame(()=>{if(v.fuoco?.isConnected)v.fuoco.focus({preventScroll:true});scrollTo(0,v.scroll||0);});}
-function urlSezione(sezione,segmento) {return sezione==='home'?'/':'/?sezione='+sezione+(sezione==='allenati'?'&segmento='+(segmento||'quiz'):'');}
+function urlSezione(sezione,segmento) {return sezione==='home'?'/':'/?sezione='+sezione+(sezione==='allenati'&&segmento==='segnali'?'&attivita=segnali':'');}
 function ricordaOrigine() {
   ricordaNavigazione();
   if(!NAV_UI.origine)NAV_UI.origine={id:NAV_UI.pila[NAV_UI.pos],sezione:NAV_UI.sezione,segmento:NAV_UI.segmento,fuoco:document.activeElement,scroll:scrollY};
@@ -6460,7 +6635,7 @@ function dipingiHomeVolto(){
   el('mini-oscurata').hidden=!osc;
   // Le cinque parole di Q-STATI, con i colori della barra di Progressi; nessun numero.
   const parole=['mai visti','da rifare','da confermare','recuperati','acquisiti'],stati=['mai_visto','debole','incerto','sistemato','ok'];
-  const schermo=(quote)=>`<div><b>Progressi</b><div class="mini-barra">${quote.map((q,i)=>`<i class="stato-${stati[i]}" style="flex:${q}"></i>`).join('')}</div><small>${parole.join(' · ')}</small></div>`;
+  const schermo=(quote)=>`<div><b>Statistiche</b><div class="mini-barra">${quote.map((q,i)=>`<i class="stato-${stati[i]}" style="flex:${q}"></i>`).join('')}</div><small>${parole.join(' · ')}</small></div>`;
   el('mini-schermi').innerHTML=schermo([5,2,2,1,3])+schermo([5,2,2,1,3]);
   document.querySelectorAll('[data-home-breve]').forEach(x=>x.disabled=!pronta);
   const conto=!!S.conto;
@@ -6470,25 +6645,27 @@ function dipingiHomeVolto(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-home-breve]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const p=NAV_UI.breve||preparaBreve({seme:Date.now()},fonteQuiz());preparaExtra('breve',p.lista,`Allenati con ${p.quanti} domande`);},true);
 
 function disegnaSezione(sezione,segmento) {
-  NAV_UI.sezione=sezione;NAV_UI.segmento=segmento||'quiz';chiudiPreparazioni();
+  NAV_UI.sezione=sezione;NAV_UI.segmento=sezione==='allenati'&&segmento==='segnali'?'segnali':null;chiudiPreparazioni();
   document.querySelector('main').classList.remove('preparazione-sopra');
   el('info').hidden=true;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+sezione));
   document.querySelectorAll('#barra [data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===sezione);b.setAttribute('aria-current',b.dataset.v===sezione?'page':'false');});
-  document.querySelectorAll('[data-pannello-segmento]').forEach(p=>p.hidden=p.dataset.pannelloSegmento!==NAV_UI.segmento);
-  document.querySelectorAll('[data-segmento]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.segmento===NAV_UI.segmento)));
-  document.title=sezione==='home'?'Rotta Giusta — quiz e carteggio per la patente nautica':({allenati:'Allenati',esame:'Esame',progressi:'Progressi'}[sezione]+' · Rotta Giusta');
+  // I Segnali sono un riquadro di Allenati; la loro preparazione si apre con
+  // attivita=segnali, al posto delle porte dei quiz (porte-progetto §4.1).
+  const seg=NAV_UI.segmento==='segnali';
+  el('seg-quiz').hidden=seg;el('segnali-riquadro').hidden=seg;el('seg-segnali').hidden=!seg;
+  document.title=sezione==='home'?'Rotta Giusta — quiz e carteggio per la patente nautica':({esame:'Esame',allenati:'Allenati',carteggio:'Carteggio',statistiche:'Statistiche'}[sezione]+' · Rotta Giusta');
   // Misura dopo aver reso visibile la vista: un disegno nascosto ha rettangolo zero.
   aggiornaHomeVolto();
-  if(sezione==='progressi')dipingiDiag(); if(sezione==='home')dipingi();if(segmento==='segnali')dipingiSeg();
+  if(sezione==='statistiche')dipingiDiag(); if(sezione==='home')dipingi(); if(sezione==='esame')dipingiEsame(); if(seg)dipingiSeg();
 }
 function attivitaNavigazione() {return NAV_UI.runner?{stato:NAV_UI.terminee?'conclusa':'in corso',riferimento:S.run?.simUid||S.cprova?.lavoro?.id}:null;}
 function naviga(url) {
   if(NAV_UI.salto){NAV_UI.rinviati.push(()=>naviga(url));return;}
-  const d=navigazioneSito({url,evento:'tocco',contesto:{attivita:attivitaNavigazione(),tappa:{sezione:NAV_UI.sezione,segmento:NAV_UI.segmento}}});
+  const d=navigazioneSito({url,evento:'tocco',contesto:{attivita:attivitaNavigazione(),tappa:{sezione:NAV_UI.sezione,attivita:NAV_UI.segmento}}});
   if(d.pannello==='profilo')return apriProfilo();
   if(d.pannello==='info'){
-    if(!NAV_UI.runner || NAV_UI.terminee){if(NAV_UI.runner)nascondiRunner();ricordaNavigazione();disegnaSezione(d.sezione,d.segmento);spingi({tipo:'sezione',sezione:d.sezione,segmento:d.segmento},d.url);}
+    if(!NAV_UI.runner || NAV_UI.terminee){if(NAV_UI.runner)nascondiRunner();ricordaNavigazione();disegnaSezione(d.sezione,segDi(d));spingi({tipo:'sezione',sezione:d.sezione,segmento:segDi(d)},d.url);}
     return apriInfo();
   }
   if(LEGALI[new URL(d.url,location.origin).pathname])return apriLegale(d.url);
@@ -6496,9 +6673,10 @@ function naviga(url) {
   if(NAV_UI.runner && NAV_UI.terminee)nascondiRunner();
   if(d.effetto==='indisponibile')segnala(d.motivo==='attivita non disponibile'?'Questa attività non è disponibile qui. Puoi iniziarne una nuova. Apri la preparazione.':'Questa destinazione non è disponibile. Puoi scegliere un’attività da Allenati.',true);
   ricordaNavigazione(); NAV_UI.origine=null;
-  disegnaSezione(d.sezione,d.segmento);
-  spingi({tipo:'sezione',sezione:d.sezione,segmento:d.segmento},d.url);scrollTo(0,0);
+  disegnaSezione(d.sezione,segDi(d));
+  spingi({tipo:'sezione',sezione:d.sezione,segmento:segDi(d)},d.url);scrollTo(0,0);
   if(d.attivita==='tecniche')scegliCarteggio('tecniche');
+  if(d.attivita==='prova')scegliCarteggio('prova');
 }
 function apriSuperficie(id) {
   ricordaOrigine();chiudiPreparazioni();NAV_UI.superficie=id;el(id).hidden=false;
@@ -6562,12 +6740,13 @@ function iniziaNavigazione() {
   history.scrollRestoration='manual';
   const d=navigazioneSito({url:location.pathname+location.search+location.hash,evento:'carica',contesto:{}});
   // gettone was consumed by the client before any request; navigation never stores it.
-  NAV_UI.pila=[++NAV_UI.seq];NAV_UI.voci.set(NAV_UI.seq,{tipo:'sezione',sezione:d.sezione,segmento:d.segmento});
-  history.replaceState({nav:NAV_UI.seq},'',d.url);disegnaSezione(d.sezione,d.segmento);
+  NAV_UI.pila=[++NAV_UI.seq];NAV_UI.voci.set(NAV_UI.seq,{tipo:'sezione',sezione:d.sezione,segmento:segDi(d)});
+  history.replaceState({nav:NAV_UI.seq},'',d.url);disegnaSezione(d.sezione,segDi(d));
   if(d.effetto==='indisponibile')segnala(d.motivo==='attivita non disponibile'?'Questa attività non è disponibile qui. Puoi iniziarne una nuova. Apri la preparazione.':'Questa destinazione non è disponibile.',true);
   if(d.pannello==='profilo')apriProfilo();
   if(d.pannello==='info')apriInfo();
   if(d.attivita==='tecniche')scegliCarteggio('tecniche');
+  if(d.attivita==='prova')scegliCarteggio('prova');
 }
 window.addEventListener('popstate',e=>{
   const v=NAV_UI.voci.get(e.state?.nav), i=NAV_UI.pila.indexOf(e.state?.nav), prima=NAV_UI.pos;
@@ -6612,7 +6791,7 @@ function scelteConfermate() {return S.conto && campiProfilo()?{abilitazione:S.co
 function campiProfilo() {return ['abilitazione','conseguimento'].every(k=>S.conto?.campi_profilo?.includes(k));}
 function campiScelte(pref,valori={}) {return `<fieldset class="scelte-preparazione"><legend>Abilitazione (facoltativa)</legend>${[['motore','Solo motore'],['vela','Anche vela']].map(([k,n])=>`<label><input type="radio" name="${pref ? pref+'-' : ''}abilitazione" value="${k}" ${valori.abilitazione===k?'checked':''}>${n}</label>`).join('')}</fieldset><fieldset class="scelte-preparazione"><legend>Conseguimento (facoltativo)</legend>${[['prima','Prima patente'],['estensione_e12','Estensione dalla entro 12 miglia']].map(([k,n])=>`<label><input type="radio" name="${pref ? pref+'-' : ''}conseguimento" value="${k}" ${valori.conseguimento===k?'checked':''}>${n}</label>`).join('')}</fieldset>`;}
 function moduloScelte(onboarding=false) {
-  pannelloAccount(`<h2 id="account-title">Che cosa stai preparando?</h2><p>Puoi scegliere adesso o più tardi. Puoi cambiare queste informazioni dal Profilo. Non limitano le attività.</p><p>Hai una data d'esame?</p><label>Data d'esame (facoltativa)<input type="date" name="data" value="${esc(S.dataProposta||S.conto?.data_esame||LS.get('esame','')||'')}"></label>${campiScelte('',{...scelteConfermate(),...NAV_UI.scelte})}<p>${S.conto&&campiProfilo()?'Le scelte vengono conservate nel tuo account solo dopo la conferma del server.':S.conto?'Il server collegato non conserva ancora queste scelte: valgono solo per questa pagina.':'Queste scelte valgono solo per questa pagina. Se la chiudi o la ricarichi le perdi.'}</p><p id="account-esito" role="status"></p><button class="btn primary" data-scelte="profilo">Salva le scelte</button><button class="btn" data-scelte-azzera="profilo">Azzera le scelte</button><button class="btn" data-data-togli>Togli la data</button><button class="btn" data-account="torna">${onboarding?'Salta per ora':'Continua senza cambiarle'}</button>`);
+  pannelloAccount(`<h2 id="account-title">Che cosa stai preparando?</h2><p>Puoi scegliere adesso o più tardi. Puoi cambiare queste informazioni dal Profilo. Le scelte decidono come parte Esame. Non limitano le attività.</p><p>Hai una data d'esame?</p><label>Data d'esame (facoltativa)<input type="date" name="data" value="${esc(S.dataProposta||S.conto?.data_esame||LS.get('esame','')||'')}"></label>${campiScelte('',{...scelteConfermate(),...NAV_UI.scelte})}<p>${S.conto&&campiProfilo()?'Le scelte vengono conservate nel tuo account solo dopo la conferma del server.':S.conto?'Il server collegato non conserva ancora queste scelte: valgono solo per questa pagina.':'Queste scelte valgono solo per questa pagina. Se la chiudi o la ricarichi le perdi.'}</p><p id="account-esito" role="status"></p><button class="btn primary" data-scelte="profilo">Salva le scelte</button><button class="btn" data-scelte-azzera="profilo">Azzera le scelte</button><button class="btn" data-data-togli>Togli la data</button><button class="btn" data-account="torna">${onboarding?'Salta per ora':'Continua senza cambiarle'}</button>`);
 }
 async function salvaScelte(dove,azzera=false) {
   const pref=dove==='esame'?'e-':'', radice=dove==='esame'?el('esame-scelte'):el('account');
@@ -6690,11 +6869,10 @@ document.addEventListener('click',async ev=>{
   if(t.matches('a[href]') && t.target!=='_blank') {
     const u=new URL(t.href,location.href);
     if(u.origin===location.origin && ['/privacy','/avvertenza'].includes(u.pathname)){stop();return apriLegale(u.pathname+u.hash);}
-    if(u.origin===location.origin && ['/', '/app'].includes(u.pathname) && !t.dataset.v && !t.dataset.segmento){stop();el('legale').hidden=true;el('account').hidden=true;return naviga(u.pathname+u.search+u.hash);}
+    if(u.origin===location.origin && ['/', '/app'].includes(u.pathname) && !t.dataset.v){stop();el('legale').hidden=true;el('account').hidden=true;return naviga(u.pathname+u.search+u.hash);}
   }
   if(t.dataset.legale){stop();if(t.dataset.legale==='chiudi')return chiudiLegale();return mostraLegale(voceAttuale()?.url||'/privacy');}
   if(t.dataset.v){stop();return naviga('/?sezione='+t.dataset.v);}
-  if(t.dataset.segmento){stop();return naviga('/?sezione=allenati&segmento='+t.dataset.segmento);}
   if(t.dataset.infoChiudi!==undefined){stop();el('info').hidden=true;S.infoOrigine?.focus();return;}
   if(t.dataset.profiloInfo){stop();const origine=S.accountOrigine;el('account').hidden=true;apriInfo();S.infoOrigine=origine;return;}
   if(t.dataset.profiloScelte!==undefined){stop();return moduloScelte(false);}
@@ -6707,7 +6885,12 @@ document.addEventListener('click',async ev=>{
     else if(S.run && !S.run.concluso){if(S.run.sim)fine(false);else if(S.run.tec)concludiTec();else terminaAttivita();return;}
     if(NAV_UI.uscita!=='cronologia')return naviga(NAV_UI.uscita);return tornaOrigine();
   }
+  if(t.dataset.vela!==undefined){stop();const v=statoVela();NAV_UI.velaSel={...v,vela:!v.vela,toccato:true};return dipingiEsame();}
+  if(t.id==='esame-start'){stop();return iniziaEsame();}
+  if(t.dataset.simHome!==undefined){stop();return simulaDallaHome(t);}
+  if(t.dataset.esameCambia!==undefined){stop();el('esame-modulo').open=true;return el('esame-sommario').focus();}
   if(t.dataset.invitoRinuncia!==undefined){stop();NAV_UI.rinunciaHome=firmaInvitoHome(riepilogoDellaPagina());el('invito-home').hidden=true;return;}
+  if(t.dataset.modo==='sim'){stop();return naviga('/?sezione=esame');}
   if(t.dataset.modo){stop();ricordaOrigine();return apriConfigurazioneQuiz(t.dataset.modo,t,null,t.dataset.prova?{...defaultQuiz('sim'),prova:t.dataset.prova}:null);}
   if(t.dataset.rottaStart!==undefined){stop();if(S.conto)return apriConfigurazioneQuiz('mirata',t);const p=NAV_UI.breve||preparaBreve({seme:Date.now()},fonteQuiz());return preparaExtra('breve',p.lista,`Allenati con ${p.quanti} ${p.quanti===1?'domanda':'domande'}`);}
   if(t.dataset.tema){stop();return apriConfigurazioneQuiz('argomento',t,null,{...defaultQuiz('argomento'),temi:[t.dataset.tema]});}

@@ -299,6 +299,72 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   237/241 con i quattro skip previsti, dati 268, specifica 1.206. Server non
   toccato e non rifatto. Solo `tests/`.
 
+### Cambiato — P-116 (B-5a): il menu, Esame, il Carteggio e l'account, nella pagina
+
+- **Perché.** Il 20 novembre l'autore ha deciso il menu Home · Esame · Allenati ·
+  Carteggio · Statistiche, Esame come preparazione della simulazione con un
+  selettore solo per la vela, la Simulazione d'esame come prima porta del
+  Carteggio e un modulo solo per l'account (`docs/porte-progetto.md`, §2, §3,
+  §5.1, §6, decisioni del §10). B-4a e B-4b hanno scritto i controlli; questa è
+  la pagina. Le porte dei quiz e della carta restano quelle di oggi: le cambia
+  B-5b. Nessun file di `tests/`, del motore, del server o dei dati; versione
+  intatta.
+- **La pagina, nel regime «porte».** `VISTE_RIDISEGNO` con cinque viste,
+  `navigazioneSito()` con la tabella degli alias del §2.3 (quelli della stesura
+  di P-107 compresi) presa dalla pagina di riferimento, e `velaDiPartenza()`. La
+  barra ha cinque link larghi quanto la parola, con un minimo di 44 px: a 320 px
+  vanno da 12 a 308 px, 10 px fra una voce e l'altra (prima le quattro voci
+  andavano da 0 a 320 senza spazio). `site/app.html` porta a
+  `/?sezione=allenati`, con link e titolo di prima.
+  - **Esame** è la preparazione: le condizioni del quiz base, l'interruttore
+    «Aggiungi le {n} domande di vela» con {n} da `meta.prove.vela.n` e lo stato
+    di partenza dalle scelte confermate (un tocco resta per la pagina aperta e
+    non scrive le scelte), l'avviso senza account accanto a «Inizia la prova»,
+    la riga sulla sola vela, il link alla Simulazione d'esame del Carteggio,
+    «Che cosa stai preparando?» chiuso sotto. La simulazione della sola vela
+    esce (decisione 19).
+  - **Il Carteggio** è una sezione: «Sei tu a giudicare» per primo, poi la
+    Simulazione d'esame con «Prepara la simulazione», la sola azione piena.
+  - **Allenati** non ha più segmenti; i Segnali stanno in un riquadro, «extra
+    banca».
+  - **Il modulo unico**, «Accedi o crea un account» con «Continua». Dall'intestazione
+    prova prima l'accesso; dopo un `401` dice «Non troviamo un account con questa
+    email e questa password.» e offre «Crea l'account con questi dati», con le
+    condizioni e i 18 anni prima: nessun account nasce senza quel tocco. Dal
+    riepilogo, «Conserva le risposte», prova prima la registrazione; un `409`
+    offre «Accedi con questa password». Il ritorno nomina l'origine vera.
+  - **Statistiche** al posto di Progressi nei titoli, nei ritorni e nei testi,
+    tranne la frase dell'invito senza account, che F-01 ammette solo con «vedere
+    i Progressi». La Home cambia i testi dei pannelli del §2.5, e «Simula il
+    quiz base» apre Esame.
+- **Guardato e misurato.** Chrome headless senza errori JavaScript su `/`, sulle
+  cinque sezioni, sugli alias di ieri e su `/app`. Il banco sotto Node del regime
+  «porte» (`tests/ridisegno.mjs`) è verde sulla pagina vera, 219 su 219. La Home
+  H0 a 375 × 812 ha 60 parole nel primo schermo, prima e dopo; in Esame, a 375 ×
+  667, «Inizia la prova» finisce a 593 px, sopra la barra (597). Schermate prima
+  e dopo in `docs/collaudo-b5a/`, con le cose per l'autore.
+- **La suite dell'interfaccia è rossa, e nessun rosso è della pagina: 231 su
+  6.653**, con la 8620 guardata libera per 90 s. 204 sono le porte di B-5b che la
+  tabella «Difetti aperti dichiarati» non sa dichiarare: la legge solo per
+  `scala-css`, C-19…C-22 e `T-*`, e T-12 e T-13 si fermano per intero sulle
+  preparazioni nuove. 11 sono controlli statici rimasti al ridisegno (fra cui
+  `test_voci_barra` e, in `test_dati.py`, `test_indirizzi`, che chiama
+  `e_porta()` senza il regime). 17 sono parti del banco del client rimaste al
+  ridisegno (N-01:documento, indirizzi, cronologia, registrazione, stati, gesti
+  e T-15:fuoco). Il primo giro aveva 236 rossi: tre della struttura di Esame,
+  perché il banco ritaglia una sezione fino a un `</section>` a inizio riga, e
+  due di F-01, una frase cambiata; corretti nella pagina. Il dettaglio è nel
+  §7.11 di `docs/porte-progetto.md`. Per decisione dell'autore («Committa, poi i
+  test») la pagina entra sul ramo con questi rossi detti, e **il ramo si fonde
+  dopo la sessione di test** che porta i controlli al regime «porte»; nessuna
+  riga nuova in `docs/eccezioni-interfaccia.md`.
+- **Per l'autore**, dal §7.11: in Esame, con la vela accesa, «Inizia la prova» a
+  375 × 667 finisce a 666 px, sotto la barra, con i testi del §6.1.
+- **Suite.** Interfaccia 6.422 su 6.653 (231 rossi, sopra); motore 239/243 con i
+  quattro skip previsti, server 89/89 con il Node di sistema (il server non è
+  toccato, la LTS 24 non rifatta), specifica 1.206, dati 267 su 268 (il rosso di
+  `test_indirizzi`, sopra); guardiano verde.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i
