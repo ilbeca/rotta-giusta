@@ -82,6 +82,24 @@ della pagina servita: nessun servizio remoto, nessun account vero.
   schermo di H0 a 375 × 812, prima e dopo (tetto 78). «Simula il quiz base» apre
   Esame. Al computer cambiano i testi dei pannelli 1, 2, 3 e 5 del §2.5.
 
+## I tre difetti trovati da P-117, corretti (11 dicembre 2026)
+
+Li ha trovati P-117 (§7.12 di `docs/porte-progetto.md`) quando T-12 e T-13 hanno
+smesso di fermarsi sulle preparazioni nuove. Misurati nella pagina servita da
+`strumenti/serve.py`, con il movimento ridotto, prima e dopo.
+
+| difetto | prima | dopo | schermate |
+|---|---|---|---|
+| T-13:spazi, Allenati, fra i quiz e il riquadro dei Segnali | 0 px | 48 px: dentro la sezione ce ne sono 32, e fra due sezioni ne servono di più | [prima](prima-allenati-segnali-375x812.png) · [dopo](dopo-allenati-segnali-375x812.png) |
+| T-13:pesi, Esame, la riga verso la Simulazione d'esame del Carteggio | 13 parole a peso 700 | peso 400, il link resta sottolineato e con la freccia | [prima](prima-esame-link-375x812.png) · [dopo](dopo-esame-link-375x812.png) |
+| T-12:primo-schermo, Carteggio → Simulazione d'esame a 375 × 667 | «Inizia la prova» a 623–675 px | 445–497 px, sopra la barra | [prima](prima-carteggio-simulazione-375x667.png) · [dopo](dopo-carteggio-simulazione-375x667.png) |
+
+Per il terzo nessun testo è tolto: le condizioni («4 esercizi, uno per
+argomento, in 60 minuti; servono 3 giusti») e «Sei tu a giudicare» restano prima
+di «Inizia la prova», e anche l'avviso senza account. Il secondo paragrafo, che
+ripeteva le condizioni e diceva quando parte il tempo, è passato sotto «Cambia
+attività», accanto alle altre opzioni.
+
 ## Per l'autore
 
 - **La riga sulla sola vela, in Esame:** «La sola vela, senza il quiz base, si

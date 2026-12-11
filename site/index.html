@@ -907,6 +907,8 @@ h1,h2,h3{letter-spacing:-.03em}
 .btn.primary{box-shadow:0 1px 0 #0003,0 10px 22px -12px #0A4F6E80}
 .link-freccia{display:inline-flex;align-items:center;min-height:44px;padding:var(--s-8) 0;margin:0;text-align:left;border-radius:0;border:0;border-bottom:1px solid currentColor;background:transparent;color:var(--acc);font-size:var(--t-16);font-weight:var(--w-700);text-decoration:none;gap:var(--s-8)}
 .link-freccia::after{content:'→';font-size:var(--t-20)}
+.esame-carteggio .link-freccia{font-weight:var(--w-400)}
+#segnali-riquadro{margin-top:var(--s-48)}
 .home-contenuto{max-width:var(--testo-max)}
 #v-home h1{font-size:var(--t-32);font-weight:var(--w-800);line-height:var(--lh-titoli);max-width:var(--testo-max);margin:0 0 var(--s-12)}
 #rotta-intro{margin:0 0 var(--s-24)}
@@ -5086,7 +5088,8 @@ function dipingiPreparazioneCart() {
   const parti = [];
   if (p.attivita === 'prova') {
     const c = p.condizioni || E.PROVA_CARTEGGIO;
-    parti.push(`<p>La prova di carteggio come all'esame: ${c.esercizi} esercizi, uno per argomento, in ${c.minuti} minuti; servono ${c.soglia} giusti. Sei tu a giudicare: il sito non corregge il carteggio.</p><p>${c.esercizi} esercizi indipendenti, ${c.minuti} minuti, soglia di ${c.soglia} risultati corretti su ${c.esercizi}. Il tempo parte solo quando premi Inizia la prova; alla scadenza si apre il confronto con ciò che hai scritto. La risposta ministeriale compare dopo la consegna e il giudizio è tuo.</p>`);
+    parti.push(`<p>La prova di carteggio come all'esame: ${c.esercizi} esercizi, uno per argomento, in ${c.minuti} minuti; servono ${c.soglia} giusti. Sei tu a giudicare: il sito non corregge il carteggio.</p>`);
+    parti.push(`<p>${c.esercizi} esercizi indipendenti, ${c.minuti} minuti, soglia di ${c.soglia} risultati corretti su ${c.esercizi}. Il tempo parte solo quando premi Inizia la prova; alla scadenza si apre il confronto con ciò che hai scritto. La risposta ministeriale compare dopo la consegna e il giudizio è tuo.</p>`);
     parti.push(`<p class="cart-memoria">${esc(p.assunzione || E.PROVA_CARTEGGIO.assunzione)}</p>`);
     parti.push(`<details><summary>Altre opzioni</summary><label><input id="c-nuovi" type="checkbox" ${p.scelta.nuoviPrima ? 'checked' : ''}> Dai precedenza agli esercizi mai provati ${S.conto ? 'qui' : 'in questa pagina aperta'}</label><p>È una variante di allenamento: la selezione tiene conto delle risposte disponibili qui; può riproporre esercizi già provati quando non ne restano di nuovi in un argomento.</p></details>`);
     if (p.variante === 'nuoviPrima') parti.push('<p>Variante di allenamento, con precedenza ai mai provati.</p>');

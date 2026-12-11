@@ -364,6 +364,7 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   quattro skip previsti, server 89/89 con il Node di sistema (il server non è
   toccato, la LTS 24 non rifatta), specifica 1.206, dati 267 su 268 (il rosso di
   `test_indirizzi`, sopra); guardiano verde.
+
 ### Test — P-117: i controlli portati al menu nuovo, e le porte di B-5b dichiarabili
 
 - **Perché.** La pagina di B-5a (P-116) ha il menu nuovo, Esame e l'account, e
@@ -425,6 +426,38 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   corsie libere) e N-01:documento sulla pagina vera (9 s). Motore 239/243 con i
   quattro skip previsti, server 89/89, dati 268, specifica **1.222** (erano
   1.206), guardiano verde.
+
+### Corretto — P-116 dopo P-117: le porte di B-5b dichiarate, e tre difetti della pagina
+
+- **Perché.** P-117 ha portato i controlli al menu nuovo. Le porte dei quiz e
+  della carta, che la pagina di B-5a ha ancora come prima, si possono ora
+  dichiarare. Dichiarate, restano rossi tre difetti veri della pagina: prima li
+  nascondeva il blocco di T-12 e T-13 (§7.12 di `docs/porte-progetto.md`).
+  `main` è entrato nel ramo con una merge: il §7.11 di P-116 e il §7.12 di P-117
+  stanno tutti e due, in quest'ordine.
+- **Le 77 dichiarazioni.** Sono le righe del §7.12, copiate come P-117 le scrive,
+  ognuna con «Lo chiude B-5b». Stanno nella tabella «Difetti aperti dichiarati»
+  di `docs/eccezioni-interfaccia.md`. Non è dichiarato nient'altro.
+- **T-13:spazi.** In Allenati, fra i quiz e il riquadro dei Segnali, c'erano 0 px.
+  Ora ce ne sono **48**. I 32 px, lo spazio fra sezioni chiesto dalla regia, non
+  bastano: la suite è stata rossa una volta con 32, perché dentro la sezione ce ne
+  sono già 32 e fra due sezioni ne servono di più. 48 è il gradino successivo
+  della scala.
+- **T-13:pesi.** In Esame, la riga verso la Simulazione d'esame del Carteggio era
+  in grassetto per 13 parole, mentre il tetto è 5. Ora è a peso 400, e resta un
+  link sottolineato con la freccia.
+- **T-12:primo-schermo.** Nella preparazione della Simulazione d'esame, a
+  375 × 667, «Inizia la prova» stava a 623–675 px, sotto la piega. Ora sta a
+  **445–497 px**. Prima di Inizia restano le condizioni, «Sei tu a giudicare» e
+  l'avviso senza account. Il secondo paragrafo, che ripeteva le condizioni,
+  passa sotto «Cambia attività».
+- **Guardato.** Prima e dopo dei tre, a 375 px, in `docs/collaudo-b5a/` con la
+  sezione nel README.
+- **Suite.** Interfaccia **7.100 verdi** su 7.100, nessun rosso, nel regime
+  «porte», in circa 380 s con la 8620 guardata libera per 90 s e `RG_TEMPI=1`. Le
+  77 dichiarazioni passano nei due versi. Motore 239/243 con i quattro skip
+  previsti, server 89/89 con il Node di sistema (server non toccato), dati 268,
+  specifica 1.222, guardiano verde.
 
 ## [0.36.0] — 2026-12-06
 
