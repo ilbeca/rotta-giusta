@@ -165,6 +165,83 @@ sulla pagina vera.
 
 | parte | verifica | perché è ancora qui |
 |---|---|---|
+| quiz-porte:porte | la pagina dichiara PORTE = ['allenati', 'scegli'] | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:porte | la pagina dichiara COSE, le cinque scelte di «Che cosa» | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:porte | la porta «allenati» ha un ingresso nella pagina | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:porte | la porta «scegli» ha un ingresso nella pagina | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:porte | la pagina dichiara preparaAllenati() | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:porte | la pagina dichiara avviaAllenati() | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:porte | la pagina dichiara preparaScelta() | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:porte | la pagina dichiara avviaScelta() | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:allenati | il gruppo «allenati» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:scelta | il gruppo «scelta» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:filtri | il gruppo «filtri» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:conti | il gruppo «conti» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| quiz-porte:raccordo | il gruppo «raccordo» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | La prova cieca: carte, motivi, condizioni, assunzione, variante, argomenti, mancanti, completamento e riprese dal motore | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | La prova «prima i mai provati»: carte, motivi, condizioni, assunzione, variante, argomenti, mancanti, completamento e riprese dal motore | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | La prova su una banca di tre esercizi: carte, motivi, condizioni, assunzione, variante, argomenti, mancanti, completamento e riprese dal motore | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | La prova su una banca senza carburante: carte, motivi, condizioni, assunzione, variante, argomenti, mancanti, completamento e riprese dal motore | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | La prova cieca con la lettura fallita: carte, motivi, condizioni, assunzione, variante, argomenti, mancanti, completamento e riprese dal motore | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Esercizi consigliati: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Esercizi consigliati con esercizi da rivedere: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Esercizi consigliati su una banca senza tecniche: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Scegli tu sulla carta, Mai fatti, tutto il foglio: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Scegli tu sulla carta, Mai fatti, a foglio finito: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Scegli tu sulla carta, le correnti, Da rivedere: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Scegli tu sulla carta, niente da rivedere: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Scegli tu sulla carta, la carta 42/D, Tutti, 8: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Scegli tu sulla carta, la tecnica «PN per rilevamenti successivi sulla stessa mira», Mai fatti, 2: si esegue | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | Il riconoscimento delle tecniche: carte, motivi, condizioni, assunzione, variante, argomenti, mancanti, completamento e riprese dal motore | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:preparazione | il gruppo «preparazione» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:avvio | il gruppo «avvio» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:righe | il gruppo «righe» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:riepilogo | il banco: la prova ha un esito, il tappeto no, e tutti e due hanno «da rivedere» | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:riepilogo | il gruppo «riepilogo» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| carteggio-porte:riprova | il gruppo «riprova» ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| statistiche-porte | la pagina dichiara preparaScelta() | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| statistiche-porte | la pagina dichiara sceltaDaRiga() | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| statistiche-porte | il gruppo ha fatto tutte le verifiche | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Allenamento consigliato → la preparazione Allenamento consigliato, Quante = 25, una fase scritta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Allenati con 10 domande, dalla Home → la preparazione Allenamento consigliato, Quante = 10 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Un giro tra gli argomenti → la preparazione Allenamento consigliato, fase «esplora» a pagina vuota | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Ripassa gli errori → la preparazione Scegli tu, «Da rifare» | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Scegli un argomento (METEOROLOGIA) → la preparazione Scegli tu, Dove = METEOROLOGIA | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Solo domande mai fatte → la preparazione Scegli tu, «Mai viste» con il suo numero | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Solo quesiti con figura → la preparazione Scegli tu, il filtro acceso, 117 quesiti con figura | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | I miei segnalibri → la preparazione Scegli tu, «Segnate» | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | Giro delle tecniche → la preparazione Esercizi consigliati | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| M-01 | A tappeto → la preparazione Scegli tu sulla carta, con «Mai fatti» | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| C-01 | Quiz per argomento: la porta dei Quiz apre la configurazione con Inizia | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-02 · F-H0-02 · R-H0-02 (Quiz su un argomento): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-02 · F-H0-02 · R-H0-02 (Quiz su un argomento): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-03 · F-H0-03 · R-H0-03 (Giro delle tecniche): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-03 · F-H0-03 · R-H0-03 (Giro delle tecniche): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-04 · F-H0-04 · R-H0-04 (A tappeto): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-04 · F-H0-04 · R-H0-04 (A tappeto): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-11 · F-H0-11 · R-H0-11 (Tornare indietro): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H0 | Z-H0-11 · F-H0-11 · R-H0-11 (Tornare indietro): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H1 | Z-H1-02 · F-H1-02 · R-H1-02 (Quiz su un argomento): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H1 | Z-H1-02 · F-H1-02 · R-H1-02 (Quiz su un argomento): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H1 | Z-H1-03 · F-H1-03 · R-H1-03 (Giro delle tecniche): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H1 | Z-H1-03 · F-H1-03 · R-H1-03 (Giro delle tecniche): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H1 | Z-H1-04 · F-H1-04 · R-H1-04 (A tappeto): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-H1 | Z-H1-04 · F-H1-04 · R-H1-04 (A tappeto): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-HA | Z-HA-02 · F-HA-02 · R-HA-02 (Quiz su un argomento): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-HA | Z-HA-02 · F-HA-02 · R-HA-02 (Quiz su un argomento): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-HA | Z-HA-03 · F-HA-03 · R-HA-03 (Giro delle tecniche): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-HA | Z-HA-03 · F-HA-03 · R-HA-03 (Giro delle tecniche): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-HA | Z-HA-04 · F-HA-04 · R-HA-04 (A tappeto): si arriva, e i tocchi sono quelli del §9 | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| N-01:tragitti-HA | Z-HA-04 · F-HA-04 · R-HA-04 (A tappeto): il ritorno riporta alla porta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-13:superfici | T-13 apre e misura la preparazione dell'Allenamento consigliato | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-13:superfici | T-13 apre e misura la preparazione di Scegli tu | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-13:superfici | T-13 apre e misura la preparazione delle Esercizi consigliati | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-13:superfici | T-13 apre e misura la preparazione di Scegli tu sulla carta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-12:superfici | T-12 apre e misura Allenati | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-12:superfici | T-12 apre e misura la preparazione dell'Allenamento consigliato | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-12:superfici | T-12 apre e misura la preparazione di Scegli tu | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-12:superfici | T-12 apre e misura la preparazione delle Esercizi consigliati | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
+| T-12:superfici | T-12 apre e misura la preparazione di Scegli tu sulla carta | Lo chiude B-5b: la pagina di B-5a ha ancora le porte di ieri (porte-progetto §7.8) |
 
 *P-101 (29 ottobre 2026) ha scritto i controlli della Home a pannelli prima della pagina, a 11 pannelli; P-104 (20 novembre 2026) li ha portati a 6. A-2 (P-112, 6 dicembre 2026) ha portato la pagina e tolto le undici righe nello stesso commit: misure e schermate in [collaudo-a2/README.md](collaudo-a2/README.md).*
 

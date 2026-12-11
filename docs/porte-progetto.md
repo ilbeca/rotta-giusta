@@ -1524,6 +1524,115 @@ giro intero il compito 11 viene dopo gli altri dieci nella stessa pagina, che ha
 già le loro risposte, mentre il banco ricalcola `allenati({ n: 10 })` a storico
 vuoto. Nel regime «porte» il compito 11 parte ora da una pagina sua.
 
+### 7.11 Nota di P-116 (B-5a), 10 dicembre 2026: la pagina c'è, e la tabella non sa dichiarare i rossi
+
+**La pagina, nel worktree di P-116 e non committata.** `site/index.html` è nel
+regime «porte»:
+- `VISTE_RIDISEGNO` con le cinque viste, `navigazioneSito()` e la tabella degli
+  alias presi dalla pagina di riferimento, `velaDiPartenza()`;
+- la barra a cinque link, larghe quanto la parola: a 320 px da 12 a 308 px, 10 px
+  fra le voci;
+- Esame col selettore, Inizia, l'avviso, la riga sulla sola vela e il link al
+  Carteggio; il Carteggio come sezione, con la Simulazione d'esame per prima;
+- Allenati senza segmenti, con i Segnali in un riquadro;
+- il modulo unico, Statistiche al posto di Progressi, la Home del §2.5;
+- `site/app.html` verso `/?sezione=allenati`.
+
+Le porte dei quiz e della carta sono quelle di oggi. In Chrome nessun errore
+JavaScript su `/`, sulle cinque sezioni, sugli alias di ieri e su `/app`. Il
+banco sotto Node del regime «porte» (`tests/ridisegno.mjs`) è verde sulla pagina
+vera, 219 verifiche su 219. Le schermate prima e dopo sono in
+`docs/collaudo-b5a/`.
+
+**La misura.** Interfaccia **231 rossi su 6.653**, con la 8620 guardata libera
+per 90 s. Motore 239/243, server 89/89, specifica 1.206 verdi; dati 267 su 268.
+Nessuno dei rossi è della pagina. Il primo giro ne aveva 236: tre della struttura
+statica di Esame, perché il banco ritaglia una sezione fino a un `</section>` a
+inizio riga, e due di F-01, una frase cambiata. Corretti nella pagina.
+
+**Perché la sessione si è fermata.** Il §7.8 dice «fra le due la pagina è nel
+regime «porte» con le porte di oggi, e i controlli di B-4b sono rossi e
+dichiarati in `docs/eccezioni-interfaccia.md`, «Lo chiude B-5b»». La tabella
+«Difetti aperti dichiarati» però si legge solo per `scala-css`, `C-19:*`,
+`C-20`, `C-21`, `C-22` e `T-*` (`difetti_dichiarati()` e i suoi lettori in
+`tests/test_interfaccia.py`). Nessun altro gruppo la guarda. I rossi sono di tre
+famiglie.
+
+1. **Le porte di B-5b: 204 rossi, attesi e non dichiarabili.**
+   - Il banco delle due porte: 13. La pagina non dichiara `PORTE`, `COSE` e i
+     quattro raccordi del §7.2.
+   - Il banco della carta nel regime «porte»: 41.
+   - Le Statistiche «porte»: 3, `preparaScelta()` e `sceltaDaRiga()`.
+   - Le dieci righe delle porte di M-01.
+   - I compiti 02, 03 e 04 di N-01 nei tre stati, e l'11 in H0: 20.
+   - C-01 «Quiz per argomento», che cerca `[data-porta="scegli"]`: 3.
+
+   T-12 (14) e T-13 (11) hanno il prefisso `T-` e si potrebbero dichiarare per
+   nome, ma non una verifica alla volta. Il banco cerca le preparazioni nuove,
+   si ferma su «la preparazione dell'Allenamento consigliato non si apre…» e fa
+   rosse *tutte* le verifiche di T-12 e T-13. Fra queste ci sono quelle della
+   Home, di Esame e del Carteggio, che sono di B-5a. A queste si aggiunge la
+   verifica di gruppo «T-13 misura le superfici richieste senza intoppi», 89
+   rossi, una per prova del banco, che è del gruppo `banco` e non si dichiara.
+   Dichiarare T-12 e T-13 per intero spegnerebbe la misura delle superfici che
+   B-5a cambia.
+
+   Misurate a mano, al posto di T-12 e T-13:
+   - la Home H0 a 375 × 812 ha 60 parole nel primo schermo, prima e dopo;
+   - in Esame, a 375 × 667, «Inizia la prova» finisce a 593 px, sopra la barra
+     (597), e nel primo schermo ci sono due bersagli;
+   - al computer il primo fuoco dopo la testata è «Simula il quiz base».
+2. **Controlli statici rimasti al ridisegno: 10 rossi, più 1 dei dati.** B-4a
+   non li ha portati, e girano solo sulla pagina vera:
+   - `test_viste_dichiarate` (`VISTE_NUOVE`, quattro viste con `v-progressi`);
+   - `test_ogni_vista_ha_una_porta` (`#v-progressi`, `ALIAS_VISTE`);
+   - `test_voci_barra`: `INDIRIZZI_SEZIONI` con quattro voci, «la barra ha le
+     quattro voci», i tre segmenti.
+
+   In `tests/test_dati.py`, `test_indirizzi` chiama `regime_pagina.e_porta()`
+   senza il regime del canonico. Pretende quindi `/?sezione=allenati&segmento=quiz`,
+   mentre `test_porta_app` e il §2.3 vogliono `/?sezione=allenati`. Basta passare
+   `canonico['regime']`.
+3. **Parti del banco del client rimaste al ridisegno: 17 rossi.** Il §7.10 le
+   dava «di B-5a», ma il rosso è nel banco, non nella pagina:
+   - N-01:documento cerca `#barra [data-v="progressi"]`.
+   - N-01:indirizzi, 7 rossi. Pretende che `/?sezione=allenati&segmento=carteggio`
+     e `/?sezione=progressi` restino nell'indirizzo, e che `/app` porti a
+     `segmento=quiz`; il §2.3 vuole l'indirizzo canonico. Cerca anche
+     «Questa attività non è disponibile qui.» su un indirizzo del ridisegno.
+   - N-01:cronologia apre la simulazione dalla strada del ridisegno.
+   - N-01:registrazione arriva al modulo unico con il flusso di prima.
+   - N-01:stati e N-01:gesti leggono Progressi con l'account.
+   - T-15:fuoco riconosce l'azione principale della Home da
+     `#v-home [data-modo="sim"][data-prova="base"]`, il selettore del ridisegno.
+     Il contratto e la pagina di riferimento usano `[data-sim-home]`, e il primo
+     fuoco dopo la testata è proprio «Simula il quiz base».
+
+**Un punto del contratto contro la misura.** In Esame, con la vela accesa, la
+riga del §6.1 («Dopo il quiz base, il quiz vela: …», due righe) e, con una
+scelta, «Acceso perché…» spingono «Inizia la prova» a 666 px a 375 × 667, sotto
+la barra (597). A 375 × 812 sta a 666, sopra la barra (742). I testi sono quelli
+del §6.1. Per farlo stare servirebbe accorciare la riga, o togliere il conteggio
+quando la riga c'è: è una scelta per l'autore. T-12:esame misura solo lo stato di
+partenza senza scelte, che sta nel primo schermo.
+[Schermata a 375 × 812](collaudo-b5a/dopo-esame-vela-acceso-375x812.png).
+
+**E una parola.** La frase dell'invito senza account dice ancora «vedere i
+Progressi». F-01 ammette quella frase solo così, e così la scrive la pagina di
+riferimento. Ovunque altrove la pagina dice Statistiche.
+
+**Le strade, per la regia.**
+- **(a)** Una sessione di test porta le famiglie 2 e 3 al regime «porte». Poi
+  rende dichiarabili le porte di B-5b: una riga per verifica, «Lo chiude B-5b»,
+  per quiz_porte, la carta, le Statistiche, M-01, N-01 e C-01. T-12 e T-13
+  saltano la sola superficie che non si apre, invece di fermarsi. Dopo, B-5a si
+  chiude con questa pagina.
+- **(b)** B-5a e B-5b in un commit solo, così le porte ci sono e la famiglia 1
+  non è più rossa. Restano le famiglie 2 e 3, che sono comunque di una sessione
+  di test.
+- **(c)** Committare ora la pagina sul ramo, con i rossi detti, e fonderla dopo
+  (a).
+
 ---
 
 ### 7.12 Nota di P-117, 10 dicembre 2026: i controlli portati al menu nuovo, e le porte di B-5b dichiarabili
