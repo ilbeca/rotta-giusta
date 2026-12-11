@@ -3356,6 +3356,9 @@ function fuocoModale(K) {
 const VISTE_RIF = ['oggi', 'quiz', 'cart', 'diag', 'tec', 'seg', 'info'];
 // Nel regime «porte» anche Esame, che e' la preparazione della simulazione (porte-progetto §6.1).
 const VISTE_RIF_PORTE = ['oggi', 'esame', 'quiz', 'cart', 'diag', 'tec', 'seg', 'info'];
+// Il taglio delle viste nel regime «porte», per T-13:superfici (P-117): Allenati e' delle
+// due porte, B-5b; il resto del menu, di B-5a.
+const TAGLIO_VISTE_T13 = { quiz: 'B-5b', cart: 'B-5a', diag: 'B-5a', seg: 'B-5a', info: 'B-5a' };
 const visteRif = async (tab) => (await tab.valuta(IN_PORTE) ? VISTE_RIF_PORTE : VISTE_RIF);
 const NOMI_VISTE = { oggi: 'Percorso', esame: 'Esame', quiz: 'Quiz', cart: 'Carteggio', diag: 'Progressi', tec: 'Che tecnica serve?', seg: 'Segnali', info: 'Info' };
 
@@ -4238,7 +4241,7 @@ async function t17(b, ctx, v) {
 // diverso; l'ordine giusto per una persona; lo stato con l'account; Safari e il
 // gesto vero.
 
-const PARTI_T12 = ['principale', 'primo-schermo', 'esame', 'avviso', 'scelte', 'aggancio'];
+const PARTI_T12 = ['principale', 'primo-schermo', 'esame', 'avviso', 'scelte', 'aggancio', 'superfici'];
 const AVVISI_T12 = [PRIMA, SEG_PRIMA];
 // L'avviso per significato, non solo per testo esatto (volto §6.2, decisione A
 // del giro 1, D-08): la tappa 1 del mock della U dice «Senza account le risposte
@@ -4302,28 +4305,30 @@ const PORTE_CARTEGGIO_PORTE = ['#v-carteggio [data-cporta="prova"]', '#v-cartegg
   '#v-carteggio [data-cporta="scegli"]'];
 // Le due porte dei quiz in Allenati (porte-progetto §4.1, B-4b).
 const PORTE_QUIZ_PORTE = ['#v-allenati [data-porta="allenati"]', '#v-allenati [data-porta="scegli"]'];
+// Il taglio di ogni superficie (P-117): B-5a il menu, Esame, il Carteggio e i Segnali,
+// che non si dichiarano; B-5b le due porte e le loro preparazioni (porte-progetto §7.8).
 const SUPERFICI_T12_PORTE = [
-  { dove: 'la Home', apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
-  { dove: 'la Home al computer', dims: [[1280, 800], [1200, 700]], apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
-  { dove: 'Esame', apri: (tab) => sezioneT12(tab, 'esame', '#esame-start'), porta: '#esame-start', avviso: PRIMA, scelte: true, esamePorte: true },
-  { dove: 'il Carteggio', apri: (tab) => sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0]), porta: PORTE_CARTEGGIO_PORTE[0], avviso: null, carteggioPorte: true },
-  { dove: 'Allenati · Segnali', apri: (tab) => sezioneT12(tab, 'seg', '#s-start'), porta: '#s-start', avviso: SEG_PRIMA },
+  { dove: 'la Home', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
+  { dove: 'la Home al computer', taglio: 'B-5a', dims: [[1280, 800], [1200, 700]], apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
+  { dove: 'Esame', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'esame', '#esame-start'), porta: '#esame-start', avviso: PRIMA, scelte: true, esamePorte: true },
+  { dove: 'il Carteggio', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0]), porta: PORTE_CARTEGGIO_PORTE[0], avviso: null, carteggioPorte: true },
+  { dove: 'Allenati · Segnali', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'seg', '#s-start'), porta: '#s-start', avviso: SEG_PRIMA },
   // Allenati nel regime «porte» (R-RIF-22, §7.5): le due porte, i temi e le
   // scorciatoie; l'Allenamento consigliato e' la sola azione piena, e nel primo
   // schermo al piu' quattro bersagli — se due porte e due temi non ci stanno, i
   // temi scendono, nessuna porta esce.
-  { dove: 'Allenati', apri: (tab) => sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0]), porta: PORTE_QUIZ_PORTE[0], avviso: null, scelte: true },
-  { dove: 'la preparazione dell\'Allenamento consigliato dalla Home', apri: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && preparazioneDa(tab, '[data-rotta-start]'),
+  { dove: 'Allenati', taglio: 'B-5b', apri: (tab) => sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0]), porta: PORTE_QUIZ_PORTE[0], avviso: null, scelte: true },
+  { dove: 'la preparazione dell\'Allenamento consigliato dalla Home', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && preparazioneDa(tab, '[data-rotta-start]'),
     porta: INIZIA, avviso: PRIMA, scelte: true },
-  { dove: 'la preparazione dell\'Allenamento consigliato', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0])
+  { dove: 'la preparazione dell\'Allenamento consigliato', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0])
     && preparazioneDa(tab, PORTE_QUIZ_PORTE[0]), porta: INIZIA, avviso: PRIMA, scelte: true },
-  { dove: 'la preparazione di Scegli tu', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[1])
+  { dove: 'la preparazione di Scegli tu', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[1])
     && preparazioneDa(tab, PORTE_QUIZ_PORTE[1]), porta: INIZIA, avviso: PRIMA, scelte: true },
-  { dove: 'la preparazione della Simulazione d\'esame', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0])
+  { dove: 'la preparazione della Simulazione d\'esame', taglio: 'B-5a', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0])
     && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[0], '#c-start'), porta: '#c-start', avviso: PRIMA, scelte: true },
-  { dove: 'la preparazione delle Esercizi consigliati', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1])
+  { dove: 'la preparazione delle Esercizi consigliati', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1])
     && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[1], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true },
-  { dove: 'la preparazione di Scegli tu sulla carta', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[3])
+  { dove: 'la preparazione di Scegli tu sulla carta', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[3])
     && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[3], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true },
   { dove: 'la preparazione di «Che tecnica serve?»', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[2])
     && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[2], '#t-start'), porta: '#t-start', avviso: PRIMA, scelte: true },
@@ -4530,6 +4535,15 @@ async function t12(b, ctx, v, parte) {
   const per = {};
   for (const p of PARTI_T12) per[p] = [];
   const extra = { modulo: [], avvisoVisto: [], scatola: [], vicino: [], intoppi: [], numeri: [], avvisoGancio: [] };
+  // Le superfici una per una (P-117): una che non si apre, o non si misura, e' rossa
+  // da sola in T-12:superfici, con il suo nome e il suo taglio, e le altre restano
+  // misurate. Fino a P-117 un intoppo qualunque faceva rosse tutte le verifiche di
+  // T-12: fra B-5a e B-5b le preparazioni delle due porte non si aprono, e la
+  // misura della Home, di Esame e del Carteggio, che B-5a cambia, si spegneva con
+  // loro (porte-progetto §7.11). `extra.intoppi` resta per la pagina che non si
+  // apre: senza pagina non si misura niente, e tutto e' rosso.
+  const superfici = [];
+  let corrente = null;
   const c = await b.nuovoContesto();
   try {
     const tab = await c.apri(ctx.sito + ingresso(ctx));
@@ -4543,7 +4557,7 @@ async function t12(b, ctx, v, parte) {
         await pausa(80);
         const m = await tab.valuta(inPagina(disegnoT12, { inizio: s.inizio, porta: s.porta, gruppo: s.gruppo, avviso: s.avviso, frasi: AVVISI_T12, significato: SIGNIFICATO_AVVISO, scelte: s.scelte, esame: s.esame, esamePorte: s.esamePorte, carteggioPorte: s.carteggioPorte }));
         const dove = `${s.dove} a ${w}×${h}`;
-        if (!m || m.manca) { extra.intoppi.push(`${dove}: ${m ? m.manca : 'la misura non gira'}`); continue; }
+        if (!m || m.manca) { (corrente ? corrente.difetti : extra.intoppi).push(`${dove}: ${m ? m.manca : 'la misura non gira'}`); continue; }
         for (const x of m.principale) per.principale.push(`${dove}: ${x}`);
         for (const x of m.aggancioP) per.aggancio.push(`${dove}: ${x}`);
         if (h === 812 || w > 900) extra.numeri.push(`${s.dove} a ${w}×${h}: ${JSON.stringify(m.numeri)}`);
@@ -4564,25 +4578,33 @@ async function t12(b, ctx, v, parte) {
       }
     };
     const SUP = porte(ctx) ? SUPERFICI_T12_PORTE : SUPERFICI_T12;
+    const apri = (dove, taglio) => { corrente = { dove, taglio, difetti: [] }; superfici.push(corrente); return corrente; };
     for (const s of SUP) {
       await tab.dimensioni(375, 812);
-      if (!await s.apri(tab)) { extra.intoppi.push(`${s.dove} non si apre`); continue; }
+      const sup = apri(s.dove, s.taglio);
+      if (!await s.apri(tab)) { sup.difetti.push(`${s.dove} non si apre`); continue; }
       await misura(s);
     }
     // Il riepilogo con un errore, poi la Home con una risposta (H1).
     await tab.dimensioni(375, 812);
+    const riep = apri('il riepilogo con un errore', null);
     if (await sezioneT12(tab, 'oggi', '[data-rotta-start]') && await preparazioneDa(tab, '[data-rotta-start]') && await clic(tab, INIZIA)
       && await rispondiCosi(tab, [], 'T-12', '', false) === false && await chiudiQuiz(tab, [], 'T-12', '')) {
       // Nel riepilogo l'invito e la conservazione hanno le loro frasi (R-ACC-02, R-ACC-03):
       // qui conta solo la principale, il punto 9 dell'audit.
       await misura({ dove: 'il riepilogo con un errore', porta: '#r-fine [data-ciclo="riprova"]', inizio: '#r-fine h1', avviso: null, parti: ['principale'] }, [[375, 812]]);
+      const dopo = apri('la Home dopo una risposta', 'B-5a');
       if (await alPercorso(tab)) await misura({ dove: 'la Home dopo una risposta', porta: porte(ctx) ? SIM_HOME_PORTE : SIM_HOME, avviso: null });
-      else extra.intoppi.push('dal riepilogo non si torna alla Home');
-    } else extra.intoppi.push('il riepilogo con un errore non si apre');
+      else dopo.difetti.push('dal riepilogo non si torna alla Home');
+    } else riep.difetti.push('il riepilogo con un errore non si apre');
   } finally { await c.chiudi(); }
   const ok = (xs) => !extra.intoppi.length && !xs.length;
   const dire = (xs) => extra.intoppi.length ? lista(extra.intoppi) : perDifetto(xs, 8);
   const g = (p) => `T-12:${p}`;
+  if (vuole('superfici')) {
+    for (const x of superfici) v.push({ gruppo: g('superfici'), nome: T12.superficie(x.dove), ok: !extra.intoppi.length && !x.difetti.length,
+      extra: extra.intoppi.length ? lista(extra.intoppi) : lista(x.difetti), ...(x.taglio ? { taglio: x.taglio } : {}) });
+  }
   if (vuole('principale')) v.push({ gruppo: g('principale'), nome: T12.principale, ok: ok(per.principale), extra: dire(per.principale) });
   if (vuole('primo-schermo')) {
     for (const [w, h] of [[375, 812], [375, 667], [1280, 800], [1200, 700]]) {
@@ -4622,6 +4644,7 @@ const T12 = {
   visto: 'in ogni preparazione l\'avviso si vede davvero',
   scelte: 'al piu\' quattro bersagli nel primo schermo della Home e delle preparazioni, anche al computer con il percorso escluso',
   ganci: 'ogni superficie dichiara la sua azione principale con data-ruolo="principale"',
+  superficie: (dove) => `T-12 apre e misura ${dove}`,
   gancioAvviso: 'ogni avviso sta dentro un data-ruolo="avviso"',
 };
 
@@ -4638,6 +4661,7 @@ const T13 = {
   righe: 'a 1280 px le righe di testo corrente hanno al piu\' 75 caratteri',
   colori: 'i colori di ruolo sono riservati ad azioni, errori e avvisi (ruoli nostri)',
   home: 'Home senza risposte a 375×812: al piu\' 78 parole nel primo schermo (soglia nostra)',
+  superficie: (dove) => `T-13 apre e misura ${dove}`,
 };
 const PARTI_T13 = ['corpi', 'titoli', 'testo', 'spazi', 'pesi', 'distanze', 'righe', 'colori', 'home'];
 
@@ -4844,13 +4868,20 @@ function scalaT13(K, cfg) {
 
 async function t13(b, ctx, v, parte) {
   const errori = Object.fromEntries(Object.keys(T13).map((k) => [k, []])), numeri = [], intoppi = [];
+  // Le superfici una per una (P-117), come in T-12: una che non si apre e' rossa da
+  // sola in T-13:superfici, con il suo taglio, e le altre restano misurate. Fino a
+  // P-117 c'era una verifica sola del gruppo «banco», «T-13 misura le superfici
+  // richieste senza intoppi», che ogni controllo della rifinitura ripeteva — 89
+  // rossi sulla pagina di B-5a, uno per prova — e un intoppo qualunque spegneva
+  // tutte le parti. `intoppi` resta per la pagina che non si apre.
+  const superfici = [];
   const c = await b.nuovoContesto();
   try {
     const tab = await c.apri(ctx.sito + ingresso(ctx));
     await tab.dimensioni(375,812);
     if (!await tab.attendi(PRONTO, CARICO)) throw new Error('la pagina non si apre');
     await tab.valuta('document.fonts.ready.then(() => true)');
-    const misura = async (dove, home=false) => {
+    const misura = async (sup, home=false) => {
       for (const [w,h] of [[375,812],[1280,800]]) {
         // La pagina risponde al cambio di dimensioni (matchMedia, la soglia della
         // Home al computer): si misura dopo che ha risposto. Fino a P-99 qui
@@ -4858,38 +4889,51 @@ async function t13(b, ctx, v, parte) {
         // frame disegnati con lo schermo alla misura chiesta.
         await tab.dimensioni(w,h);
         const m = await tab.valuta(inPagina(scalaT13, { scala:ctx.scala, eccezioni:ctx.eccezioniScala || [], home, segmenti:true }));
-        if (!m || !m.num.testi) { intoppi.push(`${dove} a ${w}: nessun testo misurato`); continue; }
-        for (const [k,xs] of Object.entries(m.out)) for (const x of xs) errori[k].push(`${dove} a ${w}×${h}: ${x}`);
-        numeri.push({dove,w,...m.num});
+        if (!m || !m.num.testi) { sup.difetti.push(`${sup.dove} a ${w}: nessun testo misurato`); continue; }
+        for (const [k,xs] of Object.entries(m.out)) for (const x of xs) errori[k].push(`${sup.dove} a ${w}×${h}: ${x}`);
+        numeri.push({dove:sup.dove,w,...m.num});
       }
     };
+    /** Una superficie: `apri()` la porta li', poi si misura; il taglio dice chi ne chiude un difetto. */
+    const superficie = async (dove, taglio, apri, home=false) => {
+      const sup = { dove, taglio, difetti: [] };
+      superfici.push(sup);
+      if (await apri()) await misura(sup, home); else sup.difetti.push(`${dove} non si apre`);
+      return sup;
+    };
+    const P = porte(ctx);
     // Prima delle risposte: il criterio della decisione E si applica solo a H0.
-    if (await apriVista(tab,'oggi')) await misura('Home senza risposte',true);
-    else intoppi.push('Home H0 non si apre');
+    await superficie('Home senza risposte', P ? 'B-5a' : null, () => apriVista(tab,'oggi'), true);
     if (parte !== 'home') {
-      const P = porte(ctx);
       for (const x of (P ? VISTE_RIF_PORTE : VISTE_RIF).filter((x)=>x!=='oggi' && x!=='esame')) {
-        if (await apriVista(tab,x)) await misura(NOMI_VISTE[x]); else intoppi.push(`${x} non si apre`);
+        await superficie(NOMI_VISTE[x], P ? TAGLIO_VISTE_T13[x] || null : null, () => apriVista(tab,x));
       }
-      if (await sezioneT12(tab,'esame',P ? '#esame-start' : PORTE_ESAME[0])) await misura('Esame'); else intoppi.push('Esame non si apre');
+      await superficie('Esame', P ? 'B-5a' : null, () => sezioneT12(tab,'esame',P ? '#esame-start' : PORTE_ESAME[0]));
       // Chiude Info, visita tutte le preparazioni, poi runner dopo errore e riepilogo.
       for (const s of (P ? SUPERFICI_T12_PORTE : SUPERFICI_T12).filter((s)=>s.scelte && s.avviso && s.dove !== 'Esame')) {
-        if (await s.apri(tab)) await misura(s.dove); else intoppi.push(`${s.dove} non si apre`);
+        await superficie(s.dove, P ? s.taglio || null : null, () => s.apri(tab));
       }
       const PC = P ? PORTE_CARTEGGIO_PORTE : PORTE_CARTEGGIO;
-      if (await sezioneT12(tab,'cart',PC[2]) && await preparazioneDa(tab,PC[2],'#t-start')) await misura('preparazione tecniche');
-      else intoppi.push('preparazione tecniche non si apre');
+      await superficie('preparazione tecniche', null, async () => await sezioneT12(tab,'cart',PC[2]) && preparazioneDa(tab,PC[2],'#t-start'));
       const it = QUIZ_TUTTI.find((x)=>x.id==='base-1293');
       await sezioneT12(tab,'quiz','[data-ricerca]');
-      if (await apriPerNumero(tab,it) && await rispondiCome(tab,it,false)) {
-        await misura('runner dopo risposta errata');
-        if (await chiudiQuiz(tab, [], 'T-13','')) await misura('riepilogo con errore'); else intoppi.push('riepilogo non si apre');
-        if (await alPercorso(tab) && await apriAccedi(tab)) await misura('Accedi'); else intoppi.push('Accedi non si apre');
-      } else intoppi.push('runner non si apre');
+      const runner = await superficie('runner dopo risposta errata', null, async () => await apriPerNumero(tab,it) && rispondiCome(tab,it,false));
+      if (!runner.difetti.length) {
+        const riep = await superficie('riepilogo con errore', null, () => chiudiQuiz(tab, [], 'T-13',''));
+        await superficie('Accedi', P ? 'B-5a' : null, async () => !riep.difetti.length && await alPercorso(tab) && apriAccedi(tab));
+      } else {
+        superfici.push({ dove: 'riepilogo con errore', taglio: null, difetti: ['il runner non si apre'] });
+        superfici.push({ dove: 'Accedi', taglio: P ? 'B-5a' : null, difetti: ['il runner non si apre'] });
+      }
     }
-  } finally { await c.chiudi(); }
-  v.push({gruppo:'banco',nome:'T-13 misura le superfici richieste senza intoppi',ok:!intoppi.length && numeri.length >= (parte==='home'?2:32),extra:lista(intoppi)});
-  for (const p of PARTI_T13.filter((p)=>!parte || parte===p)) {
+  } catch (e) { intoppi.push(e.message); } finally { await c.chiudi(); }
+  if (!parte || parte === 'superfici') {
+    for (const x of superfici) v.push({ gruppo:'T-13:superfici', nome:T13.superficie(x.dove), ok:!intoppi.length && !x.difetti.length,
+      extra: intoppi.length ? lista(intoppi) : lista(x.difetti) + (x.difetti.length ? '' : ' — misure: ' + JSON.stringify(numeri.filter((n) => n.dove === x.dove))),
+      ...(x.taglio ? { taglio:x.taglio } : {}) });
+    if (!superfici.length) v.push({ gruppo:'T-13:superfici', nome:'T-13 apre la pagina', ok:false, extra:lista(intoppi) });
+  }
+  for (const p of PARTI_T13.filter((p)=>p!=='superfici' && (!parte || parte===p))) {
     const keys = p==='corpi' ? ['corpi','cinque'] : p==='spazi' ? ['spazi','sezioni'] : [p];
     for (const k of keys) v.push({ gruppo:'T-13:'+p, nome:T13[k], ok:!intoppi.length && !errori[k].length,
       extra: intoppi.length ? lista(intoppi) : perDifetto(errori[k],12) + ' — misure: ' + JSON.stringify(numeri) });
@@ -5119,7 +5163,8 @@ function voltoT15(K, cfg) {
   const links = nav ? [...nav.querySelectorAll('a[href], button')].filter(K.V) : [];
   const pulsanti = homeVista ? [...home.querySelectorAll('button')].filter(K.V) : [];
   const faro = pulsanti.find((b) => /\bfaro\b/i.test(nomeDi(b))) || null, boa = pulsanti.find((b) => /\bboa\b/i.test(nomeDi(b))) || null;
-  const principale = homeVista ? [...home.querySelectorAll('[data-modo="sim"][data-prova="base"]')].find(K.V) || null : null;
+  // Nel regime «porte» la principale della Home porta [data-sim-home] (P-117, vedi principaleHome).
+  const principale = homeVista ? [...home.querySelectorAll('[data-sim-home]')].find(K.V) || [...home.querySelectorAll('[data-modo="sim"][data-prova="base"]')].find(K.V) || null : null;
   // La colonna: l'unione dei testi della Home fuori dagli strati fissi, quelli
   // nello schermo, a scorrimento corrente.
   const testi = homeVista ? [...home.querySelectorAll('*')].filter((e) => K.V(e) && K.haTesto(e) && !fisso(e) && K.opacita(e) > 0.1) : [];
@@ -5245,6 +5290,12 @@ async function apriT15(c, ctx, w, h, { ridotto = true } = {}) {
   return { tab, pronta };
 }
 const statoT15 = (tab, cfg = {}) => tab.valuta(inPagina(voltoT15, cfg));
+// L'azione principale della Home: nel regime «porte» «Simula il quiz base» porta
+// [data-sim-home], perche' apre Esame e non una preparazione (porte-progetto §2.5,
+// §7.6); nel ridisegno [data-modo="sim"][data-prova="base"]. Fino a P-117 T-15:fuoco
+// cercava solo la seconda, e sulla pagina di B-5a il primo fuoco giusto — «Simula il
+// quiz base» — non era «l'azione principale» (porte-progetto §7.11, famiglia 3).
+const principaleHome = (ctx) => (porte(ctx) ? SIM_HOME_PORTE : SIM_HOME);
 
 async function t15(b, ctx, v, parte) {
   const vuole = (p) => !parte || parte === p;
@@ -5475,7 +5526,7 @@ async function t15(b, ctx, v, parte) {
         for (let i = 0; i < 40; i++) {
           await tab.tasto('Tab');
           const a = await tab.valuta(js(`const a = document.activeElement; if (!a || a === document.body) return null;
-            const r = a.getBoundingClientRect(), p = [...document.querySelectorAll('#v-home [data-modo="sim"][data-prova="base"]')].find(V);
+            const r = a.getBoundingClientRect(), p = [...document.querySelectorAll(${q(principaleHome(ctx))})].find(V);
             return { nome: (a.id ? '#' + a.id : a.tagName.toLowerCase()) + ' «' + (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 24) + '»',
               testa: !!a.closest('header'), principale: a === p, home: !!a.closest('#v-home'),
               r: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), innerWidth, innerHeight, scrollY],
@@ -5602,7 +5653,7 @@ async function t15(b, ctx, v, parte) {
     if (vuole('stati')) {
       // Il primo pannello: la destinazione del primo link del percorso; senza, la sezione della principale.
       const PRIMO = `(() => { const a = document.querySelector('#v-home nav a[href^="#"]'); const p = a && document.getElementById(a.getAttribute('href').slice(1));
-        return p || ([...document.querySelectorAll('#v-home [data-modo="sim"][data-prova="base"]')].find(V) || { closest: () => null }).closest('section'); })()`;
+        return p || ([...document.querySelectorAll('#v-home [data-sim-home], #v-home [data-modo="sim"][data-prova="base"]')].find(V) || { closest: () => null }).closest('section'); })()`;
       const dentroPrimo = (sel) => js(`const p = ${PRIMO}; return !!p && [...p.querySelectorAll(${q(sel)})].some(V);`);
       // H1: una risposta senza account, poi la Home al computer.
       {
@@ -7316,6 +7367,8 @@ async function preparaStato(b, ctx, stato) {
 }
 
 /** Un giro per stato: i dodici compiti, ognuno per le tre persone del §9 che lo condividono. */
+/** Chi chiude un difetto del compito `c` nello stato `stato` (porte-progetto §7.8, P-117). */
+const TAGLIO_COMPITI = (stato, c) => (['02', '03', '04'].includes(c) || (c === '11' && stato === 'H0') ? 'B-5b' : 'B-5a');
 async function n01tragitti(b, ctx, v, stato, g = 'N-01') {
   const ids = (c) => ['Z', 'F', 'R'].map((p) => `${p}-${stato}-${c}`).join(' · ');
   // 07 e 08 registrano: ognuno parte da un contesto suo, nello stato giusto.
@@ -7336,15 +7389,24 @@ async function n01tragitti(b, ctx, v, stato, g = 'N-01') {
         const r = await compito(x.tab, ctx, stato, c);
         const att = attesi(stato, c, r.n ?? 0, ctx.regime);
         const nome = `${ids(c)} (${COMPITI[c]})`;
+        // I nomi sono gli stessi, verdi o rossi, e i numeri stanno nell'extra (P-117):
+        // una verifica dichiarata in docs/eccezioni-interfaccia.md si cerca per nome, e
+        // un nome che cambiava quando la verifica diventava verde faceva dire alla
+        // suite «non e' una verifica del banco» invece di «il difetto e' chiuso».
+        // Il taglio dice chi chiude un difetto del compito (porte-progetto §7.8):
+        // 02, 03 e 04 e l'11 in H0 sono delle due porte, B-5b; gli altri del menu,
+        // di Esame e dell'account, B-5a, e non si dichiarano.
+        const taglio = TAGLIO_COMPITI(stato, c);
+        const ARRIVO = `${nome}: si arriva, e i tocchi sono quelli del §9`, RITORNO = `${nome}: il ritorno riporta alla porta`;
         if (r.errore || !r.arrivo) {
-          v.push({ gruppo: g, nome: `${nome}: si arriva, e i tocchi sono quelli del §9`, ok: false, extra: r.errore || 'nessun arrivo' });
-          v.push({ gruppo: g, nome: `${nome}: il ritorno riporta alla porta`, ok: false, extra: 'il giro si e\' fermato prima' });
+          v.push({ gruppo: g, nome: ARRIVO, ok: false, extra: r.errore || 'nessun arrivo', taglio });
+          v.push({ gruppo: g, nome: RITORNO, ok: false, extra: 'il giro si e\' fermato prima', taglio });
           await allaHome(x.tab);
           continue;
         }
         const tocchiOk = r.arrivo.tocchi === att.arrivo && r.totale === att.totale;
-        v.push({ gruppo: g, nome: `${nome}: arrivo «${r.arrivo.titolo}» in ${att.arrivo} tocchi attesi e ${r.arrivo.tocchi} osservati, ${att.totale} attesi e ${r.totale} osservati fino al ritorno${r.n ? ` (n = ${r.n})` : ''}`, ok: tocchiOk,
-          extra: `osservati: ${r.arrivo.tocchi} all'arrivo, ${r.totale} fino al ritorno; attesi ${att.arrivo} e ${att.totale}` });
+        v.push({ gruppo: g, nome: ARRIVO, ok: tocchiOk, taglio,
+          extra: `arrivo «${r.arrivo.titolo}» in ${att.arrivo} tocchi attesi e ${r.arrivo.tocchi} osservati, ${att.totale} attesi e ${r.totale} osservati fino al ritorno${r.n ? ` (n = ${r.n})` : ''}` });
         const ra = ritornoAtteso(stato, c, ctx.regime);
         const sc = await x.tab.valuta('window.__bancoScroll || 0');
         const { ok: rOk, valore: dove } = await x.tab.attendiValore(DOVE, (d) => !!d && d.sezione === ra.sezione && (!ra.segmento || d.segmento === ra.segmento)
@@ -7352,9 +7414,8 @@ async function n01tragitti(b, ctx, v, stato, g = 'N-01') {
         const fuoco = !ra.fuoco || (dove && dove.fuoco);
         const scroll = !ra.scroll || (dove && Math.abs(dove.scroll - sc) <= 2);
         const conto = !ra.conto || await x.tab.valuta(nellaPagina('Account'));
-        v.push({ gruppo: g, nome: `${nome}: il ritorno riporta a ${ra.sezione}${ra.segmento ? ' · ' + ra.segmento : ''}${ra.fuoco ? ', con il fuoco sulla porta' : ''}${ra.scroll ? ' e lo scorrimento di prima' : ''}${ra.conto ? ', dentro l\'account' : ''}`,
-          ok: rOk && fuoco && scroll && conto,
-          extra: `dove: ${JSON.stringify(dove && { sezione: dove.sezione, segmento: dove.segmento, url: dove.url, scroll: dove.scroll, fuoco: dove.fuoco, attivo: dove.attivo })}${conto ? '' : '; l\'avatar non dice «Account»'}` });
+        v.push({ gruppo: g, nome: RITORNO, ok: rOk && fuoco && scroll && conto, taglio,
+          extra: `il ritorno riporta a ${ra.sezione}${ra.segmento ? ' · ' + ra.segmento : ''}${ra.fuoco ? ', con il fuoco sulla porta' : ''}${ra.scroll ? ' e lo scorrimento di prima' : ''}${ra.conto ? ', dentro l\'account' : ''}; dove: ${JSON.stringify(dove && { sezione: dove.sezione, segmento: dove.segmento, url: dove.url, scroll: dove.scroll, fuoco: dove.fuoco, attivo: dove.attivo })}${conto ? '' : '; l\'avatar non dice «Account»'}` });
         await allaHome(x.tab);
       }
     } finally { await x.c.chiudi(); }
@@ -7405,14 +7466,18 @@ async function n01documento(b, ctx, v, g) {
       w.push({ gruppo: g, nome: 'una risposta nella pagina', ok: !!await unaRisposta(tab, [], g) && await clic(tab, '[data-ciclo="ritorno"]'), extra: 'il primo giro non arriva al riepilogo' });
       const prima = await uidPagina(tab, c);
       w.push({ gruppo: g, nome: 'le risposte della pagina si scaricano da Info', ok: !!prima && prima.size >= 1, extra: `uid: ${prima ? prima.size : 'nessun file'}` });
-      const giro = [['#barra [data-v="allenati"]', 'allenati'], ['[data-segmento="carteggio"]', 'allenati'], ['[data-segmento="segnali"]', 'allenati'],
-        ['[data-segmento="quiz"]', 'allenati'], ['#barra [data-v="esame"]', 'esame'], ['#barra [data-v="progressi"]', 'progressi'], ['#marchio', 'home']];
+      // Nel regime «porte» (P-117, porte-progetto §2.1): cinque voci e nessun segmento.
+      const giro = porte(ctx)
+        ? [['#barra [data-v="esame"]', 'esame'], ['#barra [data-v="allenati"]', 'allenati'], ['#barra [data-v="carteggio"]', 'carteggio'],
+          ['#barra [data-v="statistiche"]', 'statistiche'], ['#marchio', 'home']]
+        : [['#barra [data-v="allenati"]', 'allenati'], ['[data-segmento="carteggio"]', 'allenati'], ['[data-segmento="segnali"]', 'allenati'],
+          ['[data-segmento="quiz"]', 'allenati'], ['#barra [data-v="esame"]', 'esame'], ['#barra [data-v="progressi"]', 'progressi'], ['#marchio', 'home']];
       const mancati = [];
       for (const [sel, sez] of giro) {
         await tocca(tab, null, sel);
         if (!(await tab.attendiValore(DOVE, (x) => x && x.sezione === sez, REAZIONE)).ok) mancati.push(`${sel} → ${sez}`);
       }
-      w.push({ gruppo: g, nome: 'la barra, i segmenti e il marchio portano alle sezioni', ok: !mancati.length, extra: 'non arrivano: ' + mancati.join(', ') });
+      w.push({ gruppo: g, nome: porte(ctx) ? 'la barra e il marchio portano alle cinque sezioni' : 'la barra, i segmenti e il marchio portano alle sezioni', ok: !mancati.length, extra: 'non arrivano: ' + mancati.join(', ') });
       const s1 = await stessoDocumento(tab, d, n0);
       w.push({ gruppo: g, nome: 'attraverso sezioni e segmenti il documento resta lo stesso: la stessa finestra, nessun documento nuovo', ...s1 });
       // Profilo, poi un testo legale sopra il Profilo, poi sopra la Home.
@@ -7435,8 +7500,9 @@ async function n01documento(b, ctx, v, g) {
       const dopo = await uidPagina(tab, c);
       w.push({ gruppo: g, nome: 'e le risposte della pagina sono le stesse, uid per uid', ok: !!dopo && stessi(prima, dopo), extra: `prima ${prima && prima.size}, dopo ${dopo && dopo.size}` });
       // La simulazione: il timer continua sopra il Profilo e sopra un testo legale.
-      if (!await portaSim(tab) || !await tab.attendi(visibile('[data-preparazione] #start'), REAZIONE)) { w.push({ gruppo: g, nome: 'la simulazione si prepara', ok: false, extra: 'nessuna preparazione' }); return; }
-      await clic(tab, '[data-preparazione] #start');
+      // Nel regime «porte» la simulazione parte da Esame, che e' la preparazione (§6.1): INIZIA_SIM le prende tutte e due.
+      if (!await portaSim(tab) || !await tab.attendi(visibile(INIZIA_SIM), REAZIONE)) { w.push({ gruppo: g, nome: 'la simulazione si prepara', ok: false, extra: 'nessuna preparazione' }); return; }
+      await clic(tab, INIZIA_SIM);
       const q0 = await quesitoVisto(tab);
       const t0 = await tab.attendiValore(TESTO_VISTO('#r-time'), (x) => /\d+:\d\d/.test(x || ''), REAZIONE);
       w.push({ gruppo: g, nome: 'la simulazione si apre con il suo timer', ok: q0.ok && t0.ok, extra: `timer ${t0.valore}` });
@@ -7538,11 +7604,17 @@ async function n01cronologia(b, ctx, v, g) {
       const avanti = await tab.valuta('history.forward(); true') && await tab.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === (P ? null : 'quiz'), REAZIONE);
       w.push({ gruppo: g, nome: 'Avanti riporta ad Allenati · Quiz', ok: avanti.ok, extra: JSON.stringify(avanti.valore) });
       // La simulazione: Indietro chiede di consegnare, e «Continua la prova» lascia tutto com'era.
+      // Nel regime «porte» Esame e' la preparazione (§6.1): la porta e' «Inizia la prova», e il ritorno torna li'.
       await tocca(tab, null, '#barra [data-v="esame"]');
-      await tab.attendi(visibile('#v-esame [data-modo="sim"][data-prova="base"]'), REAZIONE);
-      await tocca(tab, null, '#v-esame [data-modo="sim"][data-prova="base"]', { porta: true });
-      await tab.attendi(visibile('[data-preparazione] #start'), REAZIONE);
-      await clic(tab, '[data-preparazione] #start');
+      if (P) {
+        await tab.attendi(js(`const b = document.querySelector('#esame-start'); return V(b) && !b.disabled;`), CARICO);
+        await tocca(tab, null, '#esame-start', { porta: true });
+      } else {
+        await tab.attendi(visibile('#v-esame [data-modo="sim"][data-prova="base"]'), REAZIONE);
+        await tocca(tab, null, '#v-esame [data-modo="sim"][data-prova="base"]', { porta: true });
+        await tab.attendi(visibile('[data-preparazione] #start'), REAZIONE);
+        await clic(tab, '[data-preparazione] #start');
+      }
       const qs = await quesitoVisto(tab);
       const l2 = await tab.valuta('history.length');
       await tab.valuta('history.back(); true');
@@ -7564,36 +7636,53 @@ async function n01cronologia(b, ctx, v, g) {
 /** Gli indirizzi: le query e la ricarica, /allenati, i parametri sconosciuti, /app e il suo frammento. */
 async function n01indirizzi(b, ctx, v, g) {
   const http = async (p) => { try { const r = await fetch(ctx.sito + p); return r.status; } catch { return 0; } };
-  for (const p of ['/', '/?sezione=allenati&segmento=quiz', '/?sezione=allenati&segmento=carteggio', '/?sezione=esame', '/?sezione=progressi']) {
+  // Nel regime «porte» (P-117, porte-progetto §2.3): le cinque sezioni, e gli indirizzi
+  // di ieri — un segmento, Progressi — che portano al posto nuovo e scrivono
+  // l'indirizzo canonico, invece di restare nell'indirizzo; /app porta ad Allenati.
+  const P = porte(ctx);
+  const SERVITI = P ? ['/', '/?sezione=allenati', '/?sezione=esame', '/?sezione=carteggio', '/?sezione=statistiche',
+    '/?sezione=allenati&segmento=carteggio', '/?sezione=progressi']
+    : ['/', '/?sezione=allenati&segmento=quiz', '/?sezione=allenati&segmento=carteggio', '/?sezione=esame', '/?sezione=progressi'];
+  for (const p of SERVITI) {
     v.push({ gruppo: g, nome: `${p} risponde 200`, ok: await http(p) === 200, extra: `HTTP ${await http(p)}` });
   }
   v.push({ gruppo: g, nome: '/allenati risponde 404: non e\' una rotta del sito', ok: await http('/allenati') === 404, extra: `HTTP ${await http('/allenati')}` });
+  // [indirizzo, sezione, segmento, indirizzo canonico]
+  const DIRETTI = P ? [['/?sezione=carteggio', 'carteggio', null, '/?sezione=carteggio'], ['/?sezione=esame', 'esame', null, '/?sezione=esame'],
+    ['/?sezione=statistiche', 'statistiche', null, '/?sezione=statistiche'],
+    ['/?sezione=allenati&segmento=carteggio', 'carteggio', null, '/?sezione=carteggio'], ['/?sezione=progressi', 'statistiche', null, '/?sezione=statistiche']]
+    : [['/?sezione=allenati&segmento=carteggio', 'allenati', 'carteggio', null], ['/?sezione=esame', 'esame', null, null], ['/?sezione=progressi', 'progressi', null, null]];
   const c = await b.nuovoContesto();
   try {
-    for (const [p, sez, seg] of [['/?sezione=allenati&segmento=carteggio', 'allenati', 'carteggio'], ['/?sezione=esame', 'esame', null], ['/?sezione=progressi', 'progressi', null]]) {
+    for (const [p, sez, seg, canon] of DIRETTI) {
       const tab = await c.apri(ctx.sito + p);
       const d = await tab.attendiValore(DOVE, (x) => x && x.sezione === sez && (!seg || x.segmento === seg), CARICO);
-      v.push({ gruppo: g, nome: `l'ingresso diretto su ${p} apre ${sez}${seg ? ' · ' + seg : ''}, e l'indirizzo resta quello`, ok: d.ok && d.valore.url === p, extra: JSON.stringify(d.valore) });
+      v.push({ gruppo: g, nome: canon && canon !== p ? `l'indirizzo di ieri ${p} apre ${sez}, con l'indirizzo canonico ${canon}`
+        : `l'ingresso diretto su ${p} apre ${sez}${seg ? ' · ' + seg : ''}, e l'indirizzo resta quello`, ok: d.ok && d.valore.url === (canon || p), extra: JSON.stringify(d.valore) });
       // Una risposta qui, poi la ricarica: la sezione torna, le risposte no (ADR-004).
       await tab.ricarica();
       const r = await tab.attendiValore(DOVE, (x) => x && x.sezione === sez, CARICO);
       const vuota = await tab.valuta(js(`return !V(document.querySelector('#rotta-last')) && !V(document.querySelector('#invito-home'))`));
       v.push({ gruppo: g, nome: `la ricarica di ${p} riapre la stessa sezione, senza risposte di prima`, ok: r.ok && vuota, extra: JSON.stringify(r.valore) });
     }
-    // Un alias di prima come sezione (tabella C del §10.1): la destinazione e l'indirizzo canonico.
+    // Un alias di prima come sezione (tabella C del §10.1, §2.3 delle porte): la destinazione e l'indirizzo canonico.
     const ta = await c.apri(ctx.sito + '/?sezione=cart');
-    const al = await ta.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === 'carteggio', CARICO);
-    v.push({ gruppo: g, nome: 'l\'alias «cart» porta ad Allenati · Carteggio, con l\'indirizzo canonico', ok: al.ok && al.valore.url === '/?sezione=allenati&segmento=carteggio', extra: JSON.stringify(al.valore) });
+    const [aSez, aSeg, aUrl] = P ? ['carteggio', null, '/?sezione=carteggio'] : ['allenati', 'carteggio', '/?sezione=allenati&segmento=carteggio'];
+    const al = await ta.attendiValore(DOVE, (x) => x && x.sezione === aSez && (!aSeg || x.segmento === aSeg), CARICO);
+    v.push({ gruppo: g, nome: P ? 'l\'alias «cart» porta al Carteggio, con l\'indirizzo canonico' : 'l\'alias «cart» porta ad Allenati · Carteggio, con l\'indirizzo canonico',
+      ok: al.ok && al.valore.url === aUrl, extra: JSON.stringify(al.valore) });
     const t1 = await c.apri(ctx.sito + '/?parametro=1');
     const ind = await t1.attendi(testoVisibile('Questa destinazione non è disponibile.'), CARICO);
     v.push({ gruppo: g, nome: 'un parametro sconosciuto porta alla Home e lo dice, con l\'indirizzo /', ok: ind && await t1.valuta('location.pathname + location.search') === '/', extra: await t1.valuta('location.href') });
-    const t2 = await c.apri(ctx.sito + '/?sezione=allenati&segmento=quiz&attivita=argomento&fase=runner');
+    // Nel regime «porte» un'attivita' di Allenati e' una delle due porte o i Segnali (§7.1): «scegli».
+    const t2 = await c.apri(ctx.sito + (P ? '/?sezione=allenati&attivita=scegli&fase=runner' : '/?sezione=allenati&segmento=quiz&attivita=argomento&fase=runner'));
     const nonRunner = await t2.attendi(testoVisibile('Questa attività non è disponibile qui.'), CARICO) && !await t2.valuta(js(`return V(document.querySelector('#r-text'))`));
     v.push({ gruppo: g, nome: 'un runner non si apre da un indirizzo: «fase=runner» dice che non e\' disponibile', ok: nonRunner, extra: await t2.valuta(inSchermata) });
-    // /app, la porta: Allenati · Quiz, e il frammento letto in memoria e tolto.
+    // /app, la porta: Allenati (nel ridisegno Allenati · Quiz), e il frammento letto in memoria e tolto.
     const t3 = await c.apri(ctx.sito + '/app');
-    const app = await t3.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && x.segmento === 'quiz', CARICO);
-    v.push({ gruppo: g, nome: '/app porta ad Allenati · Quiz, su /?sezione=allenati&segmento=quiz', ok: app.ok && app.valore.url === '/?sezione=allenati&segmento=quiz', extra: JSON.stringify(app.valore) });
+    const [pSeg, pUrl] = P ? [null, '/?sezione=allenati'] : ['quiz', '/?sezione=allenati&segmento=quiz'];
+    const app = await t3.attendiValore(DOVE, (x) => x && x.sezione === 'allenati' && (!pSeg || x.segmento === pSeg), CARICO);
+    v.push({ gruppo: g, nome: P ? '/app porta ad Allenati, su /?sezione=allenati' : '/app porta ad Allenati · Quiz, su /?sezione=allenati&segmento=quiz', ok: app.ok && app.valore.url === pUrl, extra: JSON.stringify(app.valore) });
     const t4 = await c.apri(ctx.sito + '/app#password=GettoneDiProva123');
     const pw = await t4.attendi(testoVisibile('Scegli una nuova password'), CARICO);
     const pulito = await t4.valuta(`({ url: location.href, stato: JSON.stringify(history.state) })`);
@@ -7788,7 +7877,7 @@ async function n01registrazione(b, ctx, v, g) {
       w.push({ gruppo: g, nome: 'dopo due attivita\' la Home invita', ok: await tab.attendi(visibile('#invito-home [data-account="registra"]'), REAZIONE) && !!pagina && pagina.size >= 2,
         extra: `uid della pagina: ${pagina && pagina.size}` });
       await tocca(tab, null, '#invito-home [data-account="registra"]');
-      const email = await cicloRegistra(tab);
+      const email = await cicloRegistra(tab, ctx);
       const U = email && { email, chiave: ctx.conto(email).chiave_locale };
       const detto = U && await tab.valuta(testoRe(SALVATE));
       w.push({ gruppo: g, nome: 'dalla Home la registrazione arriva a «salvate», con il numero delle risposte della pagina', ok: !!detto && Number(detto[1]) === pagina.size,
@@ -7814,12 +7903,12 @@ async function n01registrazione(b, ctx, v, g) {
     await t2.vai(ctx.sito + '/');
     await fermaAlPrimo(v, async (w) => {
       await t2.attendi(PRONTO, CARICO);
-      await portaSim(t2); await t2.attendi(visibile('[data-preparazione] #start'), REAZIONE); await clic(t2, '[data-preparazione] #start');
+      await portaSim(t2); await t2.attendi(visibile(INIZIA_SIM), REAZIONE); await clic(t2, INIZIA_SIM);
       await rispondiQuiz(t2, [], g, '', { sim: true }); await chiudiQuiz(t2, [], g, '', { sim: true });
       const prima = await t2.valuta(js(`return document.querySelector('#r-fine h1').innerText`));
       w.push({ gruppo: g, nome: 'il risultato della simulazione offre di registrarsi', ok: await t2.attendi(visibile('#r-fine [data-account="registra"]'), REAZIONE), extra: await t2.valuta(inSchermata) });
       await tocca(t2, null, '#r-fine [data-account="registra"]');
-      const email = await cicloRegistra(t2);
+      const email = await cicloRegistra(t2, ctx);
       w.push({ gruppo: g, nome: 'dal risultato la registrazione arriva a «salvate»', ok: !!email, extra: await t2.valuta(inSchermata) });
       const server = ctx.righeServer(email);
       w.push({ gruppo: g, nome: 'sul server la riga della prova e la sua risposta, con lo stesso sim_uid', ok: server.some((r) => r._t === 's') && server.some((r) => r._t === 'q')
@@ -7833,11 +7922,13 @@ async function n01registrazione(b, ctx, v, g) {
   } finally { await c.chiudi(); if (c.chiudiAnche) await c.chiudiAnche.chiudi(); }
 }
 /** Il modulo aperto: email, password, «Crea l'account e salva», fino a «salvate». */
-async function cicloRegistra(tab) {
+async function cicloRegistra(tab, ctx = null) {
   const email = `n01r-${++serie}@esempio.it`;
   if (!await tab.attendi(js(`return V(${campo('Email')});`), REAZIONE)) return null;
   await imposta(tab, 'Email', email); await imposta(tab, 'Password', PASSWORD);
-  if (!await tocca(tab, null, '[data-account="crea"]')) return null;
+  // Nel regime «porte» il modulo unico: dal riepilogo e dall'invito «Continua»
+  // prova prima la registrazione (porte-progetto §3.2, P-117).
+  if (!await tocca(tab, null, porte(ctx) ? '[data-account="avanti"]' : '[data-account="crea"]')) return null;
   return await tab.attendi(testoRe(SALVATE), CARICO) ? email : null;
 }
 
@@ -7857,14 +7948,15 @@ async function n01stati(b, ctx, v, g) {
       w.push({ gruppo: g, nome: 'stati: dentro l\'account', ok: await dentro(tab, K), extra: 'l\'accesso non riesce' });
       const leggi = js(`return [...document.querySelectorAll('#stati li')].filter(V).map((l) => l.innerText.trim());`);
       const attesi = (cs) => CHIAVI_STATI.map((k, i) => `${PAROLE_STATI[i]} ${cs[k]}`);
-      await tocca(tab, null, '#barra [data-v="progressi"]');
+      // Nel regime «porte» Progressi e' Statistiche (§2.1, §6.2, P-117).
+      await tocca(tab, null, porte(ctx) ? '#barra [data-v="statistiche"]' : '#barra [data-v="progressi"]');
       const cs = atteso(righe);
       const visti = await tab.attendiValore(leggi, (x) => JSON.stringify(x) === JSON.stringify(attesi(cs)), CARICO);
       w.push({ gruppo: g, nome: `i cinque stati con le parole di Q-STATI, nell'ordine, e i numeri del motore (${attesi(cs).join(' · ')})`, ok: visti.ok, extra: JSON.stringify(visti.valore) });
       const somma = CHIAVI_STATI.reduce((s, k) => s + cs[k], 0);
       const tot = await tab.valuta(TESTO_VISTO('#stati-totale'));
       w.push({ gruppo: g, nome: 'i cinque sommano al totale della banca base, e la pagina lo scrive', ok: somma === cs.totale && String(tot).includes(String(cs.totale)), extra: `somma ${somma}, totale ${cs.totale}, «${tot}»` });
-      w.push({ gruppo: g, nome: 'la legenda dice «In base alle ultime risposte»', ok: await tab.valuta(testoVisibile('In base alle ultime risposte')), extra: await tab.valuta(TESTO_VISTO('#v-progressi')) });
+      w.push({ gruppo: g, nome: 'la legenda dice «In base alle ultime risposte»', ok: await tab.valuta(testoVisibile('In base alle ultime risposte')), extra: await tab.valuta(TESTO_VISTO('#v-progressi, #v-statistiche')) });
       // La seconda giusta a 13 ore dalla prima: da «da confermare» ad «acquisiti», senza ricarica e
       // prima che il server risponda — le righe si trattengono, cosi' la vista nuova viene dallo
       // specchio che applica() ha aggiornato con l'istante della riga, non da una ricezione.
@@ -7876,7 +7968,7 @@ async function n01stati(b, ctx, v, g) {
       tieni = true;
       w.push({ gruppo: g, nome: 'e si risponde giusto', ok: await rispondiCome(tab, X, true), extra: 'nessuna risposta si accende come esatta' });
       await gesto(tab, null, '#r-close', RIEPILOGO); await gesto(tab, null, '[data-ciclo="ritorno"]', js(`return !V(document.querySelector('#r-fine'))`));
-      await tocca(tab, null, '#barra [data-v="progressi"]');
+      await tocca(tab, null, porte(ctx) ? '#barra [data-v="statistiche"]' : '#barra [data-v="progressi"]');
       const dopo = atteso(righe.concat([{ ...rigaQ(X, true, 0) }]));
       const mosso = await tab.attendiValore(leggi, (x) => JSON.stringify(x) === JSON.stringify(attesi(dopo)), REAZIONE);
       w.push({ gruppo: g, nome: `la seconda giusta a 12 ore sposta il quesito ad «acquisiti» senza ricarica, prima che il server risponda (${attesi(dopo).join(' · ')})`,
@@ -7958,7 +8050,7 @@ async function n01gesti(b, ctx, v, g) {
           await tocca(tab, null, '[data-account="torna"]');
           await gesto(tab, null, '#r-close', RIEPILOGO); await gesto(tab, null, '[data-ciclo="ritorno"]', js(`return !V(document.querySelector('#r-fine'))`));
           // I tag di prima, nella revisione della sessione di prima.
-          await tocca(tab, null, '#barra [data-v="progressi"]');
+          await tocca(tab, null, porte(ctx) ? '#barra [data-v="statistiche"]' : '#barra [data-v="progressi"]');
           const sess = await tab.attendi(visibile('[data-sessione="n01-prima"]'), REAZIONE);
           await tocca(tab, null, '[data-sessione="n01-prima"]');
           const letti = await tab.attendiValore(js(`return [...document.querySelectorAll('#rv-body [data-tag-letto]')].filter(V).map((x) => x.dataset.tagLetto + ':' + x.innerText.trim());`), (x) => x && x.length === 2, REAZIONE);
@@ -8612,12 +8704,14 @@ async function m01(b, ctx, v) {
   const c = await b.nuovoContesto();
   try {
     const tab = await c.apri(null);
-    for (const r of RIGHE_M01.concat(RIGHE_M01_PORTE)) {
+    // Il taglio (P-117): le righe del menu sono di B-5a, quelle delle porte di B-5b,
+    // e solo queste ultime si possono dichiarare fra B-5a e B-5b (porte-progetto §7.8).
+    for (const r of RIGHE_M01.map((x) => ({ ...x, taglio: 'B-5a' })).concat(RIGHE_M01_PORTE.map((x) => ({ ...x, taglio: 'B-5b' })))) {
       await tab.vai(ctx.sito + (r.indirizzo || '/'));
       const pronta = r.indirizzo ? true : await tab.attendi(PRONTO, CARICO);
       let ok = false, errore = '';
       try { ok = pronta && !!await (P ? r.porte : r.ridisegno)(tab); } catch (e) { errore = String(e.message || e); }
-      v.push({ gruppo: g, nome: `${r.nome} → ${r.arrivo}`, ok,
+      v.push({ gruppo: g, nome: `${r.nome} → ${r.arrivo}`, ok, taglio: r.taglio,
         extra: `${P ? 'regime «porte»' : 'con le porte di oggi'}: ${errore || (pronta ? 'arrivo non trovato; ' : 'la pagina non e\' pronta; ')}in schermata ${String(await tab.valuta(inSchermata)).slice(0, 200)}; indirizzo ${await tab.valuta('location.pathname + location.search')}` });
     }
   } finally { await c.chiudi(); }

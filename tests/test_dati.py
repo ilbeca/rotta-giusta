@@ -748,8 +748,12 @@ def test_indirizzi():
     check('il titolo del canonico e\' «Rotta Giusta — quiz e carteggio per la patente nautica»',
           tv == 'Rotta Giusta — quiz e carteggio per la patente nautica', tv)
     check('il titolo della porta e\' «Apri Allenati · Rotta Giusta»', tp == 'Apri Allenati · Rotta Giusta', tp)
-    difetti = regime_pagina.e_porta((SITE / 'app.html').read_text(encoding='utf-8'))
-    check('site/app.html e\' la porta di compatibilita\'', not difetti, '; '.join(difetti))
+    # La destinazione della porta dipende dal regime del canonico (porte-progetto §2.3,
+    # decisione 1): nel regime «porte» `/?sezione=allenati`, senza segmento. Fino a
+    # P-117 qui si chiamava e_porta() senza il regime, e la porta giusta del regime
+    # «porte» era rossa per «non porta a /?sezione=allenati&segmento=quiz».
+    difetti = regime_pagina.e_porta((SITE / 'app.html').read_text(encoding='utf-8'), canonico['regime'])
+    check('site/app.html e\' la porta di compatibilita\' (regime %s)' % canonico['regime'], not difetti, '; '.join(difetti))
     # Le pagine legali tornano al documento di studio, che e' la Home.
     for f in ('privacy.html', 'avvertenza.html'):
         testo = (SITE / f).read_text(encoding='utf-8')

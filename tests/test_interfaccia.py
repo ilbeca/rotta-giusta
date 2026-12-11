@@ -132,10 +132,25 @@ VISTE_NUOVE = {
     'v-esame': 'Esame',
     'v-progressi': 'Progressi',
 }
+# Le cinque sezioni del regime «porte» (porte-progetto §2.1, §7.1), le stesse che
+# la statica di tests/ridisegno.mjs pretende (P-113). Fino a P-117 questi controlli
+# conoscevano solo il ridisegno, e la pagina giusta del menu nuovo era rossa per
+# «#v-progressi» (porte-progetto §7.11, famiglia 2).
+VISTE_PORTE_CENSITE = {
+    'v-home': 'la Home',
+    'v-esame': 'Esame: la simulazione del quiz base',
+    'v-allenati': 'Allenati: le due porte e i Segnali',
+    'v-carteggio': 'il Carteggio',
+    'v-statistiche': 'le Statistiche',
+}
+VISTE_CENSITE = {'ridisegno': VISTE_NUOVE, 'porte': VISTE_PORTE_CENSITE}
 
 
-def viste_attese():
-    return VISTE_NUOVE
+def viste_attese(r=None):
+    """Il censimento delle sezioni del regime letto (o di quello dato). Il regime
+    «ridisegno» resta com'era fino alla merge di B-5a; una pagina che non e' in
+    nessuno dei due ha il censimento del ridisegno, e il suo rosso dice il regime."""
+    return VISTE_CENSITE.get(r or regime(), VISTE_NUOVE)
 
 
 # Viste che si aprono per una via diversa da un `data-v`. Ogni riga porta il
@@ -446,43 +461,101 @@ def test_scala_css():
 
 
 
-def test_viste_dichiarate():
-    app = pagina()
-    attese = viste_attese()
+def verifiche_viste(testo, r):
+    """[(nome, ok, extra)]: il censimento delle sezioni di un regime sul testo dato (R-NAV-06)."""
+    attese = viste_attese(r)
     # `class` porta anche `on` e le classi dell'interfaccia nuova, quindi il
     # censimento non puo' pretendere la stringa esatta: cerca una sezione con
     # la classe `view` e un id `v-*`, comunque sia scritto l'attributo.
-    trovate = set(re.findall(r'<section class="[^"]*\bview\b[^"]*" id="(v-[a-z]+)"', app))
+    trovate = set(re.findall(r'<section class="[^"]*\bview\b[^"]*" id="(v-[a-z]+)"', testo))
+    return [('ogni vista del file e\' dichiarata qui (regime %s)' % r, trovate <= set(attese),
+             'non dichiarate: ' + ', '.join(sorted(trovate - set(attese)))
+             + (' — le sezioni sono esattamente cinque, Progressi e\' Statistiche (R-NAV-06, porte-progetto §2.1)'
+                if r == 'porte' else ' — le sezioni sono esattamente quattro (R-NAV-06)')),
+            ('ogni vista dichiarata esiste nel file', set(attese) <= trovate,
+             'dichiarate ma assenti: ' + ', '.join(sorted(set(attese) - trovate)))]
+
+
+def verifiche_porte_viste(testo, r):
+    """[(nome, ok, extra)]: ogni sezione ha una porta, ogni [data-v] porta da qualche
+    parte, e nessuna vista di ieri resta nel file (R-NAV-01)."""
+    out = []
+    porte = set(re.findall(r'data-v="([a-z]+)"', testo))
+    for vid, cosa in sorted(viste_attese(r).items()):
+        ok = vid[2:] in porte or vid in PORTE_FUORI_DAL_DOM
+        out.append(('si puo\' aprire: %s' % cosa, ok,
+                    'la vista #%s esiste ma nessun elemento la apre. Se e\' voluto, '
+                    'dichiaralo in PORTE_FUORI_DAL_DOM col perche\'.' % vid))
+    # Le porte di prima possono restare come alias — la tabella C del §10.1 nel
+    # ridisegno, il §2.3 del progetto delle porte nel regime «porte» —, verso le
+    # sezioni nuove; una porta verso una vista che non c'e' e' una porta verso
+    # niente, e una vista di prima rimasta nel file e' una vista fittizia. Nel
+    # regime «porte» anche #v-progressi e' di ieri: Progressi e' Statistiche.
+    estranee = sorted(porte - set(VISTE_DEL_REGIME[r]) - set(ALIAS_DEL_REGIME[r]))
+    out.append(('ogni [data-v] e\' una sezione o un alias %s' % ('del §2.3' if r == 'porte' else 'della tabella C'), not estranee,
+                'porte verso niente: ' + ', '.join(estranee)))
+    di_ieri = ('oggi', 'quiz', 'cart', 'diag', 'tec', 'seg', 'info') + (('progressi',) if r == 'porte' else ())
+    vecchie = ['v-' + v for v in di_ieri if re.search(r'id="v-%s"' % v, testo)]
+    out.append(('nessuna vista di prima resta nel file', not vecchie, ', '.join(vecchie)))
+    return out
+
+
+def regime_censito():
+    """Il regime letto, o il ridisegno per una pagina che non e' in nessuno dei due."""
+    return regime() if regime() in VISTE_DEL_REGIME else 'ridisegno'
+
+
+# Le rotture statiche del regime «porte», sulla pagina di riferimento del client
+# «porte» (P-117): (che cosa, funzione, sostituzioni, parola che il rosso deve
+# contenere). Le provano test_viste_dichiarate() e test_ogni_vista_ha_una_porta(),
+# come test_voci_barra() prova le sue: un controllo che conosce un regime nuovo
+# deve diventare rosso anche nel regime nuovo.
+_SEZ_STATISTICHE = '<section class="view" id="v-statistiche"'
+ROTTURE_VISTE_PORTE = [
+    ('la sezione delle Statistiche si chiama ancora Progressi', 'viste',
+     [(_SEZ_STATISTICHE, '<section class="view" id="v-progressi"')], 'v-progressi'),
+    ('una sezione Carteggio in meno', 'viste', [('<section class="view" id="v-carteggio"', '<section class="riquadro" id="v-carteggio"')], 'v-carteggio'),
+    ('la vista di Progressi lasciata accanto alle Statistiche', 'porte',
+     [(_SEZ_STATISTICHE, '<section class="view" id="v-progressi"></section>\n' + _SEZ_STATISTICHE)], 'v-progressi'),
+    ('una porta verso una vista che non c\'e\'', 'porte', [('data-v="statistiche"', 'data-v="sintesi"')], 'sintesi'),
+]
+
+
+def test_viste_dichiarate():
+    """R-NAV-06: le sezioni del regime letto, esattamente quelle. Nel regime «porte»
+    le cinque del §2.1 (P-117), nel ridisegno le quattro, fino alla merge di B-5a."""
     check('il documento di studio e\' nel ridisegno (regime letto: %s)' % regime(), not canonico()['motivo'], canonico()['motivo'])
-    check('ogni vista del file e\' dichiarata qui',
-          trovate <= set(attese),
-          'non dichiarate: ' + ', '.join(sorted(trovate - set(attese)))
-          + ' — le sezioni sono esattamente quattro (R-NAV-06)')
-    check('ogni vista dichiarata esiste nel file',
-          set(attese) <= trovate,
-          'dichiarate ma assenti: ' + ', '.join(sorted(set(attese) - trovate)))
+    for nome, ok, extra in verifiche_viste(pagina(), regime_censito()):
+        check(nome, ok, extra)
+    registra_viste_al_contrario('viste', verifiche_viste)
 
-
-# --- 2. ogni vista ha una porta (R-NAV-01) ---------------------------------------
 
 def test_ogni_vista_ha_una_porta():
-    app = pagina()
-    porte = set(re.findall(r'data-v="([a-z]+)"', app))
-    for vid, cosa in sorted(viste_attese().items()):
-        chiave = vid[2:]
-        ok = chiave in porte or vid in PORTE_FUORI_DAL_DOM
-        check('si puo\' aprire: %s' % cosa, ok,
-              'la vista #%s esiste ma nessun elemento la apre. Se e\' voluto, '
-              'dichiaralo in PORTE_FUORI_DAL_DOM col perche\'.' % vid)
-    # Le porte di prima possono restare come alias (tabella C del §10.1),
-    # verso le sezioni nuove; una porta verso una vista che non c'e' e' una
-    # porta verso niente, e una vista di prima rimasta nel file e' una
-    # vista fittizia.
-    estranee = sorted(porte - set(VISTE_RIDISEGNO) - set(ALIAS_VISTE))
-    check('ogni [data-v] e\' una sezione o un alias della tabella C', not estranee,
-          'porte verso niente: ' + ', '.join(estranee))
-    vecchie = ['v-' + v for v in ('oggi', 'quiz', 'cart', 'diag', 'tec', 'seg', 'info') if re.search(r'id="v-%s"' % v, app)]
-    check('nessuna vista di prima resta nel file', not vecchie, ', '.join(vecchie))
+    """R-NAV-01: ogni sezione del regime letto ha una porta, e ogni [data-v] e'
+    una sezione o un alias del regime (P-117: anche il §2.3 delle porte)."""
+    for nome, ok, extra in verifiche_porte_viste(pagina(), regime_censito()):
+        check(nome, ok, extra)
+    registra_viste_al_contrario('porte', verifiche_porte_viste)
+
+
+def registra_viste_al_contrario(quale, fn):
+    """La regola sulle due pagine di riferimento del regime «porte», che sono il
+    contratto e la passano, e sulle sue rotture, rosse per il loro motivo."""
+    for rif in (RIFERIMENTO_PORTE, RIFERIMENTO_CLIENT_PORTE):
+        rossi = [n + (' — ' + e if e else '') for n, ok, e in fn(rif.read_text(encoding='utf-8'), 'porte') if not ok]
+        check('%s: %s passa la regola del regime «porte»' % (quale, rif.name), not rossi, '; '.join(rossi[:3]))
+    rif = RIFERIMENTO_CLIENT_PORTE.read_text(encoding='utf-8')
+    for cosa, chi, sostituzioni, atteso in ROTTURE_VISTE_PORTE:
+        if chi != quale:
+            continue
+        rotta = rif
+        for vecchio, nuovo in sostituzioni:
+            check('rottura «porte» «%s»: si applica alla pagina di riferimento' % cosa, vecchio in rotta,
+                  'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
+            rotta = rotta.replace(vecchio, nuovo, 1)
+        rossi = [n + ' — ' + e for n, ok, e in fn(rotta, 'porte') if not ok]
+        check('rottura «porte» «%s»: la regola diventa rossa' % cosa, bool(rossi), 'e\' passata verde')
+        check('rottura «porte» «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi), 'rossi: ' + '; '.join(rossi[:3]))
 
 
 # --- 3. la barra si legge, e non porta altrove (R-NAV-03) -------------------------
@@ -493,6 +566,10 @@ def test_ogni_vista_ha_una_porta():
 # Le sezioni sono query su `/`, e `/allenati` una ricarica la paga con un 404.
 INDIRIZZI_SEZIONI = {'home': '/', 'allenati': '/?sezione=allenati', 'esame': '/?sezione=esame',
                      'progressi': '/?sezione=progressi'}
+# Nel regime «porte» (porte-progetto §2.1): cinque link, nell'ordine della barra.
+INDIRIZZI_PORTE = {'home': '/', 'esame': '/?sezione=esame', 'allenati': '/?sezione=allenati',
+                   'carteggio': '/?sezione=carteggio', 'statistiche': '/?sezione=statistiche'}
+INDIRIZZI_DEL_REGIME = {'ridisegno': INDIRIZZI_SEZIONI, 'porte': INDIRIZZI_PORTE}
 
 
 def voci_della_barra(nav):
@@ -512,9 +589,9 @@ def voci_della_barra(nav):
     return voci
 
 
-def difetto_indirizzo(dest, href):
+def difetto_indirizzo(dest, href, r='ridisegno'):
     """None se `href` e' l'indirizzo canonico della sezione, altrimenti il motivo."""
-    canon = INDIRIZZI_SEZIONI.get(dest)
+    canon = INDIRIZZI_DEL_REGIME.get(r, INDIRIZZI_SEZIONI).get(dest)
     if href is None:
         return 'link senza href: non si apre in una scheda nuova e non dice dove porta (§3.3)'
     if href == canon:
@@ -529,12 +606,22 @@ def difetto_indirizzo(dest, href):
     return 'href %s diverso dal canonico %s' % (href, canon)
 
 
-def verifiche_barra(testo):
+def verifiche_barra(testo, r=None):
     """Le verifiche della barra sul testo dato: [(nome, ok, extra)].
 
     Fino a P-89 c'era anche la barra di prima, i pulsanti di app.html verso le
     sette viste, e le regole del ridisegno valevano solo per lui: ora sono le
-    sole, e una barra di pulsanti e' rossa."""
+    sole, e una barra di pulsanti e' rossa.
+
+    Il regime si legge dal testo (P-117): nel regime «porte» le voci sono cinque,
+    Home · Esame · Allenati · Carteggio · Statistiche, link con gli indirizzi del
+    §2.1, e nessun segmento (§2.2), come pretende la statica di P-113. Una pagina
+    in nessuno dei due regimi ha le regole del ridisegno."""
+    if r is None:
+        r = regime_ridisegno(testo)[0]
+    if r not in VISTE_DEL_REGIME:
+        r = 'ridisegno'
+    censite, indirizzi = VISTE_CENSITE[r], INDIRIZZI_DEL_REGIME[r]
     out = []
     m = re.search(r'<nav[^>]*>(.*?)</nav>', testo, flags=re.S)
     out.append(('la pagina ha una barra di navigazione', m is not None, ''))
@@ -543,7 +630,7 @@ def verifiche_barra(testo):
     voci = voci_della_barra(m.group(1))
     out.append(('la barra ha almeno una voce', len(voci) > 0, ''))
     for tag, dest, href, dentro in voci:
-        out.append(('la voce «%s» porta a una vista dichiarata' % dest, 'v-' + dest in VISTE_NUOVE,
+        out.append(('la voce «%s» porta a una vista dichiarata' % dest, 'v-' + dest in censite,
                     'porta a #v-%s, che non e\' nel censimento' % dest))
         # Un'icona sola non e' un'etichetta: la parola fa tutto il lavoro, e a
         # 375 px la parola c'e' sempre stata. Se sparisse, sparirebbe in
@@ -554,14 +641,21 @@ def verifiche_barra(testo):
         out.append(('la voce «%s» e\' un link, non un pulsante' % dest, tag == 'a',
                     'un pulsante al posto di un link: il §3.3 vuole un href reale, che si apre in una scheda nuova'))
         if tag == 'a':
-            motivo = difetto_indirizzo(dest, href)
-            out.append(('la voce «%s» porta all\'indirizzo canonico %s' % (dest, INDIRIZZI_SEZIONI.get(dest)),
+            motivo = difetto_indirizzo(dest, href, r)
+            out.append(('la voce «%s» porta all\'indirizzo canonico %s' % (dest, indirizzi.get(dest)),
                         motivo is None, motivo or ''))
+    segmenti = re.findall(r'data-segmento="([a-z]+)"', testo)
+    if r == 'porte':
+        # Cinque parole intere, nell'ordine del §2.1, e nessun segmento (§2.2).
+        out.append(('la barra ha le cinque voci, in ordine: Home · Esame · Allenati · Carteggio · Statistiche',
+                    [v[1] for v in voci] == VISTE_PORTE, 'voci: ' + ', '.join(v[1] for v in voci)))
+        out.append(('nessun segmento: le sezioni del menu nuovo non ne hanno', not segmenti,
+                    'segmenti: ' + ', '.join(sorted(set(segmenti)))))
+        return out
     # Quattro parole intere, in quest'ordine, e i tre segmenti di Allenati
     # raggiungibili (R-NAV-03).
     out.append(('la barra ha le quattro voci, in ordine', [v[1] for v in voci] == VISTE_RIDISEGNO,
                 'voci: ' + ', '.join(v[1] for v in voci)))
-    segmenti = re.findall(r'data-segmento="([a-z]+)"', testo)
     out.append(('i tre segmenti di Allenati hanno una porta', all(s in segmenti for s in SEGMENTI) and all(s in SEGMENTI for s in segmenti),
                 'segmenti: ' + ', '.join(sorted(set(segmenti)))))
     return out
@@ -583,9 +677,37 @@ ROTTURE_BARRA = [
 ]
 
 
+# Le rotture della barra del regime «porte» (P-117), sulla pagina di riferimento
+# del client «porte»: la regola di test_voci_barra() deve essere rossa anche li'.
+_BARRA_PORTE = ('<a class="da-solo" href="/?sezione=carteggio" data-v="carteggio">Carteggio</a>'
+                '<a class="da-solo" href="/?sezione=statistiche" data-v="statistiche">Statistiche</a>')
+ROTTURE_BARRA_PORTE = [
+    ('la barra a quattro voci, senza Carteggio', [(_BARRA_PORTE, '<a class="da-solo" href="/?sezione=statistiche" data-v="statistiche">Statistiche</a>')], 'cinque voci'),
+    ('Statistiche verso l\'indirizzo di Progressi', [(_BARRA_PORTE, _BARRA_PORTE.replace('href="/?sezione=statistiche"', 'href="/?sezione=progressi"'))], 'diverso dal canonico /?sezione=statistiche'),
+    ('un segmento rimasto in Allenati', [('<section class="view" id="v-carteggio"', '<button data-segmento="quiz">Quiz</button>\n<section class="view" id="v-carteggio"')], 'nessun segmento'),
+    ('la voce Progressi al posto di Statistiche', [(_BARRA_PORTE, _BARRA_PORTE.replace('data-v="statistiche">Statistiche', 'data-v="progressi">Progressi'))], 'vista dichiarata'),
+]
+
+
 def test_voci_barra():
+    """R-NAV-03: la barra del regime letto — quattro link nel ridisegno, cinque
+    nel regime «porte» (P-117) —, con le parole e gli indirizzi canonici."""
     for nome, ok, extra in verifiche_barra(pagina()):
         check(nome, ok, extra)
+    for rif in (RIFERIMENTO_PORTE, RIFERIMENTO_CLIENT_PORTE):
+        testo = rif.read_text(encoding='utf-8')
+        rossi = [n + (' — ' + e if e else '') for n, ok, e in verifiche_barra(testo) if not ok]
+        check('la barra di %s passa la regola del regime «porte»' % rif.name, regime_ridisegno(testo)[0] == 'porte' and not rossi, '; '.join(rossi[:3]))
+    cli = RIFERIMENTO_CLIENT_PORTE.read_text(encoding='utf-8')
+    for cosa, sostituzioni, atteso in ROTTURE_BARRA_PORTE:
+        rotta = cli
+        for vecchio, nuovo in sostituzioni:
+            check('rottura della barra «porte» «%s»: si applica alla pagina di riferimento' % cosa, vecchio in rotta,
+                  'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
+            rotta = rotta.replace(vecchio, nuovo, 1)
+        rossi = [n + (' — ' + e if e else '') for n, ok, e in verifiche_barra(rotta) if not ok]
+        check('rottura della barra «porte» «%s»: la regola diventa rossa' % cosa, bool(rossi), 'e\' passata verde')
+        check('rottura della barra «porte» «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi), 'rossi: ' + '; '.join(rossi[:3]))
     # La regola provata a ogni esecuzione sulle due pagine di riferimento del
     # ridisegno, che sono il contratto e devono passarla.
     for rif in (RIFERIMENTO_RIDISEGNO, RIFERIMENTO_RIDISEGNO_CLIENT):
@@ -823,14 +945,18 @@ def registra_quiz_porte(gruppi, etichetta):
         chi.append(('app', 'pagina vera'))
     for k, dove in chi:
         v = quiz_porte(k)
-        for x in v:
-            if x['gruppo'] in gruppi:
-                check('%s, %s: %s' % (etichetta, dove, x['nome']), x['ok'], x.get('extra', ''))
         for g in gruppi:
             n = sum(x['gruppo'] == g for x in v)
             attese = sum(x['gruppo'] == g for x in rif)
-            check('%s, %s: il gruppo «%s» ha fatto tutte le verifiche' % (etichetta, dove, g), attese > 0 and n >= attese,
-                  'troppo poche verifiche (%d su %d): il banco non ha eseguito i raccordi della pagina' % (n, attese))
+            vs = [x for x in v if x['gruppo'] == g] + [
+                {'nome': 'il gruppo «%s» ha fatto tutte le verifiche' % g, 'ok': attese > 0 and n >= attese,
+                 'extra': 'troppo poche verifiche (%d su %d): il banco non ha eseguito i raccordi della pagina' % (n, attese)}]
+            # Sulla pagina vera, nel regime «porte», le verifiche si dichiarano (P-117):
+            # fra B-5a e B-5b la pagina non ha ancora i raccordi delle due porte.
+            esiti = (esame_dichiarati('quiz-porte:' + g, vs) if k == 'app'
+                     else [(x['nome'], x['ok'], x.get('extra', '')) for x in vs])
+            for nome, ok, extra in esiti:
+                check('%s, %s: %s' % (etichetta, dove, nome), ok, extra)
 
 
 def test_porte_quiz():
@@ -1433,11 +1559,11 @@ def test_porte_statistiche():
         if not x['ok']:
             check('Statistiche, porte: %s' % x['nome'], False, x.get('extra', ''))
     if regime() == 'porte':
-        for x in mappa_app():
-            if x['gruppo'] == 'porte':
-                check('Statistiche, porte, pagina vera: %s' % x['nome'], x['ok'], x.get('extra', ''))
         n = sum(x['gruppo'] == 'porte' for x in mappa_app())
-        check('Statistiche, porte, pagina vera: il gruppo ha fatto tutte le verifiche', n >= len(vp), '%d su %d' % (n, len(vp)))
+        vs = [x for x in mappa_app() if x['gruppo'] == 'porte'] + [
+            {'nome': 'il gruppo ha fatto tutte le verifiche', 'ok': n >= len(vp), 'extra': '%d su %d' % (n, len(vp))}]
+        for nome, ok, extra in esame_dichiarati('statistiche-porte', vs):
+            check('Statistiche, porte, pagina vera: %s' % nome, ok, extra)
 
 
 ROTTURE_MAPPA_PORTE = [
@@ -1535,14 +1661,20 @@ def registra_carteggio(gruppi):
     di P-21, senza il raccordo, passava con una o due verifiche per gruppo e
     nessun rosso.
     """
-    v, rif = carteggio_app(), carteggio_riferimento()
-    for x in v:
-        if x['gruppo'] in gruppi:
-            check('Carteggio: %s' % x['nome'], x['ok'], x.get('extra', ''))
+    # Nel regime «porte» il conto si fa contro la pagina di riferimento «porte», e le
+    # verifiche si dichiarano per gruppo («carteggio-porte:<gruppo>», P-117): fra B-5a e
+    # B-5b la pagina vera ha ancora le porte della carta di ieri.
+    P = regime() == 'porte'
+    v, rif = carteggio_app(), (carteggio_porte() if P else carteggio_riferimento())
     for g in gruppi:
         n, attese = sum(x['gruppo'] == g for x in v), sum(x['gruppo'] == g for x in rif)
-        check('Carteggio: il gruppo «%s» ha fatto tutte le verifiche' % g, attese > 0 and n >= attese,
-              'troppo poche verifiche (%d su %d): il banco non ha eseguito il giro della pagina' % (n, attese))
+        vs = [x for x in v if x['gruppo'] == g] + [
+            {'nome': 'il gruppo «%s» ha fatto tutte le verifiche' % g, 'ok': attese > 0 and n >= attese,
+             'extra': 'troppo poche verifiche (%d su %d): il banco non ha eseguito il giro della pagina' % (n, attese)}]
+        esiti = (esame_dichiarati('carteggio-porte:' + g, vs) if P and g in GRUPPI_CARTEGGIO_PORTE
+                 else [(x['nome'], x['ok'], x.get('extra', '')) for x in vs])
+        for nome, ok, extra in esiti:
+            check('Carteggio: %s' % nome, ok, extra)
 
 
 def test_carteggio_preparazione():
@@ -1917,6 +2049,122 @@ def difetti_dichiarati():
     """[(parte, verifica)] dei difetti aperti dichiarati, o None se la tabella manca."""
     righe = tabella('Difetti aperti dichiarati', 3)
     return None if righe is None else [(p, v) for p, v, _ in righe]
+
+
+# ── Le porte di B-5b, dichiarabili una verifica alla volta (P-117) ──
+#
+# Fra B-5a e B-5b la pagina vera e' nel regime «porte» con le porte di ieri, e i
+# controlli delle due porte sono rossi: «dichiarati in docs/eccezioni-interfaccia.md,
+# Lo chiude B-5b» (porte-progetto §7.8). Fino a P-117 la tabella «Difetti aperti
+# dichiarati» si leggeva solo per scala-css, C-19…C-22 e T-*, e P-116 si e' fermato
+# con 204 rossi attesi e non dichiarabili (§7.11). Ora si legge anche per le parti
+# qui sotto, con la regola di sempre: la verifica dichiarata gira sulla pagina vera ed
+# e' rossa; quando diventa verde la riga mente, e la suite lo dice.
+#
+# Il **taglio** dice chi chiude il difetto di una verifica: 'B-5b' le due porte,
+# 'B-5a' il menu, Esame e l'account. Lo scrive il banco che produce la verifica
+# (client_account.mjs: i tragitti, M-01, T-12 e T-13 per superficie), o lo deduce
+# taglio_di() per le parti dove la verifica intera e' di un lato. Una riga che
+# dichiara una verifica di B-5a non spegne niente: la verifica resta controllata, e
+# la riga e' rossa. Una riga «Lo chiude B-5b» su una verifica che non e' di B-5b,
+# pure. Le parti nuove si dichiarano solo con «Lo chiude B-5b».
+CHIUDE_B5B = 'B-5b'
+GRUPPI_CARTEGGIO_PORTE = ['preparazione', 'avvio', 'raccordo', 'righe', 'riepilogo', 'riprova']
+# Le parti della pagina vera che la tabella sa leggere per le porte di B-5b: il banco
+# delle due porte e quello della carta per gruppo, le Statistiche «porte», M-01, i
+# tragitti di N-01 per stato e C-01. T-12:superfici e T-13:superfici sono T-*, e la
+# loro dichiarazione passa dal taglio scritto dal banco.
+PARTI_B5B = ({'quiz-porte:' + g for g in ['porte', 'allenati', 'scelta', 'filtri', 'conti', 'raccordo']}
+             | {'carteggio-porte:' + g for g in GRUPPI_CARTEGGIO_PORTE}
+             | {'statistiche-porte', 'M-01', 'N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA', 'C-01'})
+# Le parti di sempre, con la regola di prima (P-34, P-45, P-57, P-60, P-94).
+PARTI_DICHIARABILI_DI_PRIMA = ('scala-css', 'C-20', 'C-21', 'C-22')
+# Le parti del menu, di Esame e dell'account: di B-5a, mai dichiarabili fra B-5a e B-5b.
+PARTI_B5A = ('T-12:esame', 'N-01:esame', 'N-01:scelte', 'C-24')
+# In C-01 la sola attivita' delle porte (porte-progetto §4.3): l'argomento da Scegli tu.
+PREFISSO_B5B_C01 = 'Quiz per argomento: '
+
+
+def righe_dichiarate(righe=None):
+    """[(parte, verifica, perche)] della tabella, o quelle date (per provarla al contrario)."""
+    if righe is not None:
+        return righe
+    return tabella('Difetti aperti dichiarati', 3) or []
+
+
+def taglio_di(parte, x):
+    """Chi chiude un difetto della verifica `x` della parte: 'B-5b', 'B-5a' o None."""
+    if parte.startswith(PARTI_B5A):
+        return 'B-5a'
+    if x.get('taglio'):
+        return x['taglio']
+    if parte.startswith(('quiz-porte:', 'carteggio-porte:')) or parte == 'statistiche-porte':
+        return CHIUDE_B5B
+    if parte == 'C-01' and x['nome'].startswith(PREFISSO_B5B_C01):
+        return CHIUDE_B5B
+    return None
+
+
+def parte_dichiarabile(parte):
+    return (parte in PARTI_B5B or parte in PARTI_DICHIARABILI_DI_PRIMA or parte.startswith(('T-', 'C-19:')))
+
+
+def esame_dichiarati(parte, verifiche, righe=None):
+    """[(nome, ok, extra)] delle verifiche di una parte sulla pagina vera, con le
+    dichiarazioni applicate. `verifiche` sono dict {nome, ok, extra, taglio?}.
+
+    Una verifica dichiarata — e dichiarabile — esce dal conto ordinario, e al suo
+    posto si pretende che sia rossa: il difetto ancora vero, misurato per il suo
+    motivo. Una riga su una verifica che non c'e', su una di B-5a, o «Lo chiude
+    B-5b» su una che non e' di B-5b, e' rossa, e non spegne niente."""
+    nomi = [x['nome'] for x in verifiche]
+    spente, out = set(), []
+    for p, d, perche in righe_dichiarate(righe):
+        if p != parte:
+            continue
+        if d not in nomi:
+            out.append(('la verifica dichiarata «%s» e\' una verifica del banco' % d, False,
+                        'il banco non l\'ha eseguita, o la dichiarazione nomina una verifica che non esiste. Eseguite: '
+                        + ('; '.join(nomi[:4]) or 'nessuna')))
+            continue
+        x = verifiche[nomi.index(d)]
+        t = taglio_di(parte, x)
+        if t == 'B-5a':
+            out.append(('la verifica dichiarata «%s» si puo\' dichiarare' % d, False,
+                        'e\' del menu, di Esame o dell\'account: la chiude B-5a, e non si dichiara (porte-progetto §7.8). '
+                        'Togli la riga: la verifica resta controllata'))
+            continue
+        if CHIUDE_B5B in perche and t != CHIUDE_B5B:
+            out.append(('la verifica dichiarata «%s» e\' una porta di B-5b' % d, False,
+                        '«Lo chiude B-5b» su una verifica che B-5b non tocca: resta controllata'))
+            continue
+        if parte in PARTI_B5B and CHIUDE_B5B not in perche:
+            out.append(('la verifica dichiarata «%s» dice chi la chiude' % d, False,
+                        'questa parte si dichiara solo con «Lo chiude B-5b»'))
+            continue
+        spente.add(d)
+        out.append(('il difetto dichiarato e\' ancora vero sulla pagina («%s»)' % d, not x['ok'],
+                    'la verifica e\' verde: il difetto e\' chiuso. Togli la riga da «Difetti aperti dichiarati» in '
+                    'docs/eccezioni-interfaccia.md nello stesso commit'))
+    for x in verifiche:
+        if x['nome'] not in spente:
+            out.append((x['nome'], x['ok'], x.get('extra', '')))
+    return out
+
+
+def spente_di(parte, verifiche, righe=None):
+    """I nomi delle verifiche che le righe dichiarano davvero — dichiarabili e
+    trovate — e che quindi escono dal conto ordinario e dai conteggi."""
+    nomi = {x['nome']: x for x in verifiche}
+    out = set()
+    for p, d, perche in righe_dichiarate(righe):
+        if p != parte or d not in nomi:
+            continue
+        t = taglio_di(parte, nomi[d])
+        if t == 'B-5a' or (CHIUDE_B5B in perche and t != CHIUDE_B5B) or (parte in PARTI_B5B and CHIUDE_B5B not in perche):
+            continue
+        out.add(d)
+    return out
 
 
 def gruppi_bozza_app():
@@ -2855,14 +3103,36 @@ def registra_client(gruppo):
     _, out, _ = banco_client()
     v = out.get('app', [])
     for x in v:
-        if x['gruppo'] in (gruppo, 'banco'):
-            check('client %s: %s' % (x['gruppo'], x['nome']), x['ok'], x.get('extra', ''))
+        if x['gruppo'] == 'banco':
+            check('client banco: %s' % x['nome'], x['ok'], x.get('extra', ''))
+    vs = [x for x in v if x['gruppo'] == gruppo]
+    for nome, ok, extra in esame_dichiarati(gruppo, vs):
+        check('client %s: %s' % (gruppo, nome), ok, extra)
     # Fino a P-40 bastava una verifica: nel regime senza client i gruppi ne
     # facevano una sola. Ora la pagina vera fa il giro intero, e un giro fermato
     # a meta' e' un verde a copertura parziale, come sulla pagina di riferimento.
+    # Da P-117 il conto toglie le verifiche che un'attivita' dichiarata non fa: la
+    # sua porta non si apre, e il giro di quell'attivita' si ferma li'.
     n = sum(1 for x in v if x['gruppo'] == gruppo)
-    check('client %s: il giro sulla pagina vera e\' arrivato in fondo' % gruppo, n >= VERIFICHE_CLIENT[gruppo],
-          'troppo poche verifiche (%d su %d): il banco non l\'ha eseguito per intero' % (n, VERIFICHE_CLIENT[gruppo]))
+    atteso = VERIFICHE_CLIENT[gruppo] - mancate_dichiarate(gruppo, vs)
+    check('client %s: il giro sulla pagina vera e\' arrivato in fondo' % gruppo, n >= atteso,
+          'troppo poche verifiche (%d su %d): il banco non l\'ha eseguito per intero' % (n, atteso))
+
+
+def mancate_dichiarate(gruppo, vs):
+    """Quante verifiche in meno fa la pagina vera per le attivita' dichiarate di un
+    gruppo: per ogni prefisso «Attivita': » di una verifica dichiarata, quante ne fa
+    la pagina di riferimento del suo regime meno quante ne fa la pagina vera."""
+    spente = spente_di(gruppo, vs)
+    if not spente:
+        return 0
+    _, out, _ = banco_client()
+    rif = out.get('porte' if regime() == 'porte' else 'riferimento', [])
+    mancate = 0
+    for pre in {n.split(': ', 1)[0] + ': ' for n in spente if ': ' in n}:
+        conta = lambda xs: sum(1 for x in xs if x['gruppo'] == gruppo and x['nome'].startswith(pre))
+        mancate += max(0, conta(rif) - conta(vs))
+    return mancate
 
 
 def test_client_nella_pagina():
@@ -2909,10 +3179,18 @@ def test_client_tutte_le_attivita():
     l'altro ci siano, non si contano due volte."""
     prove, out, _ = banco_client()
     v = out.get('app', [])
+    # Un'attivita' dichiarata (P-117: «Quiz per argomento», che fra B-5a e B-5b passa
+    # da Scegli tu, «Lo chiude B-5b») la controlla registra_client() con la sua riga;
+    # qui conta il resto, e un'attivita' che non ha piu' niente di non dichiarato non
+    # si guarda due volte.
+    spente = spente_di('C-01', [x for x in v if x['gruppo'] == 'C-01'])
     for a in ATTIVITA_CLIENT:
         fatte = [x for x in v if x['gruppo'] == 'C-01' and x['nome'].startswith(a)]
-        check('client: l\'attivita\' «%s» guidata senza account' % a.rstrip(': '), bool(fatte) and all(x['ok'] for x in fatte),
-              'nessuna verifica' if not fatte else '; '.join(x['nome'] for x in fatte if not x['ok']))
+        resto = [x for x in fatte if x['nome'] not in spente]
+        if fatte and not resto:
+            continue
+        check('client: l\'attivita\' «%s» guidata senza account' % a.rstrip(': '), bool(resto) and all(x['ok'] for x in resto),
+              'nessuna verifica' if not resto else '; '.join(x['nome'] for x in resto if not x['ok']))
     # Il banco scrive due nomi, uno per regime (client_account.mjs, C-03): «dice
     # perche' non c'e'» nella pagina di oggi, «dice che non ci sono risposte in
     # questa pagina» nel ridisegno. Fino a P-81 il filtro cercava solo il primo,
@@ -3631,8 +3909,15 @@ def registra_nav(nome_prova, parti, etichetta):
     _, out, _ = banco_client()
     v = out.get(nome_prova, [])
     for x in v:
-        if x['gruppo'] in parti or x['gruppo'] == 'banco':
-            check('%s %s: %s' % (etichetta, x['gruppo'], x['nome']), x['ok'], x.get('extra', ''))
+        if x['gruppo'] == 'banco':
+            check('%s banco: %s' % (etichetta, x['nome']), x['ok'], x.get('extra', ''))
+    for g in parti:
+        vs = [x for x in v if x['gruppo'] == g]
+        # Sulla pagina vera i compiti delle due porte si dichiarano (P-117, «N-01:tragitti-*»).
+        esiti = (esame_dichiarati(g, vs) if nome_prova == 'app'
+                 else [(x['nome'], x['ok'], x.get('extra', '')) for x in vs])
+        for nome, ok, extra in esiti:
+            check('%s %s: %s' % (etichetta, g, nome), ok, extra)
     for g in parti:
         n = sum(1 for x in v if x['gruppo'] == g)
         check('%s %s: il giro e\' arrivato in fondo' % (etichetta, g), n >= VERIFICHE_NAV[g],
@@ -4010,8 +4295,8 @@ GRUPPI_RIFINITURA = ['T-01', 'T-02', 'T-03', 'T-04', 'T-05:finestra', 'T-05:arre
 # T-12 (il giro 1 delle regole di disegno) si esegue una volta, e le sue
 # verifiche portano il nome della parte: e' per parte che si contano e si
 # dichiarano (docs/regole-disegno-progetto.md §10.1).
-PARTI_T12 = ['T-12:principale', 'T-12:primo-schermo', 'T-12:esame', 'T-12:avviso', 'T-12:scelte', 'T-12:aggancio']
-PARTI_T13 = ['T-13:' + p for p in ['corpi','titoli','testo','spazi','pesi','distanze','righe','colori','home']]
+PARTI_T12 = ['T-12:principale', 'T-12:primo-schermo', 'T-12:esame', 'T-12:avviso', 'T-12:scelte', 'T-12:aggancio', 'T-12:superfici']
+PARTI_T13 = ['T-13:' + p for p in ['corpi','titoli','testo','spazi','pesi','distanze','righe','colori','home','superfici']]
 ECCEZIONI_SCALA = [
     {'selettore':'#quizrun,#cartrun,#segrun,#rivedi', 'proprieta':'paddingTop', 'valore':x+12} for x in [70,88]
 ] + [{'selettore':'main', 'proprieta':'paddingBottom', 'valore':90}]
@@ -4019,7 +4304,8 @@ PARTI_RIFINITURA = [g for g in GRUPPI_RIFINITURA if g not in ('T-12','T-13')] + 
 VERIFICHE_RIFINITURA = {'T-01': 9, 'T-02': 9, 'T-03': 11, 'T-04': 6, 'T-05:finestra': 5, 'T-05:arresti': 2, 'T-06': 4,
                         'T-07:prova': 5, 'T-07:conto': 3, 'T-08': 2, 'T-09': 2, 'T-10': 5, 'T-11': 2, 'T-16': 4, 'T-17': 5,
                         'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1,
-                        'T-12:aggancio': 2, **{p: (2 if p in ('T-13:corpi','T-13:spazi') else 1) for p in PARTI_T13},
+                        'T-12:aggancio': 2, 'T-12:superfici': 12,
+                        **{p: {'T-13:corpi': 2, 'T-13:spazi': 2, 'T-13:superfici': 18}.get(p, 1) for p in PARTI_T13},
                         **{p: {'T-15:movimento': 4, 'T-15:velo': 2, 'T-15:carteggio': 2}.get(p, 1) for p in PARTI_T15}}
 
 # Rotture della pagina di riferimento per l'area 6: (che cosa, parti da
@@ -4389,25 +4675,9 @@ def dichiarati_rifinitura(parte=None):
 def esame_rifinitura(v, parte):
     """[(nome, ok, extra)] di una parte sulla pagina vera: ogni verifica verde,
     tranne quelle dichiarate, che devono esserci ed essere rosse — il difetto
-    ancora vero, misurato per il suo motivo."""
-    dichiarate = [x for _, x in dichiarati_rifinitura(parte)]
-    vp = [x for x in v if x['gruppo'] == parte]
-    nomi = [x['nome'] for x in vp]
-    out = []
-    for d in dichiarate:
-        if d not in nomi:
-            out.append(('la verifica dichiarata «%s» e\' una verifica del banco' % d, False,
-                        'il banco non l\'ha eseguita, o la dichiarazione nomina una verifica che non esiste. Eseguite: '
-                        + ('; '.join(nomi[:4]) or 'nessuna')))
-            continue
-        x = vp[nomi.index(d)]
-        out.append(('il difetto dichiarato e\' ancora vero sulla pagina («%s»)' % d, not x['ok'],
-                    'la verifica e\' verde: il difetto e\' chiuso. Togli la riga da «Difetti aperti dichiarati» in '
-                    'docs/eccezioni-interfaccia.md nello stesso commit'))
-    for x in vp:
-        if x['nome'] not in dichiarate:
-            out.append((x['nome'], x['ok'], x.get('extra', '')))
-    return out
+    ancora vero, misurato per il suo motivo. Da P-117 con la regola del taglio
+    (esame_dichiarati): una riga su una verifica di B-5a non spegne niente."""
+    return esame_dichiarati(parte, [x for x in v if x['gruppo'] == parte])
 
 
 def registra_rifinitura(parte):
@@ -4571,6 +4841,19 @@ def test_disegno_scelte():
     registra_rifinitura('T-12:scelte')
 
 
+def test_disegno_superfici():
+    """R-RIF-33 (P-117): T-12 apre e misura ogni superficie a se', e una che non si
+    apre e' rossa da sola, con il suo nome e il suo taglio (T-12:superfici)."""
+    registra_rifinitura('T-12:superfici')
+
+
+def test_scala_superfici():
+    """R-RIF-34 (P-117): T-13 apre e misura ogni superficie a se', al posto della
+    verifica di gruppo «T-13 misura le superfici richieste senza intoppi»
+    (T-13:superfici)."""
+    registra_rifinitura('T-13:superfici')
+
+
 def test_volto_soglia():
     """R-VOLTO-01: sotto la soglia della U (1.200 × 680 px) nessuno strato fisso,
     nessun fondo scuro e nessuno scorrimento a scatti; sopra, la carta (T-15:soglia)."""
@@ -4680,12 +4963,20 @@ def test_rifinitura_provata_al_contrario():
         check('rottura della rifinitura «%s»: il banco diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
         check('rottura della rifinitura «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
               'rossi: ' + '; '.join(rossi[:3]))
+    # Una riga «Lo chiude B-5b» nomina una superficie del regime «porte» (P-117): si
+    # prova sulla pagina di riferimento «porte» e sulle sue rotture, perche' quella
+    # del ridisegno non ha le porte nuove.
+    b5b = {(p, v) for p, v, perche in righe_dichiarate() if CHIUDE_B5B in perche}
     for parte, verifica in dichiarati_rifinitura():
-        x = [y for y in rif if y['gruppo'] == parte and y['nome'] == verifica]
+        porte_ = (parte, verifica) in b5b
+        dove = out.get('porte', []) if porte_ else rif
+        rotture = (['porte: rottura: ' + cosa for cosa, _, _, _ in ROTTURE_CLIENT_PORTE] if porte_
+                   else ['rottura: ' + cosa for cosa, _, _, _ in ROTTURE_RIFINITURA])
+        x = [y for y in dove if y['gruppo'] == parte and y['nome'] == verifica]
         check('difetto dichiarato %s «%s»: sulla pagina di riferimento la verifica c\'e\' ed e\' verde' % (parte, verifica),
               bool(x) and x[0]['ok'], 'la dichiarazione nomina una verifica che il banco non fa, o che non si puo\' passare')
         rossa = any(y['gruppo'] == parte and y['nome'] == verifica and not y['ok']
-                    for cosa, _, _, _ in ROTTURE_RIFINITURA for y in out.get('rottura: ' + cosa, []))
+                    for r in rotture for y in out.get(r, []))
         check('difetto dichiarato %s «%s»: una rottura la fa diventare rossa' % (parte, verifica), rossa,
               'nessuna rottura della pagina di riferimento la fa fallire: la verifica dichiarata non ha mai mostrato di saper vedere il difetto')
 
@@ -5263,14 +5554,22 @@ def test_porte_provato_al_contrario():
 GRUPPI_PORTE_CLIENT = ['C-04', 'C-05', 'C-08', 'C-11', 'C-20', 'C-24', 'M-01', 'T-12', 'T-07:prova', 'T-13:distanze',
                        'N-01:scelte', 'N-01:esame', 'N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA',
                        # B-4b (P-114): le attivita' sulle porte nuove, che il §7.9 dava rosse.
-                       'C-01', 'C-02', 'T-16', 'N-01:invito', 'N-01:ricerca']
+                       'C-01', 'C-02', 'T-16', 'N-01:invito', 'N-01:ricerca',
+                       # P-117: le parti di N-01 e T-15:fuoco che fino a qui erano solo del
+                       # ridisegno (porte-progetto §7.11, famiglia 3).
+                       'N-01:documento', 'N-01:indirizzi', 'N-01:cronologia', 'N-01:registrazione', 'N-01:stati', 'N-01:gesti', 'T-15:fuoco',
+                       # P-117: le superfici di T-13 una per una, perche' una riga «Lo chiude
+                       # B-5b» su T-13:superfici nomini una verifica che qui c'e' ed e' verde.
+                       'T-13:superfici']
 # Quante verifiche fa ogni gruppo arrivando in fondo, sulla pagina «porte».
 VERIFICHE_PORTE = {'C-04': 20, 'C-05': 13, 'C-08': 18, 'C-08:cancella': 8, 'C-11': 8, 'C-20': 5,
                    'C-24:intestazione': 5, 'C-24:esistente': 1, 'C-24:invito': 2, 'C-24:ritorno': 1, 'M-01': 24,
                    'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1, 'T-12:aggancio': 2,
-                   'T-07:prova': 5, 'T-13:distanze': 1, 'N-01:scelte': 11, 'N-01:esame': 15,
+                   'T-12:superfici': 15, 'T-07:prova': 5, 'T-13:distanze': 1, 'N-01:scelte': 11, 'N-01:esame': 15,
                    'N-01:tragitti-H0': 24, 'N-01:tragitti-H1': 24, 'N-01:tragitti-HA': 24,
-                   'C-01': 28, 'C-02': 16, 'T-16': 4, 'N-01:invito': 11, 'N-01:ricerca': 11}
+                   'C-01': 28, 'C-02': 16, 'T-16': 4, 'N-01:invito': 11, 'N-01:ricerca': 11,
+                   'N-01:documento': 16, 'N-01:indirizzi': 23, 'N-01:cronologia': 12, 'N-01:registrazione': 9,
+                   'N-01:stati': 8, 'N-01:gesti': 15, 'T-15:fuoco': 1, 'T-13:superfici': 19}
 # Le rotture della pagina di riferimento «porte»: (che cosa, gruppi, sostituzioni,
 # parola che il rosso deve contenere).
 ROTTURE_CLIENT_PORTE = [
@@ -5331,6 +5630,33 @@ ROTTURE_CLIENT_PORTE = [
      [('/* P-94: punto delle rotture */', '@media (max-width: 899px){#barra{grid-template-columns:repeat(5,1fr)}#barra a{min-width:0}}\n/* P-94: punto delle rotture */')], '0.00 px'),
     ('la barra che non va a capo e sborda a 320 px', ['T-07:prova'],
      [('/* P-94: punto delle rotture */', '@media (max-width: 899px){#barra a{min-width:80px}}\n/* P-94: punto delle rotture */')], '320'),
+    # P-117: le parti di N-01 e T-15:fuoco portate al regime «porte» (porte-progetto
+    # §7.11, famiglia 3), rosse ognuna per il suo motivo sulla pagina di riferimento.
+    ('la voce Statistiche nascosta nella barra', ['N-01:documento'],
+     [('<a class="da-solo" href="/?sezione=statistiche" data-v="statistiche">Statistiche</a>', '<a class="da-solo" href="/?sezione=statistiche" data-v="statistiche" hidden>Statistiche</a>')],
+     '[data-v="statistiche"] → statistiche'),
+    ('il primo caricamento lascia l\'indirizzo di ieri', ['N-01:indirizzi'],
+     [("  history.replaceState({ nav: id }, '', d.effetto === 'indisponibile' && d.motivo !== 'attivita non disponibile' ? '/' : d.url);\n  if (d.effetto === 'indisponibile') mostraIndisponibile(d);",
+       "  history.replaceState({ nav: id }, '', d.effetto === 'indisponibile' && d.motivo !== 'attivita non disponibile' ? '/' : location.pathname + location.search);\n  if (d.effetto === 'indisponibile') mostraIndisponibile(d);")],
+     'indirizzo canonico'),
+    ('il ritorno dal riepilogo va sempre alla Home', ['N-01:cronologia'],
+     [("  if (u && u.origineNav && tornaA(u.origineNav)) return;\n  vai('/');", "  vai('/');")], 'ritorno riporta'),
+    ('dall\'invito della Home il modulo unico prova prima l\'accesso', ['N-01:registrazione'],
+     [("return S.modulo.origine === 'invito' ? registra() : accedi();", "return S.modulo.origine === 'invito' ? accedi() : accedi();")], 'salvate'),
+    ('le Statistiche senza la legenda dei cinque stati', ['N-01:stati'],
+     [('    <p>In base alle ultime risposte. Ogni quesito sta in un solo stato.</p>', '    <p>Ogni quesito sta in un solo stato.</p>')], 'In base alle ultime risposte'),
+    ('i tag di prima riconvertiti', ['N-01:gesti'],
+     [("L: 'Classificazione precedente: Letto male'", "L: 'Svista'")], 'classificazione precedente'),
+    # P-117: le superfici di B-5b che non si aprono, rosse da sole in T-12:superfici e
+    # T-13:superfici; sono le rotture che provano le righe «Lo chiude B-5b» di quelle parti.
+    ('le preparazioni delle due porte non si aprono', ['T-12:superfici', 'T-13:superfici'],
+     [('function apriPreparazione(cfg) {\n', "function apriPreparazione(cfg) {\n  if (cfg.modo === 'allenati' || cfg.modo === 'scegli') return;\n"),
+      ('function apriPrepCarta(che) {\n', "function apriPrepCarta(che) {\n  if (che === 'allenati' || che === 'scegli') return;\n")], 'non si apre'),
+    ('Allenati senza la porta dell\'Allenamento consigliato', ['T-12:superfici'],
+     [('<button data-porta="allenati" data-ruolo="principale">Allenamento consigliato</button>', '<button data-ruolo="principale">Allenamento consigliato</button>')],
+     'Allenati non si apre'),
+    ('«Simula il quiz base» fuori dal giro del fuoco', ['T-15:fuoco'],
+     [('<button data-sim-home data-ruolo="principale">Simula il quiz base</button>', '<button data-sim-home data-ruolo="principale" tabindex="-1">Simula il quiz base</button>')], 'azione principale'),
 ]
 
 
@@ -5401,7 +5727,11 @@ def test_porte_di_prima():
     _, out, _ = banco_client()
     v = [x for x in out.get('app', []) if x['gruppo'] in ('M-01', 'banco')]
     for x in v:
-        check('porte di prima, pagina vera con le porte di oggi %s: %s' % (x['gruppo'], x['nome']), x['ok'], x.get('extra', ''))
+        if x['gruppo'] == 'banco':
+            check('porte di prima, pagina vera con le porte di oggi banco: %s' % x['nome'], x['ok'], x.get('extra', ''))
+    # Le righe delle porte si dichiarano fra B-5a e B-5b («M-01», P-117); quelle del menu no.
+    for nome, ok, extra in esame_dichiarati('M-01', [x for x in v if x['gruppo'] == 'M-01']):
+        check('porte di prima, pagina vera con le porte di oggi M-01: %s' % nome, ok, extra)
     n = sum(1 for x in v if x['gruppo'] == 'M-01')
     check('porte di prima, pagina vera: il giro e\' arrivato in fondo', n >= VERIFICHE_PORTE['M-01'], 'troppo poche verifiche (%d)' % n)
 
@@ -5422,6 +5752,17 @@ def test_porte_attivita():
     registra_porte(['C-01', 'C-02', 'T-16', 'N-01:invito', 'N-01:ricerca'], 'attivita\' sulle porte, porte')
 
 
+def test_porte_tragitti_del_ridisegno():
+    """R-NAV-08 e R-STATI-06 nel regime «porte» (P-117): il documento che resta lo
+    stesso attraverso la barra a cinque voci, gli indirizzi canonici del §2.3 — gli
+    indirizzi di ieri compresi —, la cronologia con la simulazione da Esame, la
+    registrazione dal modulo unico, i cinque stati e i gesti nelle Statistiche
+    (N-01:documento, indirizzi, cronologia, registrazione, stati, gesti), e
+    T-15:fuoco, con «Simula il quiz base» [data-sim-home] come azione principale."""
+    registra_porte(['N-01:documento', 'N-01:indirizzi', 'N-01:cronologia', 'N-01:registrazione', 'N-01:stati', 'N-01:gesti', 'T-15:fuoco'],
+                   'tragitti del ridisegno, porte')
+
+
 def test_porte_client():
     """C-04, C-05, C-08, C-11 e C-20 sul modulo unico (R-ACC-41, 43, 45, 48, 75, 76)."""
     registra_porte(['C-04', 'C-05', 'C-08', 'C-11', 'C-20'], 'client, porte')
@@ -5430,7 +5771,7 @@ def test_porte_client():
 def test_porte_rifinitura():
     """T-12 sulle superfici nuove (R-RIF-19…22), T-07 e T-13:distanze sulla barra
     a cinque parole a 320 e 375 px (decisione 17)."""
-    registra_porte(['T-12', 'T-07:prova', 'T-13:distanze'], 'rifinitura, porte')
+    registra_porte(['T-12', 'T-07:prova', 'T-13:distanze', 'T-13:superfici'], 'rifinitura, porte')
 
 
 def test_porte_client_provato_al_contrario():
@@ -5448,6 +5789,92 @@ def test_porte_client_provato_al_contrario():
         check('rottura «porte» «%s»: il banco diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
         check('rottura «porte» «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
               'rossi: ' + '; '.join(r[:200] for r in rossi[:3]))
+
+
+# --- 5z. la tabella dei difetti dichiarati si legge, e non spegne B-5a (P-117) ----
+
+def test_difetti_dichiarati():
+    """R-DICH-01: ogni riga di «Difetti aperti dichiarati» nomina una parte che la
+    suite sa leggere; le parti delle due porte si dichiarano solo con «Lo chiude
+    B-5b», e solo su una pagina nel regime «porte»; nessuna riga dichiara il menu,
+    Esame o l'account, che sono di B-5a. Le verifiche le controlla ogni parte con
+    esame_dichiarati(): qui le righe che nessuna parte leggerebbe."""
+    righe = tabella('Difetti aperti dichiarati', 3)
+    check('la tabella «Difetti aperti dichiarati» si legge', righe is not None,
+          'manca «Difetti aperti dichiarati» in docs/eccezioni-interfaccia.md')
+    for p, v, perche in righe or []:
+        check('la riga dichiarata «%s / %s» nomina una parte che la suite legge' % (p, v), parte_dichiarabile(p) and not p.startswith(PARTI_B5A),
+              'parti dichiarabili: scala-css, C-19:*, C-20, C-21, C-22, T-* e, per le porte di B-5b, %s. '
+              'Il menu, Esame e l\'account (%s) sono di B-5a, e non si dichiarano' % (', '.join(sorted(PARTI_B5B)), ', '.join(PARTI_B5A)))
+        if p in PARTI_B5B:
+            check('la riga «%s / %s» dice «Lo chiude B-5b»' % (p, v), CHIUDE_B5B in perche, 'perche\': %s' % perche)
+        if CHIUDE_B5B in perche:
+            check('la riga «%s / %s» dichiara una porta di B-5b su una pagina nel regime «porte»' % (p, v), regime() == 'porte',
+                  'regime letto: %s — fra B-5a e B-5b la pagina vera e\' nel regime «porte» (porte-progetto §7.8)' % regime())
+
+
+def test_difetti_dichiarati_provati_al_contrario():
+    """R-DICH-02: la regola della tabella provata contro se' stessa, su verifiche e
+    righe finte: una verifica dichiarata e rossa e' spenta e pretesa rossa; una riga
+    su una verifica che non esiste e' rossa; una su una verifica diventata verde e'
+    rossa; una sul menu, su Esame o sull'account non spegne niente; e «Lo chiude
+    B-5b» su una verifica che B-5b non tocca, pure."""
+    porta = {'nome': 'Allenamento consigliato → la preparazione', 'ok': False, 'extra': 'non c\'e\'', 'taglio': 'B-5b'}
+    menu = {'nome': 'Simula il quiz base → Esame', 'ok': False, 'extra': 'rosso del menu', 'taglio': 'B-5a'}
+    verde = {'nome': 'I miei segnalibri → Scegli tu', 'ok': True, 'extra': '', 'taglio': 'B-5b'}
+    vs = [porta, menu, verde]
+    B = 'la preparazione non c\'e\' ancora. Lo chiude B-5b'
+
+    def esiti(righe, parte='M-01', verifiche=vs):
+        return {n: (ok, e) for n, ok, e in esame_dichiarati(parte, verifiche, righe)}
+
+    # La riga giusta: la verifica esce dal conto ordinario, ed e' pretesa rossa.
+    e = esiti([('M-01', porta['nome'], B)])
+    check('tabella al contrario: una porta di B-5b dichiarata e rossa esce dal conto', porta['nome'] not in e and
+          e.get('il difetto dichiarato e\' ancora vero sulla pagina («%s»)' % porta['nome'], (False,))[0] is True, e)
+    check('tabella al contrario: e la verifica del menu accanto resta controllata, rossa', e.get(menu['nome'], (True,))[0] is False, e)
+    # Una riga su una verifica che non esiste.
+    e = esiti([('M-01', 'Una porta che non c\'e\' → da nessuna parte', B)])
+    check('tabella al contrario: una riga su una verifica che non esiste e\' rossa',
+          any(n.startswith('la verifica dichiarata «Una porta') and not ok for n, (ok, _) in e.items()), e)
+    # Una riga su una verifica diventata verde.
+    e = esiti([('M-01', verde['nome'], B)])
+    check('tabella al contrario: una riga su una verifica diventata verde e\' rossa, e dice di toglierla',
+          e.get('il difetto dichiarato e\' ancora vero sulla pagina («%s»)' % verde['nome'], (True, ''))[0] is False
+          and 'Togli la riga' in e['il difetto dichiarato e\' ancora vero sulla pagina («%s»)' % verde['nome']][1], e)
+    # Una riga sul menu: rossa, e la verifica resta rossa nel conto ordinario.
+    e = esiti([('M-01', menu['nome'], B)])
+    check('tabella al contrario: una riga sul menu e\' rossa', e.get('la verifica dichiarata «%s» si puo\' dichiarare' % menu['nome'], (True,))[0] is False, e)
+    check('tabella al contrario: e non spegne niente: la verifica del menu resta rossa', e.get(menu['nome'], (True,))[0] is False, e)
+    # Lo stesso con un perche' qualunque, e su Esame e l'account, per parte.
+    e = esiti([('M-01', menu['nome'], 'un perche\' qualunque')])
+    check('tabella al contrario: anche senza «B-5b» una riga sul menu non spegne niente', e.get(menu['nome'], (True,))[0] is False, e)
+    esame = {'nome': 'in Esame «Inizia la prova» viene prima del modulo, nel primo schermo', 'ok': False, 'extra': ''}
+    e = esiti([('T-12:esame', esame['nome'], B)], 'T-12:esame', [esame])
+    check('tabella al contrario: una riga su Esame (T-12:esame) non spegne niente', e.get(esame['nome'], (True,))[0] is False, e)
+    conto = {'nome': 'dall\'intestazione «Continua» prova prima l\'accesso', 'ok': False, 'extra': ''}
+    e = esiti([('C-24:intestazione', conto['nome'], B)], 'C-24:intestazione', [conto])
+    check('tabella al contrario: una riga sull\'account (C-24) non spegne niente', e.get(conto['nome'], (True,))[0] is False, e)
+    # Una riga T-* con un perche' qualunque su una superficie di B-5a (la Home):
+    # qui la prende soltanto la regola del taglio B-5a.
+    home = {'nome': 'T-12 apre e misura la Home', 'ok': False, 'extra': '', 'taglio': 'B-5a'}
+    e = esiti([('T-12:superfici', home['nome'], 'un perche\' qualunque')], 'T-12:superfici', [home])
+    check('tabella al contrario: una riga T-* su una superficie di B-5a non spegne niente, qualunque sia il perche\'', e.get(home['nome'], (True,))[0] is False, e)
+    # «Lo chiude B-5b» su una verifica senza taglio, e una parte nuova senza «B-5b».
+    neutra = {'nome': 'la preparazione di «Che tecnica serve?»', 'ok': False, 'extra': ''}
+    e = esiti([('T-12:superfici', neutra['nome'], B)], 'T-12:superfici', [neutra])
+    check('tabella al contrario: «Lo chiude B-5b» su una verifica che B-5b non tocca non spegne niente', e.get(neutra['nome'], (True,))[0] is False, e)
+    e = esiti([('M-01', porta['nome'], 'senza dire chi la chiude')])
+    check('tabella al contrario: una parte delle porte dichiarata senza «Lo chiude B-5b» non spegne niente', e.get(porta['nome'], (True,))[0] is False, e)
+    # Il conto delle verifiche toglie solo quelle spente davvero.
+    check('tabella al contrario: spente_di() conta solo le righe giuste',
+          spente_di('M-01', vs, [('M-01', porta['nome'], B), ('M-01', menu['nome'], B), ('M-01', 'niente', B)]) == {porta['nome']})
+    # Il taglio dedotto: tutto il banco delle due porte e' di B-5b, in C-01 solo l'argomento.
+    check('tabella al contrario: in C-01 solo «Quiz per argomento» e\' di B-5b',
+          taglio_di('C-01', {'nome': 'Quiz per argomento: la porta dei Quiz apre la configurazione con Inizia'}) == CHIUDE_B5B
+          and taglio_di('C-01', {'nome': 'Simulazione: la porta dei Quiz apre la configurazione con Inizia'}) is None)
+    check('tabella al contrario: il banco delle due porte e\' di B-5b, Esame no',
+          taglio_di('quiz-porte:raccordo', {'nome': 'x'}) == CHIUDE_B5B and taglio_di('N-01:esame', {'nome': 'x', 'taglio': 'B-5b'}) == 'B-5a')
 
 
 # --- 6. il motore non ha funzioni orfane (R-NAV-02) --------------------------------
@@ -5736,7 +6163,7 @@ def main():
               test_regime_pagina, test_porta_app, test_copia_del_sito, test_ridisegno_navigazione, test_ridisegno_raccordi, test_ridisegno_provato_al_contrario,
               test_porte_navigazione, test_porte_vela_di_partenza, test_porte_provato_al_contrario,
               test_client_porte_regime, test_client_modulo_unico, test_client_modulo_ritorno, test_esame_selettore, test_porte_di_prima,
-              test_porte_tragitti, test_porte_client, test_porte_attivita, test_porte_rifinitura, test_porte_client_provato_al_contrario,
+              test_porte_tragitti, test_porte_tragitti_del_ridisegno, test_porte_client, test_porte_attivita, test_porte_rifinitura, test_porte_client_provato_al_contrario,
               test_carteggio_preparazione, test_carteggio_righe, test_carteggio_riepilogo,
               test_carteggio_senza_riprova, test_carteggio_ambito, test_carteggio_provato_al_contrario,
               test_porte_carteggio, test_porte_carteggio_provato_al_contrario,
@@ -5756,12 +6183,13 @@ def main():
               test_rifinitura_finestra, test_rifinitura_fuoco, test_rifinitura_avvisi, test_rifinitura_larghezze,
               test_rifinitura_contrasto, test_rifinitura_bersagli, test_rifinitura_proseguire, test_rifinitura_figura,
               test_rifinitura_scelta_simulazione, test_rifinitura_avanti_da_solo,
-              test_scala_corpi, test_scala_titoli, test_scala_testo, test_scala_spazi, test_scala_pesi, test_scala_distanze, test_scala_righe, test_scala_colori, test_scala_home, test_disegno_principale, test_disegno_primo_schermo, test_disegno_avviso, test_disegno_scelte,
+              test_scala_corpi, test_scala_titoli, test_scala_testo, test_scala_spazi, test_scala_pesi, test_scala_distanze, test_scala_righe, test_scala_colori, test_scala_home, test_scala_superfici, test_disegno_principale, test_disegno_primo_schermo, test_disegno_avviso, test_disegno_scelte, test_disegno_superfici,
               test_volto_soglia, test_volto_costa, test_volto_velo, test_volto_percorso, test_volto_fuoco, test_volto_luci,
               test_volto_movimento, test_volto_numeri, test_volto_stati, test_volto_documento, test_volto_scatti, test_volto_carteggio, test_volto_titoli, test_rifinitura_provata_al_contrario,
               test_raccordo_riconosciuto, test_esito_senza_account, test_esito_quando, test_esito_salvato,
               test_avvio_registrato, test_avvio_non_si_vede, test_avvio_non_e_una_risposta, test_avvio_server_di_prima,
               test_avvio_con_un_errore, test_raccordo_provato_al_contrario,
+              test_difetti_dichiarati, test_difetti_dichiarati_provati_al_contrario,
               test_motore_senza_orfani, test_chiamate_al_motore_preservate, test_applica_con_istante,
               test_letture_che_non_mascherano,
               test_testi_leggibili, test_alt_di_contenuto, test_trasloco):

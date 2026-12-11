@@ -299,6 +299,68 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   237/241 con i quattro skip previsti, dati 268, specifica 1.206. Server non
   toccato e non rifatto. Solo `tests/`.
 
+### Test — P-117: i controlli portati al menu nuovo, e le porte di B-5b dichiarabili
+
+- **Perché.** La pagina di B-5a (P-116) ha il menu nuovo, Esame e l'account, e
+  le porte dei quiz e della carta di ieri, che cambia B-5b. Misurata con
+  `RG_SITO` su una copia di `site/` presa dal suo ramo (`git archive`, mai il
+  worktree), con il banco di `main` faceva **231 rossi su 6.653**, gli stessi di
+  P-116, in tre famiglie (§7.11 di `docs/porte-progetto.md`): 204 delle porte di
+  B-5b, 10 controlli statici rimasti al ridisegno, 17 parti del banco del client
+  che il regime «porte» non conoscevano. Le ultime due erano controlli da portare,
+  la prima da poter dichiarare: senza, B-5a non si fonde verde. Nessun file di
+  `site/`, del motore, del server o dei dati; versione intatta.
+- **Famiglia 2.** `test_viste_dichiarate`, `test_ogni_vista_ha_una_porta` e
+  `test_voci_barra` leggono il regime della pagina: nel regime «porte» le cinque
+  sezioni, gli alias del §2.3, nessuna vista di ieri (`#v-progressi` compresa), la
+  barra a cinque link senza segmenti; nel ridisegno restano come sono.
+  `test_indirizzi` dei dati passa il regime del canonico a `e_porta()`: la porta
+  giusta di B-5a era rossa. Otto rotture, e tre difese tolte a mano: ognuna fa
+  passare verde la sua rottura.
+- **Famiglia 3.** N-01:documento, indirizzi, cronologia, registrazione, stati e
+  gesti hanno il ramo «porte» (barra a cinque voci, indirizzo canonico per quelli
+  di ieri, `/app` → `/?sezione=allenati`, simulazione da Esame, modulo unico,
+  Statistiche), e T-15:fuoco riconosce la principale della Home da
+  `[data-sim-home]`. Girano sulla pagina di riferimento «porte» e su sette rotture,
+  rosse ognuna per il suo motivo; sulla copia di P-116 85 verifiche su 85.
+- **T-12 e T-13 per superficie.** Una verifica per superficie, «T-12 apre e misura
+  …» e «T-13 apre e misura …», con il suo taglio: una preparazione che non si apre
+  è rossa da sola, e la Home, Esame e il Carteggio restano misurati. Fino a qui un
+  intoppo spegneva tutto T-12, e la verifica di gruppo di T-13 era rossa 89 volte,
+  una per prova del banco. Tolto l'intoppo, sulla copia di P-116 si vedono **tre
+  difetti della sua pagina** che nascondeva — lo spazio fra Allenati e il riquadro
+  dei Segnali, il grassetto di 13 parole in Esame, «Inizia la prova» della
+  Simulazione d'esame sotto la piega a 375×667 —: sono di B-5a, non si dichiarano,
+  e sono scritti nel §7.12 per P-116.
+- **La tabella dei difetti dichiarati per le porte di B-5b.** Si dichiarano
+  `quiz-porte:<gruppo>`, `carteggio-porte:<gruppo>`, `statistiche-porte`, `M-01`,
+  `N-01:tragitti-H0/H1/HA`, la sola attività «Quiz per argomento» di `C-01` e le
+  superfici di B-5b di T-12 e T-13, una verifica alla volta e con «Lo chiude
+  B-5b», con la regola di sempre (`esame_dichiarati()`). Il **taglio** decide chi
+  si dichiara: una riga sul menu, su Esame o sull'account non spegne niente, con
+  qualunque perché. I nomi delle verifiche dei tragitti non cambiano più con
+  l'esito, così una riga si ritrova quando diventa verde. Le righe B-5b di T-12 e
+  T-13 si provano sulla pagina di riferimento «porte», che ora esegue anche
+  `T-13:superfici`, e su due rotture nuove.
+- **Provata contro sé stessa** (`test_difetti_dichiarati_provati_al_contrario`), su
+  righe finte: una porta di B-5b dichiarata e rossa esce dal conto; una riga su
+  una verifica che non c'è, su una diventata verde, sul menu o sull'account, o «Lo
+  chiude B-5b» su una verifica che B-5b non tocca, sono rosse. Le cinque difese,
+  tolte a mano una alla volta, fanno passare verde la loro rottura.
+- **La prova sulla copia di P-116.** Le 77 righe per la tabella sono nel §7.12 di
+  `docs/porte-progetto.md`: le mette P-116, il file è suo. In una copia
+  temporanea di `docs/eccezioni-interfaccia.md`, rimessa subito com'era, la suite
+  sulla copia di P-116 fa **3 rossi su 7.100**, i tre difetti della pagina.
+- **Specifica:** R-ARCH-06, R-NAV-01, 03, 06 e 08, R-STATI-06, R-VOLTO-05, R-RIF-19
+  e 23 dicono che cosa vale nel regime «porte»; nuovi R-RIF-33 e 34, R-DICH-01 e
+  02; voce di registro.
+- **Suite.** Interfaccia sulla pagina vera **6.666** verdi (erano 6.493), regime
+  ridisegno, in 364 s con la 8620 guardata libera per 90 s e `RG_TEMPI=1`; le
+  parti nuove più lunghe sono le due rotture delle superfici (33 s e 27 s nelle
+  corsie libere) e N-01:documento sulla pagina vera (9 s). Motore 239/243 con i
+  quattro skip previsti, server 89/89, dati 268, specifica **1.222** (erano
+  1.206), guardiano verde.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i
