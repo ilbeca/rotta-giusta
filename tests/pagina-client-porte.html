@@ -9,16 +9,20 @@
   «Prepara la simulazione» (§5.1, decisione 8), Statistiche al posto di
   Progressi, e il pulsante unico con il modulo unico dell'account (§3).
 
-  Le porte dei quiz e della carta sono quelle di oggi, spostate sotto Allenati
-  e sotto il Carteggio: le due porte nuove sono di B-4b (§7.8). I Segnali sono
+  Allenati ha le due porte, l'Allenamento consigliato e Scegli tu, e il Carteggio
+  le Esercizi consigliati e Scegli tu sulla carta (B-4b, §4, §5). I Segnali sono
   un riquadro di Allenati, e la loro preparazione si apre da li'.
 
-  Non e' pubblicata e non e' un prototipo: e' il metro che il banco del client
-  usa nel regime «porte» — i gruppi di B-4a la guidano, e le sue rotture
-  (ROTTURE_CLIENT_PORTE in tests/test_interfaccia.py) devono essere rosse. Fino
-  alla merge di B-5a convive con tests/pagina-client-ridisegno.html, che porta
-  il regime della pagina vera e le sue rotture; poi la regia toglie quella e
-  porta qui le rotture, come P-89.
+  Non e' pubblicata e non e' un prototipo: e' il metro con cui la pagina vera si
+  misura. Il banco del client (tests/client_account.mjs) la guida con tutti i
+  gruppi del client, della rifinitura, del raccordo e dei tragitti, e ognuna
+  delle sue rotture — ROTTURE_CLIENT, ROTTURE_RIFINITURA, ROTTURE_RACCORDO,
+  ROTTURE_CONTI, ROTTURE_NAV, ROTTURE_CLIENT_PORTE in tests/test_interfaccia.py —
+  deve fallire nominando il difetto. Fino a P-118 (12 dicembre 2026) conviveva
+  con tests/pagina-client-ridisegno.html, nel regime del ridisegno, che portava
+  le rotture del client: e' uscita con il suo regime, e le rotture sono passate
+  qui (CHANGELOG, P-118). Le porte dei quiz e della carta sono gia' quelle di
+  B-4b (§4, §5): la pagina vera le avra' con B-5b.
 -->
 <html lang="it">
 <meta charset="utf-8">
@@ -166,7 +170,7 @@ a.da-solo{margin:var(--s-4)}
    primo schermo, e le scelte scorrono sotto (§4.2, §4.3: piu' di quattro bersagli
    non stanno nel primo schermo, e non si toglie una scelta). */
 #temi button{display:block;width:100%;min-height:72px;text-align:left;margin:var(--s-8) 0}
-#temi button small{display:block}
+#temi button small{display:block;font-size:var(--t-12)}
 #prep-testa,#prep-carta-testa{min-height:calc(100svh - 72px)}
 
 label{margin:var(--s-4)}
@@ -181,6 +185,13 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
    la misurano qui a 320 e 375 px. */
 @media (max-width: 899px) {
   body{padding-bottom:var(--s-64)}
+  /* P-118: con la barra fissa in basso il primo schermo della Home teneva anche
+     l'inizio della tappa dopo, e H0 a 375×812 contava 111 parole (T-13:home, tetto
+     78): il primo pannello occupa lo schermo, come nella pagina vera. */
+  #tappa-1{min-height:calc(100svh - var(--s-64))}
+  /* P-118: la barra fissa in basso copriva un link preso con Tab (T-05:arresti,
+     WCAG 2.4.11): lo scorrimento lascia libero lo spazio della barra. */
+  html{scroll-padding-bottom:calc(var(--s-64) + var(--s-8))}
   #barra{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;
     padding:0 var(--s-12);background:#fff;border-top:1px solid #444}
   #barra a{min-width:44px;min-height:var(--s-48);display:flex;align-items:center;justify-content:center;font-size:var(--t-12);font-weight:var(--w-700);white-space:nowrap;margin:0}

@@ -1,42 +1,38 @@
-"""Il regime della pagina di studio: il ridisegno, e nessun altro.
+"""Il regime della pagina di studio: il menu nuovo, e nessun altro.
 
 Un modulo solo, letto da `tests/test_interfaccia.py` e da `tests/test_dati.py`:
 due copie della stessa regola divergerebbero, e il giorno in cui una delle due
 riconoscesse la pagina e l'altra no, meta' dei controlli guarderebbero la
 pagina sbagliata senza un rosso.
 
-La regola (docs/ridisegno-progetto.md §10.1, punto A, e il contratto di P-80):
-una pagina e' nel regime del **ridisegno** se il suo script dichiara, al primo
-livello e fuori dai commenti, `function navigazioneSito(` **e** `const
-VISTE_RIDISEGNO = ['home', 'allenati', 'esame', 'progressi']`, esattamente
-quei quattro in quell'ordine. Mai dal nome di un pulsante.
+La regola (docs/porte-progetto.md §7.1, e prima ridisegno-progetto §10.1, A):
+una pagina e' nel regime **«porte»** se il suo script dichiara, al primo livello
+e fuori dai commenti, `function navigazioneSito(` **e** `const VISTE_RIDISEGNO
+= ['home', 'esame', 'allenati', 'carteggio', 'statistiche']`, esattamente
+quelle cinque in quell'ordine, l'ordine della barra. Mai dal nome di un
+pulsante. La costante della pagina si chiama ancora `VISTE_RIDISEGNO`, il nome
+che le ha dato il ridisegno di ottobre: e' un nome, e cambiarlo vorrebbe un
+giro della pagina per niente.
 
-**Un regime solo, dal 20 ottobre 2026 (P-89).** Fino alla merge di P-81 i
-regimi erano due: senza nessuna delle due dichiarazioni la pagina era quella di
-prima — sette viste in `site/app.html`, la Home a parte —, e ogni controllo la
-guidava com'era. P-81 e' fuso con `ebe2e47`, e da qui una pagina senza le due
-dichiarazioni e' **di prima**, cioe' un rosso con il motivo, come una a meta'
-(specifica §6.2). E' il passo che P-12, P-37, P-47 e P-50 hanno fatto per le
-aree: si toglie il ramo che teneva verde la pagina di prima, e restano pagine di
-riferimento, rotture e controlli. Misurata prima di toglierlo, la pagina di
-`v0.31.0` passava l'interfaccia con 3.002 verifiche su 3.015 e i dati con 230 su
-230 (CHANGELOG, P-89).
+**Un regime solo, dal 12 dicembre 2026 (P-118).** Dal 7 dicembre (P-113, B-4a)
+i regimi erano due, con il meccanismo di P-80: accanto al regime «porte» c'era
+quello del **ridisegno** — `['home', 'allenati', 'esame', 'progressi']`, quattro
+sezioni, la pagina della v0.32.0 fino alla v0.36.0 —, perche' i controlli del
+menu nuovo si scrivessero sulle pagine di riferimento mentre la pagina vera
+passava ancora i suoi. P-116 (B-5a) e' fuso con `5aad4e3` l'11 dicembre, e il
+regime del ridisegno e' scaduto (specifica §6.2): una pagina con la lista di
+ottobre e' **di prima**, cioe' un rosso con il motivo, come una senza nessuna
+delle due dichiarazioni — la pagina di prima del ridisegno, che P-89 ha tolto
+il 20 ottobre 2026 — e come una a meta'. Misurata prima di toglierlo, la pagina
+di v0.36.0 aveva nell'interfaccia 118 rossi su 6.915, nessuno del regime, e i
+dati 268 su 268; dopo, e' rossa al primo controllo in tutte e due le suite
+(CHANGELOG, P-118).
 
 Il documento canonico e' `site/index.html`, e `site/app.html` la porta di
-compatibilita'. Un `app.html` che dichiara il ridisegno e' rosso: il ridisegno
-vive in `index.html`. `RG_PAGINA=<file>` sostituisce il canonico: il regime si
-legge dalla copia.
-
-**Due regimi di nuovo, dal 7 dicembre 2026 (P-113, B-4a).** Il menu nuovo
-(docs/porte-progetto.md §7.1) dichiara `VISTE_RIDISEGNO = ['home', 'esame',
-'allenati', 'carteggio', 'statistiche']`, cinque sezioni nell'ordine della
-barra: regime **«porte»**. Per la transizione la regola riconosce tutte e due le
-liste esatte, con il meccanismo di P-80: i controlli del regime «porte» si
-scrivono e si provano sulle pagine di riferimento mentre la pagina vera e'
-ancora nel «ridisegno», che continua a passare i suoi. **Il regime «ridisegno»
-scade alla merge di B-5a**, e lo toglie la regia, come P-89 ha tolto quello di
-prima. Ogni altra lista — le stesse cinque in un altro ordine comprese — e' a
-meta', rossa con il motivo.
+compatibilita', verso `/?sezione=allenati` (porte-progetto §2.3, decisione 1).
+Un `app.html` che dichiara il regime e' rosso: il documento di studio vive in
+`index.html`. `RG_PAGINA=<file>` sostituisce il canonico: il regime si legge
+dalla copia.
 
 `RG_SITO=<cartella>` (P-84) sostituisce site/ intera — canonico, porta,
 manifest, pagine legali, dati, figure —, e il regime si legge dalla cartella
@@ -75,26 +71,14 @@ def cartella_del_sito(radice, ambiente=None):
         return c, sito, 'RG_SITO=%s: nella cartella non c\'e\' index.html, quindi non e\' una copia del sito. Non si ripiega su site/.' % sito
     return c, sito, ''
 
-VISTE_RIDISEGNO = ['home', 'allenati', 'esame', 'progressi']
 # Il menu nuovo (porte-progetto §2.1, §7.1): cinque sezioni nell'ordine della barra.
 VISTE_PORTE = ['home', 'esame', 'allenati', 'carteggio', 'statistiche']
-# Le viste di ogni regime, per chi deve sapere che cosa aspettarsi.
-VISTE_DEL_REGIME = {'ridisegno': VISTE_RIDISEGNO, 'porte': VISTE_PORTE}
-SEGMENTI = ['quiz', 'carteggio', 'segnali']
-# Le porte di oggi che possono restare come alias (tabella C del §10.1):
-# alias -> (sezione, segmento, attivita o pannello).
-ALIAS_VISTE = {
-    'quiz': ('allenati', 'quiz', None),
-    'cart': ('allenati', 'carteggio', None),
-    'seg': ('allenati', 'segnali', None),
-    'tec': ('allenati', 'carteggio', 'tecniche'),
-    'diag': ('progressi', None, None),
-    'oggi': ('home', None, None),
-    'info': ('home', None, 'info'),
-}
-# Gli alias del regime «porte» (porte-progetto §2.3): i valori di `sezione` che
-# non sono una sezione e portano al posto giusto, compresi quelli della stesura
-# di P-107 (`simulazione`). alias -> (sezione, attivita o pannello).
+# La lista del ridisegno di ottobre (ridisegno-progetto §2): dalla merge di B-5a
+# non e' un regime, e chi la dichiara e' una pagina di prima, con il suo motivo.
+VISTE_DEL_RIDISEGNO = ['home', 'allenati', 'esame', 'progressi']
+# Gli alias (porte-progetto §2.3): i valori di `sezione` che non sono una
+# sezione e portano al posto giusto, compresi quelli della stesura di P-107
+# (`simulazione`). alias -> (sezione, attivita o pannello).
 ALIAS_PORTE = {
     'quiz': ('allenati', None),
     'simulazione': ('esame', None),
@@ -106,12 +90,18 @@ ALIAS_PORTE = {
     'oggi': ('home', None),
     'info': ('home', 'info'),
 }
-ALIAS_DEL_REGIME = {'ridisegno': ALIAS_VISTE, 'porte': ALIAS_PORTE}
-# Dove porta /app in ogni regime (R-NAV-12): con il menu nuovo senza segmento (decisione 1).
-DESTINAZIONE_PORTA = {'ridisegno': '/?sezione=allenati&segmento=quiz', 'porte': '/?sezione=allenati'}
+# Dove porta /app (R-NAV-12): Allenati, senza segmento (decisione 1). Nel
+# ridisegno portava a Allenati · Quiz, `/?sezione=allenati&segmento=quiz`, e una
+# porta che ci porta ancora e' rossa.
+DESTINAZIONE_PORTA = '/?sezione=allenati'
+DESTINAZIONE_DEL_RIDISEGNO = '/?sezione=allenati&segmento=quiz'
 # La pagina senza le due dichiarazioni: dalla merge di P-81 e' un rosso, non un regime.
 DI_PRIMA = ('senza navigazioneSito() e VISTE_RIDISEGNO: e\' la pagina di prima del ridisegno, che dalla merge di P-81 '
-            '(20 ottobre 2026) non passa piu\' — il documento di studio e\' il ridisegno (specifica §6.2)')
+            '(20 ottobre 2026) non passa piu\' — il documento di studio e\' quello del menu nuovo (specifica §6.2)')
+# La pagina con la lista di ottobre: dalla merge di B-5a e' un rosso, non un regime.
+DEL_RIDISEGNO = ('VISTE_RIDISEGNO e\' %s, la lista del ridisegno di ottobre: e\' la pagina di prima del menu nuovo, '
+                 'il regime scaduto con la merge di B-5a (P-116, 11 dicembre 2026). Il documento di studio ha le cinque '
+                 'sezioni %s (porte-progetto §2.1, specifica §6.2)' % (VISTE_DEL_RIDISEGNO, VISTE_PORTE))
 
 
 def senza_commenti(testo):
@@ -136,61 +126,63 @@ def viste_dichiarate(testo):
     return re.findall(r"'([a-z]+)'", m.group(1))
 
 
-def regime_ridisegno(testo):
-    """('ridisegno' | 'porte' | 'di prima' | 'a metà', motivo).
+def regime_della_pagina(testo):
+    """('porte' | 'di prima' | 'a metà', motivo).
 
-    'di prima' e' la pagina senza nessuna delle due dichiarazioni: non e' piu' un
-    regime, e chi legge lo fa diventare un rosso con il motivo (P-89)."""
+    'di prima' e' la pagina senza nessuna delle due dichiarazioni (P-89) e quella
+    con la lista del ridisegno di ottobre (P-118): non sono un regime, e chi legge
+    le fa diventare un rosso con il motivo."""
     t = senza_commenti(testo)
     nav = re.search(r'^(?:async\s+)?function\s+navigazioneSito\s*\(', t, re.M) is not None
     viste = viste_dichiarate(testo)
     if not nav and viste is None:
         return 'di prima', DI_PRIMA
-    if nav and viste == VISTE_RIDISEGNO:
-        return 'ridisegno', ''
     if nav and viste == VISTE_PORTE:
         return 'porte', ''
+    if nav and viste == VISTE_DEL_RIDISEGNO:
+        return 'di prima', DEL_RIDISEGNO
     if not nav:
         return 'a metà', 'VISTE_RIDISEGNO senza navigazioneSito(): il regime si legge da tutte e due'
     if viste is None:
         return 'a metà', 'navigazioneSito() senza VISTE_RIDISEGNO: il regime si legge da tutte e due'
-    return 'a metà', ('VISTE_RIDISEGNO e\' %s, non %s (ridisegno-progetto §2) ne\' %s (porte-progetto §7.1): '
-                      'le liste si riconoscono esatte, anche nell\'ordine' % (viste, VISTE_RIDISEGNO, VISTE_PORTE))
+    return 'a metà', ('VISTE_RIDISEGNO e\' %s, non %s (porte-progetto §2.1, §7.1): la lista si riconosce esatta, '
+                      'anche nell\'ordine' % (viste, VISTE_PORTE))
 
 
 def canonico(site, pagina_env=None):
     """{nome, testo, regime, motivo, copia} del documento di studio.
 
-    `nome` e' sempre `index.html`: il canonico del ridisegno. `motivo` e' vuoto
-    quando la pagina e' nel ridisegno e `app.html` e' la porta; altrimenti dice
-    che cosa non torna — la pagina di prima, una a meta', un app.html che
-    dichiara il ridisegno —, e chi legge lo fa diventare un rosso.
+    `nome` e' sempre `index.html`. `motivo` e' vuoto quando la pagina e' nel
+    regime «porte» e `app.html` e' la porta; altrimenti dice che cosa non torna —
+    la pagina di prima, quella del ridisegno, una a meta', un app.html che
+    dichiara il regime —, e chi legge lo fa diventare un rosso.
     """
     site = Path(site)
     if pagina_env:
         testo = Path(pagina_env).read_text(encoding='utf-8')
-        regime, motivo = regime_ridisegno(testo)
+        regime, motivo = regime_della_pagina(testo)
         return {'nome': 'index.html', 'testo': testo, 'regime': regime,
                 'motivo': (('la copia %s: ' % pagina_env) + motivo) if motivo else '', 'copia': pagina_env}
     index = (site / 'index.html').read_text(encoding='utf-8')
-    ri, mi = regime_ridisegno(index)
+    ri, mi = regime_della_pagina(index)
     app = (site / 'app.html').read_text(encoding='utf-8')
-    ra, _ = regime_ridisegno(app)
-    if ri not in VISTE_DEL_REGIME:
+    ra, _ = regime_della_pagina(app)
+    if ri != 'porte':
         return {'nome': 'index.html', 'testo': index, 'regime': ri, 'motivo': 'site/index.html: ' + mi, 'copia': None}
-    motivo = '' if ra not in VISTE_DEL_REGIME else ('anche site/app.html dichiara il ridisegno, e dev\'essere la porta: '
-                                                    'una pagina sola e\' il documento di studio')
+    motivo = '' if ra != 'porte' else ('anche site/app.html dichiara il regime, e dev\'essere la porta: '
+                                       'una pagina sola e\' il documento di studio')
     return {'nome': 'index.html', 'testo': index, 'regime': ri, 'motivo': motivo, 'copia': None}
 
 
-def e_porta(testo, regime='ridisegno'):
+def e_porta(testo):
     """I difetti di `site/app.html` come porta di compatibilita' (ridisegno §3.2): [] se e' una porta.
 
-    La destinazione dipende dal regime del canonico che la porta accompagna: nel
-    «ridisegno» Allenati/Quiz, nel regime «porte» `/?sezione=allenati`, senza
-    segmento (porte-progetto §2.3, decisione 1); link e titolo non cambiano.
+    Porta a `/?sezione=allenati`, senza segmento (porte-progetto §2.3, decisione
+    1), con il link «Apri Allenati» e il titolo di sempre. Fino a P-118 la
+    destinazione dipendeva dal regime del canonico, e nel ridisegno era
+    Allenati · Quiz: una porta che ci porta ancora e' rossa.
     """
-    dest = DESTINAZIONE_PORTA.get(regime, DESTINAZIONE_PORTA['ridisegno'])
+    dest = DESTINAZIONE_PORTA
     t = senza_commenti(testo)
     difetti = []
     if re.search(r"import\s[^;]*from\s*['\"]/engine\.js['\"]|import\(['\"]/engine\.js", t):
@@ -203,11 +195,9 @@ def e_porta(testo, regime='ridisegno'):
         difetti.append('chiede la banca: la porta non la carica')
     if 'location.replace(' not in t:
         difetti.append('non fa location.replace() verso il canonico')
-    altre = [d for d in DESTINAZIONE_PORTA.values() if d != dest and d.startswith(dest)]
-    if not re.search(re.escape(dest) + r'(?![&\w])', t) or any(d in t for d in altre):
+    if not re.search(re.escape(dest) + r'(?![&\w])', t) or DESTINAZIONE_DEL_RIDISEGNO in t:
         difetti.append('non porta a %s' % dest)
-    href = re.escape(dest.replace('&', '&amp;')).replace('&amp;', '&(?:amp;)?')
-    if not re.search(r'<a href="' + href + r'"[^>]*>Apri Allenati</a>', testo):
+    if not re.search(r'<a href="' + re.escape(dest) + r'"[^>]*>Apri Allenati</a>', testo):
         difetti.append('senza script non mostra il link «Apri Allenati» verso %s' % dest)
     if 'location.hash' not in t or 'replaceState(' not in t:
         difetti.append('non legge il frammento in memoria e non lo toglie con replaceState: un gettone resterebbe nell\'URL')

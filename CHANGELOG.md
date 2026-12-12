@@ -459,6 +459,118 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   previsti, server 89/89 con il Node di sistema (server non toccato), dati 268,
   specifica 1.222, guardiano verde.
 
+### Test — P-118: il regime è uno, il menu nuovo
+
+- **Perché.** B-5a (P-116) è fuso l'11 dicembre: la pagina vera è nel menu nuovo,
+  Home · Esame · Allenati · Carteggio · Statistiche. Il regime del ridisegno, che
+  conviveva con il suo dal 7 dicembre (P-113), era scaduto, e i controlli lo
+  tenevano ancora verde: una pagina con la lista di ottobre passava. Come P-89 per
+  la pagina di prima, il suo ramo esce. Il taglio è la navigazione a quattro
+  sezioni, non le porte dei quiz e della carta: la pagina vera ha ancora quelle di
+  ieri, `MODI` e `selezioneQuiz()`, e i loro controlli e le 77 righe «Lo chiude
+  B-5b» restano. Nessun file di `site/`, del motore, del server o dei dati;
+  versione intatta.
+
+- **Misurato prima di togliere.** Il sito di v0.36.0, l'ultimo nel ridisegno, preso
+  dal tag in una copia con `RG_SITO`: l'interfaccia 6.797 verifiche su 6.915, e i
+  118 rossi tutti della tabella dei difetti dichiarati — righe «Lo chiude B-5b»
+  che su una pagina del ridisegno non valgono, o con la verifica verde o non
+  eseguita — più uno del motore, la `'scelta'` di P-115 che la v0.36.0 non ha;
+  nessuno del regime. I dati 268 su 268. **Dopo**, lo stesso sito è rosso al primo
+  controllo, «regime letto: di prima», con il motivo: l'interfaccia in 264 su
+  6.836, i dati in 2 su 268 (il regime e la porta). `test_copia_del_sito` lo
+  pretende a ogni esecuzione, in tutte e due le suite, accanto a v0.31.0.
+
+- **`tests/regime_pagina.py`** riconosce la sola lista del menu nuovo; quella di
+  ottobre è «di prima», con un motivo che la nomina e dice la merge di B-5a; ogni
+  altra lista è «a metà». `e_porta()` ha un argomento solo: la porta manda a
+  `/?sezione=allenati`, e una che manda ancora a `/?sezione=allenati&segmento=quiz`
+  è rossa. Usciti dalle due suite e dai banchi: la barra a quattro link, i
+  segmenti di Allenati, `/app` verso Allenati · Quiz, `#v-progressi`, i gruppi che
+  sulla pagina «non si applicavano», le strade del ridisegno in ogni gruppo del
+  banco del client (il compito, i tocchi e il ritorno di N-01, M-01 letto con le
+  porte di oggi, C-05, C-08, T-12, T-13). `tests/ridisegno.mjs` gira sul solo menu
+  nuovo, e i casi di `navigazioneSito()` che erano soltanto del ridisegno — i
+  legali, la cronologia, l'attività in corso, la purezza — sono passati a lui.
+
+- **Le pagine di riferimento.** Escono le tre del ridisegno:
+  `tests/pagina-ridisegno.html`, `tests/pagina-client-ridisegno.html` e
+  `tests/pagina-porta-app.html`. Restano quelle dei quiz, del ciclo, della mappa e
+  del Carteggio, che leggono raccordi. Le rotture passano alle pagine del menu
+  nuovo, e nessuna sparisce in silenzio. I conti sono delle liste eseguite, la
+  vecchia e la nuova, non lette: una rottura costruita da una costante cambia
+  anche senza cambiare riga.
+  - **del client** (`ROTTURE_CLIENT`, 175): 155 com'erano, 18 riscritte — le
+    dodici di C-20 sulla costante `FRASE_CONDIZIONI` e su «Continua», «dopo il 409
+    le risposte della pagina si perdono», e le cinque del paragrafo qui sotto che
+    colpivano strade del ridisegno —, 2 tolte:
+    «Accedi senza l'email» e «la password passa al modulo di accesso» rompevano un
+    modulo d'accesso da riempire di nuovo, e nel modulo unico «Accedi con questa
+    password» riusa apposta email e password (R-ACC-41); il loro contrario è già
+    una rottura di `ROTTURE_CLIENT_PORTE`;
+  - **della rifinitura** (125): 115 com'erano, 9 riscritte (fra cui «Esame con il
+    modulo prima di «Inizia la prova»» e le sette del paragrafo qui sotto), 1
+    tolta, «Esame con il modulo aperto», che era la stessa sostituzione di una
+    rottura di `ROTTURE_PORTE`;
+  - **dei tragitti** (`ROTTURE_NAV`, 28): 25 com'erano, 2 riscritte («l'alias
+    «cart» porta ad Allenati», «un quarto posto dell'invito: le Statistiche senza
+    account»), 1 tolta, «Simula il quiz base porta a Esame invece della
+    preparazione», che nel menu nuovo è il contratto;
+  - **della navigazione sotto Node** (`ROTTURE_RIDISEGNO`, 28): 21 com'erano, 6
+    riscritte (gli alias diag e cart, il gettone, la vista di prima, «Inizia la
+    prova» fuori da Esame, la lista delle viste), 1 tolta, «un segmento in meno»,
+    sostituita da «un segmento rimasto» di `ROTTURE_PORTE`, e 1 nuova, la lista di
+    ottobre; le 8 della barra: 5 com'erano, 3 riscritte sulla barra a cinque link;
+    di `ROTTURE_PORTE` (28) 2 hanno il messaggio atteso nuovo;
+  - del raccordo (29), dei conti (2), le varianti del client (6) e dei tragitti
+    (2): tutte com'erano.
+
+- **Trovato facendole girare: tredici rotture che si applicavano e non rompevano
+  più quello che dicono.** Il controllo «si applica» non basta. Una era rossa per
+  un `SyntaxError` (l'apostrofo nella costante JavaScript), tre chiamavano
+  `moduloRegistrazione()`, che la pagina del menu nuovo non ha — e una di loro,
+  riscritta, apriva il modulo prima che la sua costante fosse definita, così la
+  pagina cadeva tutta —. Nove passavano verdi o rosse per un altro motivo, perché
+  colpivano strade del ridisegno: l'avviso in `#prep-accesso` invece che in Esame, i pulsanti della Home
+  con `data-modo="sim"`, l'accesso sbagliato nel modulo d'accesso di ieri invece
+  che nell'offerta dopo il `401`, i nomi della barra e del dialogo. Riscritte, ognuna
+  è rossa per il suo motivo. E **un resto del ridisegno nel banco**: N-01:invito
+  cercava il quarto posto dell'invito in `#v-progressi`, che il menu nuovo non ha,
+  e la rottura «un quarto posto» passava verde; ora guarda le cinque sezioni.
+
+- **La pagina di riferimento del client fa ora tutti i gruppi**, e ne ha
+  sbagliati tre: le scritte «N domande nella prova» a 13,3 px, un sesto corpo nel
+  primo schermo di Allenati (T-13:corpi), ora a 12 px; la Home a 375×812 con 111
+  parole contro le 78 del tetto (T-13:home), perché la barra fissa in basso
+  lasciava nel primo schermo l'inizio della tappa dopo, ora 43; un link preso con
+  Tab sotto la barra fissa (T-05:arresti), ora con `scroll-padding-bottom`. E T-17
+  apriva i segnalibri dalla voce di ieri: con le due porte sono «Segnate · N», e il
+  banco segue l'una o l'altra.
+
+- **Il menu, Esame e l'account sulla pagina vera.** C-24 (R-ACC-87, 88),
+  N-01:esame e N-01:scelte esteso (R-ESAME-01) girano anche sulla pagina vera, con
+  almeno le verifiche della pagina di riferimento; T-12 lo faceva già. Sulla pagina
+  vera nessun rosso del menu, di Esame o dell'account: i 40 rossi del banco sono
+  esattamente le righe «Lo chiude B-5b» del banco del client, dichiarate.
+  `docs/eccezioni-interfaccia.md` non è toccato: nessuna riga nomina un controllo
+  uscito o rinominato.
+
+- **La specifica.** Il §5, il §6 e il §7 descrivono la pagina del menu nuovo,
+  senza i paragrafi *Nel regime «porte»*; dove una porta è ancora di ieri la riga
+  lo segna *(fino a B-5b)*. Il §6.2 dice il regime uno e le misure qui sopra. Le
+  42 righe dei requisiti che dicevano due regimi dicono il menu nuovo, con i nomi
+  dei test letti in `tests/`; quelle delle due porte il contratto che la pagina
+  vera non rispetta ancora, dichiarato. Registro.
+
+- **Suite.** Interfaccia **7.297** verdi (erano 7.100), in 6 min 38 s con la 8620
+  guardata libera per 90 s e `RG_TEMPI=1`: la pagina di riferimento del client fa
+  ora tutti i gruppi, e i più lunghi sono la rottura «la partita dei Segnali che
+  non finisce» (112 s), M-01 sulla pagina vera (53 s, le dieci righe dichiarate
+  aspettano il loro tempo) e una rottura dei tragitti (38 s), nelle corsie libere.
+  Motore 239/243 con i quattro skip previsti, server 89/89 con il Node di sistema
+  (server non toccato; la LTS 24 non è sul disco), dati 268, specifica 1.222,
+  guardiano verde.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i
