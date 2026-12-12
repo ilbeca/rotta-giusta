@@ -13,8 +13,8 @@
 // storico vuoto quando la lettura non e' completa — e nessun test del motore se
 // ne accorge. E' il difetto di casa, il numero promesso e la lista che si apre
 // da due fonti, nella colla fra pagina e motore: P-06 lo ha chiuso per le cinque
-// intenzioni, questo per le due porte. tests/quiz_intenzioni.mjs resta finche'
-// la pagina vera ha MODI, e lo toglie la regia dopo B-5b.
+// intenzioni, questo per le due porte. tests/quiz_intenzioni.mjs e' uscito con
+// MODI in B-5b (P-119).
 //
 // Che cosa fa. Estrae dalla pagina i quattro raccordi — `preparaAllenati`,
 // `avviaAllenati`, `preparaScelta`, `avviaScelta` — con le funzioni e le

@@ -571,6 +571,92 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   (server non toccato; la LTS 24 non è sul disco), dati 268, specifica 1.222,
   guardiano verde.
 
+### Cambiato — P-119 (B-5b): le due porte dei quiz e della carta, nella pagina
+
+- **Perché.** Il 18 e il 20 novembre l'autore ha deciso che Allenati ha due porte,
+  l'Allenamento consigliato e Scegli tu, e che il Carteggio ha le Esercizi
+  consigliati e Scegli tu accanto alla Simulazione d'esame
+  (`docs/porte-progetto.md` §4, §5). B-4b (P-114) ha scritto i controlli, P-115 il
+  modo `'scelta'` della bozza; questa è la pagina. Nessun file del motore, di
+  `server/` o dei dati; versione intatta.
+- **Misurato prima di togliere.** La suite dell'interfaccia su `main` (`41dcadf`),
+  in una copia staccata: **7.297 verdi**, con le 77 righe «Lo chiude B-5b»
+  dichiarate e rosse. I chiamanti di quello che esce, e di `giroTecniche()` e
+  `tappeto()`, sono nel §7.13 del progetto.
+- **Allenati.** Due porte: l'Allenamento consigliato, piena, e Scegli tu, di
+  contorno; sotto, i temi in ordine di peso d'esame («N domande nella prova»),
+  scorciatoie di Scegli tu; «Da rifare · N» e «Segnate · N» solo sopra zero, dalla
+  stessa `preparaScelta()` che apre la lista; la ricerca per numero e il riquadro
+  dei Segnali com'erano. A 375 × 812 nel primo schermo stanno le due porte e i
+  primi temi: nessuna porta tolta.
+- **Le preparazioni** passano dai quattro raccordi del §7.2, presi dalla pagina di
+  riferimento: `preparaAllenati`/`avviaAllenati` (una `allenati()`, con il perché e
+  la fase di ogni domanda nel runner) e `preparaScelta`/`avviaScelta` (una
+  selezione per «Che cosa»: Tutte, Mai viste, Da rifare, Da confermare, Segnate,
+  ognuna con il numero senza tetto, «Solo con figura», «Quante»). Inizia rilegge e
+  si ferma su «cambiata»; le righe hanno il `mode` `'allenati'` e `'scegli'`.
+  «Allenati con 10 domande» della Home apre l'Allenamento consigliato con Quante =
+  10, e come la prima attività di ieri senza «Avanti da solo».
+- **Le Statistiche.** «Rifai» e «Allena» aprono Scegli tu già compilato con
+  `sceltaDaRiga()`: «Da rifare» senza tetto, e «Mai viste · 20» (decisione 22); il
+  titolo dell'origine sparisce appena il filtro cambia.
+- **Il Carteggio.** Le Esercizi consigliati da `giroTecnicheDaRivedere()`, `mode`
+  `'giro-tecniche'`; Scegli tu sulla carta da `sceltaCarteggio()`, con tecnica,
+  argomento o carta, Tutti, Mai fatti o Da rivedere con i tre numeri e il foglio
+  finito dalla stessa chiamata, `'tappeto'` per «Mai fatti» su tutto il foglio e
+  `'scelta'` con un filtro (decisione 21). `preparaCarteggio` e `avviaCarteggio`
+  sono quelli della pagina di riferimento.
+- **Escono** `MODI`, `selezioneQuiz()`, `preparaBreve()`, `preparaSegnalibri()`,
+  `avviaSegnalibri()`, le cinque intenzioni e le porte del Carteggio di ieri. In
+  `docs/eccezioni-interfaccia.md`, nello stesso commit: `mirata`, `screening`,
+  `lunghezzaScreening`, `estraiNuoviPrima`, `giroTecniche` e `tappeto` passano
+  dalle chiamate protette agli orfani, ognuna con il motivo (le chiamano
+  `allenati()`, `giroTecnicheDaRivedere()` e `sceltaCarteggio()` dentro il motore);
+  `allenati`, `giroTecnicheDaRivedere` e `sceltaCarteggio` dagli orfani alle
+  protette; **le 77 righe «Lo chiude B-5b» escono tutte**, e la tabella non ne ha
+  più. `ritmo` e `stimaImpegno` restano chiamate: la preparazione calcola la
+  durata e non la mostra, come la pagina di ieri.
+- **I controlli che escono con le porte di ieri, e dove sta quello che tenevano.**
+  `test_modalita_quiz`, `test_selettori` e `test_intenzioni_provate_al_contrario`
+  escono con `tests/quiz_intenzioni.mjs` e `tests/pagina-quiz-intenzioni.html`:
+  la scelta per «Che cosa» e i filtri solo a Scegli tu li tengono
+  `test_porte_quiz`, `test_porte_filtri` e le sedici rotture di
+  `test_porte_quiz_provato_al_contrario`. Delle sedici rotture delle intenzioni,
+  due passano al banco della navigazione (`ROTTURE_RIDISEGNO`, con il raccordo
+  nuovo `selezioneSimulazione`): la simulazione base pescata con `estrai()` e la
+  prova vela con 5 a mano; quattordici escono con le intenzioni, perché toccavano
+  `MODI`, la Mirata a 25, «solo mai fatte» e lo screening, che non ci sono più. I
+  gruppi del breve e dei segnalibri del banco della navigazione escono, e con loro
+  sette rotture: quello che dicevano lo tengono l'Allenamento consigliato con
+  Quante = 10 (compito 11 di N-01) e Scegli tu con «Segnate» senza tetto e con
+  Inizia che confronta id e ordine. Le pagine di riferimento del Carteggio di ieri
+  e della mappa di ieri escono: le trentatré rotture della mappa valgono tutte
+  sulla pagina «porte»; del Carteggio trentotto su trentanove, e «il tappeto a
+  cinque esercizi» esce perché il tappeto non ha più un numero fisso. Una rottura
+  nuova: «nel Carteggio manca Scegli tu».
+- **Tre controlli fuori dalle due porte adattati, scritti nel §7.13:** il banco
+  della mappa accetta, nel regime «porte», `sceltaDaRiga()` con `avviaScelta()` al
+  posto di `avviaProgressi()`; la struttura del Carteggio del banco della
+  navigazione pretende le porte di B-5b; i raccordi del banco della navigazione
+  sono `selezioneSimulazione`, `ricercaNumero` e `permessoGesto`. Nessuna soglia
+  abbassata.
+- **Trovati dalla suite, e corretti nella pagina:** il ritorno da un tema perdeva
+  il fuoco, perché i temi si ridisegnavano a ogni `dipingi()` (ora solo quando
+  cambiano); «Avanti da solo» dalla Home misurava 27 px (T-09); il testo delle
+  preparazioni a 14 px e righe di 80 caratteri (T-13); «Inizia l'allenamento» a
+  666 px su 667 (T-12, ora 594).
+- **La specifica:** il §5, il §6 e il §7 senza «(fino a B-5b)»; R-NAV-04, 05, 07,
+  08, 11, R-SEL-17, R-MAPPA-15, 18, R-PORTE-01…05, R-RIF-19…22, 33 e R-DICH-01
+  dicono la pagina com'è, con i nomi dei test letti in `tests/`; registro.
+- **Guardato:** schermate prima e dopo in `docs/collaudo-b5b/`, con il README.
+- **Suite.** Interfaccia **7.447** verdi (erano 7.297 su `main`), regime «porte»,
+  con la 8620 guardata libera per 90 s e `RG_TEMPI=1`, in 12 min 13 s con la
+  macchina caricata da un altro programma (265 % di CPU, carico medio 12–14): il
+  primo giro, a macchina scarica, 6 min 31 s, era rosso in 18 verifiche, quelle
+  corrette qui sopra e sette rotture vecchie da togliere. Motore 239/243 con i
+  quattro skip previsti, server 89/89 con il Node di sistema (server non toccato),
+  dati 268, specifica 1.222, guardiano verde.
+
 ## [0.36.0] — 2026-12-06
 
 **La Home al computer ha sei pannelli, e spiega come si usa il sito.** Sopra i

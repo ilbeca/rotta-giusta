@@ -147,20 +147,11 @@ def viste_attese():
 # che sembra vivo.
 PORTE_FUORI_DAL_DOM = {}
 
-# I quiz hanno un regime solo: le cinque intenzioni dell'area 2
-# (docs/area-2-progetto.md). Batteria non e' piu' un ingresso — il suo mestiere
-# resta in «Scegli un argomento» —, i filtri sono locali all'attivita', e il
-# §10.1 di quel progetto chiede che si eserciti la selezione — funzioni e
-# parametri — e non la presenza dei nomi.
-#
-# Fino a P-12 i regimi riconosciuti erano due: accanto a questo c'era quello a
-# sei ingressi della pagina di prima di P-05, perche' `main` restasse verde nel
-# passaggio. P-05 e' fuso dal 26 settembre 2026, e con P-12 quel ramo non c'e'
-# piu': una pagina a sei ingressi — misurata su quella di `ccd98f0^1` — e' rossa,
-# e il rosso nomina Batteria e la selezione che manca.
-INTENZIONI = ['mirata', 'argomento', 'sbagliate', 'sim', 'screening']
-BANCO_QUIZ = RADICE / 'tests' / 'quiz_intenzioni.mjs'
-RIFERIMENTO_QUIZ = RADICE / 'tests' / 'pagina-quiz-intenzioni.html'
+# I quiz hanno le due porte di Allenati dal B-5b (P-119, docs/porte-progetto.md
+# §4): li tiene il banco di tests/quiz_porte.mjs (sezione 5-bis). Fino ad allora
+# c'erano le cinque intenzioni dell'area 2, con MODI e selezioneQuiz(), tenute da
+# tests/quiz_intenzioni.mjs e dalla sua pagina di riferimento: sono usciti con la
+# loro porta, e le loro sedici rotture sono contate nel CHANGELOG (P-119).
 
 # Il ciclo dei quiz ha un regime solo, dal 30 settembre 2026 (P-37): quello
 # dell'area 3 (docs/area-3-progetto.md). Riepilogo, anteprima e avvio della
@@ -192,7 +183,10 @@ RIFERIMENTO_CICLO = RADICE / 'tests' / 'pagina-ciclo-quiz.html'
 # — quella di prima di P-23 lo e', provato —, e anche una che tiene la diagnosi
 # di prima accanto alla mappa, perche' sarebbero due classifiche.
 BANCO_MAPPA = RADICE / 'tests' / 'mappa_progressi.mjs'
-RIFERIMENTO_MAPPA = RADICE / 'tests' / 'pagina-mappa-progressi.html'
+# Dal B-5b (P-119) la pagina di riferimento e' quella delle due porte: la mappa
+# di prima, tests/pagina-mappa-progressi.html, e' uscita con le porte di ieri, e
+# le sue trentatre' rotture valgono tutte su questa (CHANGELOG, P-119).
+RIFERIMENTO_MAPPA = RADICE / 'tests' / 'pagina-mappa-progressi-porte.html'
 
 # Il Carteggio ha un regime solo, dal 1° ottobre 2026 (P-50): quello dell'area 4
 # (docs/area-4-progetto.md). Preparazione, avvio, conclusione, riconoscimento e
@@ -211,7 +205,13 @@ RIFERIMENTO_MAPPA = RADICE / 'tests' / 'pagina-mappa-progressi.html'
 # del regime (`riconosci_carteggio()`, P-51) e l'innesto del raccordo che lo
 # provava: con un regime solo non c'e' niente da riconoscere.
 BANCO_CARTEGGIO = RADICE / 'tests' / 'ciclo_carteggio.mjs'
-RIFERIMENTO_CARTEGGIO = RADICE / 'tests' / 'pagina-ciclo-carteggio.html'
+# Dal B-5b (P-119) la pagina di riferimento e' quella delle due porte della carta:
+# tests/pagina-ciclo-carteggio.html, con il giro delle tecniche e il tappeto di
+# ieri, e' uscita con loro; delle sue trentanove rotture trentotto valgono qui, e
+# «il tappeto a cinque esercizi» e' uscita, perche' il tappeto non ha piu' un
+# ramo suo: il numero di Scegli tu sulla carta lo tiene «Scegli tu apre sempre
+# quattro esercizi» di ROTTURE_CARTEGGIO_PORTE.
+RIFERIMENTO_CARTEGGIO = RADICE / 'tests' / 'pagina-ciclo-carteggio-porte.html'
 
 # Export del motore che la pagina non chiama, e non e' un difetto. Ogni riga ha
 # il motivo e, dove serve, la condizione alla quale sparisce.
@@ -681,173 +681,6 @@ def test_voci_barra():
             check('%s «%s»: e il rosso nomina il difetto' % (etichetta, cosa), any(atteso in r for r in rossi), 'rossi: ' + '; '.join(rossi[:3]))
 
 
-# --- 4. i quiz: il regime e le sue intenzioni (R-NAV-04, R-NAV-05) ------------
-
-def chiavi_modi(testo):
-    """Le chiavi dichiarate in `const MODI = [...]`, o None se l'elenco manca."""
-    m = re.search(r'const MODI = \[(.*?)\];', testo, flags=re.S)
-    if not m:
-        return None
-    return re.findall(r"(?:\[\s*|\b(?:k|chiave)\s*:\s*)'([a-z]+)'", m.group(1))
-
-
-def banco_quiz(testo):
-    """Le verifiche del regime progettato, eseguite sotto Node sulla pagina data.
-
-    Il banco estrae `selezioneQuiz()` e la esegue contro il motore vero con una
-    spia sulle chiamate: vedi tests/quiz_intenzioni.mjs. Se il banco stesso non
-    parte, e' un rosso, non un silenzio.
-    """
-    try:
-        p = subprocess.run(['node', str(BANCO_QUIZ)], input=json.dumps({'pagina': testo}),
-                           capture_output=True, text=True, timeout=120)
-        out = json.loads(p.stdout) if p.returncode == 0 else None
-    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
-        return [{'gruppo': 'intenzioni', 'nome': 'il banco dei quiz parte', 'ok': False, 'extra': str(e)}]
-    if out is None:
-        return [{'gruppo': 'intenzioni', 'nome': 'il banco dei quiz parte', 'ok': False,
-                 'extra': (p.stderr or '').strip()[-400:]}]
-    return out
-
-
-def verifiche_quiz(testo):
-    """Le verifiche dei quiz sulla pagina data: la lista di esiti {gruppo, nome, ok, extra}.
-
-    Il gruppo «intenzioni» e' di R-NAV-04, il gruppo «filtri» di R-NAV-05. Il
-    banco gira sempre, su qualunque pagina: su una senza `selezioneQuiz()`, o con
-    Batteria fra gli ingressi, dice che cosa manca e che cosa e' di troppo, e non
-    ha selezioni da eseguire — per questo le verifiche si contano anche
-    (`conteggio_quiz`).
-    """
-    chiavi = chiavi_modi(testo)
-    if chiavi is None:
-        return [{'gruppo': 'intenzioni', 'nome': 'la pagina dichiara l\'elenco MODI', 'ok': False,
-                 'extra': 'senza elenco non si sa quali ingressi abbiano i quiz'}]
-    v = banco_quiz(testo)
-    v.append({'gruppo': 'intenzioni', 'nome': 'cinque intenzioni, una volta ciascuna, e nient\'altro',
-              'ok': sorted(chiavi) == sorted(INTENZIONI),
-              'extra': 'MODI dichiara %s: i quiz hanno le cinque intenzioni dell\'area 2 (%s), e una pagina '
-                       'a sei ingressi, con Batteria, e\' quella di prima di P-05' % (', '.join(chiavi), ', '.join(INTENZIONI))})
-    return v
-
-
-_QUIZ_APP = None
-
-
-def quiz_app():
-    global _QUIZ_APP
-    if _QUIZ_APP is None:
-        _QUIZ_APP = verifiche_quiz(pagina())
-    return _QUIZ_APP
-
-
-_QUIZ_RIF = None
-
-
-def quiz_riferimento():
-    global _QUIZ_RIF
-    if _QUIZ_RIF is None:
-        _QUIZ_RIF = verifiche_quiz(RIFERIMENTO_QUIZ.read_text(encoding='utf-8'))
-    return _QUIZ_RIF
-
-
-def registra(verifiche, gruppo):
-    for x in verifiche:
-        if x['gruppo'] == gruppo:
-            check('quiz: %s' % x['nome'], x['ok'], x.get('extra', ''))
-
-
-def conteggio_quiz(gruppo):
-    """La pagina vera fa almeno le verifiche che fa la pagina di riferimento, in quel gruppo.
-
-    E' il conteggio di P-40 (`VERIFICHE_CLIENT`) e di P-47 (`conteggio_mappa`):
-    un giro che si ferma a meta' ha meno verifiche, e quelle fatte possono essere
-    tutte verdi. La pagina a sei ingressi, prima di P-12, passava con 5 verifiche
-    e zero rossi, contro le 100 della pagina vera.
-    """
-    n = sum(x['gruppo'] == gruppo for x in quiz_app())
-    attese = sum(x['gruppo'] == gruppo for x in quiz_riferimento())
-    check('quiz: il gruppo «%s» ha fatto tutte le verifiche' % gruppo, attese > 0 and n >= attese,
-          'troppo poche verifiche (%d su %d): il banco non ha eseguito la selezione della pagina' % (n, attese))
-
-
-def test_modalita_quiz():
-    registra(quiz_app(), 'intenzioni')
-    conteggio_quiz('intenzioni')
-
-
-def test_selettori():
-    registra(quiz_app(), 'filtri')
-    conteggio_quiz('filtri')
-
-
-# --- 5. il banco dei quiz si prova al contrario --------------------------------
-#
-# Il banco gira anche su una pagina di riferimento, che deve passare, e su
-# ciascuna delle sue rotture, che devono fallire nominando il difetto. Le
-# rotture restano su di lei e non sulla pagina vera, per la ragione di P-40:
-# sostituzioni di testo in un file dell'interfaccia da 200 KB si spezzerebbero a
-# ogni suo ritocco, e una rottura che non si applica piu' e' un controllo spento.
-
-ROTTURE = [
-    # (che cosa si rompe, testo da sostituire, sostituzione, frammento atteso fra i rossi)
-    ('perde un\'intenzione', "  ['screening', 'Un giro tra gli argomenti'],\n", '',
-     'dichiarata in MODI'),
-    ('perde una porta', '<button data-modo="sbagliate">Ripassa gli errori</button>', '',
-     'ha una porta'),
-    ('tiene Batteria come sesto ingresso', "  ['sim', 'Simula la prova'],\n",
-     "  ['sim', 'Simula la prova'],\n  ['batteria', 'Batteria'],\n", 'Batteria non e\' piu\' un ingresso'),
-    ('la Mirata apre 20 quiz invece di 25', 'n: 25, kind', 'n: 20, kind', 'fino a 25 quiz base'),
-    ('la Mirata eredita la banca di un\'altra attivita\'', "n: 25, kind: 'base'", 'n: 25, kind: conf.kind',
-     'fino a 25 quiz base'),
-    ('la vela riceve i temi', "conf.kind === 'vela' ? { voci: conf.voci }", "conf.kind === 'vela' ? { temi: conf.voci }",
-     'argomenti come li ha scelti'),
-    ('«solo mai fatte» ignorato', "stati: ['nuovo'], n: 0", 'n: 0', 'chiede i soli mai visti'),
-    ('il ripasso riceve «solo mai fatte»', 'soloSbagliate: true, n: 0',
-     "soloSbagliate: true, n: 0, ...(conf.soloNuovi ? { stati: ['nuovo'] } : {})", 'non riceve i filtri'),
-    ('«solo con figura» passa al ripasso', 'soloSbagliate: true, n: 0',
-     'soloSbagliate: true, soloFigura: conf.soloFigura, n: 0', 'non riceve i filtri'),
-    ('il tetto non si applica', 'return { lista: taglia(r.lista)', 'return { lista: r.lista', 'tagliata a 20'),
-    ('daFare ricalcolato in pagina', 'daFare: r.daFare', 'daFare: r.lista.length', 'totale e da fare'),
-    ('il giro conta senza lunghezzaScreening', 'const previsto = E.lunghezzaScreening(items, conf.perVoce, conf.kind);',
-     'const previsto = 44 * conf.perVoce;', 'lunghezzaScreening'),
-    ('la prova vela scrive 5 a mano', 'fonte.prove.vela.n', '5', 'meta.prove.vela.n'),
-    ('la selezione legge uno stato globale', 'const { items, prog, oggi } = fonte;',
-     'const { items, oggi } = fonte; const prog = S.prog;', 'lancia'),
-    # Con la Mirata deterministica le due liste coincidono: la prende solo il
-    # conto delle chiamate, ed e' il difetto del §6 — lista e motivi da due fonti.
-    ('i motivi della Mirata vengono da una seconda chiamata',
-     'perche: Object.fromEntries(r.map(',
-     "perche: Object.fromEntries(E.mirata(items, prog, oggi, { n: 25, kind: 'base', pesi: fonte.pesi, esame: fonte.esame }).map(",
-     'nessun\'altra selezione'),
-    ('la simulazione base pesca a caso con estrai', 'E.simulazione(items, prog, oggi, fonte.pesi, conf.seme)',
-     'E.estrai(items, prog, oggi, 20, conf.seme)', 'chiama E.simulazione'),
-]
-
-
-def test_intenzioni_provate_al_contrario():
-    rif = RIFERIMENTO_QUIZ.read_text(encoding='utf-8')
-    v = quiz_riferimento()
-    rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
-    check('la pagina di riferimento passa il controllo', not rossi, '; '.join(rossi[:3]))
-    # Un banco che non esegue niente passerebbe tutto: si pretende che abbia
-    # esercitato ogni intenzione e i due filtri.
-    check('il banco ha esercitato la selezione, non solo letto i nomi', len(v) >= 90,
-          'solo %d verifiche' % len(v))
-    for g in ('intenzioni', 'filtri'):
-        check('il banco ha verifiche del gruppo «%s»' % g, any(x['gruppo'] == g for x in v))
-    for cosa, vecchio, nuovo, atteso in ROTTURE:
-        check('rottura «%s»: si applica alla pagina di riferimento' % cosa, vecchio in rif,
-              'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
-        if vecchio not in rif:
-            continue
-        vr = verifiche_quiz(rif.replace(vecchio, nuovo, 1))
-        rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vr if not x['ok']]
-        check('rottura «%s»: il controllo diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
-        check('rottura «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
-              'rossi: ' + '; '.join(rossi[:3]))
-
-
 # --- 5-bis. i quiz sulle due porte (P-114, B-4b; porte-progetto §4 e §7.2) -------
 #
 # Nel regime «porte» Allenati ha due porte, l'Allenamento consigliato e Scegli
@@ -858,9 +691,9 @@ def test_intenzioni_provate_al_contrario():
 # tema e ogni voce, e Scegli tu da «Rifai» contro `rifai` di quadro(), riga per
 # riga. Gira sulla sua pagina di riferimento, sulla pagina di riferimento del
 # client «porte» e, quando e' nel regime «porte», sulla pagina vera: una pagina
-# «porte» senza i raccordi e' rossa con il motivo, ed e' lo stato di main fra
-# B-5a e B-5b, che B-5a dichiarera' («Lo chiude B-5b»). tests/quiz_intenzioni.mjs
-# resta finche' la pagina vera ha MODI.
+# «porte» senza i raccordi e' rossa con il motivo. Fra B-5a e B-5b la pagina vera
+# non li aveva, ed era dichiarato («Lo chiude B-5b»); dal B-5b (P-119) li ha, e
+# tests/quiz_intenzioni.mjs, il banco delle cinque intenzioni, e' uscito con MODI.
 BANCO_QUIZ_PORTE = RADICE / 'tests' / 'quiz_porte.mjs'
 RIFERIMENTO_QUIZ_PORTE = RADICE / 'tests' / 'pagina-quiz-porte.html'
 GRUPPI_QUIZ_PORTE = ['porte', 'allenati', 'scelta', 'filtri', 'conti', 'raccordo']
@@ -1729,9 +1562,6 @@ ROTTURE_CARTEGGIO = [
     ('il giro riordinato in pagina',
      [('const lista = g.map((x) => x.e);', 'const lista = g.map((x) => x.e).sort((a, b) => a.id.localeCompare(b.id));')],
      'la lista e\' quella del motore'),
-    ('il tappeto a cinque esercizi',
-     [('E.tappeto(banca, fonte.specchio, 4)', 'E.tappeto(banca, fonte.specchio, 5)')],
-     'fino a 4 esercizi'),
     ('il riconoscimento senza il tetto di 15',
      [('{ n: 15 }', '{ n: 20 }')],
      'fino a 15 testi'),
@@ -4983,7 +4813,7 @@ BANCO_RIDISEGNO = RADICE / 'tests' / 'ridisegno.mjs'
 # ridisegno, con le sue rotture: sono passate qui (CHANGELOG, P-118).
 RIFERIMENTO_PORTE = RADICE / 'tests' / 'pagina-porte.html'
 RIFERIMENTO_RIDISEGNO = RIFERIMENTO_PORTE
-GRUPPI_RIDISEGNO = ['regime', 'struttura', 'navigazione', 'breve', 'segnalibri', 'ricerca', 'gesto', 'vela']
+GRUPPI_RIDISEGNO = ['regime', 'struttura', 'navigazione', 'simulazione', 'ricerca', 'gesto', 'vela']
 GRUPPI_PORTE = GRUPPI_RIDISEGNO
 
 
@@ -5336,10 +5166,12 @@ def test_ridisegno_navigazione():
 
 
 def test_ridisegno_raccordi():
-    """R-NAV-11: i cinque raccordi aggiuntivi eseguiti contro il motore vero —
-    il breve, i segnalibri con Inizia che confronta id e ordine, la ricerca per
-    numero com'e' digitata, il permesso di un gesto con il server che si ha davanti."""
-    registra_ridisegno(('breve', 'segnalibri', 'ricerca', 'gesto'))
+    """R-NAV-11: i raccordi aggiuntivi eseguiti contro il motore vero — la
+    simulazione da Esame, con E.simulazione() e la vela di meta.prove.vela.n, la
+    ricerca per numero com'e' digitata, il permesso di un gesto con il server che
+    si ha davanti. Fino a B-5b c'erano anche il breve e i segnalibri (P-119): le
+    loro porte sono uscite, e le tengono i raccordi delle due porte."""
+    registra_ridisegno(('simulazione', 'ricerca', 'gesto'))
 
 
 # Le rotture della pagina di riferimento del ridisegno: (che cosa, sostituzioni,
@@ -5376,26 +5208,11 @@ ROTTURE_RIDISEGNO = [
     ('un legale caricato lo serve il canonico',
      [("if (evento === 'carica') return indisponibile('rotta non servita');\n    const t = c.tappa", "const t = c.tappa")],
      'file autonomo'),
-    ('il breve pesca due volte',
-     [("const lista = E.estraiNuoviPrima(pool, prog, oggi, 10, conf.seme);\n  return { lista, quanti: lista.length,",
-       "const lista = E.estraiNuoviPrima(pool, prog, oggi, 10, conf.seme);\n  return { lista, quanti: E.estraiNuoviPrima(pool, prog, oggi, 10, conf.seme).length,")],
-     'seconda pescata'),
-    ('il breve filtra la banca in pagina',
-     [("const pool = E.coda(items, prog, oggi, { kind: 'base', n: 0, includiChiusi: true });", "const pool = E.coda(items, prog, oggi, { n: 0, includiChiusi: true }).filter((x) => x.k === 'base');")],
-     'nessun filtro di banca'),
-    ('il breve promette dieci con sette',
-     [("stato: lista.length === 10 ? 'pronta' : lista.length ? 'ridotta' : 'vuota' };", "stato: lista.length ? 'pronta' : 'vuota' };")],
-     'ridotta'),
-    ('i segnalibri tagliati a 20',
-     [("return { lista: r.lista, quanti: r.quanti, fuori: r.fuori,", "return { lista: r.lista.slice(0, 20), quanti: r.lista.slice(0, 20).length, fuori: r.fuori,")],
-     'nessun tetto'),
-    ('i segni fuori banca spariscono', [("return { lista: r.lista, quanti: r.quanti, fuori: r.fuori,", "return { lista: r.lista, quanti: r.quanti, fuori: [],")], 'fuori'),
-    ('Inizia sui segnalibri confronta la sola lunghezza',
-     [("const stessa = adesso.length === preparazione.lista.length && adesso.every((x, i) => x.id === preparazione.lista[i].id);", "const stessa = adesso.length === preparazione.lista.length;")],
-     'id e ordine'),
-    ('Inizia sui segnalibri non rilegge',
-     [("const adesso = E.codaSegnalibri(richiesta.banca, richiesta.righe, { kind: richiesta.kind }).lista;", "const adesso = preparazione.lista;")],
-     'rilegge'),
+    # Le due rotture della simulazione che teneva il banco delle cinque
+    # intenzioni (ROTTURE, P-06), uscito con MODI in B-5b (P-119).
+    ('la simulazione base pesca a caso con estrai', [('E.simulazione(items, prog, oggi, fonte.pesi, conf.seme)', 'E.estrai(items, prog, oggi, 20, conf.seme)')],
+     'una E.simulazione()'),
+    ('la prova vela scrive 5 a mano', [('fonte.prove.vela.n, conf.seme)', '5, conf.seme)')], 'meta.prove.vela.n'),
     ('la ricerca perde un numero ripetuto',
      [("return E.cercaNumero(banca, testo, { kind });\n}", "const r = E.cercaNumero(banca, testo, { kind });\n  return { ...r, esatti: r.esatti.slice(0, 1), quanti: r.esatti.slice(0, 1).length + r.parziali.length };\n}")],
      'duplicati'),
@@ -5420,7 +5237,7 @@ ROTTURE_RIDISEGNO = [
     ('navigazioneSito() che manca', [("function navigazioneSito(richiesta) {", "function navigazioneSitoAltrove(richiesta) {")], 'navigazioneSito'),
     ('un raccordo che manca', [("function permessoGesto(riga, fonte) {", "function permessoGestoAltrove(riga, fonte) {")], 'permessoGesto'),
     ('un raccordo che legge uno stato globale',
-     [("const { items, prog, oggi } = fonte;\n  const pool", "const { items, oggi } = fonte; const prog = S.prog;\n  const pool")],
+     [("const { items, prog, oggi } = fonte;\n  const prova", "const { items, oggi } = fonte; const prog = S.prog;\n  const prova")],
      'lancia'),
 ]
 
@@ -5512,9 +5329,10 @@ ROTTURE_PORTE = [
     ('la prova di carteggio resta in Esame', [('  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>', '  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>\n  <button data-cporta="prova">Prova di carteggio</button>')], 'si simula nel Carteggio'),
     ('Esame apre ancora una preparazione', [('  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>', '  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>\n  <button data-modo="sim" data-prova="base">Simula il quiz base</button>')], 'preparazione a parte'),
     ('in Esame manca la riga sul carteggio', [('<p><a href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio, la prima prova dell\'esame, ha la sua Simulazione d\'esame nel Carteggio.</a></p>', '')], 'decisione 20'),
-    ('nel Carteggio la Simulazione non e\' la prima porta', [('  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>\n  <button data-cporta="esercizi">Esercizi su carta</button>',
-                                                             '  <button data-cporta="esercizi">Esercizi su carta</button>\n  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>')], 'prima porta'),
-    ('nel Carteggio due porte piene', [('<button data-cporta="esercizi">Esercizi su carta</button>', '<button data-cporta="esercizi" data-ruolo="principale">Esercizi su carta</button>')], 'sola con data-ruolo'),
+    ('nel Carteggio la Simulazione non e\' la prima porta', [('  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>\n  <button data-cporta="allenati">Esercizi consigliati</button>',
+                                                             '  <button data-cporta="allenati">Esercizi consigliati</button>\n  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>')], 'prima porta'),
+    ('nel Carteggio due porte piene', [('<button data-cporta="allenati">Esercizi consigliati</button>', '<button data-cporta="allenati" data-ruolo="principale">Esercizi consigliati</button>')], 'sola con data-ruolo'),
+    ('nel Carteggio manca Scegli tu', [('  <button data-cporta="scegli">Scegli tu</button>\n', '')], 'Scegli tu'),
     ('«Sei tu a giudicare» dopo le porte', [('  <p>Tu svolgi gli esercizi sulla carta. Sei tu a giudicare: il sito non corregge il carteggio.</p>\n', ''),
                                            ('  <button id="c-start">Inizia la prova</button><button id="t-start">', '  <p>Sei tu a giudicare.</p>\n  <button id="c-start">Inizia la prova</button><button id="t-start">')], 'R-UX-03'),
     ('i Segnali fuori da Allenati', [('  <section id="segnali-riquadro"><h2>Segnali</h2><p>Extra banca.</p><button id="s-start">Gioca ai Segnali</button></section>\n', '')], 's-start'),
@@ -6199,8 +6017,7 @@ def fermati_se_il_sito_manca():
 def main():
     fermati_se_il_sito_manca()
     for t in (test_viste_dichiarate, test_ogni_vista_ha_una_porta,
-              test_voci_barra, test_scala_css, test_modalita_quiz, test_selettori,
-              test_intenzioni_provate_al_contrario,
+              test_voci_barra, test_scala_css,
               test_porte_quiz, test_porte_allenamento, test_porte_scelta, test_porte_filtri, test_porte_quiz_provato_al_contrario,
               test_ciclo_riepilogo, test_ciclo_riprova, test_ciclo_provato_al_contrario,
               test_mappa_righe, test_mappa_azioni, test_mappa_stati, test_mappa_provata_al_contrario,

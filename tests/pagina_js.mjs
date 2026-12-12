@@ -1,9 +1,9 @@
 // Leggere lo script di una pagina senza eseguirla: le funzioni di primo
 // livello, e una funzione con quelle che nomina. Lo usano i banchi che
 // estraggono un contratto dalla pagina e lo eseguono contro il motore vero —
-// tests/quiz_intenzioni.mjs (area 2, P-06) e tests/ciclo_quiz.mjs (area 3,
-// P-31). Nato dentro il primo; spostato qui quando e' arrivato il secondo,
-// perche' due copie dello stesso lettore divergono.
+// tests/ciclo_quiz.mjs (area 3, P-31), tests/quiz_porte.mjs e gli altri. Nato
+// dentro tests/quiz_intenzioni.mjs (area 2, P-06, uscito con B-5b); spostato qui
+// quando e' arrivato il secondo, perche' due copie dello stesso lettore divergono.
 //
 // Non e' un parser JavaScript: segue le parentesi saltando stringhe, template,
 // commenti ed espressioni regolari. Basta per una pagina scritta a mano; se un
