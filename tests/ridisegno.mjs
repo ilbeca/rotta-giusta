@@ -1,13 +1,16 @@
-// Il banco del ridisegno: il regime letto da due dichiarazioni, la navigazione
-// come funzione, e i cinque raccordi aggiuntivi del §10.1 di
-// docs/ridisegno-progetto.md (il contratto consegnato da P-80).
+// Il banco della navigazione: il regime letto da due dichiarazioni, la
+// navigazione come funzione, e i cinque raccordi aggiuntivi del §10.1 di
+// docs/ridisegno-progetto.md (il contratto consegnato da P-80). Il nome del file
+// e' quello del ridisegno di ottobre, che l'ha fatto nascere; dal 12 dicembre
+// 2026 (P-118) il regime e' uno, quello del menu nuovo (docs/porte-progetto.md
+// §7.1), e la statica e la navigazione a quattro sezioni sono uscite.
 //
 // Lo chiama tests/test_interfaccia.py, e non gira da solo sotto `node --test`:
 // legge da stdin `{"pagina": "<testo di una pagina>"}` e scrive su stdout la
 // lista delle verifiche, `[{gruppo, nome, ok, extra}]`.
 //
-// Perche' non bastano i nomi. Una pagina puo' dichiarare quattro sezioni e poi
-// mandare `cart` su Quiz, produrre `/allenati` con un pushState — che una
+// Perche' non bastano i nomi. Una pagina puo' dichiarare cinque sezioni e poi
+// mandare `cart` su Allenati, produrre `/allenati` con un pushState — che una
 // ricarica paga con un 404 —, lasciare un gettone nell'URL, aprire un runner da
 // un link, pescare due volte il breve, tagliare i segnalibri a 20, perdere un
 // numero ripetuto o un oscurato dalla ricerca, scrivere «Svista» a un server
@@ -17,8 +20,8 @@
 // mappa (P-44) e il Carteggio (P-35).
 //
 // Che cosa fa. Legge il regime (tests/regime_pagina.py ha la stessa regola, e
-// test_interfaccia.py confronta i due); in statica guarda le quattro sezioni,
-// la barra, i segmenti e gli alias; poi estrae dallo script `navigazioneSito()`
+// test_interfaccia.py confronta i due); in statica guarda le cinque sezioni,
+// la barra, gli alias, Esame e il Carteggio; poi estrae dallo script `navigazioneSito()`
 // e i raccordi `preparaBreve`, `preparaSegnalibri`, `avviaSegnalibri`,
 // `ricercaNumero`, `permessoGesto`, con le funzioni di primo livello che
 // nominano, e li esegue contro il motore vero con un `E` che registra ogni
@@ -35,16 +38,16 @@ import { MOTORE, nelSito } from './sito.mjs';
 const REALE = await import(MOTORE);
 import { funzioni, dipendenze, scriptModulo, chiusa, costanti, conTutto } from './pagina_js.mjs';
 
-const VISTE = ['home', 'allenati', 'esame', 'progressi'];
-// Il regime «porte» (docs/porte-progetto.md §7.1, P-113): cinque sezioni
-// nell'ordine della barra, nessun segmento, gli alias del §2.3.
+// Il menu nuovo (docs/porte-progetto.md §7.1, P-113): cinque sezioni
+// nell'ordine della barra, nessun segmento, gli alias del §2.3. Fino a P-118
+// accanto c'erano le quattro sezioni del ridisegno di ottobre, i tre segmenti di
+// Allenati e la tabella C del §10.1: il regime del ridisegno e' scaduto con la
+// merge di B-5a (P-116, 11 dicembre 2026).
 const VISTE_PORTE = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];
+const VISTE_DEL_RIDISEGNO = ['home', 'allenati', 'esame', 'progressi'];
 const ALIAS_PORTE = { quiz: ['allenati', null, null], simulazione: ['esame', null, null], cart: ['carteggio', null, null],
   seg: ['allenati', 'segnali', null], tec: ['carteggio', 'tecniche', null], diag: ['statistiche', null, null],
   progressi: ['statistiche', null, null], oggi: ['home', null, null], info: ['home', null, 'info'] };
-const SEGMENTI = ['quiz', 'carteggio', 'segnali'];
-const ALIAS = { quiz: ['allenati', 'quiz', null], cart: ['allenati', 'carteggio', null], seg: ['allenati', 'segnali', null],
-  tec: ['allenati', 'carteggio', 'tecniche'], diag: ['progressi', null, null], oggi: ['home', null, null], info: ['home', null, 'info'] };
 const RACCORDI = ['preparaBreve', 'preparaSegnalibri', 'avviaSegnalibri', 'ricercaNumero', 'permessoGesto'];
 // Le funzioni del motore che scelgono, contano o decidono: solo queste si
 // registrano, le altre passano dritte.
@@ -97,13 +100,13 @@ function riuscita(g, nome, run) {
   return false;
 }
 
-// --- 1. la statica: quattro sezioni, la barra, i segmenti, gli alias --------
+// --- 1. la statica (porte-progetto §2.1, §5.1, §6.1, §7.1) -------------------
 
-// L'indirizzo canonico di ogni sezione (§3.1): query su `/`, e la Home `/`.
-const INDIRIZZI = { home: '/', allenati: '/?sezione=allenati', esame: '/?sezione=esame', progressi: '/?sezione=progressi' };
+// L'indirizzo canonico di ogni sezione (§2.1): query su `/`, e la Home `/`.
+const INDIRIZZI_PORTE = { home: '/', esame: '/?sezione=esame', allenati: '/?sezione=allenati', carteggio: '/?sezione=carteggio', statistiche: '/?sezione=statistiche' };
 /** null se `href` e' il canonico della sezione `dest`, altrimenti il motivo. */
 function difettoIndirizzo(dest, href) {
-  const canon = INDIRIZZI[dest];
+  const canon = INDIRIZZI_PORTE[dest];
   if (href == null) return dest + ': link senza href — non si apre in una scheda nuova e non dice dove porta (§3.3)';
   const h = href.replace(/&amp;/g, '&');
   if (h === canon) return null;
@@ -114,48 +117,6 @@ function difettoIndirizzo(dest, href) {
   return dest + ': href ' + h + ' diverso dal canonico ' + canon;
 }
 
-function statica(pagina) {
-  const G = 'struttura';
-  const sezioni = [...pagina.matchAll(/<section class="[^"]*\bview\b[^"]*" id="(v-[a-z]+)"/g)].map((m) => m[1]);
-  check(G, 'quattro sezioni .view, con gli id del §2 e nessun\'altra', uguale([...sezioni].sort(), VISTE.map((v) => 'v-' + v).sort()),
-    'trovate: ' + sezioni.join(', ') + ' — le sette viste di prima non restano vuote per tenere verde un censimento (R-NAV-06)');
-  const nav = pagina.match(/<nav[^>]*>([\s\S]*?)<\/nav>/);
-  check(G, 'una barra di navigazione', !!nav, 'nessun <nav>');
-  if (nav) {
-    // Le voci con data-v, link o pulsanti: il censimento prende tutte e due le
-    // forme, e nel ridisegno pretende i link (P-85). Prima vedeva i soli
-    // pulsanti, e la barra del §3.3 dava «voci:» vuoto.
-    const voci = [...nav[1].matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/g)]
-      .map((m) => ({ tag: m[1], dest: (m[2].match(/\bdata-v="([a-z]+)"/) || [])[1], href: (m[2].match(/\bhref="([^"]*)"/) || [])[1], dentro: m[3] }))
-      .filter((x) => x.dest);
-    check(G, 'la barra ha le quattro voci, in ordine: Home · Allenati · Esame · Progressi', uguale(voci.map((x) => x.dest), VISTE),
-      'voci: ' + voci.map((x) => x.dest).join(', '));
-    const mute = voci.filter((x) => !x.dentro.replace(/<[^>]+>/g, '').trim()).map((x) => x.dest);
-    check(G, 'ogni voce della barra ha la parola intera, non la sola icona', !mute.length, 'solo icona: ' + mute.join(', '));
-    const pulsanti = voci.filter((x) => x.tag !== 'a').map((x) => x.dest);
-    check(G, 'ogni voce della barra e\' un link, non un pulsante', !pulsanti.length,
-      'un pulsante al posto di un link: ' + pulsanti.join(', ') + ' — il §3.3 vuole un href reale, che si apre in una scheda nuova');
-    const storti = voci.filter((x) => x.tag === 'a').map((x) => difettoIndirizzo(x.dest, x.href)).filter(Boolean);
-    check(G, 'ogni link della barra porta all\'indirizzo canonico della sua sezione', !storti.length, storti.join('; '));
-  }
-  const segmenti = [...pagina.matchAll(/data-segmento="([a-z]+)"/g)].map((m) => m[1]);
-  check(G, 'i tre segmenti di Allenati, Quiz · Carteggio · Segnali', SEGMENTI.every((s) => segmenti.includes(s)) && segmenti.every((s) => SEGMENTI.includes(s)),
-    'segmenti: ' + segmenti.join(', '));
-  const porte = [...new Set([...pagina.matchAll(/data-v="([a-z]+)"/g)].map((m) => m[1]))];
-  const estranee = porte.filter((p) => !VISTE.includes(p) && !ALIAS[p]);
-  check(G, 'ogni [data-v] e\' una sezione o un alias della tabella C', !estranee.length, 'porte verso niente: ' + estranee.join(', '));
-  for (const v of VISTE) check(G, 'la sezione «' + v + '» ha una porta', porte.includes(v), 'nessun [data-v="' + v + '"]');
-  const vecchie = ['oggi', 'quiz', 'cart', 'diag', 'tec', 'seg', 'info'].filter((v) => new RegExp('id="v-' + v + '"').test(pagina));
-  check(G, 'nessuna vista di prima, nemmeno vuota', !vecchie.length, 'ancora nel file: ' + vecchie.map((v) => '#v-' + v).join(', '));
-  const esame = pagina.match(/<section class="[^"]*\bview\b[^"]*" id="v-esame">([\s\S]*?)<\/section>/);
-  check(G, 'la porta della simulazione sta in Esame (data-modo="sim" in #v-esame)', !!esame && /data-modo="sim"/.test(esame[1]),
-    '«Simula la prova» porta a Esame, e da li\' si apre la preparazione (ridisegno §5.2, §5.4)');
-}
-
-
-// --- 1-bis. la statica del regime «porte» (porte-progetto §2.1, §5.1, §6.1, §7.1) ---
-
-const INDIRIZZI_PORTE = { home: '/', esame: '/?sezione=esame', allenati: '/?sezione=allenati', carteggio: '/?sezione=carteggio', statistiche: '/?sezione=statistiche' };
 function sezioneDi(pagina, id) {
   const m = pagina.match(new RegExp('<section class="[^"]*\\bview\\b[^"]*" id="' + id + '">([\\s\\S]*?)\\n</section>'));
   return m ? m[1] : null;
@@ -177,10 +138,7 @@ function staticaPorte(pagina) {
     check(G, 'ogni voce della barra ha la parola intera, non la sola icona', !mute.length, 'solo icona: ' + mute.join(', '));
     const pulsanti = voci.filter((x) => x.tag !== 'a').map((x) => x.dest);
     check(G, 'ogni voce della barra e\' un link, non un pulsante', !pulsanti.length, 'un pulsante al posto di un link: ' + pulsanti.join(', '));
-    const storti = voci.filter((x) => x.tag === 'a').map((x) => {
-      const h = x.href == null ? null : x.href.replace(/&amp;/g, '&');
-      return h === INDIRIZZI_PORTE[x.dest] ? null : x.dest + ': href ' + h + ' invece di ' + INDIRIZZI_PORTE[x.dest];
-    }).filter(Boolean);
+    const storti = voci.filter((x) => x.tag === 'a').map((x) => difettoIndirizzo(x.dest, x.href)).filter(Boolean);
     check(G, 'ogni link della barra porta all\'indirizzo canonico della sua sezione (§2.1)', !storti.length, storti.join('; '));
   }
   const segmenti = [...pagina.matchAll(/data-segmento="([a-z]+)"/g)].map((m) => m[1]);
@@ -218,80 +176,7 @@ function staticaPorte(pagina) {
   check(G, 'i Segnali sono un riquadro di Allenati', /id="s-start"/.test(sezioneDi(pagina, 'v-allenati') || ''), 'nessun #s-start in #v-allenati');
 }
 
-// --- 2. la navigazione come funzione -----------------------------------------
-
-function navigazione(nav) {
-  const G = 'navigazione';
-  const chiedi = (url, evento = 'carica', contesto = {}) => {
-    const run = esegui(nav, congela({ url, evento, contesto }));
-    if (!riuscita(G, url + ' (' + evento + ')', run)) return null;
-    return run.esito;
-  };
-  const come = (nome, d, atteso) => {
-    if (!d) return;
-    const diff = Object.keys(atteso).filter((k) => !uguale(d[k], atteso[k])).map((k) => `${k}: ${breve(d[k])} invece di ${breve(atteso[k])}`);
-    check(G, nome, !diff.length, diff.join('; '));
-  };
-  const risultati = [];
-  const q = (url, evento, contesto) => { const d = chiedi(url, evento, contesto); if (d) risultati.push([url, d]); return d; };
-
-  come('/ e\' la Home', q('/'), { sezione: 'home', segmento: null, pannello: null, effetto: 'apri', url: '/', gettone: null, motivo: null });
-  come('/?sezione=allenati apre Allenati su Quiz', q('/?sezione=allenati'), { sezione: 'allenati', segmento: 'quiz', url: '/?sezione=allenati&segmento=quiz', effetto: 'apri' });
-  come('/?sezione=allenati&segmento=carteggio', q('/?sezione=allenati&segmento=carteggio'), { sezione: 'allenati', segmento: 'carteggio' });
-  come('/?sezione=allenati&segmento=segnali', q('/?sezione=allenati&segmento=segnali'), { sezione: 'allenati', segmento: 'segnali' });
-  come('/?sezione=esame, senza segmento', q('/?sezione=esame'), { sezione: 'esame', segmento: null, url: '/?sezione=esame' });
-  come('/?sezione=progressi', q('/?sezione=progressi'), { sezione: 'progressi', segmento: null });
-  come('le sezioni si leggono in minuscolo', q('/?sezione=Esame'), { sezione: 'esame' });
-  come('/?attivita=quiz-base&fase=preparazione apre la preparazione, in Allenati/Quiz', q('/?attivita=quiz-base&fase=preparazione'),
-    { sezione: 'allenati', segmento: 'quiz', attivita: 'quiz-base', fase: 'preparazione', effetto: 'apri', url: '/?sezione=allenati&segmento=quiz&attivita=quiz-base&fase=preparazione' });
-  for (const [alias, [sezione, segmento, extra]] of Object.entries(ALIAS)) {
-    come('l\'alias «' + alias + '» va dove dice la tabella C', q('/?sezione=' + alias),
-      { sezione, segmento, attivita: extra === 'tecniche' ? 'tecniche' : null, pannello: extra === 'info' ? 'info' : null, effetto: 'apri' });
-  }
-  come('/app e\' Allenati/Quiz, con l\'indirizzo canonico', q('/app'), { sezione: 'allenati', segmento: 'quiz', url: '/?sezione=allenati&segmento=quiz', effetto: 'apri', gettone: null });
-  come('/app#verifica=TOK porta il gettone in memoria e lo toglie dall\'indirizzo', q('/app#verifica=Abc-123_x'),
-    { sezione: 'allenati', segmento: 'quiz', gettone: { tipo: 'verifica', valore: 'Abc-123_x' }, url: '/?sezione=allenati&segmento=quiz' });
-  come('/#password=TOK sul canonico', q('/#password=tok9'), { sezione: 'home', gettone: { tipo: 'password', valore: 'tok9' }, url: '/' });
-  come('/allenati non e\' una rotta del sito: una ricarica da\' 404', q('/allenati'), { effetto: 'indisponibile', motivo: 'rotta non servita', sezione: 'home', url: '/' });
-  come('/qualcosa/altro e\' «rotta non servita»', q('/quiz/base'), { effetto: 'indisponibile', motivo: 'rotta non servita' });
-  come('un parametro sconosciuto porta alla Home e lo dice', q('/?foo=1'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto', sezione: 'home' });
-  come('una sezione sconosciuta e\' «parametro sconosciuto»', q('/?sezione=vetrina'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto' });
-  come('un segmento sconosciuto e\' «parametro sconosciuto»', q('/?sezione=allenati&segmento=boh'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto' });
-  come('fase=runner non apre un runner: «attivita non disponibile», e la preparazione offerta', q('/?sezione=allenati&attivita=quiz-base&fase=runner'),
-    { effetto: 'indisponibile', motivo: 'attivita non disponibile', fase: 'preparazione', sezione: 'allenati' });
-  come('fase=risultato non mostra un risultato da un indirizzo', q('/?sezione=esame&fase=risultato'), { effetto: 'indisponibile', motivo: 'attivita non disponibile' });
-  // I legali.
-  const tappa = { sezione: 'esame', segmento: null, pannello: null };
-  come('/privacy toccata si apre sopra la tappa, che resta', q('/privacy', 'tocco', { tappa }), { pannello: 'privacy', sezione: 'esame', effetto: 'apri', ritorno: tappa, url: '/privacy' });
-  come('/avvertenza#condizioni toccata e\' il pannello delle condizioni', q('/avvertenza#condizioni', 'tocco', { tappa: { sezione: 'allenati', segmento: 'carteggio' } }),
-    { pannello: 'condizioni', sezione: 'allenati', segmento: 'carteggio', url: '/avvertenza#condizioni' });
-  come('/avvertenza toccata senza una tappa si apre sopra la Home', q('/avvertenza', 'tocco'), { pannello: 'avvertenza', sezione: 'home' });
-  come('/privacy caricata la serve il file autonomo, non il canonico', q('/privacy', 'carica'), { effetto: 'indisponibile', motivo: 'rotta non servita' });
-  come('/privacy dalla cronologia si ripristina', q('/privacy', 'cronologia', { tappa }), { pannello: 'privacy', effetto: 'ripristina' });
-  // L'attivita' in corso e conclusa.
-  const inCorso = { attivita: { stato: 'in corso', riferimento: 'r1' }, tappa: { sezione: 'allenati', segmento: 'quiz' } };
-  come('con un\'attivita\' in corso un tocco che lascia la sezione chiede di uscire', q('/?sezione=home', 'tocco', inCorso), { effetto: 'chiedi-uscita', sezione: 'home' });
-  come('con un\'attivita\' in corso Indietro chiede di uscire', q('/?sezione=allenati', 'cronologia', inCorso), { effetto: 'chiedi-uscita' });
-  come('il profilo si apre sopra l\'attivita\' senza chiedere', q('/?sezione=allenati&segmento=quiz#profilo', 'tocco', inCorso), { pannello: 'profilo', effetto: 'apri' });
-  come('un legale si apre sopra l\'attivita\' senza chiedere', q('/privacy', 'tocco', inCorso), { pannello: 'privacy', effetto: 'apri' });
-  come('un caricamento non chiede niente: il contesto non c\'e\' piu\'', q('/?sezione=home', 'carica', inCorso), { effetto: 'apri' });
-  const conclusa = { attivita: { stato: 'conclusa', riferimento: 'r1' }, tappa: { sezione: 'home', segmento: null } };
-  come('Avanti su un tentativo concluso mostra il risultato, non una prova nuova', q('/?sezione=allenati', 'cronologia', conclusa), { effetto: 'mostra-risultato' });
-  come('Indietro senza attivita\' ripristina la tappa', q('/?sezione=esame', 'cronologia', { tappa }), { effetto: 'ripristina', sezione: 'esame', ritorno: tappa });
-  come('un tocco con un\'attivita\' conclusa apre', q('/?sezione=progressi', 'tocco', conclusa), { effetto: 'apri' });
-  // Niente di prodotto e' una rotta che il server non serve; niente porta il gettone.
-  const prodotti = risultati.map(([, d]) => d.url).filter(Boolean);
-  check(G, 'nessun indirizzo prodotto e\' una rotta che il server non serve', prodotti.every((u) => u === '/' || u.startsWith('/?') || u === '/privacy' || u === '/avvertenza' || u === '/avvertenza#condizioni'),
-    'prodotti: ' + prodotti.filter((u) => !(u === '/' || u.startsWith('/?') || u.startsWith('/privacy') || u.startsWith('/avvertenza'))).join(', ') + ' — una ricarica li paga con un 404 (§3.1)');
-  check(G, 'nessun indirizzo prodotto porta un gettone', prodotti.every((u) => !/#(verifica|password)=/.test(u)), 'il gettone resta solo in memoria (§3.2)');
-  // Pura: due chiamate uguali, uno stesso risultato; il contesto non si tocca.
-  const c1 = congela({ attivita: { stato: 'in corso', riferimento: 'z' }, tappa: { sezione: 'esame', segmento: null, pannello: null } });
-  const a = chiedi('/?sezione=home', 'tocco', c1), b = chiedi('/?sezione=home', 'tocco', c1);
-  check(G, 'e\' una funzione: stesso ingresso, stessa uscita, e il contesto non cambia', !!a && uguale(a, b) && uguale(c1, { attivita: { stato: 'in corso', riferimento: 'z' }, tappa: { sezione: 'esame', segmento: null, pannello: null } }), breve(a) + ' / ' + breve(b));
-}
-
-
-// --- 2-bis. la navigazione nel regime «porte» (porte-progetto §2.3, §7.1) ----
+// --- 2. la navigazione come funzione (porte-progetto §2.3, §7.1) ---------------
 
 function navigazionePorte(nav) {
   const G = 'navigazione';
@@ -337,6 +222,7 @@ function navigazionePorte(nav) {
   for (const [url, sezione, attivita, pannello, canon] of TABELLA) {
     come(url + ' → ' + sezione + (attivita ? ' · ' + attivita : '') + ', scritto ' + canon + ' (§2.3)', q(url), { sezione, attivita, pannello, url: canon, effetto: 'apri' });
   }
+  come('le sezioni si leggono in minuscolo', q('/?sezione=Esame'), { sezione: 'esame' });
   come('/app#verifica=TOK porta il gettone in memoria e lo toglie dall\'indirizzo', q('/app#verifica=Abc-123_x'),
     { sezione: 'allenati', gettone: { tipo: 'verifica', valore: 'Abc-123_x' }, url: '/?sezione=allenati' });
   come('/#password=TOK sul canonico', q('/#password=tok9'), { sezione: 'home', gettone: { tipo: 'password', valore: 'tok9' }, url: '/' });
@@ -353,17 +239,27 @@ function navigazionePorte(nav) {
   come('un parametro sconosciuto porta alla Home e lo dice', q('/?foo=1'), { effetto: 'indisponibile', motivo: 'parametro sconosciuto', sezione: 'home' });
   come('/allenati non e\' una rotta del sito', q('/allenati'), { effetto: 'indisponibile', motivo: 'rotta non servita', sezione: 'home', url: '/' });
   come('/esame non e\' una rotta del sito', q('/esame'), { effetto: 'indisponibile', motivo: 'rotta non servita', sezione: 'home', url: '/' });
+  come('/qualcosa/altro e\' «rotta non servita»', q('/quiz/base'), { effetto: 'indisponibile', motivo: 'rotta non servita' });
   come('fase=runner non apre un runner: la preparazione della Simulazione d\'esame', q('/?sezione=carteggio&attivita=prova&fase=runner'),
     { effetto: 'indisponibile', motivo: 'attivita non disponibile', fase: 'preparazione', sezione: 'carteggio', attivita: 'prova' });
   come('fase=runner in Esame porta a Esame, non al runner', q('/?sezione=esame&fase=runner'), { effetto: 'indisponibile', motivo: 'attivita non disponibile', sezione: 'esame' });
+  come('fase=risultato non mostra un risultato da un indirizzo', q('/?sezione=esame&fase=risultato'), { effetto: 'indisponibile', motivo: 'attivita non disponibile' });
   const tappa = { sezione: 'carteggio', attivita: null, pannello: null };
   come('/privacy toccata si apre sopra la tappa, che resta', q('/privacy', 'tocco', { tappa }), { pannello: 'privacy', sezione: 'carteggio', effetto: 'apri', ritorno: tappa, url: '/privacy' });
+  come('/avvertenza#condizioni toccata e\' il pannello delle condizioni', q('/avvertenza#condizioni', 'tocco', { tappa: { sezione: 'allenati', attivita: null } }),
+    { pannello: 'condizioni', sezione: 'allenati', url: '/avvertenza#condizioni' });
+  come('/avvertenza toccata senza una tappa si apre sopra la Home', q('/avvertenza', 'tocco'), { pannello: 'avvertenza', sezione: 'home' });
   come('/privacy caricata la serve il file autonomo, non il canonico', q('/privacy', 'carica'), { effetto: 'indisponibile', motivo: 'rotta non servita' });
+  come('/privacy dalla cronologia si ripristina', q('/privacy', 'cronologia', { tappa }), { pannello: 'privacy', effetto: 'ripristina' });
   const inCorso = { attivita: { stato: 'in corso', riferimento: 'r1' }, tappa: { sezione: 'esame', attivita: null } };
   come('con un\'attivita\' in corso un tocco che lascia la sezione chiede di uscire', q('/?sezione=statistiche', 'tocco', inCorso), { effetto: 'chiedi-uscita', sezione: 'statistiche' });
+  come('con un\'attivita\' in corso Indietro chiede di uscire', q('/?sezione=allenati', 'cronologia', inCorso), { effetto: 'chiedi-uscita' });
   come('il profilo si apre sopra l\'attivita\' senza chiedere', q('/?sezione=esame#profilo', 'tocco', inCorso), { pannello: 'profilo', effetto: 'apri' });
+  come('un legale si apre sopra l\'attivita\' senza chiedere', q('/privacy', 'tocco', inCorso), { pannello: 'privacy', effetto: 'apri' });
+  come('un caricamento non chiede niente: il contesto non c\'e\' piu\'', q('/?sezione=home', 'carica', inCorso), { effetto: 'apri' });
   const conclusa = { attivita: { stato: 'conclusa', riferimento: 'r1' }, tappa: { sezione: 'home' } };
   come('Avanti su un tentativo concluso mostra il risultato', q('/?sezione=esame', 'cronologia', conclusa), { effetto: 'mostra-risultato' });
+  come('un tocco con un\'attivita\' conclusa apre', q('/?sezione=statistiche', 'tocco', conclusa), { effetto: 'apri' });
   come('Indietro senza attivita\' ripristina la tappa', q('/?sezione=carteggio', 'cronologia', { tappa }), { effetto: 'ripristina', sezione: 'carteggio', ritorno: tappa });
   const prodotti = risultati.map(([, d]) => d.url).filter(Boolean);
   const non = prodotti.filter((u) => !(u === '/' || u.startsWith('/?') || u === '/privacy' || u === '/avvertenza' || u === '/avvertenza#condizioni'));
@@ -371,6 +267,10 @@ function navigazionePorte(nav) {
   const alias = prodotti.filter((u) => /sezione=(quiz|simulazione|cart|seg|tec|diag|progressi|oggi|info)\b|segmento=/.test(u));
   check(G, 'nessun indirizzo prodotto e\' un alias: si scrive il canonico (§2.3)', !alias.length, 'alias scritti: ' + alias.join(', '));
   check(G, 'nessun indirizzo prodotto porta un gettone', prodotti.every((u) => !/#(verifica|password)=/.test(u)), 'il gettone resta solo in memoria');
+  // Pura: due chiamate uguali, uno stesso risultato; il contesto non si tocca.
+  const c1 = congela({ attivita: { stato: 'in corso', riferimento: 'z' }, tappa: { sezione: 'esame', attivita: null, pannello: null } });
+  const a = chiedi('/?sezione=home', 'tocco', c1), b = chiedi('/?sezione=home', 'tocco', c1);
+  check(G, 'e\' una funzione: stesso ingresso, stessa uscita, e il contesto non cambia', !!a && uguale(a, b) && uguale(c1, { attivita: { stato: 'in corso', riferimento: 'z' }, tappa: { sezione: 'esame', attivita: null, pannello: null } }), breve(a) + ' / ' + breve(b));
 }
 
 // --- 2-ter. velaDiPartenza (porte-progetto §2.4, §7.2) ------------------------
@@ -588,25 +488,26 @@ check(G, 'la pagina ha uno script', script.length > 0, 'nessun <script type="mod
 const senza = script.replace(/\/\*[\s\S]*?\*\//g, ' ').split('\n').filter((r) => !/^\s*(\/\/|\*)/.test(r)).join('\n');
 const viste = (senza.match(/^const VISTE_RIDISEGNO = \[([^\]]*)\];/m) || [])[1];
 const dichiarate = viste == null ? null : [...viste.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
-// Il regime: la lista del ridisegno o quella del menu nuovo (porte-progetto
-// §7.1). Fino alla merge di B-5a valgono tutte e due; tests/regime_pagina.py
-// ha la stessa regola.
-const PORTE = uguale(dichiarate, VISTE_PORTE);
-check(G, 'la pagina dichiara navigazioneSito()', !!tutte.navigazioneSito, 'il regime si legge da navigazioneSito() e VISTE_RIDISEGNO insieme (ridisegno §10.1, A)');
-check(G, 'la pagina dichiara VISTE_RIDISEGNO con una delle due liste esatte', uguale(dichiarate, VISTE) || PORTE,
-  'dichiarate: ' + breve(dichiarate) + ' — home, allenati, esame, progressi (ridisegno), o home, esame, allenati, carteggio, statistiche (porte)');
+// Il regime: la lista del menu nuovo (porte-progetto §7.1), esatta.
+// tests/regime_pagina.py ha la stessa regola. Fino a P-118 valeva anche quella
+// del ridisegno di ottobre, che dalla merge di B-5a e' una pagina di prima.
+check(G, 'la pagina dichiara navigazioneSito()', !!tutte.navigazioneSito, 'il regime si legge da navigazioneSito() e VISTE_RIDISEGNO insieme (porte-progetto §7.1)');
+check(G, 'la pagina dichiara VISTE_RIDISEGNO con la lista del menu nuovo', uguale(dichiarate, VISTE_PORTE),
+  'dichiarate: ' + breve(dichiarate) + (uguale(dichiarate, VISTE_DEL_RIDISEGNO)
+    ? ' — e\' la lista del ridisegno di ottobre, scaduta con la merge di B-5a (P-116): la pagina di prima del menu nuovo'
+    : ' — home, esame, allenati, carteggio, statistiche, in quest\'ordine (porte-progetto §2.1)'));
 for (const f of RACCORDI) {
   check(G, 'la pagina dichiara ' + f + '()', !!tutte[f], 'i cinque raccordi aggiuntivi sono al primo livello, fuori da MODI (ridisegno §10.1, C e D)');
 }
-if (PORTE) check(G, 'la pagina dichiara velaDiPartenza()', !!tutte.velaDiPartenza, 'nel regime «porte» lo stato di partenza del selettore della vela e\' una funzione pura di primo livello (porte-progetto §7.2)');
-if (PORTE) staticaPorte(pagina); else statica(pagina);
+check(G, 'la pagina dichiara velaDiPartenza()', !!tutte.velaDiPartenza, 'lo stato di partenza del selettore della vela e\' una funzione pura di primo livello (porte-progetto §7.2)');
+staticaPorte(pagina);
 const fn = {};
-for (const f of ['navigazioneSito', ...RACCORDI, ...(PORTE ? ['velaDiPartenza'] : [])]) {
+for (const f of ['navigazioneSito', ...RACCORDI, 'velaDiPartenza']) {
   if (!tutte[f]) continue;
   try { fn[f] = new Function('E', '"use strict";\n' + conTutto(script, tutte, f) + '\nreturn ' + f + ';')(E); }
   catch (e) { check(G, f + ' si legge', false, e.message); }
 }
-if (fn.navigazioneSito) (PORTE ? navigazionePorte : navigazione)(fn.navigazioneSito);
+if (fn.navigazioneSito) navigazionePorte(fn.navigazioneSito);
 if (fn.velaDiPartenza) velaPartenza(fn.velaDiPartenza);
 if (fn.preparaBreve) brevi(fn.preparaBreve);
 if (fn.preparaSegnalibri && fn.avviaSegnalibri) segnalibri(fn.preparaSegnalibri, fn.avviaSegnalibri);

@@ -729,7 +729,8 @@ def test_indirizzi():
     su `/`, `start_url` `/`, `app.html` una porta di compatibilita' con il suo
     titolo, e le pagine legali che tornano a `/`. Il regime si legge dalla
     pagina, con la regola di tests/regime_pagina.py: la pagina di prima del
-    ridisegno, o una a meta', e' rossa anche qui (P-89).
+    ridisegno (P-89), quella del ridisegno di ottobre (P-118), o una a meta', e'
+    rossa anche qui.
 
     Fino alla merge di P-81 c'era un secondo ramo, quello della pagina di prima:
     la Home su `/`, l'app su `/app`, `start_url` l'app e i legali che tornavano
@@ -738,7 +739,7 @@ def test_indirizzi():
     import re as _re
     man = json.loads((SITE / 'manifest.json').read_text(encoding='utf-8'))
     canonico = regime_pagina.canonico(SITE)
-    check('il documento di studio e\' nel ridisegno (regime letto: %s)' % canonico['regime'], not canonico['motivo'], canonico['motivo'])
+    check('il documento di studio e\' nel regime del menu nuovo (regime letto: %s)' % canonico['regime'], not canonico['motivo'], canonico['motivo'])
     titolo = lambda f: (_re.search(r'<title>(.*?)</title>',
                         (SITE / f).read_text(encoding='utf-8'), _re.S) or [None, ''])[1].strip()
     tv, tp = titolo('index.html'), titolo('app.html')
@@ -748,12 +749,12 @@ def test_indirizzi():
     check('il titolo del canonico e\' «Rotta Giusta — quiz e carteggio per la patente nautica»',
           tv == 'Rotta Giusta — quiz e carteggio per la patente nautica', tv)
     check('il titolo della porta e\' «Apri Allenati · Rotta Giusta»', tp == 'Apri Allenati · Rotta Giusta', tp)
-    # La destinazione della porta dipende dal regime del canonico (porte-progetto §2.3,
-    # decisione 1): nel regime «porte» `/?sezione=allenati`, senza segmento. Fino a
-    # P-117 qui si chiamava e_porta() senza il regime, e la porta giusta del regime
-    # «porte» era rossa per «non porta a /?sezione=allenati&segmento=quiz».
-    difetti = regime_pagina.e_porta((SITE / 'app.html').read_text(encoding='utf-8'), canonico['regime'])
-    check('site/app.html e\' la porta di compatibilita\' (regime %s)' % canonico['regime'], not difetti, '; '.join(difetti))
+    # La porta va a `/?sezione=allenati`, senza segmento (porte-progetto §2.3,
+    # decisione 1). Fino a P-117 qui si chiamava e_porta() senza il regime, e la
+    # porta giusta del regime «porte» era rossa; fino a P-118 la destinazione
+    # dipendeva dal regime, e nel ridisegno era Allenati · Quiz.
+    difetti = regime_pagina.e_porta((SITE / 'app.html').read_text(encoding='utf-8'))
+    check('site/app.html e\' la porta di compatibilita\'', not difetti, '; '.join(difetti))
     # Le pagine legali tornano al documento di studio, che e' la Home.
     for f in ('privacy.html', 'avvertenza.html'):
         testo = (SITE / f).read_text(encoding='utf-8')
