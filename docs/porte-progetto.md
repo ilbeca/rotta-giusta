@@ -1792,6 +1792,60 @@ sulla pagina di riferimento «porte» (`registra_porte`). Quando il regime
 R-ESAME-01) vanno registrati anche sulla pagina vera. Qui non e' stato fatto:
 P-117 porta al menu nuovo le famiglie 2 e 3 del §7.11, non il resto.
 
+### 7.13 Nota di P-119 (B-5b), 12 dicembre 2026: le due porte nella pagina
+
+**Misurato prima di togliere.** Su `main` com'era (`41dcadf`), in un worktree
+staccato, l'interfaccia faceva 7.297 verifiche verdi nel regime «porte», con le
+77 righe «Lo chiude B-5b» rosse e dichiarate. Le schermate «prima» sono in
+`docs/collaudo-b5b/`.
+
+**I chiamanti di quello che esce** (§7.3), misurati con `grep` sulla pagina e
+sul motore: `MODI`, `selezioneQuiz()`, `preparaBreve()`, `preparaSegnalibri()`
+e `avviaSegnalibri()` avevano chiamanti solo nella pagina; `E.giroTecniche` la
+chiamava solo il ramo `'giro-tecniche'` di `preparaCarteggio()`, e nel motore la
+compone `giroTecnicheDaRivedere()`; `E.tappeto` solo il ramo `'tappeto'`, e nel
+motore la compone `sceltaCarteggio()`. `E.mirata` e `E.screening` li chiamava
+solo `selezioneQuiz()` (nel motore li compone `allenati()`), `E.lunghezzaScreening`
+solo il giro, `E.estraiNuoviPrima` solo `preparaBreve()` (nel motore la usano
+`screening()` e `provaCarteggio()`). Le sei passano fra gli orfani dichiarati con
+il motivo; `allenati`, `giroTecnicheDaRivedere` e `sceltaCarteggio` fra le
+chiamate protette.
+
+**Tre controlli che non sono delle due porte, e che ho adattato.** Nessun
+controllo delle due porte, del menu, di Esame o dell'account è cambiato, e
+nessuna soglia è scesa.
+
+1. `tests/mappa_progressi.mjs`, R-MAPPA-15 e 18: le due verifiche «la pagina
+   chiama avviaProgressi() / avviaAllenaProgressi() e le passa apri» pretendevano
+   il cablaggio di ieri, «Rifai» e «Allena» con l'anteprima delle Statistiche.
+   Con il §4.4 «Rifai» e «Allena» aprono Scegli tu già compilato, e sulla pagina
+   vera erano rosse. Ora accettano, nel regime «porte», anche
+   `sceltaDaRiga(riga, 'rifai' | 'allena')` con Inizia da `avviaScelta()` e
+   `apri`: la stessa garanzia — nessun pulsante apre una lista che nessuno ha
+   verificato — sulla porta nuova. La pagina di riferimento della mappa, che
+   passa ancora da `avviaProgressi()`, resta verde; la rottura «Inizia apre il
+   runner senza il raccordo» resta rossa.
+2. `tests/ridisegno.mjs`, struttura: «le porte della carta di oggi restano nel
+   Carteggio: esercizi su carta e Che tecnica serve?» era di B-4a, e diceva
+   «B-4b le cambia». Ora pretende le porte del §5.1 — Esercizi consigliati,
+   Scegli tu e «Che tecnica serve?» —, e `tests/pagina-porte.html` le ha; una
+   rottura nuova, «nel Carteggio manca Scegli tu».
+3. `tests/ridisegno.mjs`, raccordi: escono i gruppi del breve e dei segnalibri,
+   con le loro sette rotture; entra `selezioneSimulazione()`, la selezione della
+   simulazione da Esame, che fino a oggi teneva soltanto il banco delle cinque
+   intenzioni (il ramo `'sim'` di `selezioneQuiz()`): una `simulazione()` con i
+   pesi e il seme, e con la vela una `simulazioneVela()` con le domande di
+   `meta.prove.vela.n`, servite a 7. Le due rotture della simulazione di quel
+   banco — `estrai()` al posto di `simulazione()`, il «5» scritto a mano — passano
+   qui, su `tests/pagina-porte.html`, che ha ora la funzione.
+
+**Che cosa ho scelto, dove il contratto lasciava spazio.** «Prova N mai visti»,
+il pulsante della frase «Dove pesa di più» quando il motivo sono i mai visti,
+apre Scegli tu con «Mai viste» e Tutte, senza l'origine «da Statistiche» (il
+§4.4 nomina solo «Rifai» e «Allena»). La durata della preparazione si calcola
+ancora con `ritmo()` e `stimaImpegno()` e non si scrive, com'era nella
+preparazione di ieri (R-TEMPO-01): le due chiamate restano protette.
+
 ## 8. Che cosa questo progetto non vede, e non decide
 
 - **Le persone.** Nessun nome nuovo è stato provato con chi studia, come per la

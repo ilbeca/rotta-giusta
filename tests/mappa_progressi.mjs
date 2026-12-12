@@ -595,16 +595,25 @@ function collegamento(script, tutte) {
     .filter((i) => !/function\s+$/.test(resto.slice(Math.max(0, i - 12), i)));
   check(G, 'la pagina disegna la mappa da mappaProgressi()', usi('mappaProgressi').length > 0,
     'il raccordo e\' dichiarato ma nessuno lo chiama: la mappa in schermata viene da un\'altra parte');
+  // Con le due porte (B-5b) «Rifai» e «Allena» aprono Scegli tu gia' compilato (porte-progetto §4.4): la
+  // strada e' sceltaDaRiga(riga, azione), e Inizia passa da avviaScelta(), che rilegge la lista e avvia
+  // apri(). E' la stessa garanzia — nessun pulsante apre una lista che nessuno ha verificato — su un'altra
+  // porta; la pagina che chiama ancora avviaProgressi() la passa com'era.
+  const conApri = (f) => usi(f).some((i) => /\bapri\b/.test(resto.slice(i, resto.indexOf(';', i) + 1 || i + 400)));
+  const daRiga = (azione) => new RegExp(`\\bsceltaDaRiga\\s*\\([^;]*'${azione}'`).test(resto);
+  const porte = regime === 'porte' && conApri('avviaScelta');
   check(G, 'la pagina chiama avviaProgressi() e le passa apri',
-    usi('avviaProgressi').some((i) => /\bapri\b/.test(resto.slice(i, resto.indexOf(';', i) + 1 || i + 400))),
+    conApri('avviaProgressi') || (porte && daRiga('rifai')),
     'Inizia deve passare dal raccordo, e il raccordo deve avviare il runner: un pulsante che chiama apri() '
-    + 'da se\' apre una lista che nessuno ha verificato');
+    + 'da se\' apre una lista che nessuno ha verificato. Con le due porte: «Rifai» con sceltaDaRiga(riga, \'rifai\'), '
+    + 'e Inizia da avviaScelta() con apri');
   // I cinque stati e «Allena» stanno nei loro gruppi, «stati» e «allena».
   check('stati', 'E.contaStati si chiama solo dentro il raccordo', !/\bE\.contaStati\b/.test(resto),
     'i cinque stati si contano nel raccordo della mappa, una volta per aggregato: fuori sarebbero una seconda fonte');
   check('allena', 'la pagina chiama avviaAllenaProgressi() e le passa apri',
-    usi('avviaAllenaProgressi').some((i) => /\bapri\b/.test(resto.slice(i, resto.indexOf(';', i) + 1 || i + 400))),
-    '«Allena» deve passare dal suo raccordo, che rilegge la lista prima di avviare');
+    conApri('avviaAllenaProgressi') || (porte && daRiga('allena')),
+    '«Allena» deve passare dal suo raccordo, che rilegge la lista prima di avviare; con le due porte apre Scegli tu '
+    + 'con sceltaDaRiga(riga, \'allena\'), e Inizia passa da avviaScelta() con apri');
 }
 
 // --- la pagina ---------------------------------------------------------------

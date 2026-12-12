@@ -681,7 +681,19 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 #v-quiz p{max-width:70ch;font-size:var(--t-16);line-height:var(--lh-testo)}
 #v-quiz .note{font-size:var(--t-14);color:var(--text-soft)}
 #v-quiz h2{font-size:var(--t-24);letter-spacing:-.4px;text-transform:none;line-height:var(--lh-titoli)}
-#f-modo{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-16)}
+#f-modo,.porte-quiz{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-16)}
+/* Le due porte di Allenati (porte-progetto §4.1): l'Allenamento consigliato pieno, Scegli tu di contorno, uno accanto all'altro al computer. */
+.porte-quiz .quiz-consiglio{grid-column:auto}.porte-quiz{margin-bottom:var(--s-32)}
+#temi .tema-porta{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-4);width:100%;margin:0;text-align:left}#temi .tema-porta span::first-letter{text-transform:uppercase}
+#temi .tema-porta small{font-size:var(--t-14);color:var(--text-soft);font-weight:var(--w-400);text-transform:none}
+.scorciatoie:not(:has(button:not([hidden]))){display:none}.scorciatoie{margin-bottom:var(--s-32)}
+#prep-controlli fieldset{border:0;padding:0;margin:var(--s-24) 0;min-width:0}
+#prep-controlli legend,.porta-dove h2{font-weight:var(--w-600);font-size:var(--t-16);margin-bottom:var(--s-12)}
+#prep-controlli .row{gap:var(--s-8)}#prep-controlli .quiz-check{margin:var(--s-16) 0}
+#prep-controlli .note,#prep-origine,#prep-pagina{color:var(--text-soft)}
+.cart-scelta label{display:block;font-weight:var(--w-600);margin-top:var(--s-16)}.cart-scelta select{display:block;width:100%;min-height:44px;margin-top:var(--s-8)}
+.cart-scelta fieldset{border:0;padding:0;margin:var(--s-16) 0;min-width:0}.cart-scelta legend{font-weight:var(--w-600)}
+.cart-scelta .row{flex-wrap:wrap;gap:var(--s-8)}.cart-scelta .row .btn{width:auto;flex:0 0 auto}.cart-scelta [aria-pressed=true]{border-color:var(--blue);background:var(--sky-soft)}
 .quiz-porta{padding:var(--s-24);border:1px solid var(--text-soft);border-radius:16px;background:var(--surface)}
 .quiz-porta h2{margin:0}.quiz-porta p{margin:var(--s-12) 0 var(--s-16)}
 .quiz-consiglio{grid-column:1/-1;background:var(--sky-soft);border-color:var(--blue)}
@@ -689,7 +701,7 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 #quiz-alerts:not(:empty){margin-bottom:var(--s-16)}
 #quiz-altri{margin-top:var(--s-24)}#quiz-giro-porta{margin-top:var(--s-12)}
 #v-quiz summary{min-height:44px;padding:var(--s-12) 0;font-size:var(--t-16);cursor:pointer;color:var(--navy)}
-#quiz-conf{margin-top:var(--s-24)}#quiz-title{margin-top:var(--s-24)}
+#quiz-conf{margin-top:var(--s-24)}
 #v-quiz fieldset{border:0;padding:0;margin:var(--s-24) 0;min-width:0}
 #v-quiz legend{font-weight:var(--w-600);font-size:var(--t-16);margin-bottom:var(--s-12)}
 .quiz-radio,.quiz-check{display:flex;align-items:center;gap:var(--s-12);min-height:44px;padding:var(--s-12) var(--s-12);border:1px solid var(--text-soft);border-radius:10px;font-size:var(--t-16);line-height:var(--lh-testo);cursor:pointer;background:var(--surface);color:var(--text)}
@@ -706,7 +718,8 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 #quiz-return{display:block;margin-top:var(--s-24)}
 .quiz-run-context{padding:var(--s-12) var(--s-16);background:var(--surface);font-size:var(--t-16);color:var(--navy)}
 .quiz-run-context span{display:block;font-size:var(--t-14)}
-@media(max-width:600px){#f-modo{grid-template-columns:1fr}.quiz-porta{padding:var(--s-16)}#quiz-panel{padding:var(--s-16)}#quiz-alerts .route-alert>div{flex:1 1 calc(100% - 40px);min-width:0}}
+@media(max-width:760px){#prep-testa,#c-preparazione:has(.cart-scelta) #c-prep-testa{min-height:calc(100svh - var(--altezza-testata))}}
+@media(max-width:600px){#f-modo,.porte-quiz{grid-template-columns:1fr}.quiz-porta{padding:var(--s-16)}#quiz-panel{padding:var(--s-16)}#quiz-alerts .route-alert>div{flex:1 1 calc(100% - 40px);min-width:0}}
 
 /* Area 3: il ciclo che si chiude. Riepilogo, anteprima e revisione sono una
    colonna di lettura sola, nello stesso ordine a 375 e a 1280 px. */
@@ -1249,11 +1262,10 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 <g fill="#FFFFFF" stroke="#FF6A1A" stroke-width="3"><circle cx="236" cy="374" r="7"/><circle cx="300" cy="300" r="7"/><circle cx="279" cy="191" r="7"/></g>
 <path d="m339 158 14 6-11 10" fill="none" stroke="#FF6A1A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-</g></svg><div class="home-velo"></div></div></div><section class="home-limiti route-section"><h2>I limiti, detti prima</h2><div class="home-limiti-nota"><p>La banca è del 2022. I limiti si dichiarano, quesito per quesito. All'esame vale la risposta del decreto.</p><div id="home-limiti"></div><p>Il carteggio lo giudichi tu: il sito non corregge il lavoro sulla carta.</p><p>Nessuna newsletter e nessun cookie di tracciamento.</p><button class="text-btn link-freccia" data-info-section="difetti" data-v="info" data-profilo="info">Note, fonti e riferimenti</button></div></section></section><section class="view" id="v-allenati"><h1>Allenati</h1><p class="sub">I quiz del Ministero, e i Segnali come extra.</p><div id="quiz-alerts" aria-live="polite"></div><div id="seg-quiz"><p>Scegli come esercitarti con i quiz base o vela. Puoi cambiare attività quando vuoi.</p>    <div id="quiz-menu">
-      <div id="f-modo"></div>
-      <details id="quiz-altri"><summary>Altri modi di esercitarti</summary><div id="quiz-giro-porta"></div></details>
-    </div>
-<h2>Gli argomenti</h2><div id="temi" class="temi-porte"></div><h2>Segnalibri</h2><button class="btn" data-segnalibri>Segnalibri</button><div id="segnalibri-elenco" hidden></div><h2>Cerca un quesito per numero</h2><form data-ricerca><label>Numero del decreto<input name="numero" placeholder="1.1.1-24" autocomplete="off"></label><label>Banca<select name="banca"><option value="">Tutte</option><option value="base">Base</option><option value="vela">Vela</option></select></label><button class="btn" type="submit">Cerca</button></form><div id="ricerca-esito" role="status"></div></div><section class="card extra-card" id="segnali-riquadro"><h2>Segnali</h2><p>Fanali, segnali diurni e suoni da riconoscere a colpo d'occhio. Non sono quesiti del Ministero e non entrano nelle Statistiche.</p><button class="btn" data-v="seg">Gioca ai Segnali</button></section>
+</g></svg><div class="home-velo"></div></div></div><section class="home-limiti route-section"><h2>I limiti, detti prima</h2><div class="home-limiti-nota"><p>La banca è del 2022. I limiti si dichiarano, quesito per quesito. All'esame vale la risposta del decreto.</p><div id="home-limiti"></div><p>Il carteggio lo giudichi tu: il sito non corregge il lavoro sulla carta.</p><p>Nessuna newsletter e nessun cookie di tracciamento.</p><button class="text-btn link-freccia" data-info-section="difetti" data-v="info" data-profilo="info">Note, fonti e riferimenti</button></div></section></section><section class="view" id="v-allenati"><h1>Allenati</h1><p class="sub" id="allenati-sotto">Le domande del Ministero, base e vela. Puoi lasciar decidere al sito, o scegliere tu.</p><div id="quiz-alerts" aria-live="polite"></div><div id="seg-quiz">
+<div class="porte-quiz"><section class="quiz-porta quiz-consiglio" id="porta-allenati"><h2>Allenamento consigliato</h2><p>Il sito sceglie le domande dalle tue risposte e ti dice perché ognuna è lì: prima esplora, poi ripara gli errori, poi conferma.</p><button class="btn primary" data-porta="allenati" data-ruolo="principale">Allenamento consigliato</button></section>
+<section class="quiz-porta" id="porta-scegli"><h2>Scegli tu</h2><p>Decidi tu dove, che cosa e quante: un argomento, solo gli errori, le domande che hai segnato.</p><button class="btn" data-porta="scegli">Scegli tu</button></section></div>
+<h2>Gli argomenti</h2><p class="note">Ognuno apre Scegli tu già compilato con quell'argomento.</p><div id="temi" class="temi-porte"></div><p class="row scorciatoie" id="scorciatoie"><button class="btn" data-scorciatoia="rifare" hidden></button><button class="btn" data-scorciatoia="segnate" hidden></button></p><h2>Cerca un quesito per numero</h2><form data-ricerca><label>Numero del decreto<input name="numero" placeholder="1.1.1-24" autocomplete="off"></label><label>Banca<select name="banca"><option value="">Tutte</option><option value="base">Base</option><option value="vela">Vela</option></select></label><button class="btn" type="submit">Cerca</button></form><div id="ricerca-esito" role="status"></div></div><section class="card extra-card" id="segnali-riquadro"><h2>Segnali</h2><p>Fanali, segnali diurni e suoni da riconoscere a colpo d'occhio. Non sono quesiti del Ministero e non entrano nelle Statistiche.</p><button class="btn" data-v="seg">Gioca ai Segnali</button></section>
 
   <div id="seg-segnali" hidden>
     <h2>Riconosci fanali e segnali</h2>
@@ -1282,11 +1294,12 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
     <p class="sub" id="c-giudizio">Tu svolgi gli esercizi sulla carta. Rotta Giusta ti propone una selezione e mostra la risposta ministeriale per confrontare il risultato. <strong>Sei tu a giudicare:</strong> il sito non corregge il carteggio.</p>
     <div class="card cart-simulazione"><h2>Simulazione d'esame</h2><p id="c-simulazione">La prova di carteggio come all'esame: è la prima prova dell'esame, e va superata per andare avanti. Poi confronti con la risposta ministeriale e giudichi tu.</p><button class="btn primary" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button></div>
     <div class="cart-doors" id="c-doors">
-      <button class="go" data-cporta="esercizi"><b>Esercizi su carta</b><span>Scegli un giro fra tecniche diverse o prosegui nell'ordine del foglio</span></button>
+      <button class="go" data-cporta="allenati"><b>Esercizi consigliati</b><span>Il sito sceglie gli esercizi: un giro che tocca tutte le tecniche, prima quelle degli esercizi andati male</span></button>
+      <button class="go" data-cporta="scegli"><b>Scegli tu</b><span>Scegli tecnica, argomento o carta, e se rifare gli esercizi da rivedere o proseguire con quelli mai fatti</span></button>
       <button class="go" data-cporta="tecniche" data-v="tec"><b>Che tecnica serve?</b><span>Riconosci come impostare il problema, senza carte. Non equivale a svolgerlo</span></button>
     </div>
     <div class="card"><h2>Prima di cominciare</h2><p>Per la prova e gli esercizi su carta servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli. Il sito mostra il problema: il tracciamento si fa sulla carta.</p><p>Verifica con la tua scuola il materiale e le condizioni della prova.</p></div>
-    <div class="row cart-actions"><button class="btn" data-cguida>Come funziona</button><button class="btn" data-cesempio>Vedi un esempio</button><button class="btn" data-cporta="giro-tecniche">Ho carta e strumenti</button><button class="btn" data-cporta="tecniche">Sono senza strumenti</button></div>
+    <div class="row cart-actions"><button class="btn" data-cguida>Come funziona</button><button class="btn" data-cesempio>Vedi un esempio</button></div>
     <div id="c-guida" class="card" hidden></div>
     <div id="c-stat"></div>
     <section id="c-bozze" class="card" hidden></section>
@@ -1327,36 +1340,27 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 </section>
 
 <footer class="foot">Rotta Giusta <span id="foot-ver"></span> · <a href="https://github.com/ilbeca/rotta-giusta">codice sorgente</a> · <a href="/privacy">Privacy</a> · <a href="/avvertenza#condizioni">Condizioni per l'account</a> · <a href="/avvertenza">Avvertenza</a></footer></main>
-    <section data-preparazione id="quiz-conf" hidden aria-labelledby="quiz-title">
-      <button class="text-btn" data-quiz-menu data-prep="chiudi">Cambia attività</button>
-      <h1 id="quiz-title" tabindex="-1"></h1>
+    <section data-preparazione id="quiz-conf" hidden aria-labelledby="prep-titolo">
+      <div id="prep-testa">
+      <h1 id="prep-titolo" tabindex="-1"></h1>
+      <p id="prep-origine" class="note" hidden></p>
       <p id="modo-sub"></p>
-      <p id="prev" aria-live="polite" aria-atomic="true"></p>
+      <p id="prep-fase" hidden></p>
+      
+      <p id="prep-quanti" aria-live="polite" aria-atomic="true"></p>
       <div class="row" id="quiz-vuoto"></div>
-      <p id="quiz-durata" class="note"></p>
       <div id="quiz-storage" class="note" data-ruolo="avviso"></div>
       <button class="btn primary" id="start" data-ruolo="principale">Inizia</button>
-      <button class="text-btn" id="quiz-return" data-prep="chiudi" hidden></button>
-      <div id="quiz-configurazione">
-      <div id="quiz-bank"></div>
-      <div id="quiz-personalizza" hidden>
-        <p id="quiz-gruppi"></p>
-        <div class="row"><button class="btn" data-quiz-panel="argomenti">Scegli gli argomenti</button><button class="btn" data-quiz-panel="filtri" id="quiz-filtri-porta">Filtri</button></div>
-        <div class="row" id="quiz-attivi"></div>
-        <p class="note" id="quiz-ordine"></p>
-        <fieldset><legend>Quante</legend><div class="row" id="f-n"></div></fieldset>
+      <button class="text-btn" id="quiz-return" data-prep="chiudi"></button>
+      <p id="prep-pagina" class="note" hidden></p>
       </div>
-      <div id="quiz-opzioni"></div>
-      <aside class="colreg-extra" id="colreg-extra" hidden>
-        <div><b>Allenamento visivo su fanali e segnali</b><p>È un extra scritto da noi: non conta nella copertura dei quiz.</p></div><button class="btn" data-v="seg">Apri Segnali</button>
-      </aside>
-      </div>
+      <div id="prep-controlli"></div>
     </section>
     <dialog id="quiz-panel" aria-labelledby="quiz-panel-title">
       <h2 id="quiz-panel-title" tabindex="-1"></h2>
       <div id="quiz-panel-body"></div>
       <div class="row"><button class="btn primary" data-quiz-apply>Applica</button><button class="btn" data-quiz-cancel>Annulla</button></div>
-    </dialog>    <section data-preparazione id="c-preparazione" hidden class="card" aria-live="polite"><h1 id="c-prep-title" tabindex="-1">Simulazione d'esame</h1><div id="c-prep-intro">Caricamento degli esercizi di carteggio…</div><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><button class="btn primary" id="c-start" data-ruolo="principale" disabled>Inizia la prova</button><button class="btn primary" id="c-esercizi" data-ruolo="principale" hidden disabled>Inizia gli esercizi</button><button class="btn" data-ctorna data-prep="chiudi">Cambia attività</button><div id="c-prep"></div></section>
+    </dialog>    <section data-preparazione id="c-preparazione" hidden class="card" aria-live="polite"><div id="c-prep-testa"><h1 id="c-prep-title" tabindex="-1">Simulazione d'esame</h1><div id="c-prep-intro">Caricamento degli esercizi di carteggio…</div><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><button class="btn primary" id="c-start" data-ruolo="principale" disabled>Inizia la prova</button><button class="btn primary" id="c-esercizi" data-ruolo="principale" hidden disabled>Inizia gli esercizi</button><button class="btn" data-ctorna data-prep="chiudi">Cambia attività</button></div><div id="c-prep"></div></section>
   <section id="prep-tecniche" data-preparazione hidden>
     <h1>Che tecnica serve?</h1>
     <p class="sub">Leggi il problema e scegli tutte le tecniche che ritieni necessarie, anche più di una. Il riscontro confronta le scelte con la classificazione di Rotta Giusta: non è un elenco ministeriale di procedimenti. Non svolgi il problema sulla carta e questa attività non conta come esercizio risolto.</p>
@@ -1430,6 +1434,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
   <div class="qhead">
     <span id="r-pos">1 / 20</span>
     <span class="pill" id="r-stato">nuovo</span>
+    <span class="pill" id="r-perche" hidden></span>
     <span class="pill" id="r-time">0:00</span>
     <button class="pill auto on" id="r-auto" role="switch" aria-checked="true" title="Se la risposta è giusta passa da solo alla prossima">Avanti da solo</button>
     <button class="x" id="r-close" aria-label="Chiudi">&times;</button>
@@ -1656,31 +1661,127 @@ function velaDiPartenza(scelte) {
   return !!scelte && scelte.abilitazione === 'vela';
 }
 
+/* --- Le due porte dei quiz (porte-progetto §4, §7.2; B-5b) ------------------ */
+// Al posto delle cinque intenzioni di MODI: l'Allenamento consigliato, dove
+// decide il sito, e Scegli tu. Le porte si leggono dai raccordi, mai dal nome
+// di un pulsante; ogni numero in schermata viene dalla stessa selezione che
+// apre la lista (tests/quiz_porte.mjs le esegue contro il motore vero).
+const PORTE = ['allenati', 'scegli'];
+const COSE = ['tutte', 'mai', 'rifare', 'confermare', 'segnate'];
+
+/** Una fonte che non si legge per intero non diventa uno storico vuoto (§4.2, §4.3). */
+function bloccata(fonte) {
+  if (!Array.isArray(fonte.items) || !fonte.items.length) return 'banca non raggiungibile';
+  if (fonte.lettura === 'incompleta') return 'lettura incompleta';
+  return null;
+}
+
 /**
- * L'allenamento breve della Home: dieci quiz base, prima i mai visti.
- * conf: { seme }; fonte: { items, prog, oggi, pesi, prove, esame } come selezioneQuiz().
+ * La porta «Allenamento consigliato»: una E.allenati(), e la lista, i perche',
+ * la fase e i conti da li'.
+ *
+ * conf  { kind: 'base' | 'vela', n: 10 | 25 | 50, seme, origine }
+ * fonte { items, prog, righe, oggi, lettura: 'completa' | 'incompleta', accesso }
  */
-function preparaBreve(conf, fonte) {
-  const { items, prog, oggi } = fonte;
-  const pool = E.coda(items, prog, oggi, { kind: 'base', n: 0, includiChiusi: true });
-  const lista = E.estraiNuoviPrima(pool, prog, oggi, 10, conf.seme);
-  return { lista, quanti: lista.length, stato: lista.length === 10 ? 'pronta' : lista.length ? 'ridotta' : 'vuota' };
+function preparaAllenati(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], perche: [], fase: null, fasi: null, mancano: null, voci: null, quanti: 0 };
+  const r = E.allenati(fonte.items, fonte.prog, fonte.oggi, { n: conf.n, kind: conf.kind, seme: conf.seme });
+  const lista = r.lista.map((x) => x.it);
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, perche: r.lista.map((x) => x.perche),
+    fase: r.fase, fasi: r.fasi, mancano: r.mancano, voci: r.voci, quanti: lista.length };
 }
 
-/** I segnalibri: lista e numero dalla stessa chiamata, senza tetto. richiesta: { banca, righe, kind } */
-function preparaSegnalibri(richiesta) {
-  const { banca, righe, kind } = richiesta;
-  const r = E.codaSegnalibri(banca, righe, { kind });
-  return { lista: r.lista, quanti: r.quanti, fuori: r.fuori, stato: r.quanti ? 'pronta' : 'vuota' };
-}
-
-/** Inizia sui segnalibri: la lista dell'anteprima, se e' ancora quella, id e ordine. */
-function avviaSegnalibri(preparazione, richiesta, avvia) {
-  const adesso = E.codaSegnalibri(richiesta.banca, richiesta.righe, { kind: richiesta.kind }).lista;
-  const stessa = adesso.length === preparazione.lista.length && adesso.every((x, i) => x.id === preparazione.lista[i].id);
-  if (!stessa) return { avviata: false, stato: 'cambiata' };
-  avvia(preparazione.lista, 'segnalibri', { origine: 'quiz' });
+/** Inizia: la stessa E.allenati(), e la lista di prima se e' ancora quella, id e ordine. */
+function avviaAllenati(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const ora = preparaAllenati(preparazione.conf, fonte);
+  const stessa = ora.stato === 'pronta' && ora.lista.length === preparazione.lista.length
+    && ora.lista.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: ora.stato === 'bloccata' ? 'bloccata' : 'cambiata' };
+  avvia(preparazione.lista, 'allenati', { origine: preparazione.conf.origine || null, perche: preparazione.perche });
   return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/** Per la vela le spunte sono voci: i suoi quesiti hanno tutti il tema VELA (R-SEL-09). */
+function dove(conf) {
+  return conf.kind === 'vela' ? { voci: conf.voci || [] } : { temi: conf.temi || [], voci: conf.voci || [] };
+}
+
+/** Le cinque selezioni di «Che cosa», intere: la lista di una, il numero di tutte. */
+function selezioniScelta(conf, fonte) {
+  const { items, prog, oggi } = fonte;
+  const g = { kind: conf.kind, ...dove(conf), soloFigura: !!conf.soloFigura };
+  const { kind, ...extra } = g;
+  return {
+    tutte: () => E.daAllenare(items, prog, oggi, kind, extra).lista,
+    mai: () => E.coda(items, prog, oggi, { ...g, stati: ['nuovo'], n: 0 }),
+    rifare: () => E.coda(items, prog, oggi, { ...g, soloDaRifare: true, n: 0 }),
+    confermare: () => E.coda(items, prog, oggi, { ...g, statiQuesito: ['incerto'], n: 0 }),
+    // I segnalibri si scelgono per banca: il motore non li filtra per tema, e la pagina non lo fa da se'.
+    segnate: () => E.codaSegnalibri(items, fonte.righe, { kind: conf.kind }),
+  };
+}
+
+/** L'origine resta finche' il filtro e' quello con cui si e' arrivati (§4.4). */
+function origineDi(conf) {
+  const o = conf.origine;
+  if (!o || !o.filtro) return o || null;
+  const uguale = (a, b) => JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort());
+  const f = o.filtro;
+  return f.kind === conf.kind && f.cosa === conf.cosa && uguale(f.temi, conf.temi) && uguale(f.voci, conf.voci) ? o : null;
+}
+
+/**
+ * La porta «Scegli tu»: dove, che cosa, quante.
+ *
+ * conf  { kind, temi, voci, cosa: COSE, soloFigura, n (0 = Tutte), origine }
+ * fonte come preparaAllenati
+ */
+function preparaScelta(conf, fonte) {
+  const motivo = bloccata(fonte);
+  if (motivo) return { conf, stato: 'bloccata', motivo, lista: [], disponibili: null, quanti: 0, conteggi: null, fuori: null, origine: origineDi(conf) };
+  const sel = selezioniScelta(conf, fonte);
+  const conteggi = {}, liste = {};
+  let fuori = [];
+  for (const c of COSE) {
+    const r = sel[c]();
+    if (c === 'segnate') { liste[c] = r.lista; fuori = r.fuori; } else liste[c] = r;
+    conteggi[c] = liste[c].length;
+  }
+  const intera = liste[conf.cosa];
+  const lista = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  return { conf, stato: lista.length ? 'pronta' : 'vuota', motivo: null, lista, disponibili: intera.length,
+    quanti: lista.length, conteggi, fuori: conf.cosa === 'segnate' ? fuori : [], origine: origineDi(conf) };
+}
+
+/** Inizia su Scegli tu: la stessa selezione, e la lista di prima se e' ancora quella. */
+function avviaScelta(preparazione, fonte, avvia) {
+  if (preparazione.stato !== 'pronta') return { avviata: false, stato: preparazione.stato };
+  const conf = preparazione.conf;
+  if (bloccata(fonte)) return { avviata: false, stato: 'bloccata' };
+  const r = selezioniScelta(conf, fonte)[conf.cosa]();
+  const intera = conf.cosa === 'segnate' ? r.lista : r;
+  const ora = conf.n > 0 ? intera.slice(0, conf.n) : intera;
+  const stessa = ora.length === preparazione.lista.length && ora.every((x, i) => x.id === preparazione.lista[i].id);
+  if (!stessa) return { avviata: false, stato: 'cambiata' };
+  avvia(preparazione.lista, 'scegli', { origine: preparazione.origine || null });
+  return { avviata: true, quanti: preparazione.lista.length };
+}
+
+/**
+ * Scegli tu gia' compilato da una riga delle Statistiche (porte-progetto §4.4):
+ * Dove = la riga, e per «Rifai» «Da rifare · Tutte», per «Allena» «Mai viste ·
+ * 20» (decisione 22). L'origine porta il filtro, cosi' preparaScelta() la toglie
+ * appena cambia.
+ */
+function sceltaDaRiga(riga, azione) {
+  const f = riga.filtro;
+  const temi = f.kind === 'base' && f.tema ? [f.tema] : [];
+  const voci = f.voce ? [f.voce] : [];
+  const cosa = azione === 'rifai' ? 'rifare' : 'mai';
+  return { kind: f.kind, temi, voci, cosa, soloFigura: false, n: azione === 'rifai' ? 0 : 20,
+    origine: { da: 'statistiche', filtro: { kind: f.kind, temi, voci, cosa } } };
 }
 
 /** Cerca un quesito per numero del decreto: il testo com'e' digitato, il risultato com'e'. richiesta: { banca, testo, kind } */
@@ -1739,7 +1840,6 @@ const S = {
   accountOrigine: null, trasferimento: null, onboarding: false, dataProposta: null,
   prog: {}, tprog: {}, cprog: {},      // derivati dall'archivio, mai salvati
   date: { oggi: null, esame: null, chiusura_quiz: null, inizio_quiz: null },
-  filtro: { modo: 'argomento', kind: 'base', temi: [], voci: [], soloNuovi: false, soloFigura: false, n: 20, perVoce: 1, prova: 'base' },
   auto: LS.get('auto', true),
   rotta: null,                         // selezione mostrata e poi avviata, mai persistita
   run: null,
@@ -1993,7 +2093,6 @@ async function entraConto(io) {
   S.archivio = locale.righe;
   LS.valori = { ...(locale.preferenze || {}), esame: io.data_esame || null };
   S.auto = LS.get('auto', true);
-  if (LS.get('filtro', null)) S.filtro = LS.get('filtro', null);
   segModo = LS.get('segModo', 'notturni');
   if (!SEGMODI[segModo]) segModo = 'notturni';
   const pendentiSegnali = locale.segnaliPendenti;
@@ -2735,7 +2834,7 @@ async function avviaApp() {
   S.bancaErrore = null;
   S.cartStato = 'caricamento';
   ARCH.lettura = 'in_corso';
-  dipingi(); costruisciFiltri();
+  dipingi(); ridipingiPorta();
   try {
     const [meta, banca] = await Promise.all([jget_cache('/dati/meta.json'), jget_cache('/dati/quiz.json')]);
     S.meta = meta; S.banca = banca;
@@ -2743,7 +2842,7 @@ async function avviaApp() {
     S.caricamento = false;
     S.bancaErrore = (e && e.message) || String(e);
     S.avvioInCorso = false;
-    dipingi(); costruisciFiltri();
+    dipingi(); ridipingiPorta();
     return;
   }
   jget_cache('/dati/tecniche.json').then(t => { S.tec = t; dipingiTec(); dipingi(); })
@@ -2757,7 +2856,7 @@ async function avviaApp() {
   ARCH.modo = 'memoria'; ARCH.lettura = 'ordinario';
   ricalcola();
   S.caricamento = false;
-  costruisciFiltri();
+  ridipingiPorta();
   dipingi();
   dipingiSeg();
   aggiornaPorteConto();
@@ -2819,7 +2918,7 @@ async function importa(file) {
 }
 
 async function azzera() {
-  if (!S.conto) { S.archivio = []; ricalcola(); dipingi(); costruisciFiltri(); return segnala('risposte della pagina azzerate'); }
+  if (!S.conto) { S.archivio = []; ricalcola(); dipingi(); ridipingiPorta(); return segnala('risposte della pagina azzerate'); }
   pannelloAccount(`<h2 id="account-title">Azzera i progressi</h2><p>Questa azione cancella le risposte del tuo account su tutti i dispositivi. Scarica prima il file dei progressi se vuoi conservarle.</p>
     <label>Password<input type="password" name="password" autocomplete="current-password"></label>
     <label><input type="checkbox" name="conferma"> Confermo che voglio cancellare le risposte</label>
@@ -3037,7 +3136,8 @@ function dipingi() {
   document.getElementById('rotta-intro').innerHTML = 'Quiz e carteggio per la patente senza limiti dalla costa<span class="solo-volto">, a motore e a vela</span>.<span class="solo-volto"> Gratis.</span>';
   document.getElementById('home-consiglio').hidden = !S.conto || !pronto;
   const start = document.querySelector('[data-rotta-start]'); start.disabled = !pronto;
-  if(pronto&&!NAV_UI.breve)NAV_UI.breve=preparaBreve({seme:Date.now()},fonteQuiz());
+  // «Allenati con 10 domande» e' l'Allenamento consigliato con Quante = 10 (porte-progetto §4.2): il numero dalla stessa preparazione.
+  if(pronto&&!NAV_UI.breve)NAV_UI.breve=preparaAllenati(confPorta('allenati',{n:10}),fonteQuiz());
   dipingiHomeVolto();
   // Il link del pannello 1 dice quante domande apre il breve, dalla stessa preparazione.
   el('volto-breve').textContent = NAV_UI.breve ? `Allenati con ${NAV_UI.breve.quanti} ${NAV_UI.breve.quanti===1?'domanda':'domande'}` : 'Allenati con poche domande';
@@ -3046,7 +3146,7 @@ function dipingi() {
   if(S.conto)start.dataset.modo='mirata';else delete start.dataset.modo;
   start.textContent = S.conto ? 'Apri l’allenamento consigliato' : NAV_UI.breve ? `Allenati con ${NAV_UI.breve.quanti} ${NAV_UI.breve.quanti===1?'domanda':'domande'}` : 'Allenati con poche domande';
   if (!pronto) { document.getElementById('home-consiglio-n').textContent = ''; dipingiDiag(); return; }
-  S.rotta = selezioneQuiz('mirata', {}, fonteQuiz());
+  S.rotta = preparaAllenati(confPorta('allenati'), fonteQuiz());
   document.getElementById('home-consiglio-n').textContent = S.rotta.lista.length ? `${S.rotta.lista.length} quiz base` : 'Non ci sono quesiti in questa selezione. Puoi scegliere un argomento o simulare una prova.';
   const r = riepilogoDellaPagina();
   const last = document.getElementById('rotta-last'); last.hidden = S.conto ? false : r.vuoto;
@@ -3064,7 +3164,7 @@ function dipingi() {
   document.getElementById('invito-home-n').textContent = r.risposte.totale ? `Hai ${r.risposte.totale} ${r.risposte.totale===1?'risposta':'risposte'} in questa pagina. Con l'account puoi ritrovare ${r.risposte.totale===1?'quella accolta':'quelle accolte'} dal server quando torni, anche da un altro dispositivo, e ${r.risposte.totale===1?'scaricarla':'scaricarle'}.` : 'Hai punteggi dei Segnali in questa pagina.';
   const b = S.banca;
   document.getElementById('home-limiti').innerHTML = `<p>${b.filter(q=>q.osc).length} quesiti oscurati: non escono nella simulazione d'esame; l'avviso compare prima della risposta.</p><p>${b.filter(q=>q.nb).length} quesiti con nota dopo la risposta; ${b.filter(q=>q.nb && /DM 133\/2024/.test(q.nb)).length} citano il DM 133/2024.</p><p>${b.filter(q=>q.fm).length} ${b.filter(q=>q.fm).length===1?'figura non disponibile':'figure non disponibili'}.</p>`;
-  if (!document.getElementById('temi').children.length) document.getElementById('temi').innerHTML = [...new Set(b.filter(q=>q.k==='base').map(q=>q.t))].map(t=>`<button class="btn" data-tema="${esc(t)}">${esc(t)}</button>`).join('');
+  dipingiAllenati();
   for (const k of ['base','vela']) {
     const c = S.meta.prove[k];
     document.querySelectorAll('.condizioni-'+k).forEach(el => el.textContent = `${c.n} domande · ${c.minuti} minuti · al più ${c.errori_max} ${c.errori_max===1?'errore':'errori'}`);
@@ -3088,6 +3188,29 @@ function dipingi() {
   document.getElementById('esame-fatte-title').textContent = S.conto ? 'Le prove fatte' : 'Prove di questa pagina';
   document.getElementById('esame-fatte').innerHTML = proveSostenute().filter(x=>x.kind!=='carteggio').map(x=>rigaProva(x,`Quiz ${x.kind}`)).join('') || '<p>Non hai concluso simulazioni dei quiz in questa pagina.</p>';
   dipingiEsame(); dipingiDiag(); dipingiTec(); dipingiCart();
+}
+
+/**
+ * Allenati (porte-progetto §4.1): il numero delle domande dalla banca caricata;
+ * i temi in ordine di peso d'esame, scorciatoie di Scegli tu; e «Da rifare · N» e
+ * «Segnate · N» solo con N maggiore di zero, dalla stessa preparazione che
+ * aprirebbero.
+ */
+function dipingiAllenati() {
+  const b = S.banca, n = b.length;
+  el('allenati-sotto').textContent = `Le ${n ? n.toLocaleString('it-IT').replace(/^(\d)(\d{3})$/, '$1.$2') + ' ' : ''}domande del Ministero, base e vela. Puoi lasciar decidere al sito, o scegliere tu.`;
+  const pesi = S.meta?.pesi_esame || {};
+  const temi = [...new Set(b.filter(q => q.k === 'base').map(q => q.t))];
+  temi.sort((x, y) => (pesi[y] || 0) - (pesi[x] || 0));
+  const html = temi.map(t => `<button class="btn tema-porta" data-tema="${esc(t)}"><span>${esc(t)}</span>${pesi[t] ? `<small>${pesi[t]} ${pesi[t] === 1 ? 'domanda' : 'domande'} nella prova</small>` : ''}</button>`).join('');
+  // Si ridisegnano solo se cambiano: un pulsante ricreato perde il fuoco a cui il ritorno lo restituisce.
+  if (el('temi').dataset.firma !== html) { el('temi').innerHTML = html; el('temi').dataset.firma = html; }
+  const pr = n && !S.caricamento ? preparaScelta(confPorta('scegli', { n: 0 }), fonteQuiz()) : null;
+  for (const [k, parola] of [['rifare', 'Da rifare'], ['segnate', 'Segnate']]) {
+    const q = pr && pr.conteggi ? pr.conteggi[k] : 0;
+    const x = document.querySelector(`[data-scorciatoia="${k}"]`);
+    x.hidden = !q; x.textContent = `${parola} · ${q}`;
+  }
 }
 
 /**
@@ -3326,81 +3449,23 @@ function azione(go, nome, t, fatti) {
     <div class="n">${quota == null ? sp('rimasti', String(restano), true) : sp('quota', String(quota), true)}</div></button>`;
 }
 
-/* ===================== FILTRI =========================================== */
-
-const MODI = [
-  ['mirata', 'Allenamento consigliato', 'Una selezione di quiz base a partire dalle risposte disponibili qui. Ogni domanda dice perché è stata proposta.'],
-  ['argomento', 'Scegli un argomento', 'Scegli i quiz base o vela e gli argomenti che vuoi esercitare.'],
-  ['sbagliate', 'Ripassa gli errori', 'Rivedi i quesiti sbagliati nelle risposte disponibili qui.'],
-  ['sim', 'Simula la prova', 'Esercitati con composizione, timer e soglia della prova scelta.'],
-  ['screening', 'Un giro tra gli argomenti', 'Incontra tutte le voci della banca scelta, con pochi quesiti per ciascuna.'],
-];
-const SUB = {
-  mirata: 'Quiz base selezionati dalle risposte disponibili qui e dalla distribuzione dei quesiti per tema. La selezione non conosce lo studio che hai fatto altrove.',
-  argomento: 'Puoi scegliere uno o più argomenti, oppure allenarti su tutti. Vedrai la risposta ufficiale dopo ogni domanda.',
-  sbagliate: 'Rivedi i quesiti sbagliati almeno una volta nelle risposte disponibili qui. Restano disponibili anche dopo una risposta corretta; quelli ancora da ripassare vengono prima.',
-  sim: 'Le domande sono estratte con le regole della prova scelta, senza tener conto delle tue risposte precedenti. La correzione arriva alla fine. Il risultato riguarda questa simulazione: non garantisce l’esito dell’esame.',
-  screening: 'Con una domanda per ogni voce incontri tutti gli argomenti della banca scelta. Un errore può suggerire che cosa approfondire; una risposta corretta non dimostra padronanza dell’argomento.',
-};
-function argomenti(conf) {
-  return conf.kind === 'vela' ? { voci: conf.voci } : { temi: conf.temi, voci: conf.voci };
-}
+/* ===================== LE DUE PORTE ====================================== */
 
 /**
- * La configurazione di un'intenzione diventa una chiamata al motore.
- *
- * fonte: { items, prog, oggi, pesi, prove, esame }
- * conf, per intenzione:
- *   mirata     {}
- *   argomento  { kind, temi, voci, soloNuovi, soloFigura, n }
- *   sbagliate  { kind, temi, voci, n }
- *   screening  { kind, perVoce, seme }
- *   sim        { prova: 'base' | 'vela', seme }
- */
-function selezioneQuiz(intenzione, conf, fonte) {
-  const { items, prog, oggi } = fonte;
-  const taglia = (l) => (conf.n > 0 ? l.slice(0, conf.n) : l);
-  if (intenzione === 'mirata') {
-    const r = E.mirata(items, prog, oggi, { n: 25, kind: 'base', pesi: fonte.pesi, esame: fonte.esame });
-    return { lista: r.map((x) => x.it), perche: Object.fromEntries(r.map((x) => [x.it.id, x.perche])) };
-  }
-  if (intenzione === 'argomento') {
-    const g = { ...argomenti(conf), soloFigura: conf.soloFigura };
-    if (conf.soloNuovi) {
-      const l = E.coda(items, prog, oggi, { kind: conf.kind, ...g, stati: ['nuovo'], n: 0 });
-      return { lista: taglia(l), totale: l.length };
-    }
-    const r = E.daAllenare(items, prog, oggi, conf.kind, g);
-    return { lista: taglia(r.lista), totale: r.lista.length, daFare: r.daFare };
-  }
-  if (intenzione === 'sbagliate') {
-    const l = E.coda(items, prog, oggi, { kind: conf.kind, ...argomenti(conf), soloSbagliate: true, n: 0 });
-    return { lista: taglia(l), totale: l.length };
-  }
-  if (intenzione === 'screening') {
-    const previsto = E.lunghezzaScreening(items, conf.perVoce, conf.kind);
-    return { lista: E.screening(items, prog, oggi, conf.perVoce, conf.kind, conf.seme), previsto };
-  }
-  if (intenzione === 'sim') {
-    const lista = conf.prova === 'vela'
-      ? E.simulazioneVela(items, prog, oggi, fonte.prove.vela.n, conf.seme)
-      : E.simulazione(items, prog, oggi, fonte.pesi, conf.seme);
-    return { lista };
-  }
-  throw new Error('intenzione sconosciuta: ' + intenzione);
-}
-
-/**
- * La simulazione da Esame (porte-progetto §6.1, §7.2): il ramo 'sim' di
- * selezioneQuiz() con prova = vela ? 'entrambe' : 'base'. Le due fasi, i due
- * timer e i due esiti di «Base e vela» com'erano; la vela da sola non e' piu'
- * una prova che la pagina apre (decisione 19).
- * conf: { vela: boolean, seme }; fonte come selezioneQuiz().
+ * La simulazione da Esame (porte-progetto §6.1, §7.2): prova = vela ? 'entrambe'
+ * : 'base'. Le due fasi, i due timer e i due esiti di «Base e vela» com'erano; la
+ * vela da sola non e' piu' una prova che la pagina apre (decisione 19). Fino a
+ * B-5b passava dal ramo 'sim' di selezioneQuiz(), uscita con MODI (§7.3).
+ * conf: { vela: boolean, seme }; fonte: fonteQuiz().
  */
 function selezioneSimulazione(conf, fonte) {
+  const { items, prog, oggi } = fonte;
   const prova = conf.vela ? 'entrambe' : 'base';
-  const fasi = (prova === 'entrambe' ? ['base', 'vela'] : ['base'])
-    .map((k) => ({ nome: k, ...selezioneQuiz('sim', { prova: k, seme: conf.seme }, fonte), condizioni: { ...fonte.prove[k] } }));
+  const fasi = (prova === 'entrambe' ? ['base', 'vela'] : ['base']).map((k) => ({
+    nome: k,
+    lista: k === 'vela' ? E.simulazioneVela(items, prog, oggi, fonte.prove.vela.n, conf.seme) : E.simulazione(items, prog, oggi, fonte.pesi, conf.seme),
+    condizioni: { ...fonte.prove[k] },
+  }));
   return { prova, fasi };
 }
 
@@ -3460,128 +3525,168 @@ function simulaDallaHome(t) {
   if (NAV_UI.sezione === 'esame') NAV_UI.esameDa = { voce: NAV_UI.pila[NAV_UI.pos], origine };
 }
 
-// Configurazioni e liste future vivono soltanto nella pagina aperta.
-const QUIZ = { modo: null, conf: {}, snapshot: null, origine: null, porta: null, bozza: null, pannello: null };
-function defaultQuiz(modo) {
-  return { modo, kind: 'base', temi: [], voci: [], soloNuovi: false, soloFigura: false, n: 20, perVoce: 1, prova: 'base' };
+// Le due porte (porte-progetto §4): la loro preparazione vive soltanto nella
+// pagina aperta, e la sua lista viene dal raccordo, una volta, finche' una scelta
+// non cambia. Anche il quesito trovato per numero passa di qui, come 'numero'.
+const QUIZ = { modo: null, conf: null, prep: null, origine: null, bozza: null, pannello: null, lista: null, titolo: null };
+const TITOLI_PORTA = { allenati: 'Allenamento consigliato', scegli: 'Scegli tu' };
+const TESTI_PORTA = {
+  allenati: 'Il sito sceglie le domande e ti dice perché ognuna è lì. Tu scegli quante.',
+  scegli: 'Scegli dove, che cosa e quante. Vedi la risposta esatta dopo ogni domanda.',
+};
+// Le parole di «Che cosa» (§4.3), nell'ordine di COSE: quelle di Q-STATI come selettore.
+const PAROLE_COSE = { tutte: 'Tutte', mai: 'Mai viste', rifare: 'Da rifare', confermare: 'Da confermare', segnate: 'Segnate' };
+const ORDINE_COSE = { tutte: 'Prima gli errori ancora da riprendere e i quesiti mai incontrati, poi gli altri.', rifare: 'Dal più trascurato.', segnate: 'Nell’ordine della banca.' };
+const FASI_TESTO = { esplora: 'Adesso il sito esplora: cerca prima di vedere ogni parte della banca.',
+  ripara: 'Adesso il sito ripara: riprende le domande sbagliate.', conferma: 'Adesso il sito conferma: rivede le domande prese giuste una volta sola.' };
+
+/** La configurazione di partenza di una porta; il seme sta fra 0 e 996, e Inizia lo riusa. */
+function confPorta(modo, extra = {}) {
+  const seme = Date.now() % 997;
+  return modo === 'allenati' ? { kind: 'base', n: 25, seme, origine: null, ...extra }
+    : { kind: 'base', temi: [], voci: [], cosa: 'tutte', soloFigura: false, n: 20, origine: null, ...extra };
 }
 function fonteQuiz() {
-  return { items: S.banca, prog: S.prog, oggi: today(), pesi: S.meta?.pesi_esame, prove: S.meta?.prove, esame: S.date.esame };
+  return { items: S.banca, prog: S.prog, righe: S.archivio, oggi: today(), lettura: ARCH.lettura === 'errore' ? 'incompleta' : 'completa',
+    accesso: S.conto ? 'account' : 'anonimo', pesi: S.meta?.pesi_esame, prove: S.meta?.prove, esame: S.date.esame };
 }
-function firmaQuiz() {
-  return JSON.stringify([S.banca, S.prog, today(), S.date.esame, S.meta?.prove, S.meta?.pesi_esame, ARCH.lettura, QUIZ.modo, S.filtro]);
+function preparaPorta() {
+  if (QUIZ.modo === 'allenati') QUIZ.prep = preparaAllenati(QUIZ.conf, fonteQuiz());
+  else if (QUIZ.modo === 'scegli') QUIZ.prep = preparaScelta(QUIZ.conf, fonteQuiz());
 }
-function apriConfigurazioneQuiz(modo, porta = null, origine = null, conf = null) {
-  ricordaOrigine(); NAV_UI.extra=null;
-  if (modo === 'batteria') { modo = 'argomento'; conf = { ...defaultQuiz(modo), n: 0 }; }
-  if (!MODI.some(([k]) => k === modo)) modo = 'argomento';
-  QUIZ.modo = modo; QUIZ.porta = porta; QUIZ.origine = origine;
-  S.filtro = conf || QUIZ.conf[modo] || defaultQuiz(modo);
-  QUIZ.conf[modo] = S.filtro;
-  if (modo === 'screening') document.getElementById('quiz-altri').open = true;
-  QUIZ.origine = origine || {vista:NAV_UI.sezione, controllo:porta};
-  costruisciFiltri(); apriSuperficie('quiz-conf');
-  document.getElementById('quiz-title').focus();
+/** Una porta, dalla sezione o da una scorciatoia: la preparazione sopra la sezione da cui si arriva. */
+function apriPorta(modo, extra = {}) {
+  ricordaOrigine();
+  QUIZ.modo = modo; QUIZ.conf = confPorta(modo, extra); QUIZ.lista = null; QUIZ.titolo = null; QUIZ.auto = undefined;
+  preparaPorta(); dipingiPorta(); apriSuperficie('quiz-conf');
 }
-function menuQuiz() {
-  const porta = QUIZ.porta, modo = QUIZ.modo;
-  QUIZ.modo = null; QUIZ.snapshot = null; QUIZ.origine = null;
-  costruisciFiltri();
-  const controllo = porta?.isConnected && porta.closest('#quiz-menu') ? porta : document.querySelector(`[data-modo="${modo || 'mirata'}"]`);
-  controllo?.focus();
+/** Il quesito trovato per numero: una preparazione con quel quesito soltanto. */
+function apriNumero(q) {
+  ricordaOrigine();
+  QUIZ.modo = 'numero'; QUIZ.conf = null; QUIZ.prep = null; QUIZ.lista = [q]; QUIZ.titolo = 'Quesito ' + (q.p || q.id);
+  dipingiPorta(); apriSuperficie('quiz-conf');
+}
+/** Dopo un cambio dei dati, la preparazione aperta si rifa' dal raccordo. */
+function ridipingiPorta() {
+  if (!QUIZ.modo || el('quiz-conf').hidden) return;
+  preparaPorta(); dipingiPorta();
 }
 function radioQuiz(nome, valore, scelto, testo) {
   return `<label class="quiz-radio"><input type="radio" name="${nome}" value="${valore}" ${String(scelto) === String(valore) ? 'checked' : ''}>${testo}</label>`;
 }
-function costruisciFiltri() {
-  const porta = ([k, t, d]) => `<article class="quiz-porta ${k === 'mirata' ? 'quiz-consiglio' : ''}"><h2>${t}</h2><p>${d}</p><button class="btn ${k === 'mirata' ? 'primary' : ''}" data-modo="${k}">${k === 'mirata' ? 'Apri l’allenamento consigliato' : t}</button></article>`;
-  // Non ricreare il controllo d'origine mentre la configurazione è aperta.
-  if (!document.getElementById('f-modo').children.length) {
-    document.getElementById('f-modo').innerHTML = MODI.slice(0, 3).map(porta).join('');
-    document.getElementById('quiz-giro-porta').innerHTML = porta(MODI[4]);
+/** I controlli delle due porte, sotto l'avvio: banca e quante; per Scegli tu anche dove, che cosa e il filtro figure. */
+function controlliPorta() {
+  const m = QUIZ.modo, f = QUIZ.conf, pr = QUIZ.prep;
+  const conta = (k) => S.banca.filter((it) => it.k === k).length;
+  const banca = `<fieldset><legend>Banca</legend><div class="row">${['base', 'vela'].map((k) => radioQuiz('p-kind', k, f.kind, `Quiz ${k} · ${conta(k)}`)).join('')}</div></fieldset>`;
+  if (m === 'allenati') {
+    return banca + `<fieldset><legend>Quante</legend><div class="row">${[10, 25, 50].map((n) => radioQuiz('p-n', n, f.n, n)).join('')}</div></fieldset>`
+      + '<details><summary>Come vengono scelte le domande?</summary><p>Finché una parte della banca ha meno di due domande viste, il sito la esplora. Poi riprende le domande sbagliate e conferma quelle prese giuste una volta sola. Il motivo di ogni domanda compare durante l’attività.</p></details>';
   }
-  document.getElementById('quiz-menu').hidden = false;
-  document.getElementById('quiz-conf').hidden = !QUIZ.modo;
-  if (!QUIZ.modo) return;
-  const f = S.filtro, m = QUIZ.modo;
-  document.getElementById('quiz-bank').hidden=false;document.getElementById('quiz-opzioni').hidden=false;
-  const bancaPronta = !S.caricamento && !S.bancaErrore && S.banca.length > 0;
-  document.getElementById('quiz-title').textContent = MODI.find(([k]) => k === m)[1];
-  document.getElementById('modo-sub').textContent = m === 'screening' && f.perVoce > 1
-    ? `Fino a ${f.perVoce} domande per ogni voce della banca scelta. Un errore può suggerire che cosa approfondire; una risposta corretta non dimostra padronanza dell’argomento.` : SUB[m];
-  document.getElementById('quiz-bank').innerHTML = bancaPronta && ['argomento','sbagliate','screening'].includes(m)
-    ? `<fieldset><legend>Banca</legend><div class="row">${['base','vela'].map(k => radioQuiz('quiz-kind', k, f.kind, `Quiz ${k} · ${S.banca.filter(it => it.k === k).length}`)).join('')}</div></fieldset>` : '';
-  const personalizza = m === 'argomento' || m === 'sbagliate';
-  document.getElementById('quiz-personalizza').hidden = !personalizza || !bancaPronta;
-  document.getElementById('quiz-filtri-porta').hidden = m !== 'argomento';
-  if (personalizza) {
-    document.getElementById('quiz-gruppi').textContent = riepilogoArgomenti(f);
-    document.getElementById('quiz-ordine').textContent = m === 'argomento' ? 'Prima gli errori ancora da ripassare e i quesiti mai incontrati, poi gli altri quesiti di ripasso.' : '';
-    document.getElementById('f-n').innerHTML = [20,50,100,0].map(n => radioQuiz('quiz-n',n,f.n,n || 'Tutte')).join('');
-    dipingiFiltriAttivi();
+  const c = pr && pr.conteggi;
+  const dove = f.cosa === 'segnate' ? '<p class="note">I segnalibri si scelgono per banca.</p>'
+    : `<p id="quiz-gruppi">${esc(riepilogoArgomenti(f))}</p><div class="row"><button class="btn" data-quiz-panel="argomenti">Scegli gli argomenti</button>${f.temi.length || f.voci.length ? '<button class="btn" data-quiz-clear>Tutti gli argomenti</button>' : ''}</div>`;
+  const cose = COSE.map((k) => radioQuiz('p-cosa', k, f.cosa, `${PAROLE_COSE[k]}${c ? ' · ' + c[k] : ''}`)).join('');
+  const figure = S.banca.some((it) => it.k === f.kind && it.f);
+  const filtro = `<label class="quiz-check"><input type="checkbox" name="p-figura" ${f.soloFigura ? 'checked' : ''} ${figure ? '' : 'disabled'}>Solo quesiti con figura</label>`
+    + (figure ? '' : '<p class="note">Questa banca non ha quesiti con figura.</p>');
+  const quante = [[20, '20'], [50, '50'], [100, '100'], [0, 'Tutte']].map(([n, t]) => radioQuiz('p-n', n, f.n, t)).join('');
+  const ordine = ORDINE_COSE[f.cosa] ? `<p class="note">${ORDINE_COSE[f.cosa]}</p>` : '';
+  const fuori = f.cosa === 'segnate' && pr && pr.fuori && pr.fuori.length
+    ? `<p class="note">Questi riferimenti segnati non sono presenti nella banca caricata: ${esc(pr.fuori.join(', '))}</p>` : '';
+  return `${banca}<div class="porta-dove"><h2>Dove</h2>${dove}</div><fieldset><legend>Che cosa</legend><div class="row cose">${cose}</div></fieldset>${ordine}${fuori}${filtro}`
+    + `<fieldset><legend>Quante</legend><div class="row">${quante}</div></fieldset>`;
+}
+/** La preparazione: titolo, testo, quanti, l'avviso, Inizia e il ritorno nominato; i numeri dalla preparazione del raccordo. */
+function dipingiPorta() {
+  const m = QUIZ.modo, pr = QUIZ.prep, f = QUIZ.conf;
+  if (!m) return;
+  el('prep-titolo').textContent = m === 'numero' ? QUIZ.titolo : TITOLI_PORTA[m];
+  const origine = m === 'scegli' && pr && pr.origine && pr.origine.da === 'statistiche';
+  el('prep-origine').hidden = !origine;
+  el('prep-origine').textContent = origine ? 'Scegli tu · da Statistiche' : '';
+  el('modo-sub').textContent = m === 'numero' ? 'Il quesito trovato con il numero del decreto, con la correzione dopo la risposta. Questa attività non è una simulazione.' : TESTI_PORTA[m];
+  const caricamento = S.caricamento, bloccata = pr && pr.stato === 'bloccata';
+  const fase = el('prep-fase');
+  fase.hidden = !(m === 'allenati' && pr && !bloccata && !caricamento && pr.fase);
+  fase.textContent = fase.hidden ? '' : (FASI_TESTO[pr.fase] || '') + (pr.fase === 'esplora' && pr.mancano > 0
+    ? ` Ti mancano ${pr.mancano} risposte per vedere almeno ${E.ALLENATI_MIN_PER_VOCE} domande di ogni gruppo della banca (${pr.voci.totale} in tutto).` : '');
+  const pagina = el('prep-pagina');
+  pagina.hidden = m !== 'allenati';
+  pagina.textContent = S.conto ? 'Il sito sceglie dalle risposte del tuo account, anche quelle date su un altro dispositivo.'
+    : 'Il sito vede solo le risposte date in questa pagina: per questo comincia quasi sempre esplorando.';
+  const vuoto = el('quiz-vuoto'); vuoto.innerHTML = '';
+  let quanti;
+  if (m === 'numero') quanti = `Ne aprirai ${QUIZ.lista.length}.`;
+  else if (caricamento) quanti = 'Caricamento dei quiz…';
+  else if (bloccata && pr.motivo === 'lettura incompleta') {
+    quanti = 'Non riusciamo a caricare tutte le risposte. Riprova prima di usare questi dati per scegliere un’attività.';
+    vuoto.innerHTML = '<button class="btn" data-retry-load>Riprova</button><button class="btn" data-v="esame">Apri Esame</button>';
+  } else if (bloccata) {
+    quanti = 'Non riusciamo a caricare la banca. Riprova con la rete disponibile.';
+    vuoto.innerHTML = '<button class="btn" data-retry-load>Riprova</button>';
+  } else if (!pr.quanti) {
+    quanti = 'Niente da fare con questa selezione.';
+    vuoto.innerHTML = m === 'scegli' ? `${f.temi.length || f.voci.length || f.soloFigura ? '<button class="btn" data-quiz-clear>Togli i filtri</button>' : ''}<button class="btn" data-scegli-cosa="tutte">Scegli Tutte</button>`
+      : '<button class="btn" data-porta="scegli">Scegli tu</button>';
+  } else quanti = m === 'scegli' ? `${pr.disponibili} quesiti con questa selezione. Ne aprirai ${pr.quanti}.` : `Ne aprirai ${pr.quanti}.`;
+  el('prep-quanti').textContent = quanti;
+  // La durata si stima dal ritmo misurato all'orologio, come nella preparazione di ieri, e non si
+  // scrive: sotto MIN_MISURATE risposte nessuna schermata annuncia una durata (R-TEMPO-01, R-TEMPO-02).
+  if (m !== 'numero' && pr && pr.quanti) {
+    const ritmo = E.ritmo(S.archivio.filter(r => r._t === 'q' && r.kind === f.kind));
+    const stima = E.stimaImpegno(S.prog, pr.quanti, 1, ritmo.affidabile ? { msPerDomanda: ritmo.msPerDomanda } : {});
+    if (false && stima.fonte === 'orologio') el('prep-quanti').textContent += ` Durata stimata: circa ${stima.minutiTotali} minuti.`;
   }
-  let opzioni = '';
-  if (m === 'mirata') opzioni = '<details><summary>Come vengono scelte le domande?</summary><p>La selezione può includere domande da ripassare, domande mai incontrate qui e conferme. Il motivo di ciascuna compare durante l’attività.</p></details>';
-  if (m === 'screening' && bancaPronta) opzioni = `<p>Il giro comprende tutte le voci. In ciascuna propone prima quesiti mai incontrati qui, se ce ne sono; può includere quesiti già fatti.</p><fieldset><legend>Quesiti per voce</legend>${radioQuiz('quiz-pv',1,f.perVoce,`1 per voce · ${E.lunghezzaScreening(S.banca,1,f.kind)} domande`)}<details ${f.perVoce > 1 ? 'open' : ''}><summary>Più quesiti per voce</summary>${[2,4,6].map(n => radioQuiz('quiz-pv',n,f.perVoce,`${n} per voce · ${E.lunghezzaScreening(S.banca,n,f.kind)} domande`)).join('')}<p>Da una voce con pochi quesiti prenderemo solo quelli disponibili.</p></details></fieldset>`;
-  if (m === 'sim') {
-    opzioni = `<fieldset><legend>Quale prova</legend><div class="row">${[['base','Quiz base'],['vela','Quiz vela'],['entrambe','Base e vela']].map(([k,t]) => radioQuiz('quiz-prova',k,f.prova,t)).join('')}</div></fieldset>`;
-    if (bancaPronta && proveQuizValide()) {
-      for (const k of f.prova === 'entrambe' ? ['base','vela'] : [f.prova]) {
-        const p = S.meta.prove[k]; opzioni += `<p><b>Quiz ${k}</b>: ${p.n} domande · ${p.minuti} minuti · massimo ${p.errori_max} ${p.errori_max === 1 ? 'errore' : 'errori'}</p>`;
-      }
-      if (f.prova === 'entrambe') opzioni += '<p>Prima i quiz base, poi i quiz vela. Due prove, con timer ed esito separati. Il carteggio non è incluso.</p>';
-      opzioni += '<details><summary>Come è composta la prova</summary><p>La ripartizione ministeriale dei quiz base è per tema.</p><table class="tbl"><thead><tr><th>Tema</th><th>Domande</th></tr></thead><tbody>' + Object.entries(S.meta.pesi_esame).map(([t,n]) => `<tr><td>${esc(t)}</td><td>${n}</td></tr>`).join('') + '</tbody></table></details>';
-    }
-    opzioni += '<p>La prova si avvia quando premi Inizia la prova. Se esci o ricarichi, non riprendi il timer e la lista da dove eri.</p>';
-  }
-  document.getElementById('quiz-opzioni').innerHTML = opzioni;
-  document.getElementById('colreg-extra').hidden = !(m === 'argomento' && f.kind === 'base' && (f.temi.some(t => /COLREG/i.test(t)) || S.banca.some(it => f.voci.includes(it.v) && /COLREG/i.test(it.t))));
-  const ritorno = document.getElementById('quiz-return'); ritorno.hidden = !QUIZ.origine;
-  ritorno.textContent = ritornoSezione(NAV_UI.origine?.sezione || NAV_UI.sezione, NAV_UI.origine?.segmento);
-  anteprima();
+  el('quiz-storage').innerHTML = ARCH.errore
+    ? 'Le ultime risposte potrebbero non essere salvate. Apri Info e scarica i progressi adesso. <button class="text-btn" data-info-section="importa">Apri Info</button>'
+    : S.conto ? 'Puoi fermarti quando vuoi. Le risposte vengono inviate al tuo account; la lista corrente non si riprende dopo una ricarica.' : avvisoProva;
+  const b = el('start');
+  b.textContent = m === 'scegli' ? 'Inizia i quiz' : 'Inizia l’allenamento';
+  b.disabled = !!S.run || (m === 'numero' ? !QUIZ.lista.length : caricamento || !pr || pr.stato !== 'pronta');
+  el('quiz-return').textContent = ritornoSezione(NAV_UI.origine?.sezione || NAV_UI.sezione);
+  el('prep-controlli').innerHTML = m === 'numero' || caricamento || bloccata ? '' : controlliPorta();
+}
+/** Inizia: il raccordo rilegge la stessa selezione, e apre la lista com'era o non apre niente. */
+function iniziaPorta() {
+  if (S.run || !QUIZ.modo) return;
+  if (QUIZ.modo === 'numero') return apri(QUIZ.lista, 'numero', { quiz: true, auto: false });
+  const perche = (lista, opt) => opt.perche ? Object.fromEntries(lista.map((it, i) => [it.id, opt.perche[i]])) : null;
+  const r = QUIZ.modo === 'allenati'
+    ? avviaAllenati(QUIZ.prep, fonteQuiz(), (lista, modo, opt) => apri(lista, modo, { quiz: true, perche: perche(lista, opt), ...(QUIZ.auto === false ? { auto: false } : {}) }))
+    : avviaScelta(QUIZ.prep, fonteQuiz(), (lista, modo, opt) => apri(lista, modo, { quiz: true, perche: perche(lista, opt) }));
+  if (r.avviata) return;
+  preparaPorta(); dipingiPorta();
+  el('prep-quanti').textContent = 'La selezione è cambiata. Torna alla preparazione per vedere la lista aggiornata. ' + el('prep-quanti').textContent;
 }
 function riepilogoArgomenti(f) {
-  if (f.voci.length) return (f.n === 0 && f.voci.length === 1 && QUIZ.origine ? 'Tutti i quesiti di questa voce: ' : '') + f.voci.map(v => v || 'Voce senza nome nel decreto').join(' · ');
+  if (f.voci.length) return f.voci.map(v => v || 'Voce senza nome nel decreto').join(' · ');
   if (!f.temi.length) return 'Tutti gli argomenti';
   return f.temi.length === 1 ? `Tutte le voci di ${f.temi[0]}` : `${f.temi.join(' · ')}. Valgono tutte le voci dei temi selezionati`;
 }
-function dipingiFiltriAttivi() {
-  const f = S.filtro;
-  const chip = (tipo, x, label) => `<button class="btn" data-quiz-remove="${tipo}" data-valore="${esc(x)}" aria-label="Rimuovi filtro ${esc(label)}">${esc(label)} ×</button>`;
-  document.getElementById('quiz-attivi').innerHTML = f.temi.map(x => chip('temi',x,x)).join('') + f.voci.map(x => chip('voci',x,x || 'Voce senza nome nel decreto')).join('')
-    + (QUIZ.modo === 'argomento' && f.soloNuovi ? chip('soloNuovi','','Solo domande mai fatte') : '')
-    + (QUIZ.modo === 'argomento' && f.soloFigura ? chip('soloFigura','','Solo quesiti con figura') : '')
-    + ((f.temi.length || f.voci.length || (QUIZ.modo === 'argomento' && (f.soloNuovi || f.soloFigura))) ? '<button class="text-btn" data-quiz-clear>Rimuovi tutti i filtri</button>' : '');
-}
+/** «Scegli gli argomenti»: una bozza di dove, applicata solo con Applica. */
 function apriPannelloQuiz(tipo, porta) {
-  QUIZ.bozza = structuredClone(S.filtro); QUIZ.pannello = { tipo, porta };
+  const f = QUIZ.conf;
+  QUIZ.bozza = { kind: f.kind, temi: [...f.temi], voci: [...f.voci] }; QUIZ.pannello = { tipo, porta };
   dipingiPannelloQuiz(); document.getElementById('quiz-panel').showModal(); document.getElementById('quiz-panel-title').focus();
 }
 function dipingiPannelloQuiz() {
-  const f = QUIZ.bozza, tipo = QUIZ.pannello.tipo;
-  document.getElementById('quiz-panel-title').textContent = tipo === 'filtri' ? 'Filtri' : 'Scegli gli argomenti';
-  const spunta = (tipo, valore, testo, checked, disabled = false) => `<label class="quiz-check"><input type="checkbox" data-quiz-check="${tipo}" value="${esc(valore)}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}>${esc(testo)}</label>`;
-  let html;
-  if (tipo === 'filtri') {
-    const figure = S.banca.some(it => it.k === f.kind && it.f);
-    if (!figure) f.soloFigura = false;
-    const r = selezioneQuiz('argomento', {...f, n:0, soloFigura:true}, fonteQuiz());
-    html = spunta('soloNuovi','','Solo domande mai fatte',f.soloNuovi) + '<p class="note">Include soltanto quesiti a cui non hai ancora risposto qui.</p>'
-      + spunta('soloFigura','','Solo quesiti con figura',f.soloFigura,!figure) + `<p class="note">${figure ? `${r.totale} nel filtro corrente` : 'Questa banca non ha quesiti con figura.'}</p>`;
-  } else {
-    const items = S.banca.filter(it => it.k === f.kind);
-    const src = [...new Set(items.map(it => f.kind === 'vela' ? it.v : it.t))];
-    const tipo = f.kind === 'vela' ? 'voci' : 'temi';
-    html = '<p>Nessuna spunta significa Tutti gli argomenti.</p>' + src.map(x => spunta(tipo,x,x || 'Voce senza nome nel decreto',f[tipo].includes(x))).join('');
-    if (f.kind === 'base' && f.temi.length === 1) html += '<h3>Voci</h3>' + [...new Set(items.filter(it => it.t === f.temi[0]).map(it => it.v))].map(x => spunta('voci',x,x || 'Voce senza nome nel decreto',f.voci.includes(x))).join('');
-    html += '<div class="row"><button class="btn" data-quiz-all>Seleziona tutti</button><button class="btn" data-quiz-zero>Azzera la selezione</button></div><p class="note">Azzera la selezione: torna a tutti gli argomenti.</p>';
-  }
+  const f = QUIZ.bozza;
+  document.getElementById('quiz-panel-title').textContent = 'Scegli gli argomenti';
+  const spunta = (tipo, valore, testo, checked) => `<label class="quiz-check"><input type="checkbox" data-quiz-check="${tipo}" value="${esc(valore)}" ${checked ? 'checked' : ''}>${esc(testo)}</label>`;
+  const items = S.banca.filter(it => it.k === f.kind);
+  const src = [...new Set(items.map(it => f.kind === 'vela' ? it.v : it.t))];
+  const tipo = f.kind === 'vela' ? 'voci' : 'temi';
+  let html = '<p>Nessuna spunta significa Tutti gli argomenti.</p>' + src.map(x => spunta(tipo,x,x || 'Voce senza nome nel decreto',f[tipo].includes(x))).join('');
+  if (f.kind === 'base' && f.temi.length === 1) html += '<h3>Voci</h3>' + [...new Set(items.filter(it => it.t === f.temi[0]).map(it => it.v))].map(x => spunta('voci',x,x || 'Voce senza nome nel decreto',f.voci.includes(x))).join('');
+  html += '<div class="row"><button class="btn" data-quiz-all>Seleziona tutti</button><button class="btn" data-quiz-zero>Azzera la selezione</button></div><p class="note">Azzera la selezione: torna a tutti gli argomenti.</p>';
   document.getElementById('quiz-panel-body').innerHTML = html;
 }
 function chiudiPannelloQuiz(applica) {
   const porta = QUIZ.pannello?.porta;
-  if (applica) { S.filtro = QUIZ.bozza; QUIZ.conf[QUIZ.modo] = S.filtro; costruisciFiltri(); }
-  QUIZ.bozza = null; QUIZ.pannello = null; document.getElementById('quiz-panel').close(); porta?.focus();
+  if (applica && QUIZ.conf) { QUIZ.conf.temi = QUIZ.bozza.temi; QUIZ.conf.voci = QUIZ.bozza.voci; preparaPorta(); dipingiPorta(); }
+  QUIZ.bozza = null; QUIZ.pannello = null; document.getElementById('quiz-panel').close();
+  (porta?.isConnected ? porta : document.querySelector('[data-quiz-panel]'))?.focus();
 }
 function proveQuizValide() {
   return ['base','vela'].every(k => {
@@ -3589,59 +3694,6 @@ function proveQuizValide() {
   }) && S.meta?.pesi_esame && Object.values(S.meta.pesi_esame).every(n => Number.isInteger(n) && n >= 0)
     && Object.values(S.meta.pesi_esame).reduce((a,b) => a+b,0) === S.meta.prove.base.n;
 }
-function anteprima() {
-  if (!QUIZ.modo) return;
-  const m = QUIZ.modo, f = S.filtro, el = document.getElementById('prev'), b = document.getElementById('start');
-  const vide = document.getElementById('quiz-vuoto'); vide.innerHTML = '';
-  document.getElementById('quiz-durata').textContent = '';
-  b.textContent = {mirata:'Inizia l’allenamento',argomento:'Inizia i quiz',sbagliate:'Inizia il ripasso',screening:'Inizia il giro',sim:'Inizia la prova'}[m];
-  b.disabled = true; QUIZ.snapshot = null;
-  document.getElementById('quiz-storage').innerHTML = ARCH.errore
-    ? 'Le ultime risposte potrebbero non essere salvate. Apri Info e scarica i progressi adesso. <button class="text-btn" data-info-section="importa">Apri Info</button>'
-    : ARCH.lettura === 'errore' ? 'Non riusciamo a leggere le risposte. Apri Info per controllare l’archivio. <button class="text-btn" data-info-section="importa">Apri Info</button>'
-    : S.conto ? 'Puoi fermarti quando vuoi. Le risposte vengono inviate al tuo account; la lista corrente non si riprende dopo una ricarica.' : avvisoProva;
-  if (S.caricamento) { el.textContent = 'Caricamento dei quiz…'; return; }
-  if (S.bancaErrore || !S.banca.length) { el.textContent = 'Non riusciamo a caricare i quiz. Controlla la connessione e riprova.'; vide.innerHTML = '<button class="btn" data-retry-load>Riprova</button>'; return; }
-  if (ARCH.lettura === 'errore' && m !== 'sim') { el.textContent = 'Non riusciamo a leggere le risposte. Apri Info per controllare l’archivio.'; return; }
-  if (m === 'sim' && !proveQuizValide()) { el.textContent = 'Non possiamo verificare le condizioni della prova. Riprova a caricare i dati.'; vide.innerHTML = '<button class="btn" data-retry-load>Riprova</button>'; return; }
-  const seme = Date.now() % 100000, fonte = fonteQuiz();
-  const fasi = m === 'sim' ? (f.prova === 'entrambe' ? ['base','vela'] : [f.prova]).map(k => ({nome:k, ...selezioneQuiz('sim',{prova:k,seme},fonte), condizioni:{...fonte.prove[k]}})) : [];
-  const r = m === 'sim' ? {lista:fasi[0].lista} : selezioneQuiz(m, {...f,seme}, fonte);
-  if (m === 'screening' && r.previsto !== r.lista.length) { el.textContent = 'La selezione è cambiata. Riapri il giro per aggiornare le domande.'; return; }
-  if (m === 'sim' && fasi.some(p => p.lista.length !== p.condizioni.n)) { el.textContent = 'Non possiamo verificare le condizioni della prova. Riprova a caricare i dati.'; return; }
-  QUIZ.snapshot = {...r, fasi, firma:firmaQuiz(), items:S.banca, seme};
-  const n = r.lista.length, restringe = f.temi.length || f.voci.length;
-  if (m === 'mirata') el.textContent = n ? `${n} quiz base` : 'Non ci sono quesiti in questa selezione. Puoi scegliere un argomento o simulare una prova.';
-  if (m === 'argomento') el.textContent = n ? `${r.totale} quesiti ${f.soloNuovi ? 'mai incontrati' : 'disponibili'} con questa selezione. Ne aprirai ${n}.` + (!f.soloNuovi ? (r.daFare > 0 ? ` ${r.daFare} mai incontrati o da ripassare; gli altri sono disponibili per il ripasso.` : ' Qui restano quesiti di ripasso.') : '') : f.soloNuovi ? 'Nessun quesito mai incontrato con questi filtri. Puoi togliere Solo domande mai fatte per ripassare.' : 'Nessun quesito con questi filtri. Modifica i filtri o rimuovili.';
-  if (m === 'sbagliate') el.textContent = n ? `${r.totale} quesiti sbagliati almeno una volta con questa selezione. Ne aprirai ${n}.` : restringe ? 'Non ci sono quesiti sbagliati con questi filtri. Puoi cambiare argomenti o rimuovere i filtri.' : 'Non ci sono quesiti sbagliati nelle risposte disponibili qui. Puoi scegliere un argomento o simulare una prova.';
-  if (m === 'screening') el.textContent = `Quiz ${f.kind}: ${n} domande. Il giro comprende tutte le voci della banca.`;
-  if (m === 'sim') el.textContent = fasi.map(p => `Quiz ${p.nome}: ${p.lista.length} domande`).join(' · ');
-  if (!n) vide.innerHTML = m === 'argomento' || (m === 'sbagliate' && restringe) ? '<button class="btn" data-quiz-panel="argomenti">Modifica i filtri</button><button class="btn" data-quiz-clear>Rimuovi tutti i filtri</button>' : '<button class="btn" data-modo="argomento">Scegli un argomento</button><button class="btn" data-v="esame">Apri Esame</button>';
-  if (n && m !== 'sim') {
-    const kind = m === 'mirata' ? 'base' : f.kind;
-    const ritmo = E.ritmo(S.archivio.filter(r => r._t === 'q' && r.kind === kind));
-    const stima = E.stimaImpegno(S.prog,n,1,ritmo.affidabile ? {msPerDomanda:ritmo.msPerDomanda} : {});
-    if (false && stima.fonte === 'orologio') document.getElementById('quiz-durata').textContent = stima.minutiTotali === 0 ? 'Durata stimata: meno di un minuto' : `Durata stimata: circa ${stima.minutiTotali} ${stima.minutiTotali === 1 ? 'minuto' : 'minuti'}`;
-  }
-  b.disabled = !n;
-}
-function avviaQuizSnapshot() {
-  const r = QUIZ.snapshot;
-  if (S.run || !r) return;
-  if (r.items !== S.banca || r.firma !== firmaQuiz()) { costruisciFiltri(); document.getElementById('prev').textContent += ' La selezione è cambiata. Controlla l’anteprima e premi di nuovo Inizia.'; return; }
-  document.getElementById('start').disabled = true;
-  if (QUIZ.modo === 'sim') return avviaSim(r.fasi[0],r.fasi.slice(1));
-  apri(r.lista,QUIZ.modo,{perche:r.perche, origine:QUIZ.origine || 'quiz', quiz:true});
-}
-function focusOrigineQuiz(origine) {
-  const c = origine.controllo;
-  if (c?.isConnected) return c.focus();
-  const bottoni = [...document.querySelectorAll(`#v-${origine.vista} button`)];
-  const equivalente = c && bottoni.find(b => Object.keys(c.dataset).length && Object.entries(c.dataset).every(([k,v]) => b.dataset[k] === v));
-  if (equivalente) equivalente.focus();
-  else { const titolo = document.querySelector(`#v-${origine.vista} h1`); titolo?.setAttribute('tabindex','-1'); titolo?.focus(); }
-}
-function tornaOrigineQuiz() { tornaOrigine(); }
 
 /* ===================== RUNNER =========================================== */
 
@@ -3704,7 +3756,7 @@ function apri(coda, modo, opt = {}) {
   close.classList.add('runner-exit');
   document.getElementById('r-title').textContent = opt.sim ? `Simulazione quiz ${opt.sim.nome}`
     : opt.riprovaDi ? 'Riprova degli errori'
-    : { mirata: 'Allenamento consigliato', argomento: 'Quiz per argomento', sbagliate: 'Ripasso degli errori', screening: 'Un giro tra gli argomenti' }[modo] || 'Quiz';
+    : NOME_ATTIVITA[modo] || 'Quiz';
   document.getElementById('r-bank').textContent = `Quiz ${coda[0].k}`;
   dipingiStatoRotta();
   mostra();
@@ -3722,15 +3774,14 @@ function mostra() {
   R.scelta = null; R.tScelta = null;
   fermaPassaggio(false);
   document.getElementById('r-pos').textContent = `${R.i + 1} / ${R.coda.length}`;
-  const pill = document.getElementById('r-stato');
+  const pill = document.getElementById('r-stato'), perche = document.getElementById('r-perche');
+  // Nell'Allenamento consigliato ogni domanda dice perche' e' li' (porte-progetto §4.2).
+  const motivo = !R.sim && R.perche ? R.perche[it.id] || '' : '';
+  perche.hidden = !motivo; perche.textContent = motivo; pill.hidden = !!motivo;
+  perche.className = 'pill' + (motivo.startsWith('richiamo') ? ' rich' : '');
   if (R.sim) {
     pill.textContent = `quiz ${R.sim.nome} · massimo ${R.sim.erroriMax} ${R.sim.erroriMax === 1 ? 'errore' : 'errori'}`;
     pill.className = 'pill';
-  } else if (R.perche && R.perche[it.id]) {
-    // In Mirata ogni quesito sa dire perche' e' li': un selettore che non si
-    // spiega e' indistinguibile da uno rotto.
-    pill.textContent = R.perche[it.id];
-    pill.className = 'pill' + (R.perche[it.id].startsWith('richiamo') ? ' rich' : '');
   } else {
     // 'gia sbagliato' e' l'unica etichetta che vale ancora la pena di mostrare:
     // dice perche' quel quesito e' li' se lo stai ripassando di proposito.
@@ -4058,6 +4109,8 @@ function fonteCiclo() {
 const CICLO = { contesti: new Map(), ctx: null, riprova: null, pannello: null };
 
 const NOME_ATTIVITA = {
+  allenati: 'Allenamento consigliato', scegli: 'Scegli tu', numero: 'Quesito per numero',
+  // Le attivita' di prima di B-5b, che le righe restano a dire.
   mirata: 'Allenamento consigliato', argomento: 'Quiz per argomento', sbagliate: 'Ripasso degli errori',
   screening: 'Un giro tra gli argomenti', batteria: 'Batteria', simulazione: 'Simulazione',
 };
@@ -4242,7 +4295,7 @@ function sceltaDalCiclo(comunque) {
   const percorso = ctx && ctx.percorso;
   chiudi();
   if (percorso) return vaiScelta();
-  mostraVista('quiz'); menuQuiz();
+  mostraVista('allenati');
 }
 
 function azioneCiclo(azione, t) {
@@ -4382,9 +4435,9 @@ function richiestaProgressi() {
     kind: diagKind, pesi: S.meta?.pesi_esame || null };
 }
 
-function registraAzioneProgressi(azione) {
+function registraAzioneProgressi(azione, riga) {
   if (!azione) return '';
-  const i = MAPPA.azioni.push(azione) - 1;
+  const i = MAPPA.azioni.push({ ...azione, riga }) - 1;
   const testo = azione.azione === 'mai visti' ? `Prova ${azione.quanti} mai visti` : `Rifai ${azione.quanti} errori`;
   return `<button class="btn" data-progressi-azione="${i}">${testo}</button>`;
 }
@@ -4392,7 +4445,7 @@ function registraAzioneProgressi(azione) {
 function corpoRigaProgressi(r, totale=false) {
   const st = r.stati;
   const i = MAPPA.azioni.push({allena:true, riga:r})-1;
-  return `<div class="progress-bar" role="img" aria-label="${STATI.map(([k,n])=>`${st[k]} ${n}`).join(', ')}">${STATI.map(([k])=>`<span class="stato-${k}" style="width:${st.totale?100*st[k]/st.totale:0}%"></span>`).join('')}</div><ul class="progress-legend" ${totale?'id="stati"':''}>${STATI.map(([k,n])=>`<li><i class="stato-${k}" aria-hidden="true"></i>${n} ${st[k]}</li>`).join('')}</ul><p class="progress-facts" ${totale?'id="stati-totale"':''}>Visti ${r.visti} su ${r.n}<br>${r.primo?`${r.primo.esatte} su ${r.primo.su} giusti al primo tentativo`:'Troppo poche risposte per dire come va.'}</p><p class="note">Conta soltanto la prima risposta: ripassando questo numero non migliora, si muovono gli stati.</p><div class="progress-action"><button class="btn" data-progressi-allena="${i}">Allena</button>${r.azione?registraAzioneProgressi(r.azione):'<span>Nessun errore da rifare qui</span>'}</div>`;
+  return `<div class="progress-bar" role="img" aria-label="${STATI.map(([k,n])=>`${st[k]} ${n}`).join(', ')}">${STATI.map(([k])=>`<span class="stato-${k}" style="width:${st.totale?100*st[k]/st.totale:0}%"></span>`).join('')}</div><ul class="progress-legend" ${totale?'id="stati"':''}>${STATI.map(([k,n])=>`<li><i class="stato-${k}" aria-hidden="true"></i>${n} ${st[k]}</li>`).join('')}</ul><p class="progress-facts" ${totale?'id="stati-totale"':''}>Visti ${r.visti} su ${r.n}<br>${r.primo?`${r.primo.esatte} su ${r.primo.su} giusti al primo tentativo`:'Troppo poche risposte per dire come va.'}</p><p class="note">Conta soltanto la prima risposta: ripassando questo numero non migliora, si muovono gli stati.</p><div class="progress-action"><button class="btn" data-progressi-allena="${i}">Allena</button>${r.azione?registraAzioneProgressi(r.azione,r):'<span>Nessun errore da rifare qui</span>'}</div>`;
 }
 
 function dipingiMappa() {
@@ -4409,7 +4462,7 @@ function dipingiMappa() {
   frase.innerHTML = m.indicazione ? `<div class="card progress-hint"><h2>Dove pesa di più adesso</h2>
     <p>In <b>${esc(m.indicazione.tema)}</b> ${m.indicazione.motivo === 'da rifare'
       ? `hai ${m.indicazione.daRifare} risposte da rifare` : `ci sono ${m.indicazione.maiVisti} quesiti mai visti`}. È il tema con più domande d'esame ancora in ballo in questa mappa.</p>
-    <div class="row">${m.indicazione.pulsanti.map(registraAzioneProgressi).join('')}</div></div>` : '';
+    <div class="row">${m.indicazione.pulsanti.map((p) => registraAzioneProgressi(p, m.righe.find((r) => r.nome === m.indicazione.tema))).join('')}</div></div>` : '';
   document.getElementById('d-mappa').innerHTML = m.righe.map((r) => diagKind === 'base'
     ? `<details class="progress-theme" data-progressi-tema="${esc(r.nome)}" ${MAPPA.aperti.has(r.nome) ? 'open' : ''}>
         <summary><span>${esc(r.nome)}</span>${r.peso != null ? `<span class="progress-weight">${r.peso} domande nella prova</span>` : ''}</summary>
@@ -4571,7 +4624,7 @@ function dipingiCart() {
     .sort((a, b) => String(b.fine).localeCompare(String(a.fine)));
   if (!attivita.length) { storico.hidden = true; return; }
   storico.hidden = false;
-  storico.innerHTML = `<h2>${S.conto ? 'Esiti autovalutati' : 'Attività di questa pagina'}</h2>` + attivita.slice(0, 20).map(a => `<button class="go" data-catt="${esc(a.id)}" data-ctipo="${a.righe[0]?._t === 't' ? 't' : 'c'}"><b>${a.mode === 'simulazione' ? 'Simulazione d\'esame' : a.mode === 'tecnica' ? 'Che tecnica serve?' : 'Esercizi su carta'}</b><span>${esc(String(a.fine).slice(0, 16))} · ${a.n} risposte${a.fonte === 'risposte' ? ' · attività ricostruita' : ''}</span></button>`).join('');
+  storico.innerHTML = `<h2>${S.conto ? 'Esiti autovalutati' : 'Attività di questa pagina'}</h2>` + attivita.slice(0, 20).map(a => `<button class="go" data-catt="${esc(a.id)}" data-ctipo="${a.righe[0]?._t === 't' ? 't' : 'c'}"><b>${a.mode === 'simulazione' ? 'Simulazione d\'esame' : a.mode === 'tecnica' ? 'Che tecnica serve?' : a.mode === 'giro-tecniche' ? 'Esercizi consigliati' : 'Scegli tu sulla carta'}</b><span>${esc(String(a.fine).slice(0, 16))} · ${a.n} risposte${a.fonte === 'risposte' ? ' · attività ricostruita' : ''}</span></button>`).join('');
 }
 
 /** Le prove sostenute (simulazioni dei quiz e prove di carteggio), dalla piu'
@@ -4600,6 +4653,7 @@ function rigaProva(p, etichetta) {
 // nuova e qui manca, esce il nome grezzo — brutto ma vero, che e' meglio di una
 // sessione senza nome o, peggio, di una sessione che non compare.
 const NOME_MODO = {
+  allenati: 'Allenamento consigliato', scegli: 'Scegli tu', numero: 'Quesito per numero',
   simulazione: 'Simulazione', screening: 'Screening', batteria: 'Batteria (attività precedente)',
   argomento: 'Per argomento', mirata: 'Mirata', sbagliate: 'Solo sbagliate',
 };
@@ -4954,7 +5008,8 @@ function carteDi(lista) { return [...new Set(lista.map((e) => e.carta ?? null))]
  * La lista annunciata, dal motore, e che cosa dichiarare prima di Inizia.
  *
  * scelta: { attivita, seme, nuoviPrima }
- *   attivita   'prova' | 'giro-tecniche' | 'tappeto' | 'tecniche'
+ *   attivita   'prova' | 'allenati' | 'scegli' | 'tecniche'
+ *   e per 'scegli' anche { tecnica | argomento | carta, cosa: 'tutti' | 'mai' | 'rivedere', n }
  * fonte: { banca, specchio, tecniche, specchioTecniche, righe, oggi, adesso, ts, letturaFallita }
  */
 function preparaCarteggio(scelta, fonte) {
@@ -4962,7 +5017,8 @@ function preparaCarteggio(scelta, fonte) {
   const tec = attivita === 'tecniche';
   const banca = tec ? fonte.tecniche : fonte.banca;
   const vuota = { scelta, attivita, lista: [], quanti: 0, carte: tec ? null : [], motivi: null, condizioni: null,
-    assunzione: null, variante: null, argomenti: null, mancanti: null, completamento: null, riprese: null };
+    assunzione: null, variante: null, argomenti: null, mancanti: null, completamento: null, riprese: null,
+    conteggi: null, modo: null, daRivedere: null };
   if (!Array.isArray(banca) || !banca.length) return { ...vuota, stato: 'senza banca' };
   // Una fonte che non si legge non diventa uno storico vuoto (§3.2): solo la
   // prova cieca, che non lo guarda, si prepara lo stesso.
@@ -4973,16 +5029,21 @@ function preparaCarteggio(scelta, fonte) {
       condizioni: r.condizioni, assunzione: r.assunzione, variante: r.variante, argomenti: r.argomenti,
       mancanti: r.mancanti, completamento: r.completamento, riprese: r.riprese };
   }
-  if (attivita === 'giro-tecniche') {
-    const g = E.giroTecniche(banca, fonte.specchio);
+  if (attivita === 'allenati') {
+    // Esercizi consigliati (porte-progetto §5.2): il giro, prima le tecniche degli esercizi da rivedere.
+    const g = E.giroTecnicheDaRivedere(banca, fonte.specchio);
     const lista = g.map((x) => x.e);
     return { ...vuota, stato: lista.length ? 'pronta' : 'vuota', lista, quanti: lista.length, carte: carteDi(lista),
-      motivi: g.map((x) => x.tecniche) };
+      motivi: g.map((x) => x.tecniche), daRivedere: g.map((x) => x.daRivedere) };
   }
-  if (attivita === 'tappeto') {
-    // Fino a 4 esercizi per attivita' (§5.2).
-    const lista = E.tappeto(banca, fonte.specchio, 4);
-    return { ...vuota, stato: lista.length ? 'pronta' : 'foglio finito', lista, quanti: lista.length, carte: carteDi(lista) };
+  if (attivita === 'scegli') {
+    // Scegli tu sulla carta (§5.3): un filtro alla volta, la lista, i tre numeri e il modo da una chiamata.
+    const dove = {};
+    for (const k of ['tecnica', 'argomento', 'carta']) if (scelta[k] != null) dove[k] = scelta[k];
+    const r = E.sceltaCarteggio(banca, fonte.specchio, { ...dove, cosa: scelta.cosa, n: scelta.n });
+    // Una selezione vuota dice il suo motivo — «foglio finito», «niente da rivedere» —: mai un pulsante spento in silenzio.
+    return { ...vuota, stato: r.lista.length ? 'pronta' : r.motivo, lista: r.lista, quanti: r.lista.length, carte: carteDi(r.lista),
+      conteggi: r.conteggi, modo: r.modo };
   }
   if (tec) {
     const voci = banca.map((e) => ({ id: e.id, k: 'tec', t: e.argomento, v: e.carta, d: e.testo, _e: e }));
@@ -5001,7 +5062,9 @@ function avviaCarteggio(preparazione, fonte, avvia) {
   const ids = preparazione.lista.map((e) => e.id);
   if (ora.lista.length !== ids.length || ora.lista.some((e, i) => e.id !== ids[i])) return { avviata: false, stato: 'cambiata' };
   const simUid = uid();
-  const modo = { prova: 'simulazione', 'giro-tecniche': 'giro-tecniche', tappeto: 'tappeto', tecniche: 'tecnica' }[preparazione.attivita];
+  // Esercizi consigliati tiene il mode del giro di oggi; Scegli tu scrive il modo di sceltaCarteggio() (§7.4).
+  const modo = preparazione.attivita === 'scegli' ? preparazione.modo
+    : { prova: 'simulazione', allenati: 'giro-tecniche', tecniche: 'tecnica' }[preparazione.attivita];
   const opt = { simUid, proposti: ids.length };
   // Il lavoro del runner ha la forma della bozza in tutti e due gli stati: con
   // l'account si scrive in meta (§9.4 del client), senza resta in memoria.
@@ -5010,6 +5073,7 @@ function avviaCarteggio(preparazione, fonte, avvia) {
       variante: modo === 'simulazione' ? preparazione.variante : null });
   }
   if (preparazione.motivi) opt.motivi = preparazione.motivi;
+  if (preparazione.daRivedere) opt.daRivedere = preparazione.daRivedere;
   avvia(preparazione.lista, modo, opt);
   return { avviata: true, simUid };
 }
@@ -5063,10 +5127,11 @@ function testoMateriali() {
   return 'Servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli. Verifica con la tua scuola il materiale e le condizioni della prova.';
 }
 function scegliCarteggio(attivita, controllo = null, nuoviPrima = false) {
-  if(attivita==='esercizi')attivita='giro-tecniche';
   CART.origine = controllo || CART.origine;
   if (!NAV_UI.superficie) ricordaOrigine();
-  CART.scelta = { attivita, seme: Date.now() % 100000, nuoviPrima };
+  // Scegli tu sulla carta parte da tutto il foglio, «Tutti» e 4 esercizi (porte-progetto §5.3).
+  CART.scelta = attivita === 'scegli' ? { attivita, seme: Date.now() % 100000, nuoviPrima: false, cosa: 'tutti', n: 4 }
+    : { attivita, seme: Date.now() % 100000, nuoviPrima };
   CART.preparazione = preparaCarteggio(CART.scelta, fonteCarteggio());
   if (attivita === 'tecniche') {
     apriSuperficie('prep-tecniche');
@@ -5081,9 +5146,32 @@ function scegliCarteggio(attivita, controllo = null, nuoviPrima = false) {
   dipingiPreparazioneCart(); apriSuperficie('c-preparazione');
   document.getElementById('c-prep-title').focus();
 }
+/**
+ * I controlli di Scegli tu sulla carta (porte-progetto §5.3): Dove — tutto il foglio, una tecnica,
+ * un argomento o una carta, uno alla volta —, Che cosa con i tre numeri della stessa chiamata, Quante.
+ */
+function controlliCarta(p) {
+  const sc = p.scelta, c = p.conteggi || {};
+  const voce = sc.tecnica ? 'tecnica:' + sc.tecnica : sc.argomento ? 'argomento:' + sc.argomento : sc.carta ? 'carta:' + sc.carta : '';
+  const tecniche = [...new Set(S.cart.flatMap((e) => e.tecniche || []))];
+  const opz = [['', 'Tutto il foglio'], ...tecniche.map((t) => ['tecnica:' + t, 'Tecnica · ' + t]),
+    ...[...new Set(S.cart.map((e) => e.argomento))].map((a) => ['argomento:' + a, 'Argomento · ' + a]),
+    ...[...new Set(S.cart.map((e) => e.carta))].map((k) => ['carta:' + k, 'Carta ' + k])];
+  return `<div class="cart-scelta"><label for="c-dove">Dove</label><select id="c-dove" data-cdove>${opz.map(([v, t]) => `<option value="${esc(v)}" ${v === voce ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+    + '<fieldset><legend>Che cosa</legend><div class="row">' + [['tutti', 'Tutti'], ['mai', 'Mai fatti'], ['rivedere', 'Da rivedere']]
+      .map(([k, t]) => `<button class="btn" data-cscelta="${k}" aria-pressed="${sc.cosa === k}">${t} · ${c[k] ?? 0}</button>`).join('') + '</div></fieldset>'
+    + '<fieldset><legend>Quante</legend><div class="row">' + [1, 2, 4, 8].map((n) => `<button class="btn" data-cquante="${n}" aria-pressed="${sc.n === n}">${n}</button>`).join('') + '</div></fieldset></div>';
+}
+/** Un controllo di Scegli tu sulla carta cambia: la preparazione si rifa' dal raccordo. */
+function cambiaSceltaCarta(cambi) {
+  const sc = CART.scelta; if (!sc || sc.attivita !== 'scegli') return;
+  Object.assign(sc, cambi);
+  CART.preparazione = preparaCarteggio(sc, fonteCarteggio());
+  dipingiPreparazioneCart();
+}
 function dipingiPreparazioneCart() {
   const p = CART.preparazione; if (!p) return;
-  const titolo = { prova: 'Simulazione d\'esame', 'giro-tecniche': 'Esercizi su carta', tappeto: 'Esercizi su carta', tecniche: 'Che tecnica serve?' }[p.attivita];
+  const titolo = { prova: 'Simulazione d\'esame', allenati: 'Esercizi consigliati', scegli: 'Scegli tu', tecniche: 'Che tecnica serve?' }[p.attivita];
   document.getElementById('c-prep-title').textContent = titolo;
   const parti = [];
   if (p.attivita === 'prova') {
@@ -5098,16 +5186,20 @@ function dipingiPreparazioneCart() {
   } else if (p.attivita === 'tecniche') {
     parti.push('<p>Leggi il problema e scegli tutte le tecniche necessarie, anche più di una. Non servono carte o strumenti. Il riscontro è la classificazione del progetto, non una risposta ministeriale.</p>');
   } else {
-    parti.push('<p>Svolgi gli esercizi sulla carta, senza limite di tempo. Poi confronti i risultati con quelli ministeriali e li valuti tu. Puoi fermarti quando vuoi.</p>');
-    parti.push(`<fieldset><legend>Come esercitarti</legend><label><input type="radio" name="c-modo" value="giro-tecniche" ${p.attivita==='giro-tecniche'?'checked':''}> Giro delle tecniche</label><label><input type="radio" name="c-modo" value="tappeto" ${p.attivita==='tappeto'?'checked':''}> A tappeto</label></fieldset>`);
-    if (p.attivita === 'giro-tecniche') parti.push('<p>Un giro che incontra tutte le tecniche associate agli esercizi di questa banca. Alcuni esercizi ne comprendono più di una. Non è una selezione delle tue debolezze.</p>');
-    else parti.push(`<p>I prossimi esercizi non ancora valutati ${S.conto ? 'qui' : 'in questa pagina aperta'}, nell'ordine della banca. Una nuova selezione salta quelli già valutati.</p>`);
-    if (!S.conto) parti.push('<p>Senza account non sappiamo quali esercizi hai già fatto nelle aperture precedenti. Il tappeto riparte dall’inizio; il giro può riproporre gli stessi esercizi.</p>');
+    if (p.attivita === 'allenati') {
+      parti.push('<p>Un giro che tocca tutte le tecniche degli esercizi di questa banca. Prima vengono le tecniche degli esercizi che hai giudicato da rivedere. Svolgi gli esercizi sulla carta, senza limite di tempo; poi confronti e giudichi tu.</p>');
+      const da = [...new Set((p.daRivedere || []).flat())];
+      parti.push(da.length ? `<p>Tecniche da rivedere: ${esc(da.join(', '))}.</p>` : '<p>Non hai esercizi da rivedere: il giro tocca tutte le tecniche, prima gli esercizi mai fatti.</p>');
+    } else {
+      parti.push('<p>Svolgi gli esercizi sulla carta, senza limite di tempo. Poi confronti i risultati con quelli ministeriali e li valuti tu.</p>');
+      parti.push(controlliCarta(p));
+    }
+    if (!S.conto) parti.push('<p>Senza account il sito vede solo gli esercizi giudicati in questa pagina aperta.</p>');
   }
   parti.push(`<p><strong>${p.quanti} ${p.attivita === 'tecniche' ? 'esercizi da riconoscere' : 'esercizi'}</strong>${p.carte?.length ? ` · Carte richieste: ${esc(p.carte.join(', '))}` : ''}</p>`);
   if (p.attivita !== 'tecniche') parti.push(`<p>${testoMateriali()}</p>`);
   if (!S.conto) parti.push('<p class="cart-memoria">Il testo che scrivi resta solo finché questa pagina è aperta. Non ricaricare la pagina e non chiudere la scheda fino alla consegna.</p>');
-  if (p.stato !== 'pronta') parti.push(`<p role="alert">${p.stato === 'corta' ? 'Non riusciamo a preparare quattro esercizi. Riprova il caricamento o scegli un allenamento.' : p.stato === 'foglio finito' ? 'Foglio finito: hai già valutato tutti gli esercizi nelle risposte disponibili qui. Puoi rifare un giro delle tecniche o preparare una prova.' : p.stato === 'illeggibile' ? 'Le risposte disponibili non si leggono. Riprova il caricamento.' : 'Non ci sono esercizi disponibili per questa attività.'}</p>`);
+  if (p.stato !== 'pronta') parti.push(`<p role="alert">${p.stato === 'corta' ? 'Non riusciamo a preparare quattro esercizi. Riprova il caricamento o scegli un allenamento.' : p.stato === 'foglio finito' ? 'Hai provato tutti gli esercizi di questa selezione. <button class="btn" data-cscelta="rivedere">Scegli Da rivedere</button> <button class="btn" data-cscelta="tutti">Scegli Tutti</button>' : p.stato === 'niente da rivedere' ? 'Non hai esercizi da rivedere in questa selezione. <button class="btn" data-cscelta="tutti">Scegli Tutti</button>' : p.stato === 'illeggibile' ? 'Le risposte disponibili non si leggono. Riprova il caricamento.' : 'Non ci sono esercizi disponibili per questa attività.'}</p>`);
   const quanti = parti.findIndex(x => x.startsWith('<p><strong>'));
   document.getElementById('c-prep-intro').innerHTML = parti.shift() + parti.splice(quanti - 1, 1)[0];
   document.getElementById('c-prep').innerHTML = parti.join('');
@@ -5123,7 +5215,7 @@ function avviaCart() {
   if (S.cprova && !S.cprova.conclusa) return segnala('Hai una valutazione di carteggio in corso. Riprendi il confronto o scarta il lavoro prima di iniziarne un’altra.', true);
   const r = avviaCarteggio(p, fonteCarteggio(), (lista, modo, opt) => {
     if (modo === 'tecnica') return apriRiconoscimento(lista, opt);
-    S.cprova = { coda: lista, lavoro: opt.lavoro, motivi: opt.motivi || null, conclusa: false,
+    S.cprova = { coda: lista, lavoro: opt.lavoro, motivi: opt.motivi || null, daRivedere: opt.daRivedere || null, conclusa: false,
       b: S.conto ? { chiave: S.conto.chiave_locale, ciclo: S.ciclo, revisione: 0, stato: 'attesa', inVolo: null, ancora: false } : null };
     registraRunner('cartrun');
     document.getElementById('cartrun').classList.add('on');
@@ -5144,14 +5236,14 @@ function cronoCart() {
 function mostraCart() {
   const R = S.cprova; if (!R) return;
   const b = R.lavoro, e = R.coda[b.posizione];
-  document.getElementById('c-mode').textContent = b.modo === 'simulazione' ? `Simulazione d'esame${b.variante === 'nuoviPrima' ? ' · prima i mai provati' : ''}` : 'Esercizi su carta';
+  document.getElementById('c-mode').textContent = b.modo === 'simulazione' ? `Simulazione d'esame${b.variante === 'nuoviPrima' ? ' · prima i mai provati' : ''}` : b.modo === 'giro-tecniche' ? 'Esercizi consigliati' : 'Scegli tu';
   document.getElementById('c-pos').textContent = `Esercizio ${b.posizione + 1} di ${b.lista.length}`;
   document.getElementById('c-carta').textContent = `n. ${e.id} · carta ${e.carta}`;
   document.getElementById('c-testo').textContent = e.testo;
   let report=document.getElementById('c-segnala');if(!report){report=document.createElement('button');report.id='c-segnala';report.className='text-btn';document.getElementById('c-testo').after(report);}report.dataset.segnala=e.id;report.textContent='Segnala un problema';
   document.getElementById('c-forma').textContent = formaAttesa(ufficiale(e)) || '';
   document.getElementById('c-input').value = b.testi[b.posizione];
-  document.getElementById('c-eco').textContent = e.argomento + (R.motivi ? ` · Tecniche che questo esercizio porta al giro: ${(R.motivi[b.posizione] || []).join(', ')} · classificazione del progetto` : '');
+  document.getElementById('c-eco').textContent = e.argomento + (R.motivi ? ` · Tecniche che questo esercizio porta al giro: ${(R.motivi[b.posizione] || []).join(', ')}${R.daRivedere && R.daRivedere[b.posizione]?.length ? ` · da rivedere: ${R.daRivedere[b.posizione].join(', ')}` : ''} · classificazione del progetto` : '');
   document.getElementById('c-dots').innerHTML = b.lista.map((_, i) => `<button data-cq="${i}" class="${i === b.posizione ? 'on' : ''}${b.testi[i].trim() ? ' fatto' : ''}" aria-label="Esercizio ${i + 1}${b.testi[i].trim() ? ', risultato scritto' : ''}">${i + 1}</button>`).join('');
   document.getElementById('c-prev').disabled = b.posizione === 0;
   document.getElementById('c-next').disabled = b.posizione === b.lista.length - 1;
@@ -5406,7 +5498,7 @@ function mostraGuidaCart(esempio = false, origine = null) {
     el.innerHTML = '<h2>Come funziona</h2><p>1. Scegli un’attività e controlla le carte richieste. 2. Svolgi gli esercizi sulla carta e scrivi qui i risultati. 3. Confrontali con la risposta ministeriale e decidi come sono andati.</p><p>Il riconoscimento delle tecniche è un’attività diversa: confronta le tue scelte con una classificazione del progetto, senza svolgere l’esercizio.</p><button class="btn" data-cguida-chiudi>Chiudi la guida</button>';
   } else {
     if (!S.cart.length) { segnala('L’esempio non è disponibile: banca non caricata.', true); return; }
-    CART.esempio = preparaCarteggio({ attivita: 'tappeto', seme: 0, nuoviPrima: false },
+    CART.esempio = preparaCarteggio({ attivita: 'scegli', seme: 0, nuoviPrima: false, cosa: 'mai', n: 1 },
       fonteCarteggio({ specchio: {} })).lista[0];
     if (!CART.esempio) { segnala('L’esempio non è disponibile: nessun esercizio nella banca caricata.', true); return; }
     CART.esempioPasso = 0;
@@ -5540,7 +5632,7 @@ function concludiTec() {
   const id = R.corsa.simUid, r = riepilogoCarteggio({ id, tipo: 't', filtro: 'tutte' }, fonteCarteggio());
   CART.riepilogo = r; R.concluso = true; clearInterval(tick);
   const c = r.conteggi;
-  document.getElementById('r-fine').innerHTML = c ? `<h1 tabindex="-1">Riconoscimento concluso</h1><p>Hai confrontato ${c.risposte} esercizi su ${c.proposti}. In ${c.coincidenti} le scelte coincidono con la classificazione del progetto; in ${c.nonCoincidenti} non coincidono. ${c.nonAffrontati} esercizi non affrontati.</p><button class="btn" data-crivedi="tutte">Rivedi le scelte</button>${r.rivedi ? `<button class="btn" data-crivedi="non-coincidenti">Rivedi le scelte non coincidenti (${r.rivedi.quanti})</button>` : ''}<button class="btn" data-cporta="giro-tecniche">Esercizi su carta</button><button class="btn" data-cfine="ritorno">${ritornoSezione(NAV_UI.origine?.sezione||'allenati',NAV_UI.origine?.segmento||'carteggio')}</button>` : '<p>Non riusciamo a leggere il riepilogo.</p>';
+  document.getElementById('r-fine').innerHTML = c ? `<h1 tabindex="-1">Riconoscimento concluso</h1><p>Hai confrontato ${c.risposte} esercizi su ${c.proposti}. In ${c.coincidenti} le scelte coincidono con la classificazione del progetto; in ${c.nonCoincidenti} non coincidono. ${c.nonAffrontati} esercizi non affrontati.</p><button class="btn" data-crivedi="tutte">Rivedi le scelte</button>${r.rivedi ? `<button class="btn" data-crivedi="non-coincidenti">Rivedi le scelte non coincidenti (${r.rivedi.quanti})</button>` : ''}<button class="btn" data-cporta="allenati">Esercizi consigliati</button><button class="btn" data-cfine="ritorno">${ritornoSezione(NAV_UI.origine?.sezione||'allenati',NAV_UI.origine?.segmento||'carteggio')}</button>` : '<p>Non riusciamo a leggere il riepilogo.</p>';
   document.getElementById('r-fine').classList.add('on'); sfondoInerte(); document.querySelector('#r-fine h1')?.focus();
   dipingiCart();
 }
@@ -5832,10 +5924,6 @@ function chiudiComeFunziona() { document.getElementById('come-funziona').classLi
 
 function mostraVista(v) { return naviga('/?sezione='+v); }
 
-function apriQuizDallaRotta(modo, controllo) {
-  const conf = modo === 'argomento' ? defaultQuiz(modo) : null;
-  apriConfigurazioneQuiz(modo,controllo,{vista:'oggi',controllo},conf);
-}
 
 document.getElementById('quiz-panel').addEventListener('cancel', ev => { ev.preventDefault(); chiudiPannelloQuiz(false); });
 document.getElementById('quiz-panel').addEventListener('keydown', ev => {
@@ -5855,8 +5943,24 @@ document.getElementById('d-mappa').addEventListener('toggle', (ev) => {
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'c-nuovi') return scegliCarteggio('prova', t, t.checked);
-  if (t.name === 'c-modo') return scegliCarteggio(t.value,t);
+  if (t.dataset.cdove !== undefined) {
+    const [k, ...v] = t.value.split(':');
+    cambiaSceltaCarta({ tecnica: null, argomento: null, carta: null, ...(k ? { [k]: v.join(':') } : {}) });
+    return document.getElementById('c-dove')?.focus();
+  }
   if (t.name === 'rv-filtro') { RV.filtro = t.value; return applicaFiltroRevisione(); }
+  if (t.closest('#prep-controlli') && QUIZ.conf) {
+    // I controlli delle due porte: a ogni cambio la preparazione si rifa' dal raccordo.
+    const f = QUIZ.conf, nome = t.name, valore = t.value;
+    if (nome === 'p-kind') { f.kind = valore; if (f.temi) { f.temi = []; f.voci = []; if (!S.banca.some(it => it.k === valore && it.f)) f.soloFigura = false; } }
+    else if (nome === 'p-n') f.n = +valore;
+    else if (nome === 'p-cosa') f.cosa = valore;
+    else if (nome === 'p-figura') f.soloFigura = t.checked;
+    else return;
+    preparaPorta(); dipingiPorta();
+    [...document.querySelectorAll(`#prep-controlli [name="${nome}"]`)].find(x => x.type === 'checkbox' || x.value === valore)?.focus();
+    return;
+  }
   if (t.dataset.quizCheck) {
     const f = QUIZ.bozza, k = t.dataset.quizCheck;
     if (Array.isArray(f[k])) { f[k] = t.checked ? [...f[k],t.value] : f[k].filter(x => x !== t.value); if (k === 'temi') f.voci = []; }
@@ -5866,12 +5970,6 @@ document.addEventListener('change', ev => {
     [...document.querySelectorAll('[data-quiz-check]')].find(el => el.dataset.quizCheck === nome && el.value === valore)?.focus();
     return;
   }
-  const k = {'quiz-kind':'kind','quiz-n':'n','quiz-pv':'perVoce','quiz-prova':'prova'}[t.name];
-  if (!k) return;
-  S.filtro[k] = ['n','perVoce'].includes(k) ? +t.value : t.value;
-  if (k === 'kind') { S.filtro.temi = []; S.filtro.voci = []; if (!S.banca.some(it => it.k === t.value && it.f)) S.filtro.soloFigura = false; }
-  costruisciFiltri();
-  [...document.querySelectorAll(`input[name="${t.name}"]`)].find(el => el.value === t.value)?.focus();
 });
 
 document.addEventListener('click', (ev) => {
@@ -5885,6 +5983,8 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('button'); if (!t) return;
   if (t.dataset.account) return azioneAccount(t);
   if (t.dataset.cporta) return scegliCarteggio(t.dataset.cporta, t);
+  if (t.dataset.cscelta) { cambiaSceltaCarta({ cosa: t.dataset.cscelta }); return document.querySelector(`[data-cscelta="${t.dataset.cscelta}"]`)?.focus(); }
+  if (t.dataset.cquante) { cambiaSceltaCarta({ n: +t.dataset.cquante }); return document.querySelector(`[data-cquante="${t.dataset.cquante}"]`)?.focus(); }
   if (t.dataset.cguida !== undefined) return mostraGuidaCart(false, t);
   if (t.dataset.cesempio !== undefined) return mostraGuidaCart(true, t);
   if (t.dataset.cesempioIndietro !== undefined || t.dataset.cesempioAvanti !== undefined) {
@@ -5894,11 +5994,6 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.cguidaChiudi !== undefined) return chiudiGuidaCart();
   if (t.dataset.infoCart !== undefined) return vaiInfo('difetti');
 
-  if (t.dataset.rottaStart !== undefined) {
-    if (!S.rotta || !S.rotta.lista.length) return;
-    t.disabled = true;
-    return apri(S.rotta.lista, 'mirata', { perche: S.rotta.perche, primaBase: S.rotta.primaBase, origine: 'percorso' });
-  }
   if (t.dataset.rottaChoose !== undefined) return vaiScelta();
   if (t.dataset.comeFunziona !== undefined) return apriComeFunziona(t);
   if (t.id === 'come-close') return chiudiComeFunziona();
@@ -5907,16 +6002,12 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.retryLoad !== undefined) return avviaApp();
   if (t.id === 'esame-rimuovi') {
     if (S.conto) return salvaDataConto(null);
-    LS.set('esame', null); ricalcola(); dipingi(); costruisciFiltri();
+    LS.set('esame', null); ricalcola(); dipingi(); ridipingiPorta();
     return segnala('data d\'esame tolta');
   }
-  if (t.dataset.rottaTopics !== undefined) return apriQuizDallaRotta('argomento',t);
   if (t.dataset.rottaExam !== undefined) return naviga('/?sezione=esame');
-  if (t.dataset.rottaQuiz !== undefined) return (mostraVista('quiz'), menuQuiz());
-  if (t.dataset.v) {
-    if (t.dataset.v === 'quiz') menuQuiz();
-    return mostraVista(t.dataset.v);
-  }
+  if (t.dataset.rottaQuiz !== undefined) return mostraVista('allenati');
+  if (t.dataset.v) return mostraVista(t.dataset.v);
   if (t.dataset.sv) { segModo = t.dataset.sv; LS.set('segModo', segModo); return dipingiSeg(); }
   if (t.id === 's-start') return apriSeg();
   if (t.id === 'sr-close' || t.id === 'sr-basta') return chiudiSeg();
@@ -5938,27 +6029,14 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.go) {
     const g = t.dataset.go;
     if (g === 'tecniche') return apriTec();
-    const kind = g === 'quiz-vela' ? 'vela' : 'base';
-    return apriConfigurazioneQuiz('argomento',t,{vista:'oggi',controllo:t},{...defaultQuiz('argomento'),kind,n:0});
+    return apriPorta('scegli', { kind: g === 'quiz-vela' ? 'vela' : 'base', n: 0 });
   }
-  if (t.dataset.voce !== undefined) {
-    const vk = t.dataset.vk || 'base', voce = t.dataset.voce;
-    return apriConfigurazioneQuiz('argomento',t,{vista:t.closest('#v-statistiche') ? 'diag' : 'oggi',controllo:t},
-      {...defaultQuiz('argomento'),kind:vk,voci:[voce],n:0});
-  }
-  if (t.dataset.modo) return apriConfigurazioneQuiz(t.dataset.modo,t,QUIZ.origine);
-  if (t.dataset.quizMenu !== undefined) return menuQuiz();
-  if (t.id === 'quiz-return') return tornaOrigineQuiz();
+  if (t.dataset.voce !== undefined) return apriPorta('scegli', { kind: t.dataset.vk || 'base', voci: [t.dataset.voce], n: 0 });
   if (t.dataset.quizPanel) return apriPannelloQuiz(t.dataset.quizPanel,t);
   if (t.dataset.quizApply !== undefined) return chiudiPannelloQuiz(true);
   if (t.dataset.quizCancel !== undefined) return chiudiPannelloQuiz(false);
-  if (t.dataset.quizClear !== undefined) { S.filtro.temi = []; S.filtro.voci = []; S.filtro.soloNuovi = false; S.filtro.soloFigura = false; return costruisciFiltri(); }
-  if (t.dataset.quizRemove) {
-    const f = S.filtro, k = t.dataset.quizRemove;
-    if (Array.isArray(f[k])) { f[k] = f[k].filter(x => x !== t.dataset.valore); if (k === 'temi') f.voci = []; }
-    else f[k] = false;
-    return costruisciFiltri();
-  }
+  if (t.dataset.quizClear !== undefined && QUIZ.conf) { QUIZ.conf.temi = []; QUIZ.conf.voci = []; QUIZ.conf.soloFigura = false; preparaPorta(); return dipingiPorta(); }
+  if (t.dataset.scegliCosa && QUIZ.conf) { QUIZ.conf.cosa = t.dataset.scegliCosa; preparaPorta(); return dipingiPorta(); }
   if (t.dataset.quizAll !== undefined || t.dataset.quizZero !== undefined) {
     const f = QUIZ.bozza, k = f.kind === 'vela' ? 'voci' : 'temi';
     f.temi = []; f.voci = [];
@@ -5973,35 +6051,13 @@ document.addEventListener('click', (ev) => {
   }
   if (t.dataset.dk) { diagKind = t.dataset.dk; MAPPA.aperti.clear(); return dipingiDiag(); }
   if (t.dataset.progressiAzione !== undefined) {
+    // «Rifai N errori» e i pulsanti della frase aprono Scegli tu gia' compilato con la riga (porte-progetto §4.4).
     const azione = MAPPA.azioni[Number(t.dataset.progressiAzione)];
     if (!azione) return;
-    const anteprima = anteprimaProgressi(azione, richiestaProgressi());
-    if (anteprima.stato !== 'pronta') { dipingiDiag(); document.getElementById('progressi-stato').textContent = 'La selezione è cambiata. Controlla la mappa aggiornata.'; return; }
-    MAPPA.anteprima = { azione, controllo: t };
-    const box = document.getElementById('d-anteprima');
-    box.hidden = false;
-    box.innerHTML = `<h2>Prima di iniziare</h2><p>Questa attività apre ${anteprima.quanti} quesiti.</p>
-      <div class="row"><button class="btn primary" data-progressi-inizia>Inizia</button><button class="btn" data-progressi-annulla>Annulla</button></div>`;
-    box.scrollIntoView({ block: 'nearest' }); box.querySelector('[data-progressi-inizia]').focus();
-    return;
-  }
-  if (t.dataset.progressiAnnulla !== undefined) {
-    document.getElementById('d-anteprima').hidden = true;
-    MAPPA.anteprima?.controllo?.focus(); MAPPA.anteprima = null; return;
-  }
-  if (t.dataset.progressiInizia !== undefined) {
-    const scelta = MAPPA.anteprima;
-    if (!scelta || S.run) return;
-    const esito = avviaProgressi(scelta.azione, richiestaProgressi(), (lista, modo, opt) =>
-      apri(lista, modo, { ...opt, origine: { vista: 'diag', controllo: scelta.controllo }, quiz: true }));
-    if (!esito.avviata) {
-      dipingiDiag();
-      document.getElementById('progressi-stato').textContent = 'La selezione è cambiata. Controlla la mappa aggiornata.';
-    }
-    return;
+    const scelta = sceltaDaRiga(azione.riga, 'rifai');
+    return apriPorta('scegli', azione.azione === 'mai visti' ? { ...scelta, cosa: 'mai', n: 0, origine: null } : scelta);
   }
   if (t.dataset.progressiRiprova !== undefined) return avviaApp();
-  if (t.id === 'start') return avviaQuizSnapshot();
   if (t.id === 'esporta') return esporta();
   if (t.id === 'importa') return document.getElementById('importa-file').click();
   if (t.id === 'azzera') {
@@ -6122,7 +6178,7 @@ document.getElementById('esame-data').addEventListener('change', async (e) => {
     return;
   }
   LS.set('esame', v || null);
-  ricalcola(); dipingi(); costruisciFiltri();
+  ricalcola(); dipingi(); ridipingiPorta();
   segnala(S.date.esame ? `esame il ${giornoIt(S.date.esame)}` : S.date.esameNonValida ? 'data d\'esame non valida' : 'data d\'esame tolta');
 });
 
@@ -6245,9 +6301,9 @@ document.getElementById('fig-zoom').addEventListener('close', () => {
   if (o && document.contains(o)) o.focus();
 });
 
-addEventListener('online', () => { if (QUIZ.modo) anteprima(); if (S.conto) void sincronizza(); });
+addEventListener('online', () => { ridipingiPorta(); if (S.conto) void sincronizza(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.conto) void sincronizza(); });
-addEventListener('offline', () => { if (QUIZ.modo) anteprima(); });
+addEventListener('offline', () => { ridipingiPorta(); });
 // La cronologia contiene soltanto riferimenti. Liste, righe, campi, fuoco e
 // posizione restano nella memoria di questo documento (ridisegno §3.3).
 const NAV_UI = {sezione:'home',segmento:null,velaSel:null,esameDa:null,superficie:null,origine:null,runner:null,terminee:false,rinunciaHome:null,scelte:{},extra:null,salto:false,rinviati:[],seq:0,pos:0,pila:[],voci:new Map()};
@@ -6645,7 +6701,6 @@ function dipingiHomeVolto(){
   for(const x of document.querySelectorAll('#v-home .solo-anonimo'))x.hidden=conto;
 }
 // Il breve delle tappe resta il breve, indipendentemente dall'account.
-document.addEventListener('click',e=>{const b=e.target.closest('[data-home-breve]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const p=NAV_UI.breve||preparaBreve({seme:Date.now()},fonteQuiz());preparaExtra('breve',p.lista,`Allenati con ${p.quanti} domande`);},true);
 
 function disegnaSezione(sezione,segmento) {
   NAV_UI.sezione=sezione;NAV_UI.segmento=sezione==='allenati'&&segmento==='segnali'?'segnali':null;chiudiPreparazioni();
@@ -6834,35 +6889,6 @@ function apriSegnalazione(id) {
   NAV_UI.segnalaDa=document.activeElement;
   pannelloAccount(`<h2 id="account-title">Segnala un problema</h2><p>Copia il riferimento e descrivi che cosa non torna. Non inserire password o dati dell'account.</p><pre id="segnala-rif">${esc(`${q?.k||'carteggio'} · ${id} · ${q?.p||''} · versione ${S.meta?.versione||'?'}`)}</pre><button class="btn" data-segnala-copia>Copia il riferimento</button><p id="segnala-esito" role="status"></p><p>indirizzo-da-scegliere@example.invalid</p><p>Indirizzo non ancora definito dall'autore: questo è un segnaposto</p><button class="btn" data-account="torna">Chiudi</button>`);
 }
-function preparaExtra(tipo,lista,titolo,extra={}) {
-  ricordaOrigine();NAV_UI.extra={tipo,lista,titolo,...extra}; QUIZ.modo=null;
-  el('quiz-title').textContent=titolo;el('modo-sub').textContent=`${lista.length} domande, con correzione dopo ogni risposta. Questa attività non è una simulazione.`;
-  for(const id of ['quiz-bank','quiz-personalizza','quiz-opzioni','colreg-extra'])el(id).hidden=true;
-  el('prev').textContent=`Ne aprirai ${lista.length}.`;el('quiz-storage').textContent=S.conto?'Con l’account le risposte vanno nella copia su questo dispositivo e vengono inviate al server.':avvisoProva;
-  el('start').textContent='Inizia l’allenamento';el('start').disabled=!lista.length;el('quiz-return').hidden=false;el('quiz-return').textContent=ritornoSezione(NAV_UI.sezione,NAV_UI.segmento);
-  apriSuperficie('quiz-conf');
-}
-function mostraSegnalibri() {
-  const r=preparaSegnalibri({banca:S.banca,righe:S.archivio,kind:undefined});NAV_UI.segni=r;
-  el('segnalibri-elenco').hidden=false;
-  el('segnalibri-elenco').innerHTML=`<label>Banca<select data-segni-kind><option value="">Tutte</option><option value="base">Base</option><option value="vela">Vela</option></select></label><div id="segni-lista"></div>`;
-  dipingiSegnalibri();
-}
-function dipingiSegnalibri() {
-  const kind=document.querySelector('[data-segni-kind]')?.value||undefined;
-  const richiesta={banca:S.banca,righe:S.archivio,kind};const r=preparaSegnalibri(richiesta);NAV_UI.segni={richiesta,preparazione:r};
-  el('segni-lista').innerHTML=`<p>${r.quanti} ${r.quanti===1?'quesito segnato':'quesiti segnati'}</p>${r.quanti?`<button class="btn" data-avvia-segnalibri>${r.quanti===1?'Allenati sul segnalibro':`Allenati sui ${r.quanti} segnalibri`}</button>`:'<p>Non ci sono quesiti segnati con questa banca. Puoi segnare una domanda mentre ti eserciti o la rivedi.</p>'}<ul>${r.lista.map(q=>`<li>${esc(q.p||q.id)} · ${esc(q.d)}</li>`).join('')}</ul>${r.fuori.length?`<p>Questi riferimenti segnati non sono presenti nella banca caricata: ${esc(r.fuori.join(', '))}</p>`:''}<p>${S.conto?'Controlla lo stato dell’invio in Account.':'I segnalibri valgono solo finché questa pagina resta aperta'}</p>`;
-}
-function iniziaExtra() {
-  const p=NAV_UI.extra;if(!p)return;
-  if(p.tipo==='segnalibri'){
-    const r=avviaSegnalibri(p.preparazione,{...p.richiesta,righe:S.archivio},(lista,modo,opt)=>apri(lista,modo,{...opt,quiz:true}));
-    if(!r.avviata)el('prev').textContent='La selezione è cambiata. Torna alla preparazione per vedere la lista aggiornata.';
-  } else if(p.tipo==='allena'){
-    const r=avviaAllenaProgressi(p.preparazione,{...richiestaProgressi(),riga:p.riga},(lista,modo,opt)=>apri(lista,modo,{...opt,quiz:true}));
-    if(!r.avviata)el('prev').textContent='La selezione è cambiata. Torna alla preparazione per vedere la lista aggiornata.';
-  } else apri(p.lista,p.tipo,{quiz:true,auto:false});
-}
 // Capture only ordinary internal gestures. Modified clicks remain real links.
 document.addEventListener('click',async ev=>{
   const t=ev.target.closest('button,a');if(!t)return;
@@ -6894,15 +6920,16 @@ document.addEventListener('click',async ev=>{
   if(t.dataset.esameCambia!==undefined){stop();el('esame-modulo').open=true;return el('esame-sommario').focus();}
   if(t.dataset.invitoRinuncia!==undefined){stop();NAV_UI.rinunciaHome=firmaInvitoHome(riepilogoDellaPagina());el('invito-home').hidden=true;return;}
   if(t.dataset.modo==='sim'){stop();return naviga('/?sezione=esame');}
-  if(t.dataset.modo){stop();ricordaOrigine();return apriConfigurazioneQuiz(t.dataset.modo,t,null,t.dataset.prova?{...defaultQuiz('sim'),prova:t.dataset.prova}:null);}
-  if(t.dataset.rottaStart!==undefined){stop();if(S.conto)return apriConfigurazioneQuiz('mirata',t);const p=NAV_UI.breve||preparaBreve({seme:Date.now()},fonteQuiz());return preparaExtra('breve',p.lista,`Allenati con ${p.quanti} ${p.quanti===1?'domanda':'domande'}`);}
-  if(t.dataset.tema){stop();return apriConfigurazioneQuiz('argomento',t,null,{...defaultQuiz('argomento'),temi:[t.dataset.tema]});}
-  if(t.dataset.prep==='chiudi' || t.dataset.quizMenu!==undefined || t.dataset.ctorna!==undefined || t.id==='quiz-return'){stop();return tornaOrigine();}
-  if(t.id==='start' && NAV_UI.extra){stop();return iniziaExtra();}
-  if(t.dataset.segnalibri!==undefined){stop();return mostraSegnalibri();}
-  if(t.dataset.avviaSegnalibri!==undefined){stop();const p=NAV_UI.segni;return preparaExtra('segnalibri',p.preparazione.lista,'I miei segnalibri',p);}
-  if(t.dataset.numeroId){stop();const q=S.banca.find(q=>q.id===t.dataset.numeroId);return preparaExtra('numero',[q],'Quesito '+(q.p||q.id));}
-  if(t.dataset.progressiAllena!==undefined){stop();const riga=MAPPA.azioni[+t.dataset.progressiAllena].riga;const p=anteprimaAllenaProgressi(riga,richiestaProgressi());return preparaExtra('allena',p.lista,'Allena',{riga,preparazione:{...p,riga}});}
+  // Le due porte (porte-progetto §4): l'Allenamento consigliato e Scegli tu, e le scorciatoie che aprono Scegli tu gia' compilato.
+  // Dalla Home, come la prima attivita' di ieri, senza «Avanti da solo»: la correzione resta sotto gli occhi.
+  if(t.dataset.rottaStart!==undefined){stop();apriPorta('allenati',{n:S.conto?25:10});QUIZ.auto=false;return;}
+  if(t.dataset.porta){stop();return apriPorta(t.dataset.porta);}
+  if(t.dataset.tema){stop();return apriPorta('scegli',{temi:[t.dataset.tema]});}
+  if(t.dataset.scorciatoia){stop();return apriPorta('scegli',{cosa:t.dataset.scorciatoia,n:0});}
+  if(t.dataset.prep==='chiudi' || t.dataset.ctorna!==undefined || t.id==='quiz-return'){stop();return tornaOrigine();}
+  if(t.id==='start'){stop();return iniziaPorta();}
+  if(t.dataset.numeroId){stop();const q=S.banca.find(q=>q.id===t.dataset.numeroId);return apriNumero(q);}
+  if(t.dataset.progressiAllena!==undefined){stop();return apriPorta('scegli',sceltaDaRiga(MAPPA.azioni[+t.dataset.progressiAllena].riga,'allena'));}
   if(t.dataset.cporta){stop();return scegliCarteggio(t.dataset.cporta,t);}
   if(t.dataset.segnaLa!==undefined)return;
   if(t.dataset.segnala!==undefined){stop();return apriSegnalazione(t.dataset.segnala);}
@@ -6914,7 +6941,6 @@ document.addEventListener('submit',ev=>{
   const f=ev.target; const r=ricercaNumero({banca:S.banca,testo:f.elements.numero.value,kind:f.elements.banca.value||undefined});
   el('ricerca-esito').innerHTML=!r.valido?`<p>${esc(r.motivo)}</p>`:!r.quanti?'<p>Nessun quesito con questo numero. Controlla il numero o prova una sua parte.</p>':`<p>${r.quanti} ${r.quanti===1?'quesito trovato':'quesiti trovati'}</p>`+[['Numero esatto',r.esatti],['Numeri che lo completano',r.parziali]].map(([t,lista])=>`<h3>${t}</h3>${lista.map(q=>`<button class="btn ricerca-riga" data-numero-id="${esc(q.id)}" data-trovato="${esc(q.id)}">${esc(q.p)} · ${esc(q.d)}${q.osc?" · Oscurato: all'esame non esce. Puoi esercitarlo qui":''}</button>`).join('')}`).join('');
 });
-document.addEventListener('change',ev=>{if(ev.target.matches('[data-segni-kind]'))dipingiSegnalibri();});
 document.addEventListener('keydown',ev=>{
   const panel=[...document.querySelectorAll('[aria-modal="true"]')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden').at(-1);if(!panel||!['legale','info','uscita'].includes(panel.id))return;
   if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();if(panel.id==='legale')chiudiLegale();else panel.hidden=true;}

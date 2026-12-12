@@ -48,7 +48,8 @@
   <p>Tu svolgi gli esercizi sulla carta. Sei tu a giudicare: il sito non corregge il carteggio.</p>
   <h2>Simulazione d'esame</h2>
   <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>
-  <button data-cporta="esercizi">Esercizi su carta</button>
+  <button data-cporta="allenati">Esercizi consigliati</button>
+  <button data-cporta="scegli">Scegli tu</button>
   <button data-cporta="tecniche" data-v="tec">Che tecnica serve?</button>
   <button id="c-start">Inizia la prova</button><button id="t-start">Inizia il riconoscimento</button>
 </section>
@@ -161,30 +162,20 @@ function velaDiPartenza(scelte) {
 }
 
 /**
- * L'allenamento breve della Home: dieci quiz base, prima i mai visti.
- * conf: { seme }; fonte: { items, prog, oggi, pesi, prove, esame } come selezioneQuiz().
+ * La simulazione da Esame (porte-progetto §6.1, §7.2), come nella pagina vera:
+ * il quiz base da E.simulazione(), e con la vela una seconda fase da
+ * E.simulazioneVela() con le domande di meta.prove.vela.n. conf: { vela, seme }.
+ * Fino a B-5b la teneva il banco delle cinque intenzioni (P-119).
  */
-function preparaBreve(conf, fonte) {
+function selezioneSimulazione(conf, fonte) {
   const { items, prog, oggi } = fonte;
-  const pool = E.coda(items, prog, oggi, { kind: 'base', n: 0, includiChiusi: true });
-  const lista = E.estraiNuoviPrima(pool, prog, oggi, 10, conf.seme);
-  return { lista, quanti: lista.length, stato: lista.length === 10 ? 'pronta' : lista.length ? 'ridotta' : 'vuota' };
-}
-
-/** I segnalibri: lista e numero dalla stessa chiamata, senza tetto. richiesta: { banca, righe, kind } */
-function preparaSegnalibri(richiesta) {
-  const { banca, righe, kind } = richiesta;
-  const r = E.codaSegnalibri(banca, righe, { kind });
-  return { lista: r.lista, quanti: r.quanti, fuori: r.fuori, stato: r.quanti ? 'pronta' : 'vuota' };
-}
-
-/** Inizia sui segnalibri: la lista dell'anteprima, se e' ancora quella, id e ordine. */
-function avviaSegnalibri(preparazione, richiesta, avvia) {
-  const adesso = E.codaSegnalibri(richiesta.banca, richiesta.righe, { kind: richiesta.kind }).lista;
-  const stessa = adesso.length === preparazione.lista.length && adesso.every((x, i) => x.id === preparazione.lista[i].id);
-  if (!stessa) return { avviata: false, stato: 'cambiata' };
-  avvia(preparazione.lista, 'segnalibri', { origine: 'quiz' });
-  return { avviata: true, quanti: preparazione.lista.length };
+  const prova = conf.vela ? 'entrambe' : 'base';
+  const fasi = (prova === 'entrambe' ? ['base', 'vela'] : ['base']).map((k) => ({
+    nome: k,
+    lista: k === 'vela' ? E.simulazioneVela(items, prog, oggi, fonte.prove.vela.n, conf.seme) : E.simulazione(items, prog, oggi, fonte.pesi, conf.seme),
+    condizioni: { ...fonte.prove[k] },
+  }));
+  return { prova, fasi };
 }
 
 /** Cerca un quesito per numero del decreto: il testo com'e' digitato, il risultato com'e'. richiesta: { banca, testo, kind } */
@@ -240,9 +231,7 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-v]');
   if (b) { ev.preventDefault(); vai('/?sezione=' + b.dataset.v, 'tocco'); return; }
   if (ev.target.closest('[data-vela]')) { S.vela = { vela: !S.vela.vela, toccato: true }; dipingiVela(); return; }
-  if (ev.target.closest('[data-breve]')) { S.breve = preparaBreve({ seme: Date.now() }, fonteQuiz()); return; }
-  if (ev.target.closest('[data-segnalibri]')) { S.segni = { richiesta: { banca: S.banca, righe: S.righe, kind: undefined }, preparazione: null }; S.segni.preparazione = preparaSegnalibri(S.segni.richiesta); return; }
-  if (ev.target.closest('[data-avvia-segnalibri]')) { avviaSegnalibri(S.segni.preparazione, S.segni.richiesta, apri); }
+  if (ev.target.closest('#esame-start')) { const p = selezioneSimulazione({ vela: S.vela.vela, seme: Date.now() % 997 }, fonteQuiz()); apri(p.fasi[0].lista, 'sim'); }
 });
 document.addEventListener('submit', (ev) => {
   const f = ev.target.closest('[data-ricerca]');

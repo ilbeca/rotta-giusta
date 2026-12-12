@@ -22,8 +22,8 @@
 // Che cosa fa. Legge il regime (tests/regime_pagina.py ha la stessa regola, e
 // test_interfaccia.py confronta i due); in statica guarda le cinque sezioni,
 // la barra, gli alias, Esame e il Carteggio; poi estrae dallo script `navigazioneSito()`
-// e i raccordi `preparaBreve`, `preparaSegnalibri`, `avviaSegnalibri`,
-// `ricercaNumero`, `permessoGesto`, con le funzioni di primo livello che
+// e i raccordi `selezioneSimulazione`, `ricercaNumero`, `permessoGesto`, con
+// le funzioni di primo livello che
 // nominano, e li esegue contro il motore vero con un `E` che registra ogni
 // chiamata **e poi esegue quella vera**, sui casi del §3 e del §8 del progetto.
 //
@@ -48,7 +48,11 @@ const VISTE_DEL_RIDISEGNO = ['home', 'allenati', 'esame', 'progressi'];
 const ALIAS_PORTE = { quiz: ['allenati', null, null], simulazione: ['esame', null, null], cart: ['carteggio', null, null],
   seg: ['allenati', 'segnali', null], tec: ['carteggio', 'tecniche', null], diag: ['statistiche', null, null],
   progressi: ['statistiche', null, null], oggi: ['home', null, null], info: ['home', null, 'info'] };
-const RACCORDI = ['preparaBreve', 'preparaSegnalibri', 'avviaSegnalibri', 'ricercaNumero', 'permessoGesto'];
+// Fino a B-5b (P-119) c'erano anche preparaBreve, preparaSegnalibri e
+// avviaSegnalibri: le loro porte sono uscite con le due porte di Allenati, e le
+// tengono i raccordi delle due porte (tests/quiz_porte.mjs). La simulazione da
+// Esame, che teneva il banco delle cinque intenzioni, e' entrata qui.
+const RACCORDI = ['selezioneSimulazione', 'ricercaNumero', 'permessoGesto'];
 // Le funzioni del motore che scelgono, contano o decidono: solo queste si
 // registrano, le altre passano dritte.
 const REGISTRATE = ['coda', 'estraiNuoviPrima', 'estrai', 'codaSegnalibri', 'segnalibri', 'cercaNumero', 'rigaScrivibile',
@@ -171,8 +175,10 @@ function staticaPorte(pagina) {
     'principali: ' + cporte.filter((x) => /data-ruolo="principale"/.test(x.attr)).map((x) => x.che).join(', '));
   const giudica = cart.indexOf('Sei tu a giudicare'), prima = cart.indexOf('data-cporta');
   check(G, 'nel Carteggio «Sei tu a giudicare» viene prima delle porte (R-UX-03)', giudica >= 0 && giudica < prima, 'non c\'e\', o viene dopo');
-  check(G, 'le porte della carta di oggi restano nel Carteggio: esercizi su carta e «Che tecnica serve?»', ['esercizi', 'tecniche'].every((c) => cporte.some((x) => x.che === c)),
-    'B-4a le sposta, B-4b le cambia (§7.8)');
+  // Le porte della carta di B-5b (porte-progetto §5.1): fino a P-119 il controllo
+  // pretendeva quelle di ieri, «Esercizi su carta», che B-4a aveva spostato qui.
+  check(G, 'nel Carteggio le porte Esercizi consigliati, Scegli tu e «Che tecnica serve?»', ['allenati', 'scegli', 'tecniche'].every((c) => cporte.some((x) => x.che === c)),
+    'porte: ' + cporte.map((x) => x.che).join(', ') + ' (porte-progetto §5.1)');
   check(G, 'i Segnali sono un riquadro di Allenati', /id="s-start"/.test(sezioneDi(pagina, 'v-allenati') || ''), 'nessun #s-start in #v-allenati');
 }
 
@@ -299,110 +305,40 @@ function velaPartenza(fn) {
   check(G, 'e\' una funzione: stesso ingresso, stessa uscita', !a.errore && !b.errore && a.esito === b.esito, breve([a.esito, b.esito]));
 }
 
-// --- 3. il breve: dieci quiz base, prima i mai visti, da due chiamate ---------
+// --- 3. la simulazione da Esame: E.simulazione(), e con la vela E.simulazioneVela() ---
 
-function fonteDi(items_, prog) {
-  return congela({ items: items_, prog, oggi: OGGI, pesi: { ...meta.pesi_esame }, prove: JSON.parse(JSON.stringify(meta.prove)), esame: null });
-}
-
-function brevi(preparaBreve) {
-  const G = 'breve';
+function simulazioni(selezioneSimulazione) {
+  const G = 'simulazione';
   const prog = {};
   for (const it of base.slice(0, 30)) REALE.applica(prog, it.id, true, 9000, '2026-10-10');
-  const casi = [
-    ['sulla banca vera, con uno storico', fonteDi(items, congela(prog)), 10, 'pronta'],
-    ['sulla banca vera, senza storico', fonteDi(items, congela({})), 10, 'pronta'],
-    ['su una banca di sette quiz base', fonteDi(congela([...base.slice(0, 7), ...vela.slice(0, 20)]), congela({})), 7, 'ridotta'],
-    ['su una banca senza quiz base', fonteDi(congela(vela.slice(0, 20)), congela({})), 0, 'vuota'],
-  ];
-  for (const [nome, fonte, quanti, stato] of casi) {
-    const run = esegui(preparaBreve, congela({ seme: 42 }), fonte);
+  // Le condizioni della vela con sette domande: una pagina che le scrive a mano
+  // (il «5» del decreto) esce rossa (P-06, N-01:esame).
+  const prove = JSON.parse(JSON.stringify(meta.prove)); prove.vela = { ...prove.vela, n: 7 };
+  const fonte = congela({ items, prog: congela(prog), oggi: OGGI, pesi: { ...meta.pesi_esame }, prove, esame: null });
+  for (const vela of [false, true]) {
+    const nome = vela ? 'Base e vela' : 'Il quiz base';
+    const run = esegui(selezioneSimulazione, congela({ vela, seme: 42 }), fonte);
     if (!riuscita(G, nome, run)) continue;
     const r = run.esito || {};
-    const cc = run.chiamate.filter((c) => c.f === 'coda'), ee = run.chiamate.filter((c) => c.f === 'estraiNuoviPrima');
-    const altre = run.chiamate.filter((c) => c.f !== 'coda' && c.f !== 'estraiNuoviPrima');
-    check(G, nome + ': una E.coda() sul base intero, mai visti e gia\' visti, senza tetto',
-      cc.length === 1 && cc[0].args[0] === fonte.items && cc[0].args[1] === fonte.prog && cc[0].args[2] === fonte.oggi
-        && uguale(Object.fromEntries(Object.entries(cc[0].args[3] || {}).filter(([, v]) => v !== undefined).sort()), { includiChiusi: true, kind: 'base', n: 0 }),
-      cc.length + ' chiamate a coda' + (cc[0] ? ', opzioni ' + breve(cc[0].args[3]) : '') + ' — il pool e\' { kind: base, n: 0, includiChiusi: true }: nessun filtro di banca rifatto in pagina');
-    check(G, nome + ': una E.estraiNuoviPrima() su quel pool, dieci, con il seme della configurazione',
-      ee.length === 1 && cc[0] && ee[0].args[0] === cc[0].r && ee[0].args[1] === fonte.prog && ee[0].args[2] === fonte.oggi && ee[0].args[3] === 10 && ee[0].args[4] === 42,
-      ee.length + ' chiamate a estraiNuoviPrima' + (ee[0] ? ', argomenti ' + breve([ee[0].args[0] === (cc[0] && cc[0].r), ee[0].args[3], ee[0].args[4]]) : '')
-        + ' — una seconda pescata alla stessa apertura darebbe una lista diversa da quella promessa');
+    const ss = run.chiamate.filter((c) => c.f === 'simulazione'), sv = run.chiamate.filter((c) => c.f === 'simulazioneVela');
+    const altre = run.chiamate.filter((c) => c.f !== 'simulazione' && c.f !== 'simulazioneVela');
+    check(G, nome + ': il quiz base da una E.simulazione() con i pesi e il seme della configurazione',
+      ss.length === 1 && ss[0].args[0] === fonte.items && ss[0].args[1] === fonte.prog && ss[0].args[3] === fonte.pesi && ss[0].args[4] === 42,
+      ss.length + ' chiamate a simulazione — la prova pesca come il ministero, con la composizione dei pesi: E.estrai() o un filtro in pagina no');
+    check(G, nome + (vela ? ': la vela da una E.simulazioneVela() con le domande di meta.prove.vela.n' : ': nessuna vela'),
+      vela ? sv.length === 1 && sv[0].args[3] === 7 && sv[0].args[4] === 42 : sv.length === 0,
+      sv.length + ' chiamate a simulazioneVela' + (sv[0] ? ', domande ' + sv[0].args[3] : '') + ' — il banco serve 7 domande di vela: un numero scritto a mano si vede');
     check(G, nome + ': nessun\'altra selezione', !altre.length, 'chiamate: ' + nomi(altre));
-    check(G, nome + ': la lista e\' quella del motore, e quanti la conta', ee[0] && r.lista === ee[0].r && r.quanti === ee[0].r.length,
-      'quanti ' + r.quanti + ', lista di ' + (Array.isArray(r.lista) ? r.lista.length : '—') + ' invece di ' + (ee[0] ? ee[0].r.length : '—'));
-    check(G, nome + ': quanti ' + quanti + ', stato «' + stato + '»', r.quanti === quanti && r.stato === stato,
-      'quanti ' + r.quanti + ', stato ' + r.stato + ' — la Home scrive «Allenati con {N} domande» e il motivo quando sono meno di dieci');
-    if (quanti === 10) {
-      check(G, nome + ': prima i mai visti', ee[0] && r.lista.every((it) => REALE.stato(fonte.prog[it.id]) === 'nuovo'), 'un quesito gia\' visto fra i dieci con 1.442 mai visti');
-    }
+    check(G, nome + ': le fasi sono le liste del motore, con le loro condizioni',
+      r.prova === (vela ? 'entrambe' : 'base') && Array.isArray(r.fasi) && r.fasi.length === (vela ? 2 : 1)
+        && r.fasi[0].lista === (ss[0] && ss[0].r) && (!vela || r.fasi[1].lista === (sv[0] && sv[0].r))
+        && uguale(r.fasi[0].condizioni, prove.base) && (!vela || uguale(r.fasi[1].condizioni, prove.vela)),
+      'prova ' + breve(r.prova) + ', fasi ' + breve(Array.isArray(r.fasi) ? r.fasi.map((f) => f.nome) : r.fasi));
   }
 }
 
-// --- 4. i segnalibri: lista e numero da una chiamata, Inizia che confronta ----
-
+// Una riga di segnalibro, per i gesti (§6 del banco).
 const rb = (uid, item, ts, segnato = 1) => ({ _t: 'b', uid, item_id: item, ts, segnato });
-function segnalibri(preparaSegnalibri, avviaSegnalibri) {
-  const G = 'segnalibri';
-  const righe = congela([
-    rb('b1', base[10].id, '2026-10-14T10:00:00+02:00'), rb('b2', base[3].id, '2026-10-14T10:01:00+02:00'),
-    rb('b3', base[10].id, '2026-10-14T10:02:00+02:00', 0), rb('b4', base[10].id, '2026-10-14T10:03:00+02:00'),
-    rb('b5', 'base-99999', '2026-10-14T10:04:00+02:00'), rb('b6', vela[2].id, '2026-10-14T10:05:00+02:00'),
-    rb('b7', base[50].id, '2026-10-14T10:06:00+02:00', 0),
-    { _t: 'q', uid: 'q1', item_id: base[0].id, kind: 'base', ts: '2026-10-14T09:00:00+02:00', correct: 1, ms: 9000, mode: 'batteria' },
-  ]);
-  const prova = (nome, richiesta) => {
-    const run = esegui(preparaSegnalibri, richiesta);
-    if (!riuscita(G, nome, run)) return null;
-    const r = run.esito || {};
-    const cc = run.chiamate.filter((c) => c.f === 'codaSegnalibri'), altre = run.chiamate.filter((c) => c.f !== 'codaSegnalibri');
-    check(G, nome + ': una E.codaSegnalibri() con banca, righe e kind della richiesta',
-      cc.length === 1 && cc[0].args[0] === richiesta.banca && cc[0].args[1] === richiesta.righe && (cc[0].args[2] || {}).kind === richiesta.kind,
-      cc.length + ' chiamate' + (cc[0] ? ', kind ' + breve((cc[0].args[2] || {}).kind) : ''));
-    check(G, nome + ': nessun\'altra selezione', !altre.length, 'chiamate: ' + nomi(altre));
-    const vera = REALE.codaSegnalibri(richiesta.banca, richiesta.righe, { kind: richiesta.kind });
-    check(G, nome + ': lista, quanti e fuori sono quelli del motore, interi', uguale(ids(r.lista), ids(vera.lista)) && r.quanti === vera.quanti && uguale(r.fuori, vera.fuori),
-      `quanti ${r.quanti} (atteso ${vera.quanti}), lista di ${Array.isArray(r.lista) ? r.lista.length : '—'}, fuori ${breve(r.fuori)} (atteso ${breve(vera.fuori)})`);
-    check(G, nome + ': stato «' + (vera.quanti ? 'pronta' : 'vuota') + '»', r.stato === (vera.quanti ? 'pronta' : 'vuota'), 'stato ' + r.stato);
-    return r;
-  };
-  const richBase = congela({ banca: items, righe, kind: 'base' });
-  const pb = prova('Base: due segnati, uno tolto e rimesso, uno fuori banca', richBase);
-  check(G, 'il banco: i segnalibri valgono l\'ultimo gesto, e il segno fuori banca si nomina',
-    REALE.codaSegnalibri(items, righe, { kind: 'base' }).quanti === 2 && uguale(REALE.codaSegnalibri(items, righe, {}).fuori, ['base-99999']), '');
-  prova('Tutte le banche: anche la vela', congela({ banca: items, righe, kind: undefined }));
-  prova('Senza segni: vuota', congela({ banca: items, righe: congela([righe[7]]), kind: 'base' }));
-  // Molti segni: nessun tetto.
-  const tanti = congela(base.slice(100, 135).map((it, i) => rb('m' + i, it.id, '2026-10-14T11:' + String(i).padStart(2, '0') + ':00+02:00')));
-  const pt = prova('Trentacinque segnati: nessun tetto a 20', congela({ banca: items, righe: tanti, kind: 'base' }));
-  if (pt) check(G, 'il banco: trentacinque sono trentacinque', pt.quanti === 35 && Array.isArray(pt.lista) && pt.lista.length === 35, 'quanti ' + pt.quanti);
-  if (!pb) return;
-  // Inizia: uguale, cambiata per un segno in piu', cambiata a lunghezza uguale, cambiata nell'ordine.
-  const avvio = (nome, prep, rich, attesa) => {
-    const avvii = [];
-    const run = esegui(avviaSegnalibri, prep, rich, (...a) => avvii.push(a));
-    if (!riuscita(G, nome, run)) return;
-    const e = run.esito || {};
-    const cc = run.chiamate.filter((c) => c.f === 'codaSegnalibri');
-    check(G, nome + ': rilegge i segnalibri di adesso con una E.codaSegnalibri() sulla richiesta', cc.length === 1 && cc[0].args[0] === rich.banca && cc[0].args[1] === rich.righe, cc.length + ' chiamate');
-    if (attesa === 'pronta') {
-      check(G, nome + ': Inizia avvia una volta la lista dell\'anteprima, come segnalibri', avvii.length === 1 && avvii[0][0] === prep.lista && avvii[0][1] === 'segnalibri' && e.avviata === true && e.quanti === prep.quanti,
-        avvii.length + ' avvii, avviata ' + e.avviata + ', ' + breve(avvii[0] && [avvii[0][0] === prep.lista, avvii[0][1]]));
-    } else {
-      check(G, nome + ': con la lista cambiata Inizia non avvia niente e dice «cambiata»', avvii.length === 0 && e.avviata === false && e.stato === 'cambiata',
-        avvii.length + ' avvii, avviata ' + e.avviata + ', stato ' + e.stato + ' — si confrontano id e ordine, non la lunghezza');
-    }
-  };
-  avvio('Inizia con gli stessi segni', pb, richBase, 'pronta');
-  avvio('Inizia dopo un segno in piu\'', pb, congela({ ...richBase, righe: congela([...righe, rb('b8', base[7].id, '2026-10-14T12:00:00+02:00')]) }), 'cambiata');
-  // Stessa lunghezza: il segno su base[3] tolto, uno nuovo messo.
-  avvio('Inizia dopo un segno tolto e uno messo: stessa lunghezza, altri quesiti', pb,
-    congela({ ...richBase, righe: congela([...righe, rb('b8', base[3].id, '2026-10-14T12:00:00+02:00', 0), rb('b9', base[7].id, '2026-10-14T12:01:00+02:00')]) }), 'cambiata');
-  // Stessi id, altro ordine: la banca ricaricata al contrario.
-  avvio('Inizia con gli stessi quesiti in un altro ordine', pb, congela({ ...richBase, banca: congela([...items].reverse()) }), 'cambiata');
-  avvio('Inizia con la banca ricaricata uguale', pb, congela({ ...richBase, banca: congela(JSON.parse(JSON.stringify(items))) }), 'pronta');
-}
 
 // --- 5. la ricerca per numero: il testo com'e', il risultato com'e' -----------
 
@@ -497,7 +433,7 @@ check(G, 'la pagina dichiara VISTE_RIDISEGNO con la lista del menu nuovo', ugual
     ? ' — e\' la lista del ridisegno di ottobre, scaduta con la merge di B-5a (P-116): la pagina di prima del menu nuovo'
     : ' — home, esame, allenati, carteggio, statistiche, in quest\'ordine (porte-progetto §2.1)'));
 for (const f of RACCORDI) {
-  check(G, 'la pagina dichiara ' + f + '()', !!tutte[f], 'i cinque raccordi aggiuntivi sono al primo livello, fuori da MODI (ridisegno §10.1, C e D)');
+  check(G, 'la pagina dichiara ' + f + '()', !!tutte[f], 'i raccordi sono al primo livello (ridisegno §10.1, C e D; porte-progetto §7.2)');
 }
 check(G, 'la pagina dichiara velaDiPartenza()', !!tutte.velaDiPartenza, 'lo stato di partenza del selettore della vela e\' una funzione pura di primo livello (porte-progetto §7.2)');
 staticaPorte(pagina);
@@ -509,8 +445,7 @@ for (const f of ['navigazioneSito', ...RACCORDI, 'velaDiPartenza']) {
 }
 if (fn.navigazioneSito) navigazionePorte(fn.navigazioneSito);
 if (fn.velaDiPartenza) velaPartenza(fn.velaDiPartenza);
-if (fn.preparaBreve) brevi(fn.preparaBreve);
-if (fn.preparaSegnalibri && fn.avviaSegnalibri) segnalibri(fn.preparaSegnalibri, fn.avviaSegnalibri);
+if (fn.selezioneSimulazione) simulazioni(fn.selezioneSimulazione);
 if (fn.ricercaNumero) ricerca(fn.ricercaNumero);
 if (fn.permessoGesto) gesto(fn.permessoGesto);
 
