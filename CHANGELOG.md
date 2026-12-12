@@ -11,6 +11,26 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+## [0.37.0] — 2026-12-12
+
+**Il menu nuovo, e due porte per allenarsi.** La barra ha cinque voci — Home,
+Esame, Allenati, Carteggio, Statistiche — e l'avatar per l'account. Esame è la
+preparazione della simulazione del quiz base, con un selettore solo per
+aggiungere le domande di vela, acceso o spento secondo che cosa hai detto di
+preparare; la simulazione della sola vela esce. Il Carteggio è una sezione sua,
+con la Simulazione d'esame come prima porta, poi gli Esercizi consigliati e
+Scegli tu sulla carta, e «Che tecnica serve?». Allenati ha due porte:
+l'Allenamento consigliato, dove il sito sceglie e dice perché, e Scegli tu, con
+dove, che cosa — tutte, mai viste, da rifare, da confermare, segnate — e quante;
+i Segnali stanno in un riquadro «extra banca». Progressi si chiama Statistiche,
+e «Rifai» e «Allena» aprono Scegli tu già compilato. Per accedere e per creare
+l'account c'è un modulo solo, «Accedi o crea un account». Gli indirizzi di
+prima portano al posto nuovo. Il server non cambia: si porta allo stesso tag
+con `rg-aggiorna`, perché importa `engine.js` — che conosce il modo `'scelta'`
+della bozza del Carteggio — e perché `GET /v1/salute` dica la versione nuova.
+Le voci che seguono sono il lavoro di questi giorni, com'è stato scritto
+allora.
+
 ### Verificato — la v0.36.0, in linea
 
 - **Il tag e la pagina.** `v0.36.0` è un tag annotato su `a8182f2`, pushato con
