@@ -282,7 +282,8 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 51 | **I concetti in pagina: il fatto nel riepilogo e il «dove» in *Scegli tu*** (piano B-6), poi il rilascio v0.38.0 | Claude, poi Claude | un worktree da `main` per ciascuno | la riga 47 completa, le righe 49 e 50 fuse, il nome in schermata è deciso (C-1: «punti da studiare») | da scrivere |
 | 52 | **La simulazione preseleziona le prove** da «che cosa stai preparando?» (C-5, «subito», deciso dall'autore il 18 novembre 2026; piano Q-4) | Claude | — | — | **ritirata** il 20 novembre 2026: con il menu nuovo la preselezione è lo stato di partenza del selettore di Esame, e la regola va nel progetto del menu (riga 48, P-111). P-109 non ha scritto niente |
 | 53 | **`sceltaCarteggio()` nel motore**: la porta «Scegli tu» del Carteggio, additiva come P-105 (decisione 12 di `docs/porte-progetto.md`) | Claude | un worktree da `main` | niente: P-105 è fuso | P-110, **fuso** il 19 novembre 2026 |
-| 54 | **Le correzioni della revisione di B-5b** (`docs/collaudo-b5b/README.md`, «La revisione dell'autore», 13 dicembre 2026): le scelte delle preparazioni in un riquadro che si apre col tocco al posto della striscia bianca; le scelte di «Banca», «Che cosa» e «Quante» larghe uguali; il titolo «da Statistiche» anche per «Prova N mai visti»; il contorno del fuoco sul titolo solo da tastiera; il Carteggio meno discorsivo; i temi di Allenati misurati a 1280 px. Poi un rilascio PATCH | Claude | un worktree da `main` | niente: la v0.37.0 è in linea | da scrivere |
+| 54 | **Le correzioni della revisione di B-5b** (`docs/collaudo-b5b/README.md`, «La revisione dell'autore», 13 dicembre 2026): le scelte delle preparazioni in un riquadro che si apre col tocco al posto della striscia bianca; le scelte di «Banca», «Che cosa» e «Quante» larghe uguali; il titolo «da Statistiche» anche per «Prova N mai visti»; il contorno del fuoco sul titolo solo da tastiera; il Carteggio meno discorsivo; i temi di Allenati misurati a 1280 px. Poi un rilascio PATCH | Claude | un worktree da `main` | la riga 55 fusa: l'analisi con impeccable e taste prima delle correzioni (deciso dall'autore il 13 dicembre 2026) | da scrivere, con le righe dell'analisi che l'autore accoglie |
+| 55 | **L'analisi di tutte le superfici con impeccable e poi taste** (procedura A di `docs/procedure-disegno.md`), sul sito della v0.37.0: ogni sezione, ogni preparazione, il runner, il riepilogo, il modulo dell'account, il Profilo, le pagine legali | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-120**, scritto il 13 dicembre 2026 |
 | — | Decisioni e passi dell'autore | l'autore | — | — | §4, «Dopo P-59», «Dopo P-64», «Dopo il traguardo» e le voci non barrate |
 
 **Dal 18 novembre 2026 l'ordine è quello di `docs/piano-2026-11.md`**,
@@ -8944,6 +8945,122 @@ cinque suite verdi e nessuna riga «Lo chiude B-5b»; l'interfaccia con la
 circa 7 minuti. Voce in fondo a [Unreleased], con i conti dei controlli e
 delle rotture che escono; un commit per nome, niente push. Resoconto nella
 forma di docs/prossime-sessioni.md.
+```
+
+### P-120 — Claude: l'analisi di tutte le superfici con impeccable e poi taste
+
+**Dove:** un worktree da `main` aggiornato, in sola lettura su `site/`, `tests/`,
+il motore, `server/` e i dati. Scrive soltanto in `docs/collaudo-p120/` e in
+fondo a `[Unreleased]` del CHANGELOG. **Nasce da:** la revisione dell'autore
+delle schermate di B-5b, il 13 dicembre 2026
+(`docs/collaudo-b5b/README.md`, «La revisione dell'autore»): prima di
+correggere, l'autore vuole che ogni pagina e ogni pulsante passino da
+impeccable e poi da taste. **Aspetta:** niente: la v0.37.0 è in linea.
+**Sblocca:** il prompt della riga 54, le correzioni. Riga 55. Scritto il 13
+dicembre 2026.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-120, l'analisi di tutte le superfici con impeccable e poi taste.
+Non correggi niente: misuri, guardi, giudichi e ordini. Le correzioni le fa
+la riga 54, con quello che l'autore accoglie da qui.
+
+Leggi AGENTS.md, PRODUCT.md e docs/procedure-disegno.md per intero: il tuo
+metodo è la procedura A (§5), con le regole fisse del §4, il registro dei
+disaccordi del §3 e il README del §7. Poi leggi le due skill per davvero,
+non per sentito dire: i percorsi si leggono dal registro dei plugin, come
+dice il §1 (oggi impeccable 4.7.1, taste 2.1.5; se la versione è un'altra,
+scrivilo e guarda che cosa è cambiato). Di impeccable SKILL.md,
+reference/critique.md, reference/audit.md, reference/operate.md e i tre
+mode-*.md; di taste SKILL.md, references/app-screens.md per intero,
+references/critique.md e references/tells.md. Se una skill fa una cosa in
+modo diverso da come la procedura la descrive, vale la skill: annotalo nel
+README come proposta di correzione della procedura.
+
+Leggi anche docs/collaudo-b5b/README.md, la revisione dell'autore: le sue
+note (le scelte delle preparazioni nel vuoto, i pulsanti larghi diversi, il
+Carteggio discorsivo, il contorno blu sul titolo, i temi di Allenati al
+computer) sono ipotesi da confermare o smentire con le skill, non verità.
+
+Il bersaglio è il sito di main, servito da strumenti/serve.py su una porta
+libera (non la 8620), mai aperto dal file (§2 punto 1). Le superfici, con la
+modalità di impeccable (§4) e gli stati da nominare prima di misurare:
+- la Home: H0, H1 (con risposte senza account), HA (con l'account); al
+  telefono e al computer sopra la soglia della U, con i sei pannelli;
+- Esame, con la vela spenta e accesa, e «Che cosa stai preparando?» aperto;
+- Allenati; l'Allenamento consigliato (da Allenati e da «Allenati con 10
+  domande»); Scegli tu con le cinque «Che cosa» e «Scegli gli argomenti»
+  aperto; la ricerca per numero (trovato, non trovato, oscurato); i Segnali
+  (preparazione, partita, risultato);
+- il Carteggio; la Simulazione d'esame (preparazione, runner, consegna,
+  confronto, giudizio, riepilogo); gli Esercizi consigliati; Scegli tu sulla
+  carta (Tutti, Mai fatti, Da rivedere, con un filtro); «Che tecnica serve?»;
+- le Statistiche senza account (H0, H1) e con l'account, con «Rifai»,
+  «Allena» e «Prova N mai visti»;
+- il runner dei quiz: prima e dopo una risposta giusta e una sbagliata, con
+  una figura, «Avanti da solo», la simulazione con il timer e la consegna;
+  il riepilogo con errori e senza; la revisione;
+- il modulo unico «Accedi o crea un account» (dall'intestazione, dal
+  riepilogo, dopo un 401); il Profilo e i suoi pannelli (Dati, Info,
+  Data d'esame, Che cosa stai preparando?); le pagine legali.
+Gli stati con l'account si fanno con il server degli account avviato in
+locale su un database temporaneo e risposte sintetiche, come le schermate di
+docs/collaudo-b5b/; nessun servizio remoto, nessun account vero.
+
+Per ogni superficie, nell'ordine che l'autore ha chiesto:
+1. impeccable. Il setup (impeccable context) una volta. Poi critique, con i
+   due agenti separati come vuole reference/critique.md: A il giudizio, B il
+   rilevatore e il browser; mai inline, mai con il banner DEGRADED se gli
+   agenti ci sono. Poi audit sulle stesse superfici. Il rilevatore
+   (detect) sull'indirizzo, a 375x812 e 1280x800. Raggruppa le superfici in
+   un numero di critique che regga: una per sezione, con i suoi stati, non
+   una per stato; scrivi quante e perché.
+2. Poi taste: lint.mjs --app sul sorgente; inspect.mjs --app sull'indirizzo
+   con --widths 1280,768,375, per ogni superficie raggiungibile da un
+   indirizzo o da uno stato preparato; guarda ogni fotografia che produce,
+   a ogni larghezza, prima di dire qualcosa; poi le sette domande del §2.7
+   di app-screens.md, superficie per superficie.
+3. Le misure dello schermo del progetto sono 375×812, 375×667 e 1280×800
+   (§2 punto 6): che cosa sta nel primo schermo lo dicono le tue fotografie
+   a quelle misure, non quelle di taste.
+4. Il controllo dei dark pattern (§5 passo 4) su ogni schermata che chiede
+   una scelta: l'invito a registrarsi, «Continua senza account», l'uscita,
+   l'azzeramento, la cancellazione dell'account, la consegna della prova.
+5. Per ogni difetto, lo standard con search.py di UI UX Pro Max (§5 passo
+   5), una ricerca per esito; mai --persist, mai --design-system.
+
+Il risultato, in docs/collaudo-p120/:
+- README.md nella forma del §7 della procedura: bersaglio e commit, versioni
+  delle skill, metodo del giudizio, punteggi (Nielsen per sezione, audit su
+  20, FAIL e WARN di taste per larghezza), le fotografie scelte citate una
+  per una, e la tabella del passo 6, una riga per difetto, con chi l'ha
+  trovato (impeccable, taste o tutti e due: dillo), la regola nostra che lo
+  copre già, lo standard, se contraddice una nostra regola, la gravità P0–P3
+  e che cosa farne (correggere, diventa una regola, scartato);
+- per ognuna delle note dell'autore di docs/collaudo-b5b/, che cosa ne dicono
+  le due skill: confermata, smentita, o da decidere;
+- le righe nuove proposte per il registro del §3, senza scriverle nella
+  procedura: le porta la regia con il sì dell'autore;
+- un elenco di decisioni per l'autore, ognuna con una domanda chiusa e due
+  o tre risposte possibili, la tua per prima: la regia ne farà una pagina di
+  revisione come quella di B-5b;
+- che cosa non hai controllato.
+Nel repo entrano solo il README e le fotografie che citi (PNG, al più una
+cinquantina, le più utili); i file di lavoro delle skill restano in
+.impeccable/, .taste-skill/ o in una cartella temporanea, fuori dal commit.
+
+Nessun file di site/, tests/, del motore, di server/ o dei dati; nessuna
+modifica a PRODUCT.md, DESIGN.md o docs/procedure-disegno.md; la versione
+non si tocca; impeccable non deve scrivere DESIGN.md né iniettare script nei
+file del sito (live-server stop --keep-inject, come dice critique.md). Prima
+del commit guarda git status: se una skill ha scritto fuori da
+docs/collaudo-p120/, rimettilo com'era e dillo. Il guardiano verde
+(python3 strumenti/controlla.py). Le suite non servono se site/ e tests/
+non cambiano: dillo. Voce in fondo a [Unreleased]; un commit per nome,
+niente push. Resoconto nella forma di docs/prossime-sessioni.md.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
