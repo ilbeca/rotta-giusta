@@ -282,8 +282,9 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 51 | **I concetti in pagina: il fatto nel riepilogo e il «dove» in *Scegli tu*** (piano B-6), poi il rilascio v0.38.0 | Claude, poi Claude | un worktree da `main` per ciascuno | la riga 47 completa, le righe 49 e 50 fuse, il nome in schermata è deciso (C-1: «punti da studiare») | da scrivere |
 | 52 | **La simulazione preseleziona le prove** da «che cosa stai preparando?» (C-5, «subito», deciso dall'autore il 18 novembre 2026; piano Q-4) | Claude | — | — | **ritirata** il 20 novembre 2026: con il menu nuovo la preselezione è lo stato di partenza del selettore di Esame, e la regola va nel progetto del menu (riga 48, P-111). P-109 non ha scritto niente |
 | 53 | **`sceltaCarteggio()` nel motore**: la porta «Scegli tu» del Carteggio, additiva come P-105 (decisione 12 di `docs/porte-progetto.md`) | Claude | un worktree da `main` | niente: P-105 è fuso | P-110, **fuso** il 19 novembre 2026 |
-| 54 | **Le correzioni della revisione di B-5b** (`docs/collaudo-b5b/README.md`, «La revisione dell'autore», 13 dicembre 2026): le scelte delle preparazioni in un riquadro che si apre col tocco al posto della striscia bianca; le scelte di «Banca», «Che cosa» e «Quante» larghe uguali; il titolo «da Statistiche» anche per «Prova N mai visti»; il contorno del fuoco sul titolo solo da tastiera; il Carteggio meno discorsivo; i temi di Allenati misurati a 1280 px. Poi un rilascio PATCH | Claude | un worktree da `main` | la riga 55 fusa: l'analisi con impeccable e taste prima delle correzioni (deciso dall'autore il 13 dicembre 2026) | da scrivere, con le righe dell'analisi che l'autore accoglie |
+| 54 | **Le correzioni della revisione di B-5b** (`docs/collaudo-b5b/README.md`, «La revisione dell'autore», 13 dicembre 2026): le scelte delle preparazioni in un riquadro che si apre col tocco al posto della striscia bianca; le scelte di «Banca», «Che cosa» e «Quante» larghe uguali; il titolo «da Statistiche» anche per «Prova N mai visti»; il contorno del fuoco sul titolo solo da tastiera; il Carteggio meno discorsivo; i temi di Allenati misurati a 1280 px. Poi un rilascio PATCH | Claude | un worktree da `main` | le righe 55 e 56 fuse: le analisi con impeccable e taste, e della navigazione, prima delle correzioni (deciso dall'autore il 13 dicembre 2026) | da scrivere, con le righe dell'analisi che l'autore accoglie |
 | 55 | **L'analisi di tutte le superfici con impeccable e poi taste** (procedura A di `docs/procedure-disegno.md`), sul sito della v0.37.0: ogni sezione, ogni preparazione, il runner, il riepilogo, il modulo dell'account, il Profilo, le pagine legali | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-120**, scritto il 13 dicembre 2026 |
+| 56 | **L'analisi della struttura e della navigazione**, per compiti e non per pagine: impeccable (critique sui percorsi, con le persone), `intent:organize` e `intent:journey`, sui dodici compiti del §7.6 di `docs/porte-progetto.md` e sulle porte secondarie, nei tre stati della Home | Claude | un worktree da `main`, in sola lettura su `site/` | la riga 55 fusa (deciso dall'autore il 13 dicembre 2026: dopo P-120, per non analizzare due volte le stesse cose) | **P-121**, scritto il 13 dicembre 2026 |
 | — | Decisioni e passi dell'autore | l'autore | — | — | §4, «Dopo P-59», «Dopo P-64», «Dopo il traguardo» e le voci non barrate |
 
 **Dal 18 novembre 2026 l'ordine è quello di `docs/piano-2026-11.md`**,
@@ -9061,6 +9062,122 @@ docs/collaudo-p120/, rimettilo com'era e dillo. Il guardiano verde
 (python3 strumenti/controlla.py). Le suite non servono se site/ e tests/
 non cambiano: dillo. Voce in fondo a [Unreleased]; un commit per nome,
 niente push. Resoconto nella forma di docs/prossime-sessioni.md.
+```
+
+### P-121 — Claude: l'analisi della struttura e della navigazione, per compiti
+
+**Dove:** un worktree da `main` aggiornato, dopo la merge di P-120, in sola
+lettura su `site/`, `tests/`, il motore, `server/` e i dati. Scrive soltanto in
+`docs/collaudo-p121/` e in fondo a `[Unreleased]` del CHANGELOG. **Nasce da:**
+la domanda dell'autore del 13 dicembre 2026: le skill di disegno possono dire
+se i menu e la struttura del sito, cioè le scelte e la navigazione, sono facili
+da usare? P-120 analizza una sezione alla volta, e vede la navigazione dentro
+ogni pagina ma non il sito intero. **Aspetta:** P-120 fuso (riga 55).
+**Sblocca:** il prompt della riga 54. Riga 56. Scritto il 13 dicembre 2026.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-121, l'analisi della struttura e della navigazione del sito, per
+compiti e non per pagine. Non correggi niente: percorri, misuri, giudichi e
+ordini. Le correzioni le fa la riga 54, con quello che l'autore accoglie.
+
+Leggi AGENTS.md, PRODUCT.md, docs/procedure-disegno.md (le regole fisse del
+§4, il registro del §3, il README del §7 valgono anche qui) e
+docs/porte-progetto.md, soprattutto il §2 (il menu e gli alias), il §3 (il
+modulo unico), il §4 e il §5 (le due porte), il §7.6 (i dodici compiti, con
+i tocchi attesi e i ritorni) e il §10 (le decisioni, con chi le ha prese).
+Leggi il §1 della specifica (le tre persone) e il §6 (la navigazione: che
+cosa è deciso, e gli invarianti del §6.3). Poi leggi per intero il README di
+docs/collaudo-p120/: non ripetere quello che P-120 ha già trovato, citalo.
+
+Le skill, lette per davvero prima di usarle:
+- impeccable (percorso dal registro dei plugin, §1 della procedura):
+  SKILL.md, reference/critique.md, reference/operate.md, reference/shape.md;
+  in particolare il carico cognitivo, i personaggi e le euristiche 3, 4, 6
+  e 7 (controllo, coerenza, riconoscere invece di ricordare, efficienza);
+- intent:organize, per l'organizzazione delle informazioni: le voci del
+  menu, i nomi, come si raggruppano le funzioni, che cosa si trova dove;
+- intent:journey, per i percorsi da un compito alla meta, con gli stati
+  d'errore e i ritorni;
+- taste solo per quello che dice sulla navigazione di una schermata d'app
+  (references/app-screens.md: la regola 6 in testa al file, «Navigation
+  recedes»; la domanda 7 del §2.7; il §3.2): come si
+  vede il menu, non se il percorso ha senso.
+Se una skill vuole fare una cosa che questo prompt vieta (scrivere file nel
+sito, persistere un sistema di design, cambiare PRODUCT.md), non farla e
+dillo.
+
+Il bersaglio è il sito di main, servito da strumenti/serve.py su una porta
+libera (non la 8620), guidato in un browser vero a 375×812 e a 1280×800.
+Gli stati con l'account con il server degli account in locale su un database
+temporaneo e risposte sintetiche; nessun servizio remoto, nessun account vero.
+
+1. I compiti. I dodici del §7.6 di porte-progetto.md, più le porte
+   secondarie dello stesso paragrafo (Rifai e Allena dalle Statistiche, i
+   segnalibri, la ricerca per numero), più questi, che chi studia ha
+   davvero e il progetto non elenca:
+   - rifare gli errori di ieri;
+   - capire che cosa manca prima dell'esame;
+   - riprendere una prova di carteggio interrotta, con l'account;
+   - cambiare «che cosa stai preparando?» e la data d'esame;
+   - scaricare i progressi; uscire dall'account;
+   - tornare alla Home da un runner a metà;
+   - arrivare da un link vecchio (/app, /?sezione=progressi, un segmento di
+     ieri) e capire dove si è.
+   Ognuno nei tre stati della Home dove ha senso (H0, H1, HA), percorso dalla
+   Home, con i tocchi veri, le scelte presenti a ogni passo (quante, e se si
+   distinguono), le parole che il percorso chiede di capire, dove si esita,
+   il ritorno, e se il risultato è quello promesso. Confronta i tocchi con
+   quelli attesi del §7.6: una differenza è un dato, non un errore tuo.
+2. Le persone. Per ogni compito, le tre persone della specifica (chi comincia
+   da zero, chi è in formazione, chi ripassa sotto esame) più i personaggi di
+   impeccable che critique.md sceglie per un'app di questo tipo. Scrivi che
+   cosa si rompe per ciascuno, con l'elemento esatto, come chiede
+   critique.md: non descrizioni generiche delle persone.
+3. Il giudizio con impeccable. critique con i due agenti separati, A e B,
+   come vuole reference/critique.md, con il bersaglio «la navigazione del
+   sito»: A percorre i compiti e giudica struttura, nomi, scelte e
+   orientamento; B il rilevatore e il browser sulle schermate dove i percorsi
+   passano. Nessun banner DEGRADED se gli agenti ci sono.
+4. L'organizzazione con intent:organize: il menu a cinque voci e l'avatar,
+   le due porte di Allenati e del Carteggio, dove stanno le funzioni minori
+   (ricerca, segnalibri, Segnali, «Che tecnica serve?», Profilo, Dati, Info),
+   i nomi delle cose (Esame, Allenamento consigliato, Scegli tu, Esercizi
+   consigliati, Statistiche), le parole ripetute con due significati, e gli
+   alias degli indirizzi di ieri.
+5. I percorsi con intent:journey: per i compiti più importanti (01, 02, 05,
+   11, 12, rifare gli errori, capire che cosa manca) la mappa del percorso
+   con gli stati d'errore, i vicoli ciechi e le uscite.
+6. Il controllo dei dark pattern sui percorsi che chiedono una scelta
+   (registrarsi, continuare senza account, uscire, azzerare, consegnare),
+   come nel §5 passo 4 della procedura.
+
+Il risultato, in docs/collaudo-p121/:
+- README.md nella forma del §7 della procedura, con in più una tabella per
+  compito: stato, persona, tocchi attesi e veri, scelte per passo, parole
+  difficili, dove si esita, ritorno, esito;
+- la tabella dei difetti del §5 passo 6, una riga per difetto, con chi l'ha
+  trovato (impeccable, organize, journey, la tua misura), la regola o la
+  decisione nostra che lo copre o lo contraddice — una decisione dell'autore
+  del §10 di porte-progetto.md si cita, non si ribalta: se la critichi,
+  scrivi perché e lasciala all'autore —, la gravità P0–P3 e che cosa farne;
+- che cosa conferma, smentisce o aggiunge rispetto a docs/collaudo-p120/;
+- le decisioni per l'autore, ognuna con una domanda chiusa e due o tre
+  risposte, la tua per prima: la regia ne farà una pagina di revisione;
+- le fotografie che citi (PNG, al più una quarantina);
+- che cosa non hai controllato, a cominciare dalle persone vere (riga 18).
+
+Nessun file di site/, tests/, del motore, di server/ o dei dati; nessuna
+modifica a PRODUCT.md, DESIGN.md, docs/procedure-disegno.md o
+docs/porte-progetto.md; la versione non si tocca; impeccable non scrive
+DESIGN.md né inietta script nei file del sito. Prima del commit guarda git
+status: se una skill ha scritto fuori da docs/collaudo-p121/, rimettilo
+com'era e dillo. Il guardiano verde (python3 strumenti/controlla.py). Voce
+in fondo a [Unreleased]; un commit per nome, niente push. Resoconto nella
+forma di docs/prossime-sessioni.md.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
