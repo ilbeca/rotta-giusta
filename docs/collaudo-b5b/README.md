@@ -125,3 +125,10 @@ Le schermate del dopo sono quindi approvate per l'Allenamento consigliato e per
 Scegli tu, con le correzioni sopra; le preparazioni di Scegli tu, del giro e
 delle Statistiche si rifanno con le scelte nel riquadro. Il lavoro è la riga 54
 della coda.
+
+**Aggiornato lo stesso giorno, dopo l'analisi P-120.** Sulle scelte delle
+preparazioni l'autore ha deciso di nuovo (decisione 1 in «Le decisioni
+dell'autore» di `docs/collaudo-p120/README.md`): le scelte stanno in vista
+subito sotto l'avvio, e la regola dei quattro bersagli (R-RIF-22) conta solo
+l'avvio e il ritorno. Sostituisce il «riquadro che si apre col tocco» della
+tabella qui sopra. La correzione è C-4 della riga 54.

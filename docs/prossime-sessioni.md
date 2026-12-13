@@ -282,7 +282,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 51 | **I concetti in pagina: il fatto nel riepilogo e il «dove» in *Scegli tu*** (piano B-6), poi il rilascio v0.38.0 | Claude, poi Claude | un worktree da `main` per ciascuno | la riga 47 completa, le righe 49 e 50 fuse, il nome in schermata è deciso (C-1: «punti da studiare») | da scrivere |
 | 52 | **La simulazione preseleziona le prove** da «che cosa stai preparando?» (C-5, «subito», deciso dall'autore il 18 novembre 2026; piano Q-4) | Claude | — | — | **ritirata** il 20 novembre 2026: con il menu nuovo la preselezione è lo stato di partenza del selettore di Esame, e la regola va nel progetto del menu (riga 48, P-111). P-109 non ha scritto niente |
 | 53 | **`sceltaCarteggio()` nel motore**: la porta «Scegli tu» del Carteggio, additiva come P-105 (decisione 12 di `docs/porte-progetto.md`) | Claude | un worktree da `main` | niente: P-105 è fuso | P-110, **fuso** il 19 novembre 2026 |
-| 54 | **Le correzioni della revisione di B-5b** (`docs/collaudo-b5b/README.md`, «La revisione dell'autore», 13 dicembre 2026): le scelte delle preparazioni in un riquadro che si apre col tocco al posto della striscia bianca; le scelte di «Banca», «Che cosa» e «Quante» larghe uguali; il titolo «da Statistiche» anche per «Prova N mai visti»; il contorno del fuoco sul titolo solo da tastiera; il Carteggio meno discorsivo; i temi di Allenati misurati a 1280 px. Poi un rilascio PATCH | Claude | un worktree da `main` | le righe 55 e 56 fuse (deciso dall'autore il 13 dicembre 2026), e la riga 57 rilasciata. Le diciannove decisioni dell'autore sulle due analisi sono scritte: «Le decisioni dell'autore» in `docs/collaudo-p120/README.md` e in `docs/collaudo-p121/README.md`, tutte come proposto, con la nota della decisione 6 di P-120 — l'ordine quiz, vela, carteggio, e il sito non costruito sul carteggio come prima prova | da scrivere, con le decisioni; probabilmente in più sessioni in fila, perché tocca la Home, Esame, le preparazioni e le Statistiche |
+| 54 | **Le correzioni decise sulle due analisi** — la revisione di B-5b (`docs/collaudo-b5b/README.md`), i difetti di P-120 e P-121 e le diciannove decisioni dell'autore («Le decisioni dell'autore» in `docs/collaudo-p120/README.md` e `docs/collaudo-p121/README.md`) — in sei sessioni in fila, perché tutte scrivono `site/index.html` e la penna è una: **C-1** il Carteggio e la prova interrotta (P-121 n. 1, 2, 8 e decisione 1; P-120 n. 6, 7, 16, 30, 32, 33; la striscia «Riprendi la prova» anche nella Home); **C-2** il runner, il riepilogo ed Esame (P-120 n. 3, 4, 25, 26, 27, 28, 34 e decisione 3; P-121 n. 5, 19 e decisione 3); **C-3** il sistema visivo (P-120 n. 2, 11, 35, 36 e decisioni 4 e 8; P-121 n. 11, 15, 17, 20 e decisioni 9 e 10); **C-4** Allenati e le preparazioni (P-120 n. 5, 13, 14, 17, 18, 19 e decisione 1, che sostituisce il «riquadro che si apre col tocco» della revisione di B-5b e cambia R-RIF-22; «Prova N mai visti» con il titolo dell'origine; P-121 n. 3, 6, 7, 13, 14 e decisioni 4, 5, 7, 8); **C-5** la Home e le Statistiche (P-120 n. 20, 21, 22, 23, 24 e decisioni 6 e 9; P-121 n. 4, 9, 10, 18 e decisioni 2 e 6); **C-6** l'account, il Profilo e le pagine legali (P-120 n. 8, 9, 10, 12, 15, 29, 31, 37 e decisioni 5 e 7). **La nota della decisione 6 di P-120 vale per tutte:** il sito non si costruisce sul carteggio come prima prova, anche per chi fa l'esame entro le 12 miglia, e dove elenca le parti dell'esame l'ordine è quiz, vela, carteggio; C-1 rivede i testi del Carteggio, C-2 la riga di Esame, C-5 la Home. Ogni sessione: prima i controlli rossi, poi la pagina, poi le schermate prima e dopo. Il rilascio lo decide la regia con l'autore; proposta: dopo C-2, dopo C-4 e dopo C-6 | Claude, sei sessioni in fila | un worktree da `main` per ciascuna | C-1: la riga 57 rilasciata (v0.37.1, 13 dicembre 2026). Ogni C-n: la precedente fusa | C-1 è **P-123**, scritto il 13 dicembre 2026. C-2…C-6 da scrivere, ognuno dopo la merge del precedente, sulla pagina com'è allora |
 | 55 | **L'analisi di tutte le superfici con impeccable e poi taste** (procedura A di `docs/procedure-disegno.md`), sul sito della v0.37.0: ogni sezione, ogni preparazione, il runner, il riepilogo, il modulo dell'account, il Profilo, le pagine legali | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-120**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`0fc680e`, merge `36aa548`): `docs/collaudo-p120/`, 39 difetti, nove decisioni per l'autore, 42 fotografie. Il più grave, riprodotto dalla regia col motore vero: nelle Statistiche i cinque stati di ogni tema e di ogni voce contano tutta la banca (la pagina passa `tema`/`voce` al singolare, `contaStati()` legge `temi`/`voci`; Navigazione 322 quesiti, stati 1472), e R-MAPPA-18 non lo vede perché confronta con la stessa chiamata |
 | 56 | **L'analisi della struttura e della navigazione**, per compiti e non per pagine: impeccable (critique sui percorsi, con le persone), `intent:organize` e `intent:journey`, sui dodici compiti del §7.6 di `docs/porte-progetto.md` e sulle porte secondarie, nei tre stati della Home | Claude | un worktree da `main`, in sola lettura su `site/` | la riga 55 fusa (deciso dall'autore il 13 dicembre 2026: dopo P-120, per non analizzare due volte le stesse cose) | **P-121**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`f5f1c4f`, merge `bda7905`): `docs/collaudo-p121/`, 25 compiti, 20 difetti (4 P1), dieci decisioni per l'autore. Accanto, il parere di un advisor su un altro modello (`parere-advisor-2026-12-13.md`): la navigazione, come rifare il banco di utenti simulati (taratura, test dei nomi, primo tocco, poi i giri) e altri controlli senza persone. Il banco `~/bot-ux` è rimasto sul MacBook Air: va portato qui prima di rifarlo |
 | 57 | **Le Statistiche dicono i cinque stati di ogni tema e di ogni voce, non quelli di tutta la banca** (il P0 di P-120, decisione 2 dell'autore: prima di tutto e da solo). Prima un controllo rosso che non usi lo stesso oracolo del raccordo — per esempio la somma dei cinque stati di ogni riga uguale ai suoi quesiti —, perché R-MAPPA-18 è verde confrontando con la stessa chiamata; poi la correzione del filtro (`tema`/`voce` al singolare di `quadro()` contro `temi`/`voci` letti da `contaStati()`); poi un rilascio PATCH | Claude | un worktree da `main` | niente | **P-122**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`93da9a8`, merge `f988b72`) e **rilasciato** nella v0.37.1 (`51e85c0`): sito e server degli account in linea |
@@ -9257,6 +9257,114 @@ dopo la merge.
 Resoconto: che cosa era rotto (con i numeri), il controllo nuovo e il rosso
 che dava, la strada scelta e i chiamanti, le prove al contrario, le
 schermate, le suite con i numeri, che cosa resta fuori.
+```
+
+### P-123 — Claude: C-1, il Carteggio e la prova interrotta
+
+**Dove:** un worktree da `main` aggiornato. Ha la penna di `site/index.html`, di
+`docs/specifica.md` e, per il solo testo dell'assunzione, di `site/engine.js`.
+**Nasce da:** le due analisi del 13 dicembre 2026 (`docs/collaudo-p120/`,
+`docs/collaudo-p121/`) e le decisioni dell'autore dello stesso giorno, scritte
+in fondo ai due README. **Aspetta:** la riga 57 rilasciata (v0.37.1, fatto).
+**Sblocca:** C-2. Riga 54, la prima delle sei sessioni. Scritto il 13 dicembre
+2026.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-123, la prima delle sei correzioni della riga 54: il Carteggio e
+la prova di carteggio interrotta. Non tocchi le altre superfici: il runner
+dei quiz ed Esame sono di C-2, la barra e il sistema visivo di C-3, Allenati
+e le preparazioni dei quiz di C-4, la Home (salvo la striscia del punto 2) e
+le Statistiche di C-5, l'account e i legali di C-6.
+
+Leggi AGENTS.md; nella specifica il §7.3, il §7.6, il §9.11 (R-BOZZA-*) e
+R-UX-03, R-FLU-24, R-SEL-12, R-SEL-17; in docs/porte-progetto.md il §5;
+in docs/collaudo-p121/README.md i difetti 1, 2 e 8, la decisione 1 del §13 e
+«Le decisioni dell'autore»; in docs/collaudo-p120/README.md i difetti 6, 7,
+16, 30, 32 e 33, la nota 3 del §7, e «Le decisioni dell'autore» con la nota
+della decisione 6, che vale anche qui.
+
+Che cosa correggi:
+
+1. Il vicolo cieco (P-121 n. 1). Con una prova di carteggio in corso — una
+   bozza nella copia dell'account —, la porta «Simulazione d'esame» e la sua
+   preparazione dicono che c'è una prova in corso e offrono «Riprendi la
+   prova» al posto di «Inizia la prova», con lo scarto accanto, secondario.
+   L'avviso che oggi dice «Riprendi il confronto o scarta il lavoro» senza
+   pulsanti porta le sue due azioni, se resta. Dal runner, «Torna al
+   Carteggio» torna al Carteggio e non alla preparazione.
+2. `/` apre la Home (P-121 n. 2, decisione 1). offriBozze() non chiama più
+   mostraVista('cart') e non scorre: il sito apre dove si è chiesto. La
+   proposta di riprendere sta in una striscia «Riprendi la prova» in testa
+   alla Home e sulla porta «Simulazione d'esame», nel primo schermo a
+   375×812; dopo una ricarica il lavoro si propone e non si riapre da solo
+   (§7.6). Questa striscia è l'unica cosa della Home che tocchi.
+3. Le parole della bozza (P-121 n. 8). Un nome solo per il lavoro in corso, e
+   nessun «Valutazione in corso» o «Riprendi il confronto» per una prova non
+   consegnata; una data detta come una persona la dice, non
+   «2026-12-09T10:27».
+4. Il runner della carta (P-120 n. 6): all'apertura di un esercizio il fuoco
+   va sul suo titolo, non sul campo, così al telefono la tastiera non si apre
+   da sola.
+5. La fine della prova (P-120 n. 7): l'esito («Superata · 3 su 4», o non
+   superata, o da giudicare) è la cosa più grande; il plurale giusto
+   («1 risultato scritto»).
+6. Meno discorsivo (P-120 n. 16, nota 3 dell'autore): le condizioni della
+   prova una volta nella sua preparazione, l'avviso senza account una volta
+   (R-RIF-21), l'introduzione una volta in «Che tecnica serve?». «Q-CART4» non
+   compare in schermata: il testo dell'assunzione in PROVA_CARTEGGIO diventa
+   una frase per chi studia, del tipo «La composizione della prova è
+   un'assunzione: chiedi alla tua scuola». È testo del motore: elenca prima i
+   test che lo leggono (R-SEL-12, R-SEL-17, il banco del Carteggio, che lo
+   ritorna con un valore suo) e di' che cosa cambia per ciascuno.
+7. La nota della decisione 6 di P-120: il sito non si costruisce sul
+   carteggio come prima prova, anche per chi fa l'esame entro le 12 miglia.
+   Nei testi del Carteggio nessuna frase lo presenta come la prova che viene
+   prima o che decide il resto («la prima prova», «eliminatoria»,
+   «propedeutico»); il fatto resta, detto una volta e senza enfasi, in «Com'è
+   fatto l'esame», che è di C-2: lì non lo tocchi. Il carteggio entro 12
+   miglia (carteggio_e12.json, Q-AMBITO) resta fuori dalla pagina.
+8. Le rifiniture (P-120 n. 30, 32, 33): «Che tecnica serve?» senza schede
+   dentro una scheda; nel confronto la risposta ministeriale neutra prima del
+   giudizio, e «Il risultato coincide» con lo spazio di un bersaglio vero;
+   nessuna parola spezzata a metà (break-word al posto di anywhere).
+
+Che cosa resta: «Sei tu a giudicare» prima di «Prepara la simulazione»
+(R-UX-03), «Prepara la simulazione» unica azione piena del Carteggio
+(R-RIF-19, R-RIF-20), la bozza che regge una ricarica e non si cancella senza
+una scelta (R-BOZZA-06), la lista annunciata che è quella che parte
+(R-SEL-17), il giudizio di chi studia.
+
+Come: prima i controlli, rossi sulla pagina di oggi, con i numeri del rosso
+scritti; poi la pagina; poi le prove al contrario. Almeno: dal runner con del
+testo, «Torna al Carteggio» porta al Carteggio e lì, e nella preparazione
+della simulazione, un'azione di ripresa è nel primo schermo; con una bozza,
+`/` resta `/` e mostra la Home con la striscia; nessun «Q-CART4» nel testo
+che si vede; il fuoco all'apertura di un esercizio non è su un campo. Le
+pagine di riferimento del client e del Carteggio imparano quello che la
+pagina vera fa, con una rottura per ogni controllo nuovo, rossa per il suo
+motivo. I requisiti nuovi nella specifica, con il loro controllo, e il §7.3
+e il §7.6 che dicono la pagina com'è.
+
+Guarda, non leggere: Carteggio, preparazione della simulazione, runner della
+carta, confronto, fine della prova, «Che tecnica serve?», e la Home con la
+striscia, a 375×812 e a 1280×800, prima e dopo, senza account e con un
+account di prova sul server degli account in locale con una bozza aperta.
+Schermate in docs/collaudo-c1/ con un README breve che le cita e dice che
+cosa l'autore deve guardare.
+
+Suite intera prima del commit: motore (anche con la LTS pari se tocchi il
+motore, come dice AGENTS.md; se non è sul disco dillo), server, dati,
+interfaccia (con la 8620 guardata libera per 90 s), specifica, guardiano.
+Voce in fondo a [Unreleased] del CHANGELOG che dice il perché e i numeri. Un
+commit, per nome. Niente numero di versione, niente tag, niente push.
+
+Resoconto: che cosa era rotto e come l'hai riprodotto, i controlli nuovi e il
+rosso che davano, le scelte che hai preso e perché, le prove al contrario,
+le schermate, le suite con i numeri, che cosa resta a C-2…C-6 o all'autore.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
