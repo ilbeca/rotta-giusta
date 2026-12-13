@@ -1261,6 +1261,15 @@ ROTTURE_MAPPA = [
     ('gli stati di una riga con un filtro che non e\' il suo',
      [("stati: E.contaStati(banca, progress, r.filtro)", "stati: E.contaStati(banca, progress, { kind })")],
      'filtro della riga'),
+    # P-122: il difetto delle Statistiche visto dalla pagina. La chiamata porta
+    # il filtro della riga — il banco lo legge com'e', con JSON —, e il conto
+    # lo ignora: e' quello che faceva contaStati() fino al 13 dicembre 2026,
+    # che leggeva solo `temi` e `voci` e contava tutta la banca. Il rosso che
+    # conta e' quello della somma: i cinque non fanno `n` della riga.
+    ('gli stati di ogni riga con il filtro ignorato',
+     [("stati: E.contaStati(banca, progress, r.filtro)",
+       "stati: E.contaStati(banca, progress, { kind: r.filtro.kind, toJSON: () => r.filtro })")],
+     'sommano ai quesiti della riga'),
     ('i cinque stati ricontati in pagina con statoQuesito()',
      [("stati: E.contaStati(banca, progress, r.filtro)",
        "stati: (() => { const o = { mai_visto: 0, debole: 0, incerto: 0, sistemato: 0, ok: 0, totale: 0 }; "
