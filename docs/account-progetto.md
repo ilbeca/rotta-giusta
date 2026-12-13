@@ -3226,3 +3226,11 @@ Vale `recupero-progetto.md` §10, per la parte che riguarda ancora il prodotto
   cambia dalla v0.33.0; cambia `engine.js`, che importa.
   `/var/lib/rg/precedente` dice `v0.35.1` (la v0.35.1 era andata in esercizio
   il 29 ottobre, annotata solo nel CHANGELOG).
+- **12 dicembre 2026 — la v0.37.0 in esercizio.** `rg-aggiorna v0.37.0
+  40caf9b…` dalla regia, con il sì dell'autore e con `rg-aggiorna` e
+  `rg-torna` uguali a quelli del repo (SHA-256). Copia di prima
+  `aggiorna-20261212T204649Z.db` con `integrity_check` ok, 235 righe,
+  2 account, schema 6 invariato. `GET /v1/salute` dice 0.37.0, schema 6/6, la
+  stessa epoca, le sole scelte di preparazione accese. Il codice del server non
+  cambia dalla v0.33.0; cambia `engine.js`, che importa, con il modo `'scelta'`
+  della bozza del Carteggio. `/var/lib/rg/precedente` dice `v0.36.0`.

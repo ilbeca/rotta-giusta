@@ -11,6 +11,28 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+### Verificato — la v0.37.0, in linea
+
+- **Il tag e la pagina.** `v0.37.0` è un tag annotato su `40caf9b`, pushato con
+  `main` con il sì dell'autore del 12 dicembre. «Build now» su statichost.eu
+  l'ha premuto l'autore: la build del 13 dicembre, 1 min 42 s, porta «release:
+  v0.37.0» e il commit `40caf9b`. Da fuori `meta.json` dice 0.37.0 su
+  `rottagiusta.it` e su `.pages.dev`; la Home, la porta `/app`, `engine.js`,
+  `meta.json`, `quiz.json`, `concetti.json`, `sw.js`, privacy, avvertenza e
+  manifest sono identici byte per byte a `v0.37.0:site/` sui due indirizzi, e
+  `/`, `/app`, `/?sezione=allenati`, `/?sezione=esame` e
+  `/?sezione=statistiche` rispondono 200.
+- **Il server.** `rg-aggiorna v0.37.0 40caf9b…` lanciato dalla regia, con
+  `rg-aggiorna` e `rg-torna` uguali a quelli del repo (SHA-256). La copia di
+  prima è `aggiorna-20261212T204649Z.db`, con `integrity_check` ok, 235 righe,
+  2 account, schema 6. Da fuori `GET /v1/salute` dice 0.37.0, schema 6/6, la
+  stessa epoca e le sole scelte di preparazione accese; il CORS espone
+  `Retry-After` al sito. `/var/lib/rg/precedente` dice `v0.36.0`.
+- **Non guardato:** le due porte e il menu nuovo sul sito pubblicato in un
+  browser e su un telefono vero, e la pagina con l'account vero dopo
+  l'aggiornamento; le schermate di `docs/collaudo-b5b/` aspettano il sì
+  dell'autore.
+
 ## [0.37.0] — 2026-12-12
 
 **Il menu nuovo, e due porte per allenarsi.** La barra ha cinque voci — Home,
