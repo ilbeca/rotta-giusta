@@ -13129,3 +13129,21 @@ Prima versione. Nasce da una sessione Cowork di preparazione all'esame del
   (elenco unico nazionale dei quesiti) e dagli esercizi ministeriali di carteggio.
 - Il servizio non ha autenticazione: i dati non sono sensibili e l'accesso è
   limitato al tailnet.
+
+### Deciso — le diciannove decisioni dell'autore su P-120 e P-121
+
+- **Prese il 13 dicembre 2026 su una pagina di revisione**, con la proposta
+  dell'analisi e il parere dell'advisor accanto: tutte e diciannove come
+  proposto. Sono scritte in «Le decisioni dell'autore» di
+  `docs/collaudo-p120/README.md` (nove) e di `docs/collaudo-p121/README.md`
+  (dieci).
+- **La correzione delle Statistiche va prima di tutto e da sola**, con un
+  controllo rosso che non usi lo stesso oracolo del raccordo e un rilascio
+  PATCH: è la riga 57 della coda. Le altre correzioni restano nella riga 54,
+  che ora la aspetta.
+- **Una nota dell'autore cambia più della sua domanda:** il sito non si
+  costruisce sul carteggio come prima prova, anche per non confondere chi fa
+  l'esame entro le 12 miglia, e dove elenca le parti dell'esame l'ordine è
+  quiz, vela, carteggio. La regia ha scritto accanto che cosa ne legge e che
+  cosa resta da guardare nel prompt che la realizza.
+- Niente di `site/`, `tests/` o del motore. Guardiano verde.

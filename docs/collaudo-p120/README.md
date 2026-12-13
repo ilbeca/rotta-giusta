@@ -447,3 +447,40 @@ Statistiche, quella di taste a 768). I file di lavoro — le 178 fotografie, i
 rapporti degli agenti, i JSON di detect e di inspect, la copia del sito con
 gli stati, il server degli account temporaneo — sono rimasti nella cartella
 temporanea della sessione, fuori dal commit.
+
+## Le decisioni dell'autore (13 dicembre 2026)
+
+Prese dall'autore su una pagina di revisione preparata dalla regia, con la
+proposta di P-120 e, dove c'era, il parere dell'advisor
+(`docs/collaudo-p121/parere-advisor-2026-12-13.md`). Tutte e nove come
+proposto; una ha una nota che cambia più della domanda.
+
+| # | Che cosa | Decisione |
+|---|---|---|
+| 1 | Le scelte nelle preparazioni, al telefono | Le scelte in vista subito sotto l'avvio, e la regola dei quattro bersagli (R-RIF-22) conta soltanto avvio e ritorno |
+| 2 | La correzione delle Statistiche (il P0) | Prima di tutto e da sola: un controllo rosso che non usi lo stesso oracolo del raccordo, la correzione, e un rilascio PATCH |
+| 3 | Dopo una risposta sbagliata, al telefono | Nel primo schermo la risposta scelta e quella corretta, con verdetto e tag sotto |
+| 4 | 768 px | I controlli misurano anche 768 px |
+| 5 | Dopo un `401` dall'avatar | Il modulo resta compilato, «Riprova» e «Crea l'account con questi dati» con lo stesso peso, nessun avviso rosso |
+| 6 | Il carteggio nella Home al telefono | Sì, anche al telefono: una riga sul carteggio o la piccola mappa delle sezioni. **Con una nota, qui sotto** |
+| 7 | Privacy e condizioni | Prendono l'aspetto del sito: righe più corte, titoli veri, un indice |
+| 8 | Ombre e sfocature | Un'ombra sola, per le finestre sopra la pagina; nessuna sfocatura |
+| 9 | I colori sulle sessioni delle Statistiche | Via: le righe dicono i numeri, non un voto |
+
+**La nota della decisione 6, con le parole dell'autore:** «nonostante durante
+l'esame il carteggio sia la prima prova, l'app non deve essere basata su
+questo, anche nell'ottica di servire, e non confondere, gli utenti che fanno
+l'esame entro le 12 miglia. quindi propongo questo ordine: quiz, vela,
+carteggio».
+
+Che cosa ne legge la regia, da confermare nel prompt che la realizza: dove il
+sito elenca le parti dell'esame o le sezioni — la Home al telefono e i pannelli
+al computer, «Com'è fatto l'esame», le righe di Esame — l'ordine è quiz base,
+vela, carteggio, e il carteggio non è presentato come la prova che decide il
+resto. Il menu (Home · Esame · Allenati · Carteggio · Statistiche) è già in
+quest'ordine. Restano da guardare: le frasi che oggi dicono «la prima prova»
+o «eliminatoria» (Esame, la riga del Carteggio, il §6.1 di
+`docs/porte-progetto.md`, i pannelli della Home), la decisione 3 di P-121 — la
+riga del carteggio sopra «Inizia la prova» —, che va tenuta senza dire che il
+carteggio viene prima, e il fatto che chi fa l'esame entro le 12 miglia ha un
+carteggio suo (`carteggio_e12.json`, Q-AMBITO, ancora fuori dalla pagina).

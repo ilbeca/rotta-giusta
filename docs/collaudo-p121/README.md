@@ -582,3 +582,22 @@ Entrano nel repo questo README e le 35 fotografie citate. Restano nella cartella
 temporanea della sessione: il registro dei tocchi (`giri.jsonl`), le altre
 fotografie, gli script di guida, i rapporti di A e di B, i JSON del rilevatore e
 il server degli account temporaneo con il suo database.
+
+## Le decisioni dell'autore (13 dicembre 2026)
+
+Prese dall'autore sulla stessa pagina di revisione delle decisioni di P-120
+(`docs/collaudo-p120/README.md`, «Le decisioni dell'autore»), con il parere
+dell'advisor accanto dove c'era. Tutte e dieci come proposto.
+
+| # | Che cosa | Decisione |
+|---|---|---|
+| 1 | Una prova di carteggio lasciata a metà | Una striscia «Riprendi la prova» in testa alla Home e sulla Simulazione d'esame; il sito apre sempre dove si è chiesto, e `/` non salta più al Carteggio |
+| 2 | «Che cosa mi manca prima dell'esame?» | Una riga in testa alle Statistiche: la data, i giorni che mancano, e i numeri che il motore già calcola |
+| 3 | Esame e la prova di carteggio | La riga del carteggio sale sopra «Inizia la prova», nel primo schermo. Da tenere insieme alla nota della decisione 6 di P-120: senza dire che il carteggio viene prima |
+| 4 | Il titolo quando scegli un argomento | Il titolo è quello che si studia («Meteorologia · 20 domande»), con «Scegli tu» piccolo sopra; così anche nel runner, nel riepilogo e nella revisione |
+| 5 | Le uscite | Una regola sola: nelle preparazioni «← nome della sezione» sempre nello stesso posto, ed Esc che chiude; nelle attività «Termina» |
+| 6 | Rifare gli errori di ieri | «Le ultime attività» in testa alle Statistiche, tre righe con «Riprova gli errori» |
+| 7 | Il nome della porta consigliata | «Allenamento consigliato» ovunque, con «10 domande» come dettaglio nella Home |
+| 8 | La forma delle porte | Una forma sola: una scheda con un pulsante che dice l'azione |
+| 9 | La voce attiva della barra | In colore pieno, le altre più chiare, e la barretta resta |
+| 10 | Un indirizzo che il sito non ha | Prima verificare se statichost.eu permette una pagina d'errore nostra; se sì, una pagina con «Vai alla Home» |
