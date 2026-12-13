@@ -116,6 +116,26 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   impeccable non ha scritto niente nel repo. Le suite non sono state lanciate
   perché niente di quello che leggono è cambiato. Guardiano verde.
 
+### Analizzato — il parere di un advisor su navigazione e banco di utenti simulati
+
+- **Perché.** Senza persone vere disponibili, l'autore ha chiesto un secondo
+  parere, su un altro modello (Fable), sulla navigazione e su come migliorare
+  il banco di utenti simulati prima di rifarlo sulla v0.37.0. È in
+  `docs/collaudo-p121/parere-advisor-2026-12-13.md`, com'è stato consegnato.
+- **Che cosa dice, in breve.** Lo scheletro a cinque voci regge; i problemi
+  stanno sotto la barra: al telefono chi comincia da zero non vede la mappa
+  delle sezioni né il carteggio, il lavoro in corso non ha un posto suo (la
+  bozza dirotta `/`), i titoli dicono la porta e non il contenuto. Il banco va
+  rifatto in strati: prima una taratura con difetti seminati, poi un test dei
+  soli nomi con compiti scritti senza le parole del sito e un modello di un
+  altro fornitore, poi il primo tocco su schermate, e solo dopo i giri
+  completi, con un braccio che vede solo lo schermo.
+- **Verificato dalla regia, nel codice:** `offriBozze()` mostra il Carteggio a
+  ogni chiamata senza un runner aperto; l'intestazione è `position:sticky`
+  anche al telefono, quindi la testata che sparisce misurata da P-121 è
+  probabilmente un bug; il P0 delle Statistiche. Il resto è un parere, da
+  verificare prima di diventare lavoro.
+
 ## [0.37.0] — 2026-12-12
 
 **Il menu nuovo, e due porte per allenarsi.** La barra ha cinque voci — Home,
