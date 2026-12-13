@@ -11,6 +11,20 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+## [0.37.1] — 2026-12-13
+
+**Le Statistiche dicono i numeri di ogni argomento.** Fino a ieri, aperto un
+tema o una voce, la barra e la legenda dei cinque stati — mai visti, da rifare,
+da confermare, recuperati, acquisiti — mostravano i numeri di tutta la banca:
+in Navigazione sommavano 1472 invece dei suoi 322 quesiti, e ogni riga era
+uguale alle altre. Ora ognuna dice i suoi. La correzione è nel motore; un
+controllo nuovo pretende che i cinque stati di ogni riga sommino ai suoi
+quesiti, perché quello di prima confrontava la pagina con lo stesso conto
+sbagliato. Il server non cambia: si porta allo stesso tag con `rg-aggiorna`,
+perché importa `engine.js` e perché `GET /v1/salute` dica la versione nuova.
+Le voci che seguono sono il lavoro di questi giorni, com'è stato scritto
+allora.
+
 ### Verificato — la v0.37.0, in linea
 
 - **Il tag e la pagina.** `v0.37.0` è un tag annotato su `40caf9b`, pushato con
@@ -192,6 +206,24 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   sul disco, e scaricarlo è un passo da decidere; dati 268; specifica 1.222;
   interfaccia **7.464** (erano 7.447), con la 8620 guardata libera per 90 s;
   guardiano verde. Niente numero di versione: la v0.37.1 la fa la regia.
+
+### Deciso — le diciannove decisioni dell'autore su P-120 e P-121
+
+- **Prese il 13 dicembre 2026 su una pagina di revisione**, con la proposta
+  dell'analisi e il parere dell'advisor accanto: tutte e diciannove come
+  proposto. Sono scritte in «Le decisioni dell'autore» di
+  `docs/collaudo-p120/README.md` (nove) e di `docs/collaudo-p121/README.md`
+  (dieci).
+- **La correzione delle Statistiche va prima di tutto e da sola**, con un
+  controllo rosso che non usi lo stesso oracolo del raccordo e un rilascio
+  PATCH: è la riga 57 della coda. Le altre correzioni restano nella riga 54,
+  che ora la aspetta.
+- **Una nota dell'autore cambia più della sua domanda:** il sito non si
+  costruisce sul carteggio come prima prova, anche per non confondere chi fa
+  l'esame entro le 12 miglia, e dove elenca le parti dell'esame l'ordine è
+  quiz, vela, carteggio. La regia ha scritto accanto che cosa ne legge e che
+  cosa resta da guardare nel prompt che la realizza.
+- Niente di `site/`, `tests/` o del motore. Guardiano verde.
 
 ## [0.37.0] — 2026-12-12
 
@@ -13186,21 +13218,3 @@ Prima versione. Nasce da una sessione Cowork di preparazione all'esame del
   (elenco unico nazionale dei quesiti) e dagli esercizi ministeriali di carteggio.
 - Il servizio non ha autenticazione: i dati non sono sensibili e l'accesso è
   limitato al tailnet.
-
-### Deciso — le diciannove decisioni dell'autore su P-120 e P-121
-
-- **Prese il 13 dicembre 2026 su una pagina di revisione**, con la proposta
-  dell'analisi e il parere dell'advisor accanto: tutte e diciannove come
-  proposto. Sono scritte in «Le decisioni dell'autore» di
-  `docs/collaudo-p120/README.md` (nove) e di `docs/collaudo-p121/README.md`
-  (dieci).
-- **La correzione delle Statistiche va prima di tutto e da sola**, con un
-  controllo rosso che non usi lo stesso oracolo del raccordo e un rilascio
-  PATCH: è la riga 57 della coda. Le altre correzioni restano nella riga 54,
-  che ora la aspetta.
-- **Una nota dell'autore cambia più della sua domanda:** il sito non si
-  costruisce sul carteggio come prima prova, anche per non confondere chi fa
-  l'esame entro le 12 miglia, e dove elenca le parti dell'esame l'ordine è
-  quiz, vela, carteggio. La regia ha scritto accanto che cosa ne legge e che
-  cosa resta da guardare nel prompt che la realizza.
-- Niente di `site/`, `tests/` o del motore. Guardiano verde.
