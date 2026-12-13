@@ -295,12 +295,37 @@ function confrontaMappa(nome, rich, attesa) {
  */
 function stati(nome, rich, r, q, chiamate) {
   const G = 'stati';
-  const aggregati = [['totale', { kind: rich.kind }, r.totale]];
+  const aggregati = [['totale', { kind: rich.kind }, r.totale, q.totale]];
   for (const [i, m] of q.righe.entries()) {
     const p = (r.righe || [])[i];
-    aggregati.push([(rich.kind === 'base' ? 'tema ' : 'voce ') + m.nome, m.filtro, p]);
-    if (m.voci) for (const [j, v] of m.voci.entries()) aggregati.push(['voce ' + v.nome, v.filtro, p && p.voci && p.voci[j]]);
+    aggregati.push([(rich.kind === 'base' ? 'tema ' : 'voce ') + m.nome, m.filtro, p, m]);
+    if (m.voci) for (const [j, v] of m.voci.entries()) aggregati.push(['voce ' + v.nome, v.filtro, p && p.voci && p.voci[j], v]);
   }
+  // Un oracolo che non e' contaStati() (P-122). Il confronto qui sotto chiede
+  // a contaStati() lo stesso filtro che chiede la pagina, quindi ha lo stesso
+  // errore della pagina: fino al 13 dicembre 2026 contaStati() ignorava `tema`
+  // e `voce` al singolare, ogni riga contava tutta la banca — Navigazione,
+  // 322 quesiti, sommava 1472 —, e i due conti coincidevano. Qui il metro e'
+  // quadro(), che conta la riga per conto suo: la somma dei cinque e' `n` della
+  // riga, e i tre di classifica() si ottengono dai cinque con STATI_IN_TRE.
+  const inTre = (s) => {
+    const o = { coperto: 0, da_ripassare: 0, mai_visto: 0 };
+    for (const k of REALE.STATI_QUESITO) o[REALE.STATI_IN_TRE[k]] += s[k] || 0;
+    return o;
+  };
+  const somme = [], incoerenti = [];
+  for (const [dove, , p, m] of aggregati) {
+    if (!p || !p.stati || !m) continue;
+    const somma = REALE.STATI_QUESITO.reduce((a, k) => a + (p.stati[k] || 0), 0);
+    if (somma !== m.n || p.stati.totale !== m.n) somme.push(`${dove}: i cinque sommano ${somma}, totale ${p.stati.totale}, la riga ha ${m.n} quesiti`);
+    const t = inTre(p.stati);
+    if (t.coperto !== m.giusti || t.da_ripassare !== m.daRifare || t.mai_visto !== m.maiVisti)
+      incoerenti.push(`${dove}: dai cinque ${t.coperto}/${t.da_ripassare}/${t.mai_visto}, da quadro() ${m.giusti}/${m.daRifare}/${m.maiVisti}`);
+  }
+  check(G, nome + ': su ogni riga i cinque stati sommano ai quesiti della riga (n di quadro())', !somme.length,
+    somme.slice(0, 2).join('; ') + ' — gli stati di una riga sono quelli della riga, non di tutta la banca');
+  check(G, nome + ': su ogni riga i tre di classifica() si ottengono dai cinque (STATI_IN_TRE)', !incoerenti.length,
+    incoerenti.slice(0, 2).join('; ') + ' — giusti = incerto + sistemato + ok, da rifare = debole, mai visti = mai visti');
   const diversi = [], mancano = [];
   for (const [dove, filtro, p] of aggregati) {
     const attesi = REALE.contaStati(rich.banca, rich.progress, filtro);

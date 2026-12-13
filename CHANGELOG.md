@@ -136,6 +136,63 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   probabilmente un bug; il P0 delle Statistiche. Il resto è un parere, da
   verificare prima di diventare lavoro.
 
+### Corretto — P-122: le Statistiche dicono i cinque stati di ogni riga
+
+- **Ogni tema e ogni voce delle Statistiche mostravano i cinque stati di tutta
+  la banca.** È il P0 di P-120. `mappaProgressi()` passa a `E.contaStati()` il
+  filtro di ogni riga di `E.quadro()`, che dice `tema` e `voce` al singolare;
+  `contaStati()` leggeva soltanto `temi` e `voci`, quindi ignorava il filtro
+  senza un errore. Il suo commento diceva «come in `coda()`», e `coda()` accetta
+  tutte e due le forme. Riprodotto con il motore e la banca veri: Navigazione,
+  322 quesiti, sommava **1472**, e così ognuno degli otto temi; le tre voci
+  della vela sommavano 250 (99, 86 e 65 quesiti).
+- **Perché nessun controllo lo vedeva.** R-MAPPA-18 e il banco della mappa
+  confrontavano gli stati della pagina con una `contaStati()` chiamata con lo
+  stesso filtro, cioè con lo stesso errore: lo strumento che rassicura.
+- **Prima il rosso, con un altro metro.** Nel banco della mappa due verifiche
+  nuove, su ogni riga e su ogni voce sotto un tema: i cinque sommano a `n` di
+  `quadro()`, e i tre di `classifica()` se ne ottengono con `STATI_IN_TRE`
+  (giusti = incerto + sistemato + ok, da rifare = debole). Sulla pagina vera e
+  sulla pagina di riferimento «porte» erano **14 rosse su 416** ciascuna, due
+  per ognuno dei sette storici del banco; per esempio «tema Navigazione: i
+  cinque sommano 1472, la riga ha 322 quesiti», «dai cinque 16/37/1419, da
+  quadro() 0/0/322». Nel motore un test nuovo confronta `contaStati()` con il
+  filtro di ogni riga del quadro della banca vera, base e vela, con `n` e con
+  `coda()` stato per stato: rosso, «actual 1472, expected 322».
+- **La correzione è nel motore, additiva.** `contaStati()` accetta `tema` e
+  `voce` come `coda()`, e il commento torna vero. I chiamanti, prima: in
+  `site/` le due chiamate di `mappaProgressi()` (il filtro della riga, e
+  `{ kind }` per il totale) e la loro copia nella pagina di riferimento della
+  mappa, che si correggono senza toccarle; `tests/quiz_porte.mjs`,
+  `tests/client_account.mjs` (N-01:stati), la pagina di riferimento del client e
+  i test del motore passano `kind`, `temi` o `voci` e non cambiano; il banco
+  della mappa, che chiedeva lo stesso filtro, ora riceve il conto giusto;
+  `server/` non la chiama. Tradurre il filtro nel raccordo avrebbe lasciato la
+  trappola al prossimo chiamante, in due pagine. `site/index.html` non è
+  cambiato.
+- **Provato al contrario.** Con il difetto rimesso nel motore le due verifiche
+  nuove sono rosse su tutte e due le pagine (14 su 416) e il test del motore è
+  rosso; senza la difesa nuova, lo stesso motore rotto passa verde, 416 su 416,
+  com'era fino a oggi. Una rottura nuova della pagina di riferimento, «gli
+  stati di ogni riga con il filtro ignorato», chiama `contaStati()` con il
+  filtro della riga che il banco legge com'è e che il conto ignora: rossa nella
+  somma. Con il motore giusto e la difesa nuova tolta resta rossa nel confronto
+  di prima, perché adesso l'oracolo conta giusto; passa verde solo se anche il
+  motore ha il difetto.
+- **Guardato**, a 375 × 812 e a 1280 × 800, con l'account, il server degli
+  account in locale su un database temporaneo e 731 risposte sintetiche:
+  prima la legenda di Navigazione diceva 1047 + 97 + 204 + 0 + 124 = 1472 sopra
+  «Visti 73 su 322», uguale in ogni tema e in ogni voce; dopo dice 249 + 16 +
+  35 + 0 + 22 = 322, «da rifare 16» come «Rifai 16 errori», e ognuno degli otto
+  temi somma ai suoi quesiti. Schermate in `docs/collaudo-p122/`.
+- Specifica: R-MAPPA-18 dice il controllo nuovo e perché quello di prima non
+  bastava; voce nel registro.
+- Suite: motore **240/244** con i quattro skip previsti (erano 239/243); server
+  89/89 con Node 26.13 — **la LTS 24 non è stata rifatta**: il pacchetto non è
+  sul disco, e scaricarlo è un passo da decidere; dati 268; specifica 1.222;
+  interfaccia **7.464** (erano 7.447), con la 8620 guardata libera per 90 s;
+  guardiano verde. Niente numero di versione: la v0.37.1 la fa la regia.
+
 ## [0.37.0] — 2026-12-12
 
 **Il menu nuovo, e due porte per allenarsi.** La barra ha cinque voci — Home,

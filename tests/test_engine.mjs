@@ -4325,6 +4325,35 @@ test('statoQuesito: «Rifai N errori» apre i deboli, e il numero e la lista coi
   }
 });
 
+test('contaStati: con tema e voce al singolare restringe come coda(), riga per riga del quadro', () => {
+  // P-122. contaStati() diceva «come in coda()» e leggeva soltanto `temi` e
+  // `voci`: il filtro di una riga di quadro(), che porta `tema` e `voce` al
+  // singolare, veniva ignorato, e ogni riga delle Statistiche contava tutta la
+  // banca — Navigazione, 322 quesiti, sommava 1472. Il metro qui e' coda() con
+  // lo stesso filtro, stato per stato, e `n` della riga: non contaStati().
+  const items = bancaPubblicata();
+  for (const [kind, pesi] of [['base', PESI], ['vela', null]]) {
+    const progress = storicoMisto(items.filter((x) => x.k === kind));
+    const q = quadro(items, progress, OGGI, kind, pesi);
+    const righe = q.righe.flatMap((x) => [x, ...(x.voci || [])]);
+    assert.ok((kind === 'vela' || righe.some((r) => r.filtro.tema)) && righe.some((r) => r.filtro.voce), `${kind}: il quadro ha filtri al singolare`);
+    for (const r of righe) {
+      const c = E.contaStati(items, progress, r.filtro);
+      assert.equal(c.totale, r.n, `${kind} · ${r.nome}: il totale e' quello della riga`);
+      assert.equal(E.STATI_QUESITO.reduce((a, k) => a + c[k], 0), r.n, `${kind} · ${r.nome}: i cinque sommano ai quesiti della riga`);
+      for (const k of E.STATI_QUESITO)
+        assert.equal(c[k], coda(items, progress, OGGI, { ...r.filtro, statiQuesito: [k], n: 0 }).length, `${kind} · ${r.nome}: «${k}» come coda()`);
+      assert.equal(c.incerto + c.sistemato + c.ok, r.giusti, `${kind} · ${r.nome}: giusti = incerto + sistemato + ok`);
+      assert.equal(c.debole, r.daRifare, `${kind} · ${r.nome}: da rifare = deboli`);
+      assert.equal(c.mai_visto, r.maiVisti, `${kind} · ${r.nome}: mai visti`);
+    }
+  }
+  // E i due modi di dirlo coincidono: al singolare e al plurale.
+  const it = items.find((x) => x.k === 'base');
+  assert.deepEqual(E.contaStati(items, {}, { kind: 'base', tema: it.t }), E.contaStati(items, {}, { kind: 'base', temi: [it.t] }));
+  assert.deepEqual(E.contaStati(items, {}, { kind: 'base', voce: it.v }), E.contaStati(items, {}, { kind: 'base', voci: [it.v] }));
+});
+
 test('applica: con l istante, lo stesso specchio di ripiega, conferme comprese', () => {
   // R-ARCH-01 resta: lo specchio porta in piu' l'istante della prima e
   // dell'ultima giusta della serie in corso, e i due modi coincidono anche li'.

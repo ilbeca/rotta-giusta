@@ -177,13 +177,21 @@ export function statoQuesito(p) {
 
 /**
  * Quanti quesiti in ciascuno dei cinque stati, sotto una restrizione — `kind`,
- * `temi`, `voci`, come in `coda()` —, e il `totale`: la somma dei cinque e'
- * sempre il totale, perche' ogni quesito ne ha uno e uno solo.
+ * `tema`, `voce`, `temi`, `voci`, come in `coda()` —, e il `totale`: la somma
+ * dei cinque e' sempre il totale, perche' ogni quesito ne ha uno e uno solo.
+ *
+ * `tema` e `voce` al singolare sono la forma del `filtro` di una riga di
+ * `quadro()`, ed e' cosi' che le Statistiche chiamano questa funzione. Fino al
+ * 13 dicembre 2026 (P-122) si leggevano soltanto `temi` e `voci`: il filtro
+ * della riga veniva ignorato senza un errore, e ogni tema e ogni voce
+ * mostravano i cinque stati di tutta la banca.
  */
-export function contaStati(items, progress, { kind, temi, voci } = {}) {
+export function contaStati(items, progress, { kind, tema, voce, temi, voci } = {}) {
   const out = { mai_visto: 0, debole: 0, incerto: 0, sistemato: 0, ok: 0, totale: 0 };
   for (const it of items || []) {
     if (kind && it.k !== kind) continue;
+    if (tema && it.t !== tema) continue;
+    if (voce && it.v !== voce) continue;
     if (temi && temi.length && !temi.includes(it.t)) continue;
     if (voci && voci.length && !voci.includes(it.v)) continue;
     out[statoQuesito(progress[it.id])]++;
