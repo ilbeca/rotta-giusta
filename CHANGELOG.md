@@ -11,6 +11,23 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+### Verificato — la v0.37.1, in linea
+
+- **Il tag e la pagina.** `v0.37.1` è un tag annotato su `51e85c0`, pushato con
+  `main` con il sì dell'autore del 13 dicembre: il primo tentativo è scaduto
+  (HTTP 408), il secondo, con un buffer più grande, è andato. «Build now» su
+  statichost.eu l'ha premuto l'autore. Da fuori `meta.json` dice 0.37.1 su
+  `rottagiusta.it` e su `.pages.dev`; la Home, la porta `/app`, `engine.js`,
+  `meta.json`, `quiz.json`, `concetti.json`, `sw.js`, privacy, avvertenza e
+  manifest sono identici byte per byte a `v0.37.1:site/` sui due indirizzi.
+- **Il server.** `rg-aggiorna v0.37.1 51e85c0…` lanciato dalla regia, con
+  `rg-aggiorna` e `rg-torna` uguali a quelli del repo (SHA-256). La copia di
+  prima è `aggiorna-20261213T162043Z.db`, con `integrity_check` ok, 235 righe,
+  2 account, schema 6. Da fuori `GET /v1/salute` dice 0.37.1, schema 6/6, la
+  stessa epoca e le sole scelte di preparazione accese; il CORS espone
+  `Retry-After` al sito. `/var/lib/rg/precedente` dice `v0.37.0`.
+- **Non guardato:** le Statistiche con l'account vero sul sito pubblicato.
+
 ## [0.37.1] — 2026-12-13
 
 **Le Statistiche dicono i numeri di ogni argomento.** Fino a ieri, aperto un
