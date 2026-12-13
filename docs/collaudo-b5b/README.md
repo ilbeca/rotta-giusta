@@ -97,3 +97,31 @@ fino ai controlli; le altre a scorrimento zero.
 
 Safari e un telefono vero; le preparazioni con l'account oltre a «Rifai» e
 «Allena»; un lettore di schermo.
+
+## La revisione dell'autore (13 dicembre 2026)
+
+L'autore ha guardato le schermate in una pagina di revisione temporanea, una
+scheda per superficie con le tre misure affiancate, e ha risposto in ognuna. Le
+risposte sono riportate qui com'erano; la colonna «che cosa vuol dire» è la
+lettura della regia, da confermare nel prompt che le corregge.
+
+| Superficie | Risposta | Nota dell'autore | Che cosa vuol dire |
+|---|---|---|---|
+| Allenati | il dopo va, con una correzione | «la scelta degli argomenti va provata, ho paura che prenda spazio inutile nella pagina computer» | i temi in Allenati, a 1280 px, vanno misurati: se occupano spazio senza servire, si stringono |
+| Carteggio | meglio dopo | «rimane troppo discorsivo» | meno testo prima delle porte |
+| La preparazione di un argomento | meglio prima | — | la stessa causa della striscia bianca qui sotto: il dopo ha l'avvio da solo nel primo schermo e un vuoto prima delle scelte |
+| La preparazione del giro | meglio prima | «non ha molto senso il contorno blu del titolo» | come sopra; e il contorno blu è l'indicatore del fuoco sul titolo, che compare anche senza tastiera |
+| Statistiche, con l'account | il dopo va, con una correzione | «sembrano totalmente uguali» | la schermata non è cambiata con B-5b, ed è giusto; nessuna correzione indicata |
+| «Rifai» dalle Statistiche | meglio prima | — | come la preparazione di un argomento |
+| «Allena» dalle Statistiche | meglio prima | — | come la preparazione di un argomento |
+| Allenamento consigliato, da Allenati | va bene | — | — |
+| Allenamento consigliato, da «Allenati con 10 domande» | va bene | — | — |
+| Scegli tu · Tutte, Mai viste, Da rifare, Da confermare, Segnate | va bene | «i pulsanti devono avere la stessa dimensione» | le scelte di «Che cosa» (e di «Banca» e «Quante») hanno la larghezza della propria scritta: vanno tutte larghe uguali |
+| Scegli tu sulla carta, con un filtro | va bene | «i pulsanti devono avere la stessa dimensione» | come sopra |
+| La striscia bianca sopra le scelte, al telefono | **le scelte in un riquadro che si apre col tocco** | — | decisione: le scelte delle preparazioni tornano vicino all'avvio, chiuse in un controllo che si apre, così il primo schermo resta entro quattro bersagli (R-RIF-22) senza il vuoto |
+| «Prova N mai visti» dalle Statistiche | **anche lì il titolo «da Statistiche»** | — | decisione: la frase in cima alle Statistiche apre Scegli tu con il titolo dell'origine, come «Rifai» e «Allena» |
+
+Le schermate del dopo sono quindi approvate per l'Allenamento consigliato e per
+Scegli tu, con le correzioni sopra; le preparazioni di Scegli tu, del giro e
+delle Statistiche si rifanno con le scelte nel riquadro. Il lavoro è la riga 54
+della coda.
