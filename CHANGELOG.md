@@ -33,6 +33,47 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   l'aggiornamento; le schermate di `docs/collaudo-b5b/` aspettano il sì
   dell'autore.
 
+### Analizzato — P-120: tutte le superfici della v0.37.0 con impeccable e taste
+
+- **Perché.** Rivedendo le schermate di B-5b l'autore ha scritto cinque note
+  (le scelte nel vuoto, le pillole di larghezze diverse, il Carteggio
+  discorsivo, il contorno sul titolo, i temi al computer) e che le Statistiche
+  «sembrano totalmente uguali». Prima di correggere serviva sapere che cosa ne
+  dicono le skill di disegno su tutto il sito, non su una schermata. Procedura A
+  di `docs/procedure-disegno.md`, in sola lettura: il risultato è in
+  `docs/collaudo-p120/`, con 42 fotografie.
+- **Come.** Il sito servito da `strumenti/serve.py`; gli stati che un indirizzo
+  non raggiunge (64) preparati da una copia fuori dal repo; quelli con l'account
+  con il server degli account in locale su un database temporaneo e risposte
+  sintetiche. 178 fotografie a 375×812, 375×667 e 1280×800. impeccable 4.7.1:
+  sette critique, una per sezione, ognuna con un Assessment A suo e un
+  Assessment B comune, quindi senza `DEGRADED`; audit; detect su 74 scansioni.
+  taste 2.1.5: lint, inspect su 18 superfici a 1280, 768 e 375, le sette
+  domande. UI UX Pro Max per gli standard.
+- **Punteggi.** Nielsen da 22/40 (account, Profilo e legali) a 29/40 (Home);
+  audit 12/20, Accettabile. taste: 3 FAIL e 26 WARN nel lint; 13 FAIL
+  `overflow` veri a 768, 14 `no-title` falsi positivi.
+- **Il difetto più grave è di dati, e i controlli non lo vedevano.** Nelle
+  Statistiche le barre e le legende dei cinque stati di ogni tema e di ogni
+  voce sono quelle di tutta la banca: `mappaProgressi()` passa a
+  `contaStati()` il filtro di `quadro()`, che dice `tema` e `voce` al
+  singolare, e `contaStati()` legge solo gli array `temi` e `voci`. Misurato
+  con il motore vero: Navigazione, 322 quesiti, totale degli stati 1472.
+  R-MAPPA-18 è verde perché confronta con la stessa chiamata. È la spiegazione
+  di «sembrano totalmente uguali».
+- **Altri tre P1 misurati:** a 768 px l'intestazione sborda di 49 px e
+  «Accedi» è tagliato su ogni superficie (R-RIF-09 non misura 768); nel runner
+  dei quiz, dopo un errore a 375×812, risposte e «Avanti» escono dallo schermo;
+  in Esame con la vela accesa «Inizia la prova» esce dal primo schermo a
+  375×667. 39 righe nella tabella dei difetti, nove decisioni per l'autore,
+  nessun dark pattern.
+- **Le note dell'autore:** 1, 2 e 3 confermate; 4 confermata come difetto
+  visivo, ma con un tocco vero in Chrome il contorno non compare (le fotografie
+  lo mostrano per i clic sintetici); 5 confermata in parte.
+- Nessun file di `site/`, `tests/`, del motore, di `server/` o dei dati;
+  `PRODUCT.md` e la procedura intatti. Le suite non sono state lanciate perché
+  niente di quello che leggono è cambiato. Guardiano verde.
+
 ## [0.37.0] — 2026-12-12
 
 **Il menu nuovo, e due porte per allenarsi.** La barra ha cinque voci — Home,
