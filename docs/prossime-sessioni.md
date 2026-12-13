@@ -285,7 +285,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 54 | **Le correzioni della revisione di B-5b** (`docs/collaudo-b5b/README.md`, «La revisione dell'autore», 13 dicembre 2026): le scelte delle preparazioni in un riquadro che si apre col tocco al posto della striscia bianca; le scelte di «Banca», «Che cosa» e «Quante» larghe uguali; il titolo «da Statistiche» anche per «Prova N mai visti»; il contorno del fuoco sul titolo solo da tastiera; il Carteggio meno discorsivo; i temi di Allenati misurati a 1280 px. Poi un rilascio PATCH | Claude | un worktree da `main` | le righe 55 e 56 fuse (deciso dall'autore il 13 dicembre 2026), e la riga 57 rilasciata. Le diciannove decisioni dell'autore sulle due analisi sono scritte: «Le decisioni dell'autore» in `docs/collaudo-p120/README.md` e in `docs/collaudo-p121/README.md`, tutte come proposto, con la nota della decisione 6 di P-120 — l'ordine quiz, vela, carteggio, e il sito non costruito sul carteggio come prima prova | da scrivere, con le decisioni; probabilmente in più sessioni in fila, perché tocca la Home, Esame, le preparazioni e le Statistiche |
 | 55 | **L'analisi di tutte le superfici con impeccable e poi taste** (procedura A di `docs/procedure-disegno.md`), sul sito della v0.37.0: ogni sezione, ogni preparazione, il runner, il riepilogo, il modulo dell'account, il Profilo, le pagine legali | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-120**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`0fc680e`, merge `36aa548`): `docs/collaudo-p120/`, 39 difetti, nove decisioni per l'autore, 42 fotografie. Il più grave, riprodotto dalla regia col motore vero: nelle Statistiche i cinque stati di ogni tema e di ogni voce contano tutta la banca (la pagina passa `tema`/`voce` al singolare, `contaStati()` legge `temi`/`voci`; Navigazione 322 quesiti, stati 1472), e R-MAPPA-18 non lo vede perché confronta con la stessa chiamata |
 | 56 | **L'analisi della struttura e della navigazione**, per compiti e non per pagine: impeccable (critique sui percorsi, con le persone), `intent:organize` e `intent:journey`, sui dodici compiti del §7.6 di `docs/porte-progetto.md` e sulle porte secondarie, nei tre stati della Home | Claude | un worktree da `main`, in sola lettura su `site/` | la riga 55 fusa (deciso dall'autore il 13 dicembre 2026: dopo P-120, per non analizzare due volte le stesse cose) | **P-121**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`f5f1c4f`, merge `bda7905`): `docs/collaudo-p121/`, 25 compiti, 20 difetti (4 P1), dieci decisioni per l'autore. Accanto, il parere di un advisor su un altro modello (`parere-advisor-2026-12-13.md`): la navigazione, come rifare il banco di utenti simulati (taratura, test dei nomi, primo tocco, poi i giri) e altri controlli senza persone. Il banco `~/bot-ux` è rimasto sul MacBook Air: va portato qui prima di rifarlo |
-| 57 | **Le Statistiche dicono i cinque stati di ogni tema e di ogni voce, non quelli di tutta la banca** (il P0 di P-120, decisione 2 dell'autore: prima di tutto e da solo). Prima un controllo rosso che non usi lo stesso oracolo del raccordo — per esempio la somma dei cinque stati di ogni riga uguale ai suoi quesiti —, perché R-MAPPA-18 è verde confrontando con la stessa chiamata; poi la correzione del filtro (`tema`/`voce` al singolare di `quadro()` contro `temi`/`voci` letti da `contaStati()`); poi un rilascio PATCH | Claude | un worktree da `main` | niente | da scrivere |
+| 57 | **Le Statistiche dicono i cinque stati di ogni tema e di ogni voce, non quelli di tutta la banca** (il P0 di P-120, decisione 2 dell'autore: prima di tutto e da solo). Prima un controllo rosso che non usi lo stesso oracolo del raccordo — per esempio la somma dei cinque stati di ogni riga uguale ai suoi quesiti —, perché R-MAPPA-18 è verde confrontando con la stessa chiamata; poi la correzione del filtro (`tema`/`voce` al singolare di `quadro()` contro `temi`/`voci` letti da `contaStati()`); poi un rilascio PATCH | Claude | un worktree da `main` | niente | **P-122**, scritto il 13 dicembre 2026 |
 | — | Decisioni e passi dell'autore | l'autore | — | — | §4, «Dopo P-59», «Dopo P-64», «Dopo il traguardo» e le voci non barrate |
 
 **Dal 18 novembre 2026 l'ordine è quello di `docs/piano-2026-11.md`**,
@@ -9179,6 +9179,84 @@ status: se una skill ha scritto fuori da docs/collaudo-p121/, rimettilo
 com'era e dillo. Il guardiano verde (python3 strumenti/controlla.py). Voce
 in fondo a [Unreleased]; un commit per nome, niente push. Resoconto nella
 forma di docs/prossime-sessioni.md.
+```
+
+### P-122 — Claude: le Statistiche dicono i cinque stati di ogni riga
+
+**Dove:** un worktree da `main` aggiornato. Ha la penna di `site/index.html`, di
+`site/engine.js` e di `docs/specifica.md` per questa correzione sola. **Nasce
+da:** il P0 di P-120 (`docs/collaudo-p120/README.md`), riprodotto dalla regia
+con il motore vero, e la decisione 2 dell'autore del 13 dicembre 2026: prima
+di tutto e da sola, con un controllo che lo veda e un rilascio PATCH.
+**Aspetta:** niente. **Sblocca:** il rilascio v0.37.1, poi la riga 54. Riga 57.
+Scritto il 13 dicembre 2026.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-122: nelle Statistiche le barre e le legende dei cinque stati di
+ogni tema e di ogni voce mostrano i numeri di tutta la banca. Lo correggi,
+ma prima scrivi il controllo che lo vede. Non tocchi altro: le altre
+correzioni delle analisi sono della riga 54.
+
+Leggi AGENTS.md, il §4.1 e il §4.3 della specifica, R-MAPPA-14…18 e
+R-STATI-06 nel §9, e in docs/collaudo-p120/README.md il difetto delle
+Statistiche e «Le decisioni dell'autore».
+
+Il difetto, come l'ha riprodotto la regia: mappaProgressi() in
+site/index.html (intorno alla riga 4413) passa a E.contaStati() il filtro di
+ogni riga di E.quadro(), che porta tema e voce al singolare
+({kind, tema}, {kind, tema, voce}, {kind, voce}). contaStati() in
+site/engine.js legge soltanto temi e voci al plurale, quindi ignora il
+filtro e conta tutta la banca della kind: Navigazione ha 322 quesiti e i
+suoi cinque stati sommano 1472. coda() invece accetta tutti e due, e il
+commento di contaStati() dice «come in coda()», che oggi è falso. Riproducilo
+tu prima di fare altro, con il motore vero e la banca vera, e scrivi i
+numeri.
+
+Perché nessun controllo l'ha visto: il banco della mappa
+(tests/mappa_progressi.mjs) e R-MAPPA-18 confrontano gli stati della pagina
+con una contaStati() chiamata con lo stesso filtro, cioè con lo stesso
+errore. È lo strumento che rassicura di cui parla AGENTS.md.
+
+1. Prima il rosso. Un controllo che non usi lo stesso oracolo: per ogni riga
+   della mappa, e per ogni voce sotto un tema, la somma dei cinque stati è
+   uguale ai quesiti della riga (n di quadro()), e i tre stati di
+   classifica() si ottengono dai cinque (STATI_IN_TRE) riga per riga. Mettilo
+   nel banco della mappa, sulla pagina vera e sulla pagina di riferimento
+   «porte»; e nel motore un test che contaStati() con tema e voce al
+   singolare restringe come coda(). Fallo girare sulla pagina di oggi e
+   scrivi il rosso che dà, con i numeri, prima di correggere.
+2. La correzione. Due strade: contaStati() accetta anche tema e voce al
+   singolare, come coda() (additiva, e il commento torna vero), oppure il
+   raccordo traduce il filtro. Prima di scegliere elenca i chiamanti di
+   contaStati() in site/, server/ e tests/ e di' che cosa cambia per
+   ciascuno; poi scegli e scrivi perché. «Chi disegna non ricalcola»: se la
+   regola sta nel motore, sta lì una volta sola.
+3. Prova al contrario: rimetti il difetto, a mano, e il controllo nuovo è
+   rosso per il suo motivo; e una rottura nuova della pagina di riferimento
+   della mappa, «gli stati di ogni riga con il filtro ignorato», rossa nel
+   controllo nuovo. Togli a mano la difesa nuova e la rottura passa verde:
+   dillo.
+4. Guarda, non leggere: le Statistiche con l'account, a 375 e a 1280 px,
+   prima e dopo, con un tema aperto. Le barre di temi diversi devono essere
+   diverse, e la somma della legenda di Navigazione deve fare 322 nella banca
+   base. Schermate in docs/collaudo-p122/ con un README breve.
+5. La specifica: R-MAPPA-18 dice il controllo nuovo e perché il vecchio non
+   bastava; voce nel registro.
+
+Suite intera prima del commit: motore, server (anche con la LTS pari, come
+dice AGENTS.md, se tocchi il motore), dati, interfaccia (con la 8620 guardata
+libera per 90 s), specifica, guardiano. Voce in fondo a [Unreleased] del
+CHANGELOG che dice il perché e i numeri. Un commit, per nome. Niente numero
+di versione, niente tag, niente push: il rilascio v0.37.1 lo fa la regia
+dopo la merge.
+
+Resoconto: che cosa era rotto (con i numeri), il controllo nuovo e il rosso
+che dava, la strada scelta e i chiamanti, le prove al contrario, le
+schermate, le suite con i numeri, che cosa resta fuori.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
