@@ -74,6 +74,48 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   `PRODUCT.md` e la procedura intatti. Le suite non sono state lanciate perché
   niente di quello che leggono è cambiato. Guardiano verde.
 
+### Analizzato — P-121: la struttura e la navigazione, per compiti
+
+- **Perché.** P-120 ha guardato le superfici una sezione alla volta, e lo
+  scorrimento fra le sezioni restava fuori. Qui il sito si guarda attraverso
+  quello che chi studia ci viene a fare: venticinque compiti, i dodici del §7.6
+  di `docs/porte-progetto.md` più le porte secondarie e otto compiti in più
+  (gli errori di ieri, che cosa manca all'esame, la prova di carteggio
+  interrotta, le scelte e la data, scaricare, uscire, la Home da un runner a
+  metà, i link vecchi). Ognuno nei tre stati della Home dove ha senso, contando
+  tocchi, scelte per passo, parole difficili, esitazioni e ritorni. Il risultato
+  è in `docs/collaudo-p121/`, con 35 fotografie.
+- **Come.** Il sito di `main` servito da `strumenti/serve.py`, Chrome guidato
+  con il protocollo a 375×812 e 1280×800, un registro dei tocchi; gli stati con
+  l'account con il server degli account in locale, su un database temporaneo e
+  389 risposte sintetiche. impeccable 4.7.1: critique con due agenti separati,
+  il giudizio e il rilevatore, quindi senza `DEGRADED`; intent:organize e
+  intent:journey; taste 2.1.5 solo per come si vede il menu; UI UX Pro Max per
+  gli standard.
+- **Che cosa regge.** I tocchi del §7.6 tornano tutti; gli alias portano al
+  posto giusto e scrivono l'indirizzo canonico; il marchio a metà attività
+  chiede prima di uscire; nessun dark pattern. Nielsen per la navigazione 23/40,
+  carico cognitivo alto (4 voci su 8).
+- **I difetti più gravi, 4 P1 su 20, misurati.**
+  - Una prova di carteggio interrotta ha un vicolo cieco. Dal runner, «Torna al
+    Carteggio» porta alla preparazione della simulazione. Lì «Inizia la prova»
+    risponde con un avviso rosso e nessun pulsante per riprendere o scartare.
+  - Con una prova aperta, `/` non apre la Home: il sito salta da solo al
+    Carteggio.
+  - Il nome della porta prende il posto della selezione. Toccato «Meteorologia»,
+    preparazione, runner, riepilogo e revisione dicono «Scegli tu», e il tema non
+    c'è.
+  - Nessuna superficie risponde a «che cosa manca prima dell'esame»: la data è
+    solo nel sommario di Esame e nel Profilo, e nessuna pagina conta i giorni.
+- Dieci decisioni per l'autore. Le decisioni del §10 di
+  `docs/porte-progetto.md` si citano e non si ribaltano: per esempio «Esame» con
+  due significati (decisioni 8, 15 e 20).
+- Niente è stato verificato con persone vere, con Safari o con un telefono vero.
+- Nessun file di `site/`, `tests/`, del motore, di `server/` o dei dati.
+  `PRODUCT.md`, la procedura e il progetto delle porte sono intatti, e
+  impeccable non ha scritto niente nel repo. Le suite non sono state lanciate
+  perché niente di quello che leggono è cambiato. Guardiano verde.
+
 ## [0.37.0] — 2026-12-12
 
 **Il menu nuovo, e due porte per allenarsi.** La barra ha cinque voci — Home,
