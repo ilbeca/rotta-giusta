@@ -1543,9 +1543,9 @@ ROTTURE_CARTEGGIO = [
     # Copiata parola per parola dal motore: con il testo vero passerebbe, ed e'
     # il banco a restituirne un altro (tests/ciclo_carteggio.mjs, in testa).
     ('l\'assunzione di Q-CART4 copiata in pagina',
-     [('assunzione: r.assunzione,', 'assunzione: "Q-CART4: un esercizio per ciascuno dei quattro argomenti è '
-       'un\'assunzione del sito, non una composizione del decreto, che dice soltanto «quattro quesiti indipendenti». '
-       'La carta 42/D non ha esercizi di carburante: una prova così può richiedere più carte.",')],
+     [('assunzione: r.assunzione,', 'assunzione: "Un esercizio per argomento è una scelta del sito: il decreto dice soltanto '
+       '«quattro quesiti indipendenti». Chiedi alla tua scuola come è composta la prova. '
+       'La carta 42/D non ha esercizi di carburante, quindi la prova può chiedere più carte.",')],
      'assunzione'),
     ('le condizioni della prova scritte a mano',
      [('condizioni: r.condizioni,', 'condizioni: { esercizi: 4, minuti: 60, soglia: 3, erroriMax: 1 },')],
@@ -1812,7 +1812,8 @@ VERIFICHE_CLIENT = {'C-01': 28, 'C-02': 16, 'C-03': 11, 'C-04': 20, 'C-05': 13, 
                     'C-13:scarica': 7, 'C-08:cancella': 8, 'C-15:segnali': 7,
                     'C-19:senza': 4, 'C-19:ricarica': 4, 'C-19:scadenza': 4, 'C-19:guasto': 3, 'C-19:giudizio': 5,
                     'C-19:uscita': 4, 'C-19:schede': 4, 'F-01': 21, 'C-20': 5, 'C-22': 8, 'C-10:avvio': 6,
-                    'C-23:specchio': 5, 'C-23:coda': 5}
+                    'C-23:specchio': 5, 'C-23:coda': 5,
+                    'C-25:ritorno': 5, 'C-25:home': 5, 'C-25:fuoco': 3, 'C-25:testi': 3, 'C-25:esito': 5}
 # Le tre scelte che fino a P-46 nessun gruppo premeva (R-ACC-63): sono parti dei
 # loro gruppi, e girano con loro, ma le verifiche portano il nome della parte e
 # hanno un controllo ciascuna, cosi' la specifica le nomina una per una.
@@ -1847,6 +1848,49 @@ ROTTURE_CONTI = [
     ('il segnalibro contato fra le risposte da inviare', ['C-23:coda'],
      [('    const d = daInviare(righe, coda);\n    const avvio', '    const d = { ...daInviare(righe, coda), risposte: coda.daInviare.length };\n    const avvio')],
      '1 risposta da inviare'),
+]
+
+# La prova di carteggio interrotta, il ritorno e la fine (P-123, C-1 della riga 54): il
+# vicolo cieco della prova lasciata a meta' (P-121 n. 1), `/` che saltava al Carteggio con
+# una bozza aperta (n. 2), il fuoco sul campo (P-120 n. 6), l'esito della prova e i plurali
+# (n. 7), i testi del Carteggio (n. 16 e la nota della decisione 6). Le parti girano sulla
+# pagina vera e su quella di riferimento; ognuna ha la sua rottura, rossa per il suo motivo.
+PARTI_PROVA = ['C-25:ritorno', 'C-25:home', 'C-25:fuoco', 'C-25:testi', 'C-25:esito']
+ROTTURE_PROVA = [
+    ('«Torna al Carteggio» che riapre la preparazione', ['C-25:ritorno'],
+     [("  vai('/?sezione=carteggio');\n  const b = document.querySelector('#c-ripresa [data-ripresa]');",
+       "  apriPrepCarta('prova');\n  const b = document.querySelector('#c-ripresa [data-ripresa]');")],
+     'non alla preparazione'),
+    ('la preparazione che offre ancora «Inizia la prova» con una prova in corso', ['C-25:ritorno'],
+     [("  if (inPrep) { $('c-start').hidden = true; $('c-esercizi').hidden = true; }\n", '')],
+     'vicolo cieco'),
+    ('con una bozza `/` che salta al Carteggio', ['C-25:home'],
+     [("  catch { S.bozze = null; S.erroreBozze = true; }\n  dipingiRipresa();\n",
+       "  catch { S.bozze = null; S.erroreBozze = true; }\n  dipingiRipresa();\n  if (S.bozze && S.bozze.length) vai('/?sezione=carteggio');\n")],
+     'indirizzo /?sezione=carteggio'),
+    ('con una bozza la prova che si riapre da sola', ['C-25:home'],
+     [("  catch { S.bozze = null; S.erroreBozze = true; }\n  dipingiRipresa();\n",
+       "  catch { S.bozze = null; S.erroreBozze = true; }\n  dipingiRipresa();\n  if (S.bozze && S.bozze.length) riapriBozza();\n")],
+     'riaperto da solo'),
+    ('il fuoco sul campo all\'apertura di un esercizio', ['C-25:fuoco'],
+     [("  $('c-pos').focus({ preventScroll: true });\n}", "  $('c-input').focus();\n}")],
+     'TEXTAREA#c-input'),
+    ('«Q-CART4» nella preparazione della simulazione', ['C-25:testi'],
+     [('giusti. ${E.PROVA_CARTEGGIO.assunzione}`', 'giusti. Q-CART4: ${E.PROVA_CARTEGGIO.assunzione}`')],
+     'Q-CART4'),
+    ('il carteggio detto «la prima prova» nel Carteggio', ['C-25:testi'],
+     [("textContent = `Quattro esercizi sulla carta, a tempo, come all'esame.`;",
+       "textContent = `Quattro esercizi sulla carta, a tempo, come all'esame. È la prima prova dell'esame, e va superata per andare avanti.`;")],
+     'prima prova'),
+    ('l\'esito piu\' piccolo del titolo', ['C-25:esito'],
+     [('<h1 tabindex="-1">${titolo}</h1><p>', '<h1 tabindex="-1">Prova consegnata</h1><p>${titolo} · ')],
+     'scritta piu'),
+    ('«1 risultati scritti»', ['C-25:esito'],
+     [("${pl(scritti, 'risultato scritto', 'risultati scritti')}", '${scritti} risultati scritti')],
+     '1 risultati'),
+    ('la data della prova scritta come la scrive la macchina', ['C-25:esito'],
+     [('${quandoCarta(x.fine)} · ${pl(x.n', '${new Date(x.fine).toISOString().slice(0, 16)} · ${pl(x.n')],
+     'data che si legge'),
 ]
 
 
@@ -2839,10 +2883,10 @@ def banco_client():
     base = {'ingresso': '/', 'regime': 'porte', 'sito': {'/app': porta}, 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
     prove = [{'nome': 'app', 'pagina': app, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA,
               'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI
-              + ['M-01'] + GRUPPI_DEL_MENU},
+              + PARTI_PROVA + ['M-01'] + GRUPPI_DEL_MENU},
              {**base, 'nome': 'riferimento', 'pagina': rif,
               'gruppi': GRUPPI_CLIENT + ['C-19'] + GRUPPI_RIFINITURA + gruppi_raccordo(rif) + PARTI_NAV + PARTI_CONTI
-              + ['M-01'] + GRUPPI_DEL_MENU}]
+              + PARTI_PROVA + ['M-01'] + GRUPPI_DEL_MENU}]
     applicate = {}
     for cosa, gruppi, sostituzioni in VARIANTI_CLIENT:
         variante, ok = rif, True
@@ -2852,7 +2896,7 @@ def banco_client():
         applicate['variante: ' + cosa] = ok
         if ok:
             prove.append({**base, 'nome': 'variante: ' + cosa, 'pagina': variante, 'gruppi': gruppi})
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA:
         rotta, ok = rif, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3200,6 +3244,43 @@ def test_client_specchio():
     registra_client('C-23:specchio')
 
 
+def test_carteggio_ripresa():
+    """R-BOZZA-08 (C-25:ritorno, P-123): dal runner con del testo «Torna al Carteggio»
+    torna al Carteggio, non alla preparazione; li' e nella preparazione della
+    simulazione «Riprendi la prova» e' nel primo schermo, al posto di «Inizia la
+    prova», e riapre il runner con il testo scritto (P-121 n. 1, il vicolo cieco)."""
+    registra_client('C-25:ritorno')
+
+
+def test_carteggio_home_ripresa():
+    """R-BOZZA-09 (C-25:home, P-123): con una prova in corso nella copia
+    dell'account, `/` resta `/` e mostra la Home con «Riprendi la prova» in testa,
+    nel primo schermo; il lavoro si propone e non si riapre da solo (P-121 n. 2,
+    decisione 1)."""
+    registra_client('C-25:home')
+
+
+def test_carteggio_fuoco():
+    """R-BOZZA-10 (C-25:fuoco, P-123): all'apertura di un esercizio il fuoco va al
+    suo titolo, non al campo, e al telefono la tastiera non si apre da sola (P-120 n. 6)."""
+    registra_client('C-25:fuoco')
+
+
+def test_carteggio_testi():
+    """R-UX-08 (C-25:testi, P-123): nel Carteggio nessun codice interno e nessuna
+    «prima prova» (la nota della decisione 6 di P-120); nella preparazione della
+    simulazione le condizioni una volta; «Che tecnica serve?» spiegata una volta e
+    senza parole spezzate a meta' (P-120 n. 16, 33)."""
+    registra_client('C-25:testi')
+
+
+def test_carteggio_esito():
+    """R-FLU-27 (C-25:esito, P-123): alla fine della prova l'esito «Superata · 3 su 4»
+    e' la scritta piu' grande, i plurali sono giusti, e nel Carteggio la data si
+    legge (P-120 n. 7, P-121 n. 8)."""
+    registra_client('C-25:esito')
+
+
 def test_client_coda_segnalibro():
     """R-SEGNO-04 (C-23:coda, P-89): con l'account una coda con una risposta e
     un segnalibro si dice «1 risposta da inviare», non due: il segnalibro non e'
@@ -3517,7 +3598,7 @@ def test_client_provato_al_contrario():
     v = out.get('riferimento', [])
     rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
     check('la pagina di riferimento del client passa il banco del browser', not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI:
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA:
         n = sum(1 for x in v if x['gruppo'] == g)
         check('il banco del browser ha eseguito %s sulla pagina di riferimento' % g,
               n >= VERIFICHE_CLIENT[g], 'troppo poche verifiche: il giro non e\' arrivato in fondo (%d su %d)' % (n, VERIFICHE_CLIENT[g]))
@@ -3536,7 +3617,7 @@ def test_client_provato_al_contrario():
         rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vv if not x['ok']]
         check('variante dei tragitti «%s»: il banco resta verde' % cosa, bool(vv) and not rossi,
               '; '.join(rossi[:3]) or 'nessuna verifica eseguita')
-    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI:
+    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA:
         check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa, applicate.get(cosa),
               'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
         vr = out.get('rottura: ' + cosa)
@@ -3759,7 +3840,7 @@ def test_ridisegno_tragitti():
     vecchi = [x for x in v if not x['gruppo'].startswith('N-01')]
     rossi = [x['gruppo'] + ' ' + x['nome'] + ' — ' + x.get('extra', '') for x in vecchi if not x['ok']]
     check('tragitti: la pagina di riferimento passa tutti i gruppi del client', bool(vecchi) and not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + list(VERIFICHE_RIFINITURA):
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + list(VERIFICHE_RIFINITURA):
         n = sum(1 for x in v if x['gruppo'] == g)
         check('tragitti: il banco del client ha eseguito %s per intero' % g,
               n >= {**VERIFICHE_CLIENT, **VERIFICHE_RIFINITURA}[g],
@@ -5457,7 +5538,7 @@ ROTTURE_CLIENT_PORTE = [
     ('il «5» del selettore scritto a mano', ['N-01:esame'],
      [("$('esame-vela').textContent = `Aggiungi le ${p ? p.vela.n : ''} domande di vela`;", "$('esame-vela').textContent = 'Aggiungi le 5 domande di vela';")], 'meta.prove.vela.n'),
     ('la prova di carteggio soltanto in Esame', ['M-01', 'N-01:tragitti-H0'],
-     [('    <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>', '    <button data-cporta="prova" data-ruolo="principale" hidden>Prepara la simulazione</button>')], 'Prova di carteggio'),
+     [('    <button id="c-prepara" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>', '    <button id="c-prepara" data-cporta="prova" data-ruolo="principale" hidden>Prepara la simulazione</button>')], 'Prova di carteggio'),
     ('il pulsante dell\'intestazione apre un menu prima del modulo', ['N-01:tragitti-H0'],
      [("if (t.id === 'conto-porta') return S.conto && !S.scaduto ? pannelloConto() : moduloUnico('intestazione', '', { voci: true });",
        "if (t.id === 'conto-porta') return S.conto && !S.scaduto ? pannelloConto() : pannello('<h2>Profilo</h2><button data-conto=\"accedi\">Accedi o crea un account</button><button data-account=\"torna\">Torna alla Home</button>');")],
@@ -6046,6 +6127,7 @@ def main():
               test_client_export, test_client_testi,
               test_client_scarica_dopo_azzeramento, test_client_cancella_dopo_recupero, test_client_conferma_mancante, test_client_uscita_segnali,
               test_client_specchio, test_client_coda_segnalibro,
+              test_carteggio_ripresa, test_carteggio_home_ripresa, test_carteggio_fuoco, test_carteggio_testi, test_carteggio_esito,
               test_client_condizioni, test_client_modulo_visto,
               test_client_bozza_senza_account, test_client_bozza,
               test_client_provato_al_contrario,

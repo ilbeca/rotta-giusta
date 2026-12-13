@@ -578,6 +578,22 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 #c-fine .corr{margin:var(--s-16) 0;padding:var(--s-16);border:1px solid var(--line);border-radius:12px}
 #c-fine .due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-12)}
 @media(max-width:600px){#c-fine .due{grid-template-columns:1fr}}
+/* P-123: il carteggio in corso si riprende da un blocco solo, in tre posti; il titolo dell'esercizio prende il fuoco; l'esito e' la scritta piu' grande. */
+.ripresa{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-8) var(--s-12);margin:var(--s-12) 0 var(--s-16);padding:var(--s-12) var(--s-16);border:1px solid var(--line);border-radius:12px;background:var(--bg3)}
+.ripresa p{flex:1 1 100%;margin:0;color:var(--fg)}
+.ripresa p strong{color:var(--fg)}
+.ripresa .btn{margin:0}
+.cart-simulazione .ripresa,[data-preparazione] .ripresa{padding:0;border:0;background:none}
+/* Il confronto: la risposta ministeriale neutra, il giudizio e' di chi studia; «Il risultato coincide» con lo spazio di un bersaglio vero (P-120 n. 32). */
+.corr .uff{color:var(--fg)}
+.corr .segna button{padding:var(--s-8) var(--s-12)}
+@media(max-width:420px){.corr .segna{grid-template-columns:1fr}}
+/* «Che tecnica serve?»: niente schede dentro la scheda della preparazione (P-120 n. 30). */
+#prep-tecniche .card{border:0;box-shadow:none;background:transparent;padding-left:0;padding-right:0}
+#prep-tecniche .card.tile{background:var(--bg3);padding:var(--s-12);border-radius:10px}
+#cartrun .qhead h2#c-pos{margin:0;font-size:var(--t-16);font-weight:var(--w-600);line-height:var(--lh-titoli);color:var(--fg)}
+#c-fine h1.cart-esito{margin-bottom:var(--s-4)}
+.cart-esito-sotto{margin-top:0;color:var(--dim)}
 
 .eyebrow{margin:0 0 var(--s-12);color:var(--blue);font-size:var(--t-12);font-weight:var(--w-700);line-height:var(--lh-testo);letter-spacing:.5px;text-transform:uppercase}
 .rotta-hero{position:relative;min-height:238px;display:flex;align-items:center}
@@ -666,10 +682,10 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
   .app-brand{padding:0;gap:var(--s-4)}.brand-tag{letter-spacing:0}
   #t-stat .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
   #t-stat .tile{padding:var(--s-12);min-width:0}
-  #t-stat .lab{letter-spacing:0;overflow-wrap:anywhere}
+  #t-stat .lab{letter-spacing:0;overflow-wrap:break-word}
   #t-stat .val{font-size:var(--t-24)}
   #t-diag .tbl{table-layout:fixed}
-  #t-diag .tbl th,#t-diag .tbl td{padding-left:var(--s-4);overflow-wrap:anywhere}
+  #t-diag .tbl th,#t-diag .tbl td{padding-left:var(--s-4);overflow-wrap:break-word}
   #t-diag .tbl th:first-child,#t-diag .tbl td:first-child{width:32%;padding-left:0;padding-right:var(--s-4)}
   #t-diag .mini{width:100%}
 }
@@ -808,7 +824,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @media(max-width:760px){.app-header-inner{gap:var(--s-8);padding:var(--s-12) var(--s-16)}.app-brand img{width:34px}.brand-name{font-size:var(--t-14)}.app-nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding-bottom:0}.app-nav a{flex:1;padding:var(--s-12) var(--s-4);font-size:var(--t-12);min-height:58px}.home-avvii,.home-porte,.exam-porte{grid-template-columns:1fr;gap:var(--s-24)}.home-porte{gap:0}.rotta-hero{grid-template-columns:1fr}.rotta-scene{max-width:300px}.home-avvii .btn{max-width:100%;white-space:normal}main{padding-bottom:90px}.segmenti{gap:0}.segmenti a{font-size:var(--t-14);padding:var(--s-12) var(--s-4)}.temi-porte{grid-template-columns:1fr}#quizrun,#cartrun,#segrun,#rivedi{padding-top:calc(var(--altezza-testata) + 12px)}[data-preparazione]{padding:var(--s-16);margin-top:var(--s-16)}.account-card{padding:var(--s-24)}.progress-legend{gap:var(--s-8) var(--s-16)}#r-fine,#c-fine,#sr-fine{padding-top:var(--s-48)}}
 
 summary{min-height:44px;cursor:pointer;align-content:center}#progressi-pagina h2,#rotta-last-title{text-transform:none;letter-spacing:0;font-size:var(--t-24)}#c-fine h2{text-transform:none;letter-spacing:0;font-size:var(--t-24)}
-[data-preparazione],.account-card{min-width:0;overflow-wrap:anywhere}[data-preparazione] h1{font-size:var(--t-32)}
+[data-preparazione]{min-width:0;overflow-wrap:break-word}.account-card{min-width:0;overflow-wrap:anywhere}[data-preparazione] h1{font-size:var(--t-32)}
 .scelte-preparazione{border:0;padding:0;margin:var(--s-16) 0;min-width:0}
 .scelte-preparazione legend{font-weight:var(--w-600);margin-bottom:var(--s-8)}
 .scelte-preparazione label{display:flex;align-items:center;gap:var(--s-12);min-height:44px;margin:0;cursor:pointer}
@@ -1145,6 +1161,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 </defs><g id="costa"><g id="fondali"></g><path id="terra" fill="#f2e6cf" stroke="#c8b48a" stroke-width="2"/><g id="sopra-terra"></g><g id="rotta-carta"></g><g id="carteggio"></g></g></svg><canvas id="vento"></canvas><div id="velo"></div></div>
 <section class="home-pannello home-primo" id="home-inizio"><div class="home-contenuto">
 <div class="rotta-alerts" id="rotta-alerts" role="alert" aria-live="polite"></div><div class="account-warning" id="conto-verifica" hidden></div>
+<div class="ripresa" id="home-ripresa" hidden></div>
 
 <h1 id="rotta-titolo">La patente nautica, un passo alla volta.</h1>
 <p id="rotta-intro">Quiz e carteggio per la patente senza limiti dalla costa.</p>
@@ -1292,7 +1309,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 </section><section class="view" id="v-carteggio"><h1>Carteggio</h1>
   <div id="seg-carteggio">
     <p class="sub" id="c-giudizio">Tu svolgi gli esercizi sulla carta. Rotta Giusta ti propone una selezione e mostra la risposta ministeriale per confrontare il risultato. <strong>Sei tu a giudicare:</strong> il sito non corregge il carteggio.</p>
-    <div class="card cart-simulazione"><h2>Simulazione d'esame</h2><p id="c-simulazione">La prova di carteggio come all'esame: è la prima prova dell'esame, e va superata per andare avanti. Poi confronti con la risposta ministeriale e giudichi tu.</p><button class="btn primary" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button></div>
+    <div class="card cart-simulazione"><h2>Simulazione d'esame</h2><p id="c-simulazione">Quattro esercizi sulla carta, a tempo, come all'esame. Poi confronti con la risposta ministeriale e giudichi tu.</p><div class="ripresa" id="c-ripresa" hidden></div><button class="btn primary" id="c-prepara" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button></div>
     <div class="cart-doors" id="c-doors">
       <button class="go" data-cporta="allenati"><b>Esercizi consigliati</b><span>Il sito sceglie gli esercizi: un giro che tocca tutte le tecniche, prima quelle degli esercizi andati male</span></button>
       <button class="go" data-cporta="scegli"><b>Scegli tu</b><span>Scegli tecnica, argomento o carta, e se rifare gli esercizi da rivedere o proseguire con quelli mai fatti</span></button>
@@ -1301,8 +1318,6 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
     <div class="card"><h2>Prima di cominciare</h2><p>Per la prova e gli esercizi su carta servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli. Il sito mostra il problema: il tracciamento si fa sulla carta.</p><p>Verifica con la tua scuola il materiale e le condizioni della prova.</p></div>
     <div class="row cart-actions"><button class="btn" data-cguida>Come funziona</button><button class="btn" data-cesempio>Vedi un esempio</button></div>
     <div id="c-guida" class="card" hidden></div>
-    <div id="c-stat"></div>
-    <section id="c-bozze" class="card" hidden></section>
     <section id="c-storico" class="card" hidden></section>
   </div>
 
@@ -1360,7 +1375,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
       <h2 id="quiz-panel-title" tabindex="-1"></h2>
       <div id="quiz-panel-body"></div>
       <div class="row"><button class="btn primary" data-quiz-apply>Applica</button><button class="btn" data-quiz-cancel>Annulla</button></div>
-    </dialog>    <section data-preparazione id="c-preparazione" hidden class="card" aria-live="polite"><div id="c-prep-testa"><h1 id="c-prep-title" tabindex="-1">Simulazione d'esame</h1><div id="c-prep-intro">Caricamento degli esercizi di carteggio…</div><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><button class="btn primary" id="c-start" data-ruolo="principale" disabled>Inizia la prova</button><button class="btn primary" id="c-esercizi" data-ruolo="principale" hidden disabled>Inizia gli esercizi</button><button class="btn" data-ctorna data-prep="chiudi">Cambia attività</button></div><div id="c-prep"></div></section>
+    </dialog>    <section data-preparazione id="c-preparazione" hidden class="card" aria-live="polite"><div id="c-prep-testa"><h1 id="c-prep-title" tabindex="-1">Simulazione d'esame</h1><div id="c-prep-intro">Caricamento degli esercizi di carteggio…</div><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><div class="ripresa" id="c-prep-ripresa" hidden></div><button class="btn primary" id="c-start" data-ruolo="principale" disabled>Inizia la prova</button><button class="btn primary" id="c-esercizi" data-ruolo="principale" hidden disabled>Inizia gli esercizi</button><button class="btn" data-ctorna data-prep="chiudi">Cambia attività</button></div><div id="c-prep"></div></section>
   <section id="prep-tecniche" data-preparazione hidden>
     <h1>Che tecnica serve?</h1>
     <p class="sub">Leggi il problema e scegli tutte le tecniche che ritieni necessarie, anche più di una. Il riscontro confronta le scelte con la classificazione di Rotta Giusta: non è un elenco ministeriale di procedimenti. Non svolgi il problema sulla carta e questa attività non conta come esercizio risolto.</p>
@@ -1479,7 +1494,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 -->
 <div id="cartrun">
   <div class="qhead">
-    <span id="c-pos">Esercizio 1 di 4</span>
+    <h2 id="c-pos" tabindex="-1">Esercizio 1 di 4</h2>
     <span class="pill" id="c-carta">5/D</span>
     <span class="pill crono" id="c-time">60:00</span>
     <button class="x" id="c-close" aria-label="Torna al Carteggio">&times;</button>
@@ -1510,7 +1525,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 
   <div class="fine" id="c-fine"></div>
 </div>
-<div id="c-scarto" class="card cart-confirm" hidden><p>Il testo scritto e i giudizi di questa attività si perdono. Scarti la bozza?</p><button class="btn primary" data-cscarta-si>Sì, scarta la bozza</button><button class="btn" data-cscarta-no>Annulla</button></div>
+<div id="c-scarto" class="card cart-confirm" hidden><p id="c-scarto-testo">Il testo scritto e i giudizi si perdono. Scarti la prova?</p><button class="btn primary" data-cscarta-si>Sì, scarta la prova</button><button class="btn" data-cscarta-no>Annulla</button></div>
 
 <!--
   La revisione di una prova sostenuta: si riapre dall'elenco, in sola lettura.
@@ -4599,9 +4614,63 @@ function ufficiale(e) { return String((e && e.risposta_ufficiale) || '').trim();
 
 /* --- la schermata ------------------------------------------------------- */
 
+/* --- Carteggio: il lavoro in corso, detto con un nome solo (P-123) ---------
+ * Un lavoro di carteggio non concluso — nella pagina (S.cprova) o nella copia
+ * dell'account dopo una ricarica (CART.bozze) — si chiama «prova in corso», o
+ * «esercizi in corso» per un allenamento, e si riprende o si scarta dallo stesso
+ * blocco in tre posti: in testa alla Home, sulla porta «Simulazione d'esame» e
+ * nella preparazione, al posto di «Inizia». Il sito non salta da solo al
+ * Carteggio (P-121 n. 1 e 2, decisione 1). */
+function lavoroCart() {
+  if (S.cprova && !S.cprova.conclusa) return { b: S.cprova.lavoro, salvato: false };
+  if (S.conto && S.contoDb && CART.bozze.length) return { b: CART.bozze[0], salvato: true };
+  return null;
+}
+function pl(n, uno, molti) { return `${n} ${n === 1 ? uno : molti}`; }
+/** Un istante detto come lo dice una persona: «alle 10:27», «ieri alle 10:27», «il 9 dicembre alle 10:27». */
+function quando(t) {
+  const d = new Date(t); if (isNaN(d)) return '';
+  const ora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const g = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const giorni = Math.round((g(new Date()) - g(d)) / 864e5);
+  if (giorni === 0) return `alle ${ora}`;
+  if (giorni === 1) return `ieri alle ${ora}`;
+  if (giorni === -1) return `domani alle ${ora}`;
+  return `il ${d.getDate()} ${MESI[d.getMonth()]} alle ${ora}`;
+}
+function testoRipresa(b) {
+  const prova = b.modo === 'simulazione', n = b.lista.length;
+  let riga;
+  if (b.fase === 'confronto') riga = `consegnata ${quando(b.consegna)} · da giudicare: ${b.giudizi.filter((x) => x === null).length} su ${n}`;
+  else {
+    riga = `${b.testi.filter((t) => t.trim()).length} su ${n} con un risultato scritto`;
+    if (b.scadenza) riga += b.scadenza > Date.now() ? ` · il tempo scade ${quando(b.scadenza)}` : ' · il tempo è scaduto';
+    else riga += ` · cominciati ${quando(b.inizio)}`;
+  }
+  return { titolo: prova ? 'Prova di carteggio in corso' : 'Esercizi di carteggio in corso', riga,
+    riprendi: prova ? 'Riprendi la prova' : 'Riprendi gli esercizi', scarta: prova ? 'Scarta la prova' : 'Scarta gli esercizi', prova };
+}
+function dipingiRipresa() {
+  const l = lavoroCart(), t = l && testoRipresa(l.b);
+  const blocco = (pieno, scarta) => `<p><b>${t.titolo}</b> · ${esc(t.riga)}</p><button class="btn${pieno ? ' primary' : ''}" data-cripresa${pieno ? ' data-ruolo="principale"' : ''}>${t.riprendi}</button>${scarta ? `<button class="btn" data-cripresa-scarta>${t.scarta}</button>` : ''}`;
+  const home = el('home-ripresa'), sez = el('c-ripresa'), prep = el('c-prep-ripresa');
+  home.hidden = !t; home.innerHTML = t ? blocco(false, false) : '';
+  sez.hidden = !t && !CART.erroreBozze;
+  sez.innerHTML = t ? blocco(true, true) : CART.erroreBozze ? '<p role="alert">Non riusciamo a leggere il carteggio in corso su questo dispositivo.</p>' : '';
+  // Con una prova in corso «Prepara la simulazione» resta, di contorno: la preparazione offre la ripresa al posto di Inizia.
+  const prepara = el('c-prepara'); prepara.classList.toggle('primary', !t);
+  if (t) prepara.removeAttribute('data-ruolo'); else prepara.dataset.ruolo = 'principale';
+  const inPrep = !!t && CART.preparazione?.attivita !== 'tecniche';
+  prep.hidden = !inPrep; prep.innerHTML = inPrep ? blocco(true, true) : '';
+  if (inPrep) { el('c-start').hidden = true; el('c-esercizi').hidden = true; }
+}
+function riprendiLavoroCart() {
+  if (S.cprova && !S.cprova.conclusa) return riprendiCart();
+  return riapriBozza();
+}
 function dipingiCart() {
-  const stat = document.getElementById('c-stat'); if (!stat) return;
-  { const P = E.PROVA_CARTEGGIO; el('c-simulazione').textContent = `La prova di carteggio come all'esame: ${P.esercizi} esercizi in ${P.minuti} minuti, almeno ${P.soglia} giusti. È la prima prova dell'esame, e va superata per andare avanti. Poi confronti con la risposta ministeriale e giudichi tu.`; }
+  const stat = document.getElementById('c-storico'); if (!stat) return;
+  dipingiRipresa();
   if (S.cartStato !== 'pronto' || !S.cart.length) {
     document.getElementById('c-start').disabled = true;
     document.getElementById('c-prep').innerHTML = S.cartStato === 'caricamento'
@@ -4616,15 +4685,13 @@ function dipingiCart() {
     CART.preparazione = preparaCarteggio(CART.scelta, fonteCarteggio());
   }
   if (CART.preparazione) dipingiPreparazioneCart();
-  const lavoro = S.cprova;
-  stat.innerHTML = lavoro && !lavoro.conclusa ? `<div class="card"><h2>Valutazione in corso</h2><p>Il giudizio non è concluso. Le risposte definitive di questa attività non sono ancora registrate.</p><button class="btn" data-criprendi>${lavoro.lavoro.fase === 'confronto' ? 'Riprendi il confronto' : 'Riprendi il lavoro'}</button><button class="btn" data-cscarta>Scarta il lavoro e prepara un'altra attività</button></div>` : '';
   const storico = document.getElementById('c-storico');
   if (ARCH.lettura === 'errore') { storico.hidden = false; storico.textContent = 'Non riusciamo a leggere le attività salvate.'; return; }
   const attivita = [...E.attivitaCarteggio(S.archivio, { tipo: 'c' }), ...E.attivitaCarteggio(S.archivio, { tipo: 't' })]
     .sort((a, b) => String(b.fine).localeCompare(String(a.fine)));
   if (!attivita.length) { storico.hidden = true; return; }
   storico.hidden = false;
-  storico.innerHTML = `<h2>${S.conto ? 'Esiti autovalutati' : 'Attività di questa pagina'}</h2>` + attivita.slice(0, 20).map(a => `<button class="go" data-catt="${esc(a.id)}" data-ctipo="${a.righe[0]?._t === 't' ? 't' : 'c'}"><b>${a.mode === 'simulazione' ? 'Simulazione d\'esame' : a.mode === 'tecnica' ? 'Che tecnica serve?' : a.mode === 'giro-tecniche' ? 'Esercizi consigliati' : 'Scegli tu sulla carta'}</b><span>${esc(String(a.fine).slice(0, 16))} · ${a.n} risposte${a.fonte === 'risposte' ? ' · attività ricostruita' : ''}</span></button>`).join('');
+  storico.innerHTML = `<h2>${S.conto ? 'Esiti autovalutati' : 'Attività di questa pagina'}</h2>` + attivita.slice(0, 20).map(a => `<button class="go" data-catt="${esc(a.id)}" data-ctipo="${a.righe[0]?._t === 't' ? 't' : 'c'}"><b>${a.mode === 'simulazione' ? 'Simulazione d\'esame' : a.mode === 'tecnica' ? 'Che tecnica serve?' : a.mode === 'giro-tecniche' ? 'Esercizi consigliati' : 'Scegli tu sulla carta'}</b><span>${esc(quando(a.fine))} · ${pl(a.n, 'risposta', 'risposte')}${a.fonte === 'risposte' ? ' · attività ricostruita' : ''}</span></button>`).join('');
 }
 
 /** Le prove sostenute (simulazioni dei quiz e prove di carteggio), dalla piu'
@@ -5136,9 +5203,9 @@ function scegliCarteggio(attivita, controllo = null, nuoviPrima = false) {
   if (attivita === 'tecniche') {
     apriSuperficie('prep-tecniche');
     const p = CART.preparazione;
-    document.getElementById('t-prep').innerHTML = `<h2>Prima di iniziare</h2><p>Non servono carte o strumenti. Leggi il problema e scegli tutte le tecniche che ritieni necessarie, anche più di una. Il riscontro usa la classificazione del progetto, non una risposta ministeriale.</p><p>${p.quanti} esercizi da riconoscere</p>${p.stato === 'pronta' ? '' : '<p role="alert">Il riconoscimento non è disponibile con la banca caricata.</p>'}`;
+    // L'attivita' si spiega una volta, nel paragrafo in testa (P-120 n. 16): qui il numero e il materiale.
+    document.getElementById('t-prep').innerHTML = `<p><strong>${pl(p.quanti, 'esercizio da riconoscere', 'esercizi da riconoscere')}</strong> · non servono carte o strumenti.</p>${p.stato === 'pronta' ? '' : '<p role="alert">Il riconoscimento non è disponibile con la banca caricata.</p>'}`;
     document.getElementById('t-start').disabled = p.stato !== 'pronta';
-    document.querySelector('#t-prep h2')?.setAttribute('tabindex', '-1');
     document.querySelector('#prep-tecniche h1').tabIndex = -1;
     document.querySelector('#prep-tecniche h1').focus();
     return;
@@ -5176,8 +5243,8 @@ function dipingiPreparazioneCart() {
   const parti = [];
   if (p.attivita === 'prova') {
     const c = p.condizioni || E.PROVA_CARTEGGIO;
-    parti.push(`<p>La prova di carteggio come all'esame: ${c.esercizi} esercizi, uno per argomento, in ${c.minuti} minuti; servono ${c.soglia} giusti. Sei tu a giudicare: il sito non corregge il carteggio.</p>`);
-    parti.push(`<p>${c.esercizi} esercizi indipendenti, ${c.minuti} minuti, soglia di ${c.soglia} risultati corretti su ${c.esercizi}. Il tempo parte solo quando premi Inizia la prova; alla scadenza si apre il confronto con ciò che hai scritto. La risposta ministeriale compare dopo la consegna e il giudizio è tuo.</p>`);
+    parti.push(`<p>Come all'esame: ${c.esercizi} esercizi, uno per argomento, in ${c.minuti} minuti; servono ${c.soglia} risultati giusti. Sei tu a giudicare: il sito non corregge il carteggio.</p>`);
+    parti.push('<p>Il tempo parte quando premi Inizia la prova. Alla consegna, o allo scadere, vedi la risposta ministeriale accanto alla tua.</p>');
     parti.push(`<p class="cart-memoria">${esc(p.assunzione || E.PROVA_CARTEGGIO.assunzione)}</p>`);
     parti.push(`<details><summary>Altre opzioni</summary><label><input id="c-nuovi" type="checkbox" ${p.scelta.nuoviPrima ? 'checked' : ''}> Dai precedenza agli esercizi mai provati ${S.conto ? 'qui' : 'in questa pagina aperta'}</label><p>È una variante di allenamento: la selezione tiene conto delle risposte disponibili qui; può riproporre esercizi già provati quando non ne restano di nuovi in un argomento.</p></details>`);
     if (p.variante === 'nuoviPrima') parti.push('<p>Variante di allenamento, con precedenza ai mai provati.</p>');
@@ -5194,11 +5261,9 @@ function dipingiPreparazioneCart() {
       parti.push('<p>Svolgi gli esercizi sulla carta, senza limite di tempo. Poi confronti i risultati con quelli ministeriali e li valuti tu.</p>');
       parti.push(controlliCarta(p));
     }
-    if (!S.conto) parti.push('<p>Senza account il sito vede solo gli esercizi giudicati in questa pagina aperta.</p>');
   }
   parti.push(`<p><strong>${p.quanti} ${p.attivita === 'tecniche' ? 'esercizi da riconoscere' : 'esercizi'}</strong>${p.carte?.length ? ` · Carte richieste: ${esc(p.carte.join(', '))}` : ''}</p>`);
   if (p.attivita !== 'tecniche') parti.push(`<p>${testoMateriali()}</p>`);
-  if (!S.conto) parti.push('<p class="cart-memoria">Il testo che scrivi resta solo finché questa pagina è aperta. Non ricaricare la pagina e non chiudere la scheda fino alla consegna.</p>');
   if (p.stato !== 'pronta') parti.push(`<p role="alert">${p.stato === 'corta' ? 'Non riusciamo a preparare quattro esercizi. Riprova il caricamento o scegli un allenamento.' : p.stato === 'foglio finito' ? 'Hai provato tutti gli esercizi di questa selezione. <button class="btn" data-cscelta="rivedere">Scegli Da rivedere</button> <button class="btn" data-cscelta="tutti">Scegli Tutti</button>' : p.stato === 'niente da rivedere' ? 'Non hai esercizi da rivedere in questa selezione. <button class="btn" data-cscelta="tutti">Scegli Tutti</button>' : p.stato === 'illeggibile' ? 'Le risposte disponibili non si leggono. Riprova il caricamento.' : 'Non ci sono esercizi disponibili per questa attività.'}</p>`);
   const quanti = parti.findIndex(x => x.startsWith('<p><strong>'));
   document.getElementById('c-prep-intro').innerHTML = parti.shift() + parti.splice(quanti - 1, 1)[0];
@@ -5208,11 +5273,12 @@ function dipingiPreparazioneCart() {
   const start = document.getElementById(p.attivita==='prova'?'c-start':'c-esercizi');
   start.textContent = p.attivita === 'prova' ? 'Inizia la prova' : p.attivita === 'tecniche' ? 'Inizia il riconoscimento' : 'Inizia gli esercizi';
   start.disabled = p.stato !== 'pronta';
+  dipingiRipresa();
 }
 
 function avviaCart() {
   const p = CART.preparazione; if (!p) return;
-  if (S.cprova && !S.cprova.conclusa) return segnala('Hai una valutazione di carteggio in corso. Riprendi il confronto o scarta il lavoro prima di iniziarne un’altra.', true);
+  if (p.attivita !== 'tecniche' && lavoroCart()) { dipingiPreparazioneCart(); return segnala('C’è del carteggio in corso: riprendilo o scartalo prima di cominciare altro.', true); }
   const r = avviaCarteggio(p, fonteCarteggio(), (lista, modo, opt) => {
     if (modo === 'tecnica') return apriRiconoscimento(lista, opt);
     S.cprova = { coda: lista, lavoro: opt.lavoro, motivi: opt.motivi || null, daRivedere: opt.daRivedere || null, conclusa: false,
@@ -5249,7 +5315,8 @@ function mostraCart() {
   document.getElementById('c-next').disabled = b.posizione === b.lista.length - 1;
   document.getElementById('c-consegna').textContent = b.modo === 'simulazione' ? 'Consegna' : 'Concludi e confronta';
   document.getElementById('c-conferma').hidden = true;
-  dipingiBozza(); document.getElementById('c-input').focus();
+  // Il fuoco al titolo dell'esercizio, non al campo: al telefono la tastiera non si apre da sola (P-120 n. 6).
+  dipingiBozza(); document.getElementById('c-pos').focus({ preventScroll: true });
 }
 function cambiaLavoro(cambi) {
   const R = S.cprova; if (!R) return;
@@ -5271,7 +5338,7 @@ function consegnaCart(tempo = false) {
   const R = S.cprova; if (!R || R.lavoro.fase !== 'lavoro') return;
   if (!tempo && document.getElementById('c-conferma').hidden) {
     const n = R.lavoro.testi.filter(t => t.trim()).length;
-    document.getElementById('c-conferma').innerHTML = `<p>Hai scritto un risultato per ${n} esercizi su ${R.coda.length}. ${R.coda.length - n} campi sono vuoti. Dopo la consegna non puoi cambiare i risultati di questo tentativo; potrai confrontarli e valutarli.</p><button class="btn primary" data-cconferma>Conferma e confronta</button><button class="btn" data-cannulla>Torna agli esercizi</button>`;
+    document.getElementById('c-conferma').innerHTML = `<p>Hai scritto un risultato per ${n} ${n === 1 ? 'esercizio' : 'esercizi'} su ${R.coda.length}. ${R.coda.length - n === 1 ? '1 campo è vuoto' : `${R.coda.length - n} campi sono vuoti`}. Dopo la consegna non puoi cambiare i risultati di questo tentativo; potrai confrontarli e valutarli.</p><button class="btn primary" data-cconferma>Conferma e confronta</button><button class="btn" data-cannulla>Torna agli esercizi</button>`;
     document.getElementById('c-conferma').hidden = false;
     document.querySelector('[data-cconferma]')?.focus(); return;
   }
@@ -5289,7 +5356,7 @@ function dipingiCorrezione() {
     <p>Classificazione del progetto: ${esc((e.tecniche || []).join(', '))}</p>
     <div class="segna"><button class="si ${b.giudizi[i] === 1 ? 'on' : ''}" data-cs="${i}" data-ok="1">Il risultato coincide</button><button class="no ${b.giudizi[i] === 0 ? 'on' : ''}" data-cs="${i}" data-ok="0">Da rivedere</button></div>
     <p>${b.giudizi[i] === null ? 'Non ancora valutato' : `Secondo la tua valutazione: ${b.giudizi[i] ? 'il risultato coincide' : 'da rivedere'}`}</p><button class="text-btn" data-segnala="${esc(e.id)}">Segnala un problema</button></section>`).join('');
-  document.getElementById('c-fine').innerHTML = `<h1 tabindex="-1">Confronta i risultati</h1>${R.scaduta ? '<p>Il tempo della prova è scaduto. Confronta i risultati che avevi scritto.</p>' : ''}<p>Il sito non corregge il carteggio. Confronta il tuo risultato con la risposta ministeriale e valuta ogni esercizio. Dove la risposta ufficiale indica un intervallo, quello è la tolleranza da considerare. Un risultato coincidente non dimostra da solo che il procedimento sia corretto; se hai dubbi, confrontati con la scuola.</p><p>${g} esercizi valutati su ${n} · ${n - g} ancora da valutare</p>${schede}<p id="c-fine-stato"></p><button class="btn primary" id="c-salva" ${g === n ? '' : 'disabled'}>Concludi la valutazione</button><button class="btn" data-crimanda>Valuterò più tardi</button><button class="btn" data-cscarta>Scarta questo lavoro</button>`;
+  document.getElementById('c-fine').innerHTML = `<h1 tabindex="-1">Confronta i risultati</h1>${R.scaduta ? '<p>Il tempo della prova è scaduto. Confronta i risultati che avevi scritto.</p>' : ''}<p>Il sito non corregge il carteggio. Confronta il tuo risultato con la risposta ministeriale e valuta ogni esercizio. Dove la risposta ufficiale indica un intervallo, quello è la tolleranza da considerare. Un risultato coincidente non dimostra da solo che il procedimento sia corretto; se hai dubbi, confrontati con la scuola.</p><p>${pl(g, 'esercizio valutato', 'esercizi valutati')} su ${n} · ${n - g} ancora da valutare</p>${schede}<p id="c-fine-stato"></p><button class="btn primary" id="c-salva" ${g === n ? '' : 'disabled'}>Concludi la valutazione</button><button class="btn" data-crimanda>Valuterò più tardi</button><button class="btn" data-cscarta>Scarta questo lavoro</button>`;
   document.getElementById('c-fine').classList.add('on'); statoClientSulleSuperfici(); dipingiBozza();
   document.querySelector('#c-fine h1')?.focus();
 }
@@ -5302,6 +5369,16 @@ function chiudiCart() {
   document.getElementById('cartrun').classList.remove('on');
   if(!S.cprova?.lavoro.scadenza)clearInterval(cTick);sfondoInerte();
   if (S.cprova && !S.cprova.conclusa) dipingiCart();
+}
+/** «Torna al Carteggio», dal runner o da «Valuterò più tardi»: il Carteggio, non la preparazione sotto il runner (P-121 n. 1). */
+function tornaAlCarteggio() {
+  chiudiCart();
+  ricordaNavigazione(); NAV_UI.runner = null; NAV_UI.terminee = false; NAV_UI.origine = null;
+  chiudiPreparazioni(); document.querySelector('main').classList.remove('preparazione-sopra');
+  disegnaSezione('carteggio');
+  spingi({ tipo: 'sezione', sezione: 'carteggio', segmento: null }, urlSezione('carteggio'));
+  scrollTo(0, 0); dipingiRipresa();
+  (document.querySelector('#c-ripresa [data-cripresa]') || document.querySelector('#v-carteggio h1'))?.focus({ preventScroll: true });
 }
 function riprendiCart() {
   const R = S.cprova; if (!R) return;
@@ -5369,19 +5446,18 @@ function bozzeNellaCopia(db) {
     q.onsuccess = () => ok(q.result.filter(b => E.validaBozza(b) === null)); q.onerror = () => ko(q.error);
   });
 }
+/**
+ * Dopo l'avvio o l'accesso, il carteggio salvato nella copia dell'account si
+ * propone e non si riapre da solo (§7.6): in testa alla Home, sulla porta della
+ * Simulazione d'esame e nella sua preparazione. Fino a P-123 qui c'era
+ * mostraVista('cart'): chi apriva `/` finiva nel Carteggio (P-121 n. 2).
+ */
 async function offriBozze() {
-  const el = document.getElementById('c-bozze'); el.hidden = true;
-  if (!S.contoDb) return;
+  CART.erroreBozze = false;
+  if (!S.contoDb) { CART.bozze = []; dipingiRipresa(); return; }
   try { CART.bozze = (await bozzeNellaCopia(S.contoDb)).sort((a, b) => b.inizio - a.inizio); }
-  catch (e) { el.hidden = false; el.textContent = 'Non riusciamo a leggere il lavoro di carteggio salvato su questo dispositivo.'; return; }
-  if (!CART.bozze.length) return;
-  el.hidden = false;
-  el.innerHTML = `<h2 tabindex="-1">Valutazione in corso</h2><p>Hai del lavoro di carteggio in corso su questo dispositivo.</p><button class="btn primary" data-criapri>Riapri il lavoro</button><button class="btn" data-cbozza-scarta>Scarta la bozza</button>`;
-  if (!S.cprova && !document.getElementById('cartrun').classList.contains('on')) {
-    mostraVista('cart');
-    el.scrollIntoView({ block: 'start' });
-    el.querySelector('h2')?.focus({ preventScroll: true });
-  }
+  catch (e) { CART.bozze = []; CART.erroreBozze = true; }
+  dipingiRipresa();
 }
 async function riapriBozza() {
   const b = CART.bozze[0]; if (!b || !S.conto) return;
@@ -5391,7 +5467,7 @@ async function riapriBozza() {
   const r = E.riprendiBozza(b, Date.now());
   S.cprova = { coda: r.bozza.lista.map(id => m.get(id)), lavoro: r.bozza, motivi: null, conclusa: false, scaduta: r.scaduta,
     b: { chiave: S.conto.chiave_locale, ciclo: S.ciclo, revisione: b.revisione, stato: 'salvato', inVolo: null, ancora: false } };
-  document.getElementById('c-bozze').hidden = true; riprendiCart();
+  CART.bozze = CART.bozze.filter((x) => x.id !== b.id); riprendiCart(); dipingiRipresa();
   if (r.scaduta && b.fase === 'lavoro') scriviBozza();
 }
 async function scartaBozza(b) {
@@ -5444,13 +5520,19 @@ function mostraRiepilogoCart(r) {
   NAV_UI.terminee = true;
   const R = S.cprova, c = r.conteggi; if (!c) return;
   const prova = R?.lavoro.modo === 'simulazione';
-  document.getElementById('c-fine').innerHTML = `<h1 tabindex="-1">${prova ? R.scaduta ? 'Tempo della simulazione scaduto' : 'Simulazione d\'esame consegnata' : 'Attività conclusa'}</h1><p>${c.proposti ?? 'Quantità non registrata'} esercizi proposti · ${c.scritti} risultati scritti · ${c.vuoti} campi vuoti</p><h2>Esiti autovalutati</h2><p>Secondo la tua valutazione: ${c.coincidenti} risultati coincidenti · ${c.daRivedere} da rivedere.</p>${r.esito ? `<p>${r.esito.raggiunta ? 'Soglia raggiunta' : 'Soglia non raggiunta'} secondo la tua valutazione: ${r.esito.coincidenti} su ${r.esito.su}, soglia ${r.esito.soglia}. Questa simulazione usa una composizione assunta dal sito.</p>` : ''}<button class="btn primary" data-crivedi="tutti">Rivedi i risultati</button>${r.rivedi ? `<button class="btn" data-crivedi="${r.rivedi.filtro}">Rivedi quelli da rivedere (${r.rivedi.quanti})</button>` : ''}<button class="btn" data-cnuova>Prepara un'altra attività</button><button class="btn" data-cfine="ritorno">${ritornoSezione(NAV_UI.origine?.sezione||'allenati',NAV_UI.origine?.segmento||'carteggio')}</button>`;
+  // L'esito e' la cosa piu' grande (P-120 n. 7): «Superata · 3 su 4», o non superata, o da giudicare; e i plurali giusti.
+  const esitoTitolo = prova ? r.esito ? `${r.esito.raggiunta ? 'Superata' : 'Non superata'} · ${r.esito.coincidenti} su ${r.esito.su}` : 'Da giudicare'
+    : `${c.coincidenti} su ${c.coincidenti + c.daRivedere} coincidono`;
+  const sotto = prova ? `${R.scaduta ? 'Tempo della simulazione scaduto' : 'Simulazione d\'esame consegnata'}${r.esito ? ` · secondo la tua valutazione, soglia ${r.esito.soglia}` : ''}` : 'Attività conclusa · secondo la tua valutazione';
+  document.getElementById('c-fine').innerHTML = `<h1 tabindex="-1" class="cart-esito${prova && r.esito ? r.esito.raggiunta ? ' ok' : ' ko' : ''}">${esitoTitolo}</h1><p class="cart-esito-sotto">${sotto}</p><h2>Esiti autovalutati</h2><p>${c.proposti == null ? 'Quantità non registrata' : pl(c.proposti, 'esercizio proposto', 'esercizi proposti')} · ${pl(c.scritti, 'risultato scritto', 'risultati scritti')} · ${pl(c.vuoti, 'campo vuoto', 'campi vuoti')}</p><p>${pl(c.coincidenti, 'risultato coincidente', 'risultati coincidenti')} · ${c.daRivedere} da rivedere.${prova ? ' La composizione della prova è una scelta del sito.' : ''}</p><button class="btn primary" data-crivedi="tutti">Rivedi i risultati</button>${r.rivedi ? `<button class="btn" data-crivedi="${r.rivedi.filtro}">Rivedi quelli da rivedere (${r.rivedi.quanti})</button>` : ''}<button class="btn" data-cnuova>Prepara un'altra attività</button><button class="btn" data-cfine="ritorno">${ritornoSezione(NAV_UI.origine?.sezione||'allenati',NAV_UI.origine?.segmento||'carteggio')}</button>`;
   document.getElementById('c-fine').classList.add('on'); sfondoInerte(); document.querySelector('#c-fine h1')?.focus();
 }
 
 function confermaScartoCart(salvata = false) {
   CART.scarto = salvata ? CART.bozze[0] : S.cprova?.lavoro;
   if (!CART.scarto) return;
+  el('c-scarto-testo').textContent = `Il testo scritto e i giudizi si perdono. ${CART.scarto.modo === 'simulazione' ? 'Scarti la prova?' : 'Scarti gli esercizi?'}`;
+  document.querySelector('[data-cscarta-si]').textContent = CART.scarto.modo === 'simulazione' ? 'Sì, scarta la prova' : 'Sì, scarta gli esercizi';
   document.getElementById('c-scarto').hidden = false;
   document.querySelector('[data-cscarta-si]')?.focus();
 }
@@ -6095,11 +6177,11 @@ document.addEventListener('click', (ev) => {
   if (t.id === 'c-start' || t.id === 'c-esercizi') return avviaCart();
   if (t.id === 'c-prev') return vaiCart(S.cprova.lavoro.posizione - 1);
   if (t.id === 'c-next') return vaiCart(S.cprova.lavoro.posizione + 1);
-  if (t.id === 'c-close') return chiudiCart();
-  if (t.dataset.criprendi !== undefined) return riprendiCart();
-  if (t.dataset.crimanda !== undefined) return chiudiCart();
-  if (t.dataset.criapri !== undefined) return riapriBozza();
-  if (t.dataset.cscarta !== undefined || t.dataset.cbozzaScarta !== undefined) return confermaScartoCart(t.dataset.cbozzaScarta !== undefined);
+  if (t.id === 'c-close') return tornaAlCarteggio();
+  if (t.dataset.cripresa !== undefined) return riprendiLavoroCart();
+  if (t.dataset.crimanda !== undefined) return tornaAlCarteggio();
+  if (t.dataset.cripresaScarta !== undefined) return confermaScartoCart(!(S.cprova && !S.cprova.conclusa));
+  if (t.dataset.cscarta !== undefined) return confermaScartoCart(false);
   if (t.dataset.cscartaSi !== undefined) return eseguiScartoCart();
   if (t.dataset.cscartaNo !== undefined) { document.getElementById('c-scarto').hidden = true; return; }
   if (t.id === 'c-copia' || t.dataset.ccopia !== undefined) return copiaRisultatiCart();
@@ -6252,7 +6334,7 @@ addEventListener('keydown', (e) => {
         document.getElementById('c-conferma').hidden = true;
         document.getElementById('c-consegna').focus();
       } else if (S.cprova.lavoro.fase === 'lavoro') consegnaCart();
-      else chiudiCart();
+      else tornaAlCarteggio();
       return;
     }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); return vaiCart(S.cprova.lavoro.posizione + 1); }

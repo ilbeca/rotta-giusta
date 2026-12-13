@@ -214,10 +214,10 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <p id="destinazione" role="status" hidden></p>
 </header>
 
-<section id="bozza" hidden><p id="bozza-txt"></p>
-  <button data-bozza="riapri">Riapri il lavoro</button><button data-bozza="scarta">Scarta la bozza</button>
-  <div id="bozza-conferma" hidden><p>Il testo scritto e i giudizi di questa attività si perdono. Scarti la bozza?</p>
-    <button data-bozza="scarta-si">Sì, scarta la bozza</button><button data-bozza="scarta-no">Annulla</button></div></section>
+<!-- La prova di carteggio in corso si riprende o si scarta da un blocco solo, in tre posti (P-123): in testa
+     alla Home, sulla porta «Simulazione d'esame» e nella sua preparazione. Lo scarto chiede conferma qui. -->
+<div id="bozza-conferma" hidden><p>Il testo scritto e i giudizi si perdono. Scarti la prova?</p>
+  <button data-bozza="scarta-si">Sì, scarta la prova</button><button data-bozza="scarta-no">Annulla</button></div>
 
 <main>
 <section class="view on" id="v-home">
@@ -238,6 +238,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   </div>
   <section id="tappa-1">
     <p id="guasto" role="alert" hidden>Non siamo riusciti a salvare le ultime risposte su questo dispositivo. Scarica le risposte adesso.</p>
+    <div id="home-ripresa" hidden></div>
     <div id="home-anonima">
       <h1>La patente nautica, un passo alla volta.</h1>
       <p>Quiz e carteggio per la patente senza limiti dalla costa, a motore e a vela. Gratis.</p>
@@ -367,7 +368,8 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <p id="c-giudizio">Tu svolgi gli esercizi sulla carta. Rotta Giusta ti propone una selezione e mostra la risposta ministeriale per confrontare il risultato. Sei tu a giudicare: il sito non corregge il carteggio.</p>
     <h2>Simulazione d'esame</h2>
     <p id="c-simulazione"></p>
-    <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>
+    <div id="c-ripresa" hidden></div>
+    <button id="c-prepara" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>
     <h2>Esercizi consigliati</h2>
     <p>Il sito sceglie gli esercizi: un giro che tocca tutte le tecniche, prima quelle degli esercizi andati male.</p>
     <button data-cporta="allenati" class="contorno">Esercizi consigliati</button>
@@ -378,6 +380,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <p>Senza carte: riconosci come impostare il problema. Non equivale a svolgerlo.</p>
     <button data-cporta="tecniche" data-v="tec" class="contorno">Che tecnica serve?</button>
     <p>Prima di cominciare: per la prova e gli esercizi su carta servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli.</p>
+    <div id="c-storico"></div>
   </div>
 </section>
 
@@ -447,6 +450,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <p id="prep-carta-testo"></p>
   <p id="c-quanti" role="status"></p>
   <div id="prep-carta-accesso" data-ruolo="avviso"></div>
+  <div id="c-prep-ripresa" hidden></div>
   <button id="c-start" data-ruolo="principale" hidden>Inizia la prova</button>
   <button id="c-esercizi" data-ruolo="principale" hidden>Inizia gli esercizi</button>
   <button id="t-start" data-ruolo="principale" hidden>Inizia il riconoscimento</button>
@@ -480,7 +484,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
 </div>
 
 <div id="cartrun">
-  <span id="c-pos"></span> <span id="c-time" role="timer"></span>
+  <h2 id="c-pos" tabindex="-1"></h2> <span id="c-time" role="timer"></span> <button id="c-close" aria-label="Torna al Carteggio">×</button>
   <div id="c-testo"></div>
   <label for="c-input">La tua risposta</label><textarea id="c-input"></textarea>
   <p id="c-memoria" hidden>Il lavoro e i giudizi di questa attività restano solo nella pagina aperta. Se la chiudi o la ricarichi li perdi.</p>
@@ -947,7 +951,9 @@ function mostraSezione(sezione, attivita) {
   }
   if (sezione === 'carteggio') {
     const P = E.PROVA_CARTEGGIO;
-    $('c-simulazione').textContent = `La prova di carteggio come all'esame: ${P.esercizi} esercizi in ${P.minuti} minuti, almeno ${P.soglia} giusti. È la prima prova dell'esame, e va superata per andare avanti.`;
+    $('c-simulazione').textContent = `Quattro esercizi sulla carta, a tempo, come all'esame.`;
+    dipingiRipresa();
+    $('c-storico').innerHTML = (S.cartFatte || []).map((x) => `<p><b>${x.prova ? 'Simulazione d\'esame' : 'Esercizi consigliati'}</b> <span>${quandoCarta(x.fine)} · ${pl(x.n, 'risposta', 'risposte')}</span></p>`).join('');
   }
   S.tappa = { sezione, attivita: sezione === 'allenati' && attivita === 'segnali' ? 'segnali' : null, segmento: null, pannello: null };
   document.title = TITOLI[sezione] ? `${TITOLI[sezione]} · Rotta Giusta` : 'Rotta Giusta — quiz e carteggio per la patente nautica';
@@ -1890,6 +1896,8 @@ function mostraCart() {
   $('c-prev').disabled = P.i === 0;
   $('c-next').disabled = P.i === P.lista.length - 1;
   dipingiBozza();
+  // Il fuoco al titolo dell'esercizio, non al campo: al telefono la tastiera non si apre da sola (P-123).
+  $('c-pos').focus({ preventScroll: true });
 }
 
 function annotaCart() {
@@ -1955,7 +1963,13 @@ function risultatoCart(P, righe) {
   const coincide = righe.filter((r) => r._t === 'c' && r.verdict === 1).length, tot = righe.filter((r) => r._t === 'c').length;
   S.cartUltima = { P, righe };
   const o = NAV.get(P.origineNav);
-  $('c-fine').innerHTML = `<h1 tabindex="-1">Esiti autovalutati</h1><p>Coincidono ${coincide} su ${tot}. Il giudizio è tuo.</p>
+  // L'esito e' la scritta piu' grande, e i plurali sono giusti (P-123).
+  const prova = !P.esercizi, scritti = P.risp.filter((x) => x.trim()).length, vuoti = P.lista.length - scritti;
+  P.conclusa = true;
+  (S.cartFatte = S.cartFatte || []).push({ fine: Date.now(), n: tot, prova });
+  const titolo = prova ? `${coincide >= E.PROVA_CARTEGGIO.soglia ? 'Superata' : 'Non superata'} · ${coincide} su ${tot}` : `${coincide} su ${tot} coincidono`;
+  $('c-fine').innerHTML = `<h1 tabindex="-1">${titolo}</h1><p>${prova ? 'Simulazione d\'esame consegnata · ' : ''}secondo la tua valutazione.</p>
+    <h2>Esiti autovalutati</h2><p>${pl(scritti, 'risultato scritto', 'risultati scritti')} · ${pl(vuoti, 'campo vuoto', 'campi vuoti')}</p>
     <button data-crivedi>Rivedi i risultati</button><button data-cfine="ritorno">${esc(o ? ritornoDi(o) : 'Torna alla Home')}</button>`;
   $('c-fine').classList.add('on');
   $('c-fine').querySelector('h1').focus();
@@ -2104,18 +2118,67 @@ function bozzeNellaCopia(db) {
   });
 }
 
+/** Il carteggio salvato nella copia si propone e non si riapre da solo; la pagina non salta al Carteggio (P-123). */
 async function offriBozze() {
-  $('bozza').hidden = true; $('bozza-conferma').hidden = true;
-  if (!S.db) return;
-  try {
-    const bozze = await bozzeNellaCopia(S.db);
-    S.bozze = bozze.sort((a, b) => b.inizio - a.inizio);
-    if (!bozze.length) return;
-    $('bozza-txt').textContent = 'Hai del lavoro di carteggio in corso su questo dispositivo.';
-  } catch {
-    $('bozza-txt').textContent = 'Non riusciamo a leggere il lavoro di carteggio salvato su questo dispositivo.';
+  $('bozza-conferma').hidden = true; S.erroreBozze = false;
+  if (!S.db) { S.bozze = null; return dipingiRipresa(); }
+  try { S.bozze = (await bozzeNellaCopia(S.db)).sort((a, b) => b.inizio - a.inizio); }
+  catch { S.bozze = null; S.erroreBozze = true; }
+  dipingiRipresa();
+}
+
+function pl(n, uno, molti) { return `${n} ${n === 1 ? uno : molti}`; }
+/** «alle 10:27», «ieri alle 10:27», «il 9 dicembre alle 10:27»: mai «2026-12-09T10:27». */
+function quandoCarta(t) {
+  const d = new Date(t), ora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const g = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), giorni = Math.round((g(new Date()) - g(d)) / 864e5);
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  return giorni === 0 ? `alle ${ora}` : giorni === 1 ? `ieri alle ${ora}` : giorni === -1 ? `domani alle ${ora}` : `il ${d.getDate()} ${MESI[d.getMonth()]} alle ${ora}`;
+}
+function lavoroCart() {
+  const P = S.cprova;
+  if (P && !P.conclusa) return { fase: P.fase, scritti: P.risp.filter((x) => x.trim()).length, n: P.lista.length, scadenza: P.scadenza, consegna: P.consegna, daGiudicare: P.esiti.filter((x) => x === null).length };
+  const b = S.bozze && S.bozze[0];
+  if (b) return { fase: b.fase, scritti: b.testi.filter((x) => x.trim()).length, n: b.lista.length, scadenza: b.scadenza, consegna: b.consegna, daGiudicare: b.giudizi.filter((x) => x === null).length };
+  return null;
+}
+function dipingiRipresa() {
+  const l = lavoroCart();
+  const riga = !l ? '' : l.fase === 'confronto' ? `consegnata ${quandoCarta(l.consegna)} · da giudicare: ${l.daGiudicare} su ${l.n}`
+    : `${l.scritti} su ${l.n} con un risultato scritto${l.scadenza ? (l.scadenza > Date.now() ? ` · il tempo scade ${quandoCarta(l.scadenza)}` : ' · il tempo è scaduto') : ''}`;
+  const blocco = (scarta) => l ? `<p><b>Prova di carteggio in corso</b> · ${riga}</p><button data-ripresa>Riprendi la prova</button>${scarta ? '<button data-bozza="scarta">Scarta la prova</button>' : ''}`
+    : S.erroreBozze && scarta ? '<p role="alert">Non riusciamo a leggere il carteggio in corso su questo dispositivo.</p>' : '';
+  $('home-ripresa').innerHTML = blocco(false); $('home-ripresa').hidden = !l;
+  $('c-ripresa').innerHTML = blocco(true); $('c-ripresa').hidden = !l && !S.erroreBozze;
+  const inPrep = !!l && !!S.prepCarta && S.prepCarta.che !== 'tecniche' && !$('prep-carta').hidden;
+  $('c-prep-ripresa').innerHTML = inPrep ? blocco(true) : ''; $('c-prep-ripresa').hidden = !inPrep;
+  if (inPrep) { $('c-start').hidden = true; $('c-esercizi').hidden = true; }
+}
+/** «Riprendi la prova»: quella della pagina, o quella salvata nella copia. */
+function riprendiLavoro() {
+  const P = S.cprova;
+  if (!P || P.conclusa) return riapriBozza();
+  nuovaVoce({ tipo: 'runner', attivita: 'carta', origineNav: P.origineNav || PILA[POS] }, location.pathname + location.search);
+  apriCart(P);
+}
+/** «Torna al Carteggio» dal runner: il Carteggio, con la prova ancora in corso (P-121 n. 1). */
+function tornaCarteggio() {
+  clearInterval(cTick);
+  $('cartrun').classList.remove('on'); $('c-fine').classList.remove('on'); document.body.classList.remove('in-attivita');
+  S.attivita = null;
+  vai('/?sezione=carteggio');
+  const b = document.querySelector('#c-ripresa [data-ripresa]'); if (b) b.focus();
+}
+/** Lo scarto confermato: la prova della pagina (e la sua bozza nella copia) o quella salvata. */
+function scartaLavoro() {
+  $('bozza-conferma').hidden = true;
+  const P = S.cprova;
+  if (!P || P.conclusa) return scartaBozza();
+  if (P.b && S.db) {
+    const t = S.db.transaction('meta', 'readwrite');
+    t.objectStore('meta').delete(chiaveBozza(P.id));
   }
-  $('bozza').hidden = false;
+  chiudiCart(); dipingiRipresa();
 }
 
 async function riapriBozza() {
@@ -2124,7 +2187,7 @@ async function riapriBozza() {
   const per = new Map(S.cart.map((e) => [e.id, e]));
   const r = E.riprendiBozza(b, Date.now());
   const x = r.bozza;
-  $('bozza').hidden = true;
+  S.bozze = S.bozze.filter((y) => y.id !== x.id);
   apriCart({ id: x.id, lista: x.lista.map((id) => per.get(id)), inizio: x.inizio, scadenza: x.scadenza, i: x.posizione,
     risp: [...x.testi], esiti: [...x.giudizi], fase: x.fase, consegna: x.consegna, scaduta: r.scaduta,
     b: { chiave: S.conto.chiave, ciclo: S.ciclo, revisione: b.revisione, stato: 'salvato', inVolo: null, ancora: false } });
@@ -2584,7 +2647,7 @@ function fermaQui() {
   // Il runner dell'account si ferma con lui: il suo testo non passa alla prova
   // anonima ne' a un altro account (area 4 §8.2). Uno cominciato senza account resta.
   if (S.cprova && S.cprova.b) chiudiCart();
-  $('bozza').hidden = true; S.bozze = null;
+  S.bozze = null; dipingiRipresa();
   if (S.ac) S.ac.abort();
   clearTimeout(timer);
   if (S.db) S.db.close();
@@ -3222,10 +3285,11 @@ document.addEventListener('click', (e) => {
   if (t.id === 'c-salva') return salvaCart();
   const bz = t.dataset.bozza;
   if (bz === 'copia') return copiaRisultati();
-  if (bz === 'riapri') return riapriBozza();
+  if (t.dataset.ripresa !== undefined) return riprendiLavoro();
+  if (t.id === 'c-close') return tornaCarteggio();
   if (bz === 'scarta') { $('bozza-conferma').hidden = false; return; }
   if (bz === 'scarta-no') { $('bozza-conferma').hidden = true; return; }
-  if (bz === 'scarta-si') return scartaBozza();
+  if (bz === 'scarta-si') return scartaLavoro();
   if (c0(t) === 'resta') return chiudiPannello();
   if (c0(t) === 'copia-uscita') return copiaBozzeUscita();
   if (c0(t) === 'scarta-esci') { S.scartaBozze = true; return esci(S.uscitaTutti); }
@@ -3298,6 +3362,7 @@ const plurDomande = (n) => (n === 1 ? '1 domanda' : `${n} domande`);
 
 /** H0, H1, HA: lo stato d'accesso viene prima, poi le righe della pagina. */
 function dipingiHome() {
+  dipingiRipresa();
   const conto = !!S.conto && !S.scaduto;
   $('home-anonima').hidden = conto;
   $('home-conto').hidden = !conto;
@@ -3545,7 +3610,7 @@ function mostraPrepCarta() {
   $('prep-carta-titolo').textContent = { prova: 'Simulazione d\'esame', allenati: 'Esercizi consigliati', scegli: 'Scegli tu', tecniche: 'Che tecnica serve?' }[che];
   $('prep-carta-testo').textContent = che === 'prova'
     ? `La prova di carteggio come all'esame: ${E.PROVA_CARTEGGIO.esercizi} esercizi, uno per argomento, in ${E.PROVA_CARTEGGIO.minuti} minuti; servono ${E.PROVA_CARTEGGIO.soglia} giusti. ${E.PROVA_CARTEGGIO.assunzione}`
-    : che === 'tecniche' ? 'Riconosci le tecniche necessarie per impostare il problema. La classificazione è del progetto, non del Ministero.'
+    : che === 'tecniche' ? 'Leggi il problema e scegli tutte le tecniche necessarie per impostarlo. La classificazione è del progetto, non del Ministero.'
       : che === 'allenati' ? 'Un giro che tocca tutte le tecniche degli esercizi di questa banca. Prima vengono le tecniche degli esercizi che hai giudicato da rivedere. Svolgi gli esercizi sulla carta, senza limite di tempo; poi confronti e giudichi tu.'
         : 'Scegli tecnica, argomento o carta, e se rifare gli esercizi da rivedere o proseguire con quelli mai fatti.';
   // Le due porte della carta (§5.2, §5.3): la lista e i numeri dal motore, una chiamata.
@@ -3574,6 +3639,7 @@ function mostraPrepCarta() {
   $('c-esercizi').disabled = (che === 'allenati' || che === 'scegli') && !S.prepCarta.lista.length;
   $('t-start').hidden = che !== 'tecniche';
   $('prep-carta-chiudi').textContent = ritornoDi(origine);
+  dipingiRipresa();
   $('prep-carta-titolo').focus({ preventScroll: true });
 }
 

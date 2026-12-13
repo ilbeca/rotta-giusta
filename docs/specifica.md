@@ -1525,7 +1525,22 @@ il giudizio, il riepilogo e la revisione sono nella pagina dalla v0.29.0 (P-21,
 controllo ha un regime solo (P-50, §9.6).
 
 **Stati.** *Foglio finito* in Scegli tu sulla carta: dirlo, non spegnere il pulsante in
-silenzio.
+silenzio. *Carteggio in corso* (P-123, 13 dicembre 2026): un lavoro non concluso — nella
+pagina aperta, o nella copia dell'account dopo una ricarica — ha un nome solo, «Prova di
+carteggio in corso» («Esercizi di carteggio in corso» per un allenamento), con quanti
+risultati sono scritti e l'ora della scadenza detta come la dice una persona («il tempo
+scade alle 11:27»). Si riprende con «Riprendi la prova» e si scarta con «Scarta la prova»,
+dalla porta «Simulazione d'esame» — dove «Prepara la simulazione» resta, di contorno — e
+dalla sua preparazione, dove la ripresa sta al posto di «Inizia la prova»; in testa alla
+Home c'è la sola ripresa. Dal runner «Torna al Carteggio» torna al Carteggio, non alla
+preparazione (R-BOZZA-08). Fino a P-123 la ripresa stava in fondo alla sezione, e dalla
+preparazione «Inizia la prova» rispondeva con un avviso senza un'azione (P-121 n. 1).
+
+**Testi.** Nel Carteggio nessuna frase presenta il carteggio come la prova che viene
+prima o che decide il resto: il fatto si dice una volta, in «Com'è fatto l'esame» (nota
+della decisione 6 di P-120). Le condizioni della prova stanno una volta, nella sua
+preparazione; l'assunzione della composizione è la frase di `PROVA_CARTEGGIO.assunzione`,
+per chi studia, senza il codice Q-CART4 (R-UX-08).
 
 **Casi limite.** La carta 42/D non ha **nessun** esercizio di carburante, quindi
 la regola «un esercizio per ciascuno dei quattro argomenti» non potrebbe reggersi
@@ -1685,9 +1700,17 @@ vengono da `concludiBozza()` in tutti e due gli stati — nessuna con un giudizi
 rinviato, gli stessi uid a un ritento —, e la pagina non ne scrive altre
 (R-FLU-23).
 
+All'apertura di un esercizio il fuoco va al suo titolo, «Esercizio 1 di 4», e non al
+campo: al telefono la tastiera non si apre da sola (R-BOZZA-10, P-123). Dopo una
+ricarica, o aprendo `/`, il sito apre dove si è chiesto: la Home propone «Riprendi la
+prova» in testa, e non salta al Carteggio (R-BOZZA-09; fino a P-123 `offriBozze()`
+chiamava `mostraVista('cart')`, P-121 n. 2).
+
 Il pallino verde sul numero dice «qui ho scritto qualcosa», non «è giusto». La
 consegna è a due tocchi, in pagina, **mai** con `confirm()` nativo. Alla
-correzione, la risposta ministeriale accanto alla tua, e **giudichi tu**.
+correzione, la risposta ministeriale accanto alla tua, neutra, e **giudichi tu**. Alla
+fine l'esito — «Superata · 3 su 4», «Non superata», o «Da giudicare» — è la scritta più
+grande, con i plurali giusti (R-FLU-27).
 Indietro con del lavoro chiede «Vuoi tornare al Carteggio? Il lavoro resta in
 questa pagina»; la scadenza continua.
 
@@ -1904,7 +1927,7 @@ ottobre 2026, con `curl` su `rottagiusta.it` (§3.5).
 | R-SEL-09 | La banca vela si restringe per voce, non per tema | `test_engine.mjs::la banca vela si restringe per voce` |
 | R-SEL-10 | La prova di carteggio: uno per argomento, soglia 3 su 4 | `test_engine.mjs::la soglia della prova di carteggio e 3 su 4` |
 | R-SEL-11 | Lo screening apre esattamente le domande che promette, e il numero lo da' il motore contando la banca | `test_engine.mjs::lunghezzaScreening: il numero promesso e la lista che si apre coincidono` |
-| R-SEL-12 | Le condizioni della prova di carteggio — 4 esercizi, 60 minuti, 3 su 4 — hanno una sorgente sola nel motore, con la loro fonte, e l'assunzione Q-CART4 viaggia con il contratto invece di stare in un commento | `test_engine.mjs::provaCarteggio: le condizioni della prova hanno una sorgente sola` |
+| R-SEL-12 | Le condizioni della prova di carteggio — 4 esercizi, 60 minuti, 3 su 4 — hanno una sorgente sola nel motore, con la loro fonte, e l'assunzione Q-CART4 viaggia con il contratto invece di stare in un commento. Dal P-123 il suo testo si legge in schermata: è una frase per chi studia, che rimanda alla scuola, senza il codice Q-CART4 | `test_engine.mjs::provaCarteggio: le condizioni della prova hanno una sorgente sola` |
 | R-SEL-13 | La prova di carteggio apre quattro esercizi distinti, uno per argomento, rimescolati, senza filtro per carta, e le carte richieste vengono dalla lista | `test_engine.mjs::provaCarteggio: quattro esercizi distinti, uno per argomento, sulla banca vera` |
 | R-SEL-14 | La prova cieca non guarda lo storico, risultato intero compreso, e le sue riprese non si contano: `null`, non zero | `test_engine.mjs::provaCarteggio: la prova cieca non guarda lo storico` |
 | R-SEL-15 | Con la precedenza ai mai provati le riprese effettive si dichiarano per argomento e per esercizio, prima dell'avvio, e la prova non esce mai corta | `test_engine.mjs::provaCarteggio: con la precedenza ai mai provati le riprese si dicono per argomento` |
@@ -2071,6 +2094,7 @@ del progetto di preparazione. Il §4 di `prossima-versione.md` li motiva.
 | R-FLU-24 | Carta e riconoscimento si chiudono con un riepilogo e una revisione dell'attività intera, da una sola chiamata a `dettaglioCarteggio()`: conteggi, schede ed esito come il motore li dà — l'esito solo per una prova con tutti i giudizi —, «Rivedi quelli da rivedere (D)» con D uguale alle schede che apre, un legame ambiguo senza numeri, una lettura fallita distinta da un'attività che non c'è, i mancanti `null` senza la banca; anche per le prove di prima, i giri ricostruiti e fra attività estranee. Eseguito sulla pagina vera, che fa almeno le verifiche della pagina di riferimento | `test_interfaccia.py::test_carteggio_riepilogo` |
 | R-FLU-25 | La riprova esatta resta dei quiz: il riepilogo del Carteggio non chiama `erroriSessione()` né offre una lista da riaprire, e il seguito è una preparazione nuova (area 4 §7.3). Un controllo suo, distinto da quello del riepilogo | `test_interfaccia.py::test_carteggio_senza_riprova` |
 | R-FLU-26 | Il controllo del Carteggio si prova contro sé stesso a ogni esecuzione: una pagina di riferimento lo passa, e ciascuna delle sue rotture dichiarate lo fa fallire nominando il difetto | `test_interfaccia.py::test_carteggio_provato_al_contrario` |
+| R-FLU-27 | Alla fine della prova di carteggio l'esito è la scritta più grande del risultato — misurato sul corpo calcolato: con tre giudizi su quattro coincidenti «Superata · 3 su 4» —, il risultato dice «1 risultato scritto» e «3 campi vuoti», mai «1 risultati»; e nel Carteggio la prova fatta porta una data che si legge («alle 10:27»), non «2026-12-09T10:27». In Chrome, senza account, sulla pagina vera e sulla pagina di riferimento del client, con tre rotture (C-25:esito, P-123; P-120 n. 7, P-121 n. 8) | `test_interfaccia.py::test_carteggio_esito` |
 
 **Un regime solo per il ciclo, e che cosa il controllo non vede** (P-31 e
 P-37). R-FLU-01 e R-FLU-10 erano scritti per il passaggio all'area 3 (§10.1 del
@@ -2167,6 +2191,7 @@ liste, perché una lista in un prompt è una regola da ricordare.
 | R-UX-04 | Gli extra non compaiono dentro la mappa della copertura: i Segnali stanno in Allenati in un riquadro loro, «extra banca», e si aprono da «Gioca ai Segnali» (compito 06 di N-01, `test_interfaccia.py::test_porte_tragitti`); che non stiano nella mappa delle Statistiche resta scoperto come prima | scoperto — dipende dalla struttura della Rotta, ancora aperta (§10) |
 | R-UX-05 | Il carico di un'attività si annuncia in minuti, non solo in domande | scoperto — decisione aperta (§10) |
 | R-UX-07 | Finché Q-AMBITO è aperta, la pagina non carica `carteggio_e12.json`: provato al contrario su una copia della pagina vera e su una della pagina di riferimento | `test_interfaccia.py::test_carteggio_ambito` |
+| R-UX-08 | Nel testo che si vede del Carteggio nessun codice interno (Q-CART…) e nessuna frase che presenti il carteggio come la prova che viene prima o che decide il resto («prima prova», «eliminatoria», «propedeutico»): il sito non si costruisce sul carteggio, anche per chi fa l'esame entro le 12 miglia (nota della decisione 6 di P-120). Nella preparazione della simulazione nessun «Q-CART4» e le condizioni una volta sola; «Che tecnica serve?» spiegata una volta, senza parole spezzate a metà (nessun `overflow-wrap: anywhere`). In Chrome a 375×812, con due rotture (C-25:testi, P-123; P-120 n. 16, 33). «Com'è fatto l'esame» non lo guarda: è di C-2 | `test_interfaccia.py::test_carteggio_testi` |
 
 ### 9.9 L'accesso
 
@@ -2601,6 +2626,9 @@ pubblicato ha la bozza dalla v0.29.0, il rilascio degli account.
 | R-BOZZA-05 | Senza account il testo del carteggio non si scrive in nessuno storage né verso l'API, la pagina dice che resta finché è aperta, e dopo una ricarica non c'è niente da riprendere | `test_interfaccia.py::test_client_bozza_senza_account` |
 | R-BOZZA-06 | Con l'account il testo è una bozza nella copia dell'account: regge una ricarica senza tempo nuovo, una prova scaduta si apre al confronto, un guasto non dice «salvato» e offre di copiare, il giudizio rinviato non diventa una riga, la conclusione scrive le righe e toglie la bozza, «Esci» non la cancella senza una scelta e lo scarto chiede conferma, e fra due schede l'uscita la conta, la scheda ferma non ricrea la copia e un altro account non la trova. Sulla pagina vera, C-19 intero, dal 30 settembre 2026 (P-21); fino ad allora difetto aperto dichiarato | `test_interfaccia.py::test_client_bozza` |
 | R-BOZZA-07 | Il banco della bozza è provato contro sé stesso: la pagina di riferimento passa C-19 intero, e ciascuna delle sue rotture lo fa fallire nominando il difetto | `test_interfaccia.py::test_client_provato_al_contrario` |
+| R-BOZZA-08 | Il vicolo cieco della prova interrotta non c'è (P-121 n. 1): senza account, dal runner con del testo, il pulsante «Torna al Carteggio» porta al Carteggio, `/?sezione=carteggio`, senza la preparazione aperta; lì, a 375×812, «Riprendi la prova» è nel primo schermo con niente sopra; nella preparazione della simulazione «Riprendi la prova» sta nel primo schermo al posto di «Inizia la prova»; e riapre il runner con il testo scritto. In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con due rotture (C-25:ritorno, P-123) | `test_interfaccia.py::test_carteggio_ripresa` |
+| R-BOZZA-09 | Con una prova in corso nella copia dell'account, `/` resta `/` e mostra la Home (P-121 n. 2, decisione 1): «Riprendi la prova» in testa, nel primo schermo a 375×812; il runner non si riapre da solo (§7.6); toccata, la ripresa riapre la prova dove era. Con due rotture: la pagina che salta al Carteggio, la prova che si riapre da sola (C-25:home, P-123) | `test_interfaccia.py::test_carteggio_home_ripresa` |
+| R-BOZZA-10 | All'apertura di un esercizio della carta, e passando al successivo, il fuoco è nel runner e non su un campo: sul titolo «Esercizio i di n». Al telefono la tastiera non si apre da sola (P-120 n. 6). Con una rottura (C-25:fuoco, P-123) | `test_interfaccia.py::test_carteggio_fuoco` |
 
 **Che cosa questi controlli non vedono**, per esteso nel §12 del progetto del
 client: giro e tappeto nella pagina (la stessa bozza, provata nel motore), la
@@ -4025,3 +4053,14 @@ successo, ed è il motivo per cui questo file esiste.
   stessa chiamata. Ora il motore accetta il singolare come `coda()`, e
   R-MAPPA-18 pretende che i cinque sommino ai quesiti della riga e diano i tre
   di `classifica()`: un metro che non è `contaStati()`.
+
+- **13 dicembre 2026 — il Carteggio e la prova interrotta (P-123, C-1).** Una
+  prova di carteggio non conclusa era un vicolo cieco: dal runner «Torna al
+  Carteggio» apriva la preparazione, e lì «Inizia la prova» rispondeva con un
+  avviso senza un'azione; con la prova nella copia dell'account, `/` saltava al
+  Carteggio. Ora il lavoro in corso ha un nome solo e una ripresa nel Carteggio,
+  nella sua preparazione e in testa alla Home; il fuoco del runner va al titolo
+  dell'esercizio; l'esito è la scritta più grande; i testi dicono le condizioni
+  una volta, senza «Q-CART4» e senza presentare il carteggio come la prova che
+  viene prima. Entrano R-FLU-27, R-UX-08, R-BOZZA-08…10, il gruppo C-25 del
+  banco del client; R-SEL-12 dice che l'assunzione si legge in schermata.
