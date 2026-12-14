@@ -198,6 +198,18 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     padding:0 var(--s-12);background:#fff;border-top:1px solid #444}
   #barra a{min-width:44px;min-height:var(--s-48);display:flex;align-items:center;justify-content:center;font-size:var(--t-12);font-weight:var(--w-700);white-space:nowrap;margin:0}
 }
+/* P-125 (C-3, decisione 9 di P-121): la voce attiva della barra in colore pieno, le
+   altre piu' chiare e meno pesanti, e la barretta resta, sotto al computer e sopra al
+   telefono. Le altre restano almeno a 4,5:1 sul fondo (R-RIF-11). */
+#barra a{color:var(--ink-3);font-weight:var(--w-600);border-bottom:3px solid transparent;text-decoration:none}
+#barra a[aria-current="page"]{color:var(--acc);font-weight:var(--w-700);border-bottom-color:var(--acc)}
+html[data-volto="carta"] #barra a{color:#c2d0d9}
+html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-color:#fff}
+@media (max-width: 899px){#barra a{font-weight:var(--w-600);border-bottom:0;border-top:3px solid transparent}#barra a[aria-current="page"]{font-weight:var(--w-700);border-top-color:var(--acc)}}
+/* P-125 (P-120 n. 11): un titolo che prende il fuoco da script non mostra il contorno
+   del browser; il fuoco resta, per il lettore di schermo. Quello dei controlli no. */
+:is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
+#conto-porta{display:inline-flex;align-items:center;gap:var(--s-8)}
 /* P-94: punto delle rotture */
 </style>
 <body>
@@ -207,7 +219,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <a class="da-solo" href="/" data-v="home">Home</a><a class="da-solo" href="/?sezione=esame" data-v="esame">Esame</a><a class="da-solo" href="/?sezione=allenati" data-v="allenati">Allenati</a><a class="da-solo" href="/?sezione=carteggio" data-v="carteggio">Carteggio</a><a class="da-solo" href="/?sezione=statistiche" data-v="statistiche">Statistiche</a>
   </nav>
   <button id="ferma-movimento" aria-pressed="false">Ferma il movimento</button>
-  <span data-avatar><button id="conto-porta" aria-haspopup="dialog">Accedi</button><span id="info-segnale" hidden> · Salvataggio da controllare</span></span>
+  <span data-avatar><button id="conto-porta" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><use href="#i-persona"/></svg><span id="conto-etichetta">Accedi</span></button><span id="info-segnale" hidden> · Salvataggio da controllare</span></span>
   <p id="conto-stato" role="status"></p>
   <p id="conto-verifica" role="status" hidden></p>
   <p id="seg-stato" role="status"></p>
@@ -2482,7 +2494,7 @@ const SCADUTO = 'L\'accesso non è più valido. Entra di nuovo per inviare le ri
 /** Un 401 durante il lavoro: la copia resta di chi c'era, e la porta torna «Accedi» (account-client §3.1). */
 function scaduto() {
   S.scaduto = true;
-  $('conto-porta').textContent = 'Accedi';
+  $('conto-etichetta').textContent = 'Accedi';
   $('conto-stato').textContent = SCADUTO;
 }
 
@@ -2650,7 +2662,7 @@ async function entra(io) {
   // lasci, cioe' che abbia fermato le sue richieste (§9.1).
   const mio = S.ciclo;
   navigator.locks.request(nomeDb(S.conto.chiave), { mode: 'shared' }, () => (mio !== S.ciclo ? null : new Promise((r) => { S.rilascia = r; })));
-  $('conto-porta').textContent = 'Account';
+  $('conto-etichetta').textContent = 'Account';
   $('esporta').hidden = false;
   if (io.data_esame !== undefined) $('esame-data').value = io.data_esame || '';
   if (io.abilitazione !== undefined || io.conseguimento !== undefined) { S.scelte = { abilitazione: io.abilitazione ?? null, conseguimento: io.conseguimento ?? null }; sommarioEsame(); }
@@ -2675,7 +2687,7 @@ function fermaQui() {
   if (S.rilascia) S.rilascia();
   S.db = null; S.conto = null; S.rilascia = null; S.trasf = null; S.scaduto = false; S.io = null;
   dipingiEsito();
-  $('conto-porta').textContent = 'Accedi';
+  $('conto-etichetta').textContent = 'Accedi';
   $('conto-stato').textContent = '';
   $('esporta').hidden = true;
   $('seg-stato').textContent = '';
@@ -3935,5 +3947,6 @@ async function salvaScelte() {
     : 'La data è salvata. Le altre scelte valgono solo per questa pagina: il server collegato non le conserva.';
 }
 </script>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol></defs></svg>
 </body>
 </html>

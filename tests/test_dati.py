@@ -794,10 +794,22 @@ def test_serve():
             st, h, _ = chiedi(p)
             check('serve.py: %s -> %d, come statichost.eu' % (p, codice), st == codice,
                   '%d%s' % (st, (' -> ' + h['location']) if 'location' in h else ''))
-        st, h, corpo = chiedi('/non-esiste')
-        check('serve.py: il 404 e\' testo semplice, «404 Not Found»',
-              corpo == b'404 Not Found' and h.get('content-type', '').startswith('text/plain'),
-              '%r %s' % (corpo[:40], h.get('content-type')))
+        # La pagina d'errore nostra (P-125, P-121 n. 15, decisione 10): statichost.eu usa
+        # /404.html se c'e' (https://www.statichost.eu/docs/routing/, «Custom 404 Not
+        # Found pages», letta il 14 dicembre 2026), e il suo sito risponde 404 con la
+        # pagina in HTML. Senza il file, il 404 resta il testo semplice dell'host:
+        # e' il caso dei siti di prima che test_copia_del_sito serve.
+        nostra = SITE / '404.html'
+        for p in ('/non-esiste', '/allenati', '/esame/'):
+            st, h, corpo = chiedi(p)
+            if nostra.is_file():
+                check('serve.py: %s -> 404 con site/404.html, come statichost.eu' % p,
+                      st == 404 and corpo == nostra.read_bytes() and h.get('content-type', '').startswith('text/html'),
+                      '%d %s %r' % (st, h.get('content-type'), corpo[:40]))
+            else:
+                check('serve.py: %s -> 404, «404 Not Found» in testo semplice' % p,
+                      st == 404 and corpo == b'404 Not Found' and h.get('content-type', '').startswith('text/plain'),
+                      '%d %r %s' % (st, corpo[:40], h.get('content-type')))
         check('serve.py: /sw.js no-cache, da site/_headers',
               chiedi('/sw.js')[1].get('cache-control') == 'no-cache', chiedi('/sw.js')[1].get('cache-control'))
         check('serve.py: il resto public, max-age=0, must-revalidate',
@@ -824,6 +836,36 @@ def test_serve():
     check('serve.py: il docstring nomina l\'host che riproduce', 'statichost.eu' in doc)
     check('serve.py: il docstring non dichiara piu\' Cloudflare', 'Cloudflare' not in doc)
 
+
+
+def test_pagina_non_trovata():
+    """R-ARCH-21 (P-125, P-121 n. 15, decisione 10): un indirizzo che il sito non ha non
+    risponde piu' con «404 Not Found» in testo, senza barra ne' link e a 981 px su un
+    telefono, ma con site/404.html: la pagina d'errore che statichost.eu serve se c'e'
+    (https://www.statichost.eu/docs/error-pages/ e /docs/routing/, letti il 14 dicembre
+    2026). Il meta viewport, il marchio, «Vai alla Home» verso /, gli indirizzi puliti
+    (R-ARCH-05), nessuna risorsa da altri host (lo dice test_nessuna_risorsa_di_terzi, che
+    legge tutte le pagine), e nessuno script: una pagina d'errore non ha niente da fare."""
+    f = SITE / '404.html'
+    check('site/404.html esiste', f.is_file())
+    if not f.is_file():
+        return
+    t = f.read_text(encoding='utf-8')
+    check('404.html: meta viewport', re.search(r'<meta name="viewport" content="width=device-width', t) is not None)
+    check('404.html: lingua italiana', '<html lang="it">' in t)
+    check('404.html: il titolo dice che la pagina non c\'e\'',
+          re.search(r'<title>[^<]*(non c.e|non trovata)[^<]*Rotta Giusta</title>', t, re.I) is not None,
+          (re.search(r'<title>(.*?)</title>', t) or [None, ''])[1])
+    check('404.html: il marchio, verso la Home', re.search(r'<a [^>]*href="/"[^>]*>\s*<img [^>]*src="/marchio.svg"', t) is not None)
+    check('404.html: «Vai alla Home», verso /', re.search(r'<a [^>]*href="/"[^>]*>\s*Vai alla Home\s*</a>', t) is not None)
+    cattivi = re.findall(r'href="(/[A-Za-z0-9._/-]+\.html)"', t)
+    check('404.html: nessun link interno con .html', not cattivi, cattivi)
+    check('404.html: nessuno script', '<script' not in t)
+    # I link interni portano a indirizzi che il sito serve.
+    for h in re.findall(r'href="(/[^"#?]*)', t):
+        pulito = h.strip('/')
+        ok = pulito == '' or (SITE / pulito).is_file() or (SITE / (pulito + '.html')).is_file()
+        check('404.html: %s e\' un indirizzo che il sito serve' % h, ok)
 
 # --- i concetti: una sorgente per tema, composta in site/dati/concetti.json --------
 # P-106, piano-2026-11 §4 B-2. Il file pubblicato non si scrive a mano: lo compone
@@ -952,7 +994,7 @@ def test_concetti():
 def main():
     for t in (test_controlla, test_worktree_esclusi, test_titolare, test_segreti, test_materiale_dichiarato, test_quiz, test_meta, test_figure, test_progressivi, test_invarianti,
               test_carteggio, test_sw, test_nessuna_risorsa_di_terzi, test_rinomino, test_manifest_icone, test_indirizzi,
-              test_serve, test_concetti):
+              test_serve, test_pagina_non_trovata, test_concetti):
         t()
     su = (' — sulla copia del sito %s, NON su site/' % SITE) if SITO else ''
     if falliti:

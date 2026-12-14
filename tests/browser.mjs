@@ -364,8 +364,10 @@ export async function avviaChrome({ attesaMs = 15000, nomi = [] } = {}) {
        * la luminanza dietro un testo sopra la carta della Home (T-15:velo, decisione
        * 14 del volto), letta con tests/png.mjs. Non si confrontano immagini.
        */
-      async schermata() {
-        const { data } = await cmd('Page.captureScreenshot', { format: 'png' }, sessionId);
+      async schermata(ritaglio = null) {
+        // `ritaglio` ({ x, y, width, height } in pixel CSS) per una parte sola: la barra,
+        // l'intestazione (P-125, le schermate del collaudo).
+        const { data } = await cmd('Page.captureScreenshot', { format: 'png', ...(ritaglio ? { clip: { ...ritaglio, scale: 1 } } : {}) }, sessionId);
         return Buffer.from(data, 'base64');
       },
       /**
