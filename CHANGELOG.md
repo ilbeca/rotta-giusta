@@ -11,6 +11,25 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+## [0.38.0] — 2026-12-14
+
+**Una prova di carteggio lasciata a metà si riprende, e Esame non mette il
+carteggio davanti a tutto.** Una prova interrotta ha un nome solo, «Prova di
+carteggio in corso», e si riprende o si scarta dal Carteggio, dalla sua
+preparazione e da una striscia in testa alla Home; aprire `/` mostra la Home
+invece di saltare al Carteggio. Nel runner dei quiz, al telefono, dopo un
+errore si vedono subito la risposta scelta e quella giusta; al computer le
+risposte stanno in una colonna leggibile. Esame tiene «Inizia la prova» nel
+primo schermo anche con la vela accesa, e dice dove si simula il carteggio
+senza presentarlo come la prova che decide il resto: dove il sito elenca le
+parti dell'esame l'ordine è quiz base, vela, carteggio. Il riepilogo dice se
+l'attività è conclusa o interrotta, la simulazione si colora solo sotto i
+cinque minuti, e la consegna dice quante domande mancano. Il server si porta
+allo stesso tag con `rg-aggiorna`, perché importa `engine.js` — che ha il testo
+nuovo dell'assunzione della prova di carteggio — e perché `GET /v1/salute` dica
+la versione nuova. Le voci che seguono sono il lavoro di questi giorni, com'è
+stato scritto allora.
+
 ### Verificato — la v0.37.1, in linea
 
 - **Il tag e la pagina.** `v0.37.1` è un tag annotato su `51e85c0`, pushato con
