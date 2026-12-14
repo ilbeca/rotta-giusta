@@ -28,6 +28,90 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   `Retry-After` al sito. `/var/lib/rg/precedente` dice `v0.37.0`.
 - **Non guardato:** le Statistiche con l'account vero sul sito pubblicato.
 
+### Corretto — P-123 (C-1): il Carteggio e la prova interrotta
+
+- **Una prova di carteggio interrotta era un vicolo cieco** (P-121 n. 1, P1). Dal
+  runner, «Torna al Carteggio» apriva la preparazione della simulazione, e lì
+  «Inizia la prova» rispondeva con un avviso rosso senza un pulsante per
+  riprendere o scartare; la ripresa stava in fondo alla sezione, con il nome
+  «Valutazione in corso». Ora il lavoro non concluso ha un nome solo, «Prova di
+  carteggio in corso» («Esercizi di carteggio in corso» per un allenamento),
+  quanti risultati sono scritti e l'ora della scadenza detta come la dice una
+  persona («il tempo scade alle 11:27»). Si riprende con «Riprendi la prova» e
+  si scarta con «Scarta la prova» dalla porta «Simulazione d'esame», dove
+  «Prepara la simulazione» resta di contorno, e dalla preparazione, dove la
+  ripresa sta al posto di «Inizia la prova». «Torna al Carteggio» torna al
+  Carteggio.
+- **Con una prova nella copia dell'account, `/` saltava al Carteggio** (P-121
+  n. 2, decisione 1). Il colpevole era `offriBozze()`, che chiamava
+  `mostraVista('cart')`. Ora `/` resta la Home, con la sola ripresa in testa;
+  la prova si propone e non si riapre da sola (§7.6). È l'unica cosa toccata
+  della Home.
+- **Il resto della sezione:**
+  - all'apertura di un esercizio il fuoco va sul titolo «Esercizio i di n», non
+    sul campo, così al telefono la tastiera non si apre da sola;
+  - alla fine l'esito è la scritta più grande, con i plurali giusti: «Superata ·
+    3 su 4», «1 risultato scritto», non «1 risultati scritti»;
+  - la prova fatta porta una data che si legge, non «2026-12-09T10:27»;
+  - nella preparazione le condizioni ci sono una volta, e
+    `PROVA_CARTEGGIO.assunzione` è una frase per chi studia, senza «Q-CART4»,
+    che rimanda alla scuola;
+  - nessuna frase del Carteggio presenta più il carteggio come la prima prova
+    (nota della decisione 6);
+  - «Che tecnica serve?» spiegata una volta, senza una scheda dentro un'altra e
+    senza parole spezzate a metà;
+  - nel confronto la risposta ministeriale non è più colorata prima del
+    giudizio, e «Il risultato coincide» ha un'area di tocco vera.
+
+  «Com'è fatto l'esame» non è toccato: è di C-2.
+- **Prima i controlli, rossi.** Un gruppo nuovo del banco del client, C-25, in
+  cinque parti: R-BOZZA-08, 09 e 10, R-FLU-27 e R-UX-08. Sulla pagina di `main`
+  erano rosse tutte e cinque, ognuna al primo passo:
+  - ritorno: «torna al Carteggio, non alla preparazione»;
+  - home: «nessun «Riprendi la prova» dopo il caricamento», perché la pagina era
+    sul Carteggio;
+  - fuoco: «fuoco su TEXTAREA#c-input»;
+  - testi: «si legge «prima prova»»;
+  - esito: «la più grande, a 32 px, è «Simulazione d'esame consegnata»».
+
+  Dopo, le 21 verifiche sono verdi sulla pagina vera e sulla pagina di
+  riferimento del client, che ha imparato il comportamento nuovo. C-19, la bozza,
+  segue i nomi nuovi ed è verde su tutte e due.
+- **Provato al contrario su dieci rotture** della pagina di riferimento, tutte
+  rosse ognuna per il suo motivo:
+  - «Torna» che riapre la preparazione;
+  - la preparazione che offre ancora «Inizia»;
+  - `/` che salta al Carteggio;
+  - la prova che si riapre da sola;
+  - il fuoco sul campo;
+  - «Q-CART4» in schermata;
+  - «prima prova»;
+  - l'esito più piccolo;
+  - «1 risultati scritti»;
+  - la data ISO.
+
+  Il controllo dell'assunzione nel motore pretende ora che non nomini un codice
+  Q-CART. Due rotture vecchie seguono il testo nuovo della pagina di riferimento:
+  il pulsante con il suo `id`, e l'assunzione copiata in pagina.
+- **Guardato:** schermate prima e dopo in `docs/collaudo-c1/`, a 375×812 e
+  1280×800, senza account e con un account di prova con una prova aperta.
+  Guardandole è uscita la striscia della Home al computer, con il titolo chiaro
+  su un fondo chiaro: il colore del testo è stato corretto.
+- Specifica: §7.3 e §7.6 dicono la pagina com'è, R-SEL-12 è esteso, entrano
+  R-FLU-27, R-UX-08, R-BOZZA-08, 09 e 10.
+- **Suite:**
+  - motore 240/244 con i quattro skip previsti;
+  - server 89/89 con Node 26.13 (la LTS 24 non c'è sul disco, quindi motore e
+    server non sono stati rifatti con lei);
+  - dati 268, specifica **1.242** (erano 1.222), guardiano verde;
+  - interfaccia **7.595** (erano 7.464) in 6 min 03 s, con la 8620 guardata
+    libera per 90 s.
+- **Un rosso intermittente del banco.** Un primo giro intero dell'interfaccia
+  ha dato verde, una volta, la rottura vecchia «due pulsanti pieni nel
+  riepilogo con un errore». Da sola è rossa sette volte su sette, e il secondo giro
+  intero è verde. Questa sessione non ha toccato il riepilogo dei quiz della
+  pagina di riferimento; il perché non l'ho cercato.
+
 ## [0.37.1] — 2026-12-13
 
 **Le Statistiche dicono i numeri di ogni argomento.** Fino a ieri, aperto un

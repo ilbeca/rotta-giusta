@@ -561,9 +561,11 @@ export const PROVA_CARTEGGIO = Object.freeze({
   erroriMax: ESERCIZI_PROVA - SOGLIA_PROVA,
   argomenti: Object.freeze(['navigazione costiera', 'correnti', 'scarroccio', 'carburante']),
   fonte: 'DM 323/2021, art. 6 c. 6: quattro quesiti indipendenti, 60 minuti, almeno 3 su 4.',
-  assunzione: "Q-CART4: un esercizio per ciascuno dei quattro argomenti è un'assunzione del sito, "
-    + 'non una composizione del decreto, che dice soltanto «quattro quesiti indipendenti». '
-    + 'La carta 42/D non ha esercizi di carburante: una prova così può richiedere più carte.',
+  // Una frase per chi studia, e si legge in schermata: il nome Q-CART4 resta nella
+  // specifica (P-123; P-120 n. 16, nota 3 dell'autore).
+  assunzione: "Un esercizio per argomento è una scelta del sito: il decreto dice soltanto "
+    + '«quattro quesiti indipendenti». Chiedi alla tua scuola come è composta la prova. '
+    + 'La carta 42/D non ha esercizi di carburante, quindi la prova può chiedere più carte.',
 });
 
 /**

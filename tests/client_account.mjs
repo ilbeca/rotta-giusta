@@ -2788,10 +2788,14 @@ const MEMORIA = 'Il lavoro e i giudizi di questa attività restano solo nella pa
 const memoria = () => MEMORIA;
 const SALVATO = 'Il testo in corso è salvato su questo dispositivo per il tuo account.';
 const GUASTO_BOZZA = 'Non riusciamo a conservare il testo in questo dispositivo.';
-const OFFERTA = 'Hai del lavoro di carteggio in corso su questo dispositivo';
+// Dal P-123 il lavoro in corso ha un nome solo, «prova in corso», e si riprende con «Riprendi la prova»
+// in testa alla Home, sulla porta della Simulazione d'esame e nella sua preparazione; si scarta da
+// queste due. Fino ad allora: «Hai del lavoro di carteggio in corso», «Riapri il lavoro», «Scarta la bozza».
+const OFFERTA = 'Prova di carteggio in corso';
+const SCARTA = 'Scarta la prova', SCARTA_SI = 'Sì, scarta la prova';
 const SCADUTO = 'Il tempo della prova è scaduto. Confronta i risultati che avevi scritto';
 const USCITA_BOZZA = 'Su questo dispositivo c\'è del lavoro di carteggio non concluso';
-const SCARTO = 'Scarti la bozza?';
+const SCARTO = 'Scarti la prova?';
 // Il nome della verifica che dimostra il difetto di oggi: la dichiarazione in
 // docs/eccezioni-interfaccia.md lo cita parola per parola.
 export const DIFETTO_BOZZA = 'con l\'account il testo scritto resta dopo una ricarica';
@@ -2908,7 +2912,7 @@ async function c19ricarica(b, ctx, v, g) {
     await tab.ricarica();
     await tab.attendi(PRONTO, CARICO);
     const offerta = await tab.attendi(testoVisibile(OFFERTA), CARICO);
-    const riaperta = offerta && await clicca(tab, 'Riapri il lavoro') && await tab.attendiValore(campoC, (x) => x === t1, REAZIONE);
+    const riaperta = offerta && await clicca(tab, RIPRENDI_PROVA) && await tab.attendiValore(campoC, (x) => x === t1, REAZIONE);
     const secondo = riaperta && riaperta.ok && await tab.valuta(esercizioC);
     await clic(tab, '#c-prev');
     const primoTesto = riaperta && riaperta.ok && (await tab.attendiValore(campoC, (x) => x === t0, REAZIONE)).ok;
@@ -2916,7 +2920,7 @@ async function c19ricarica(b, ctx, v, g) {
     v.push({ gruppo: g, nome: DIFETTO_BOZZA, ok,
       extra: [!detto && `con il testo scritto la pagina non dice «${SALVATO}»`,
         !offerta && `dopo la ricarica non compare «${OFFERTA}»: il testo scritto e' perso`,
-        offerta && !(riaperta && riaperta.ok) && `«Riapri il lavoro» non riporta il testo del secondo esercizio (in #c-input ${JSON.stringify(riaperta && riaperta.valore)})`,
+        offerta && !(riaperta && riaperta.ok) && `«${RIPRENDI_PROVA}» non riporta il testo del secondo esercizio (in #c-input ${JSON.stringify(riaperta && riaperta.valore)})`,
         riaperta && riaperta.ok && secondo === p.primo && 'riaperta non torna all\'esercizio in cui eri',
         riaperta && riaperta.ok && !primoTesto && 'il testo del primo esercizio non c\'e\' piu\''].filter(Boolean).join('; ') });
     // Il tempo: la stessa bozza riaperta in una scheda con l'orologio dieci
@@ -2926,7 +2930,7 @@ async function c19ricarica(b, ctx, v, g) {
     const dieci = await c.apri(null, { prima: avanti(10 * 60000) });
     await dieci.vai(ctx.sito + ingresso(ctx));
     await dieci.attendi(PRONTO, CARICO);
-    const altrove = await dieci.attendi(testoVisibile(OFFERTA), CARICO) && await clicca(dieci, 'Riapri il lavoro');
+    const altrove = await dieci.attendi(testoVisibile(OFFERTA), CARICO) && await clicca(dieci, RIPRENDI_PROVA);
     const { valore: resta } = await dieci.attendiValore(tempoC, (x) => secondiC(x) != null, REAZIONE);
     const s = secondiC(resta);
     v.push({ gruppo: g, nome: 'la ripresa non da\' tempo nuovo alla prova', ok: !!altrove && s != null && s <= 50 * 60 + 1 && s > 45 * 60,
@@ -2951,11 +2955,11 @@ async function c19scadenza(b, ctx, v, g) {
     const tardi = await c.apri(null, { prima: avanti(61 * 60000) });
     await tardi.vai(ctx.sito + ingresso(ctx));
     await tardi.attendi(PRONTO, CARICO);
-    const offerta = await tardi.attendi(testoVisibile(OFFERTA), CARICO) && await clicca(tardi, 'Riapri il lavoro');
+    const offerta = await tardi.attendi(testoVisibile(OFFERTA), CARICO) && await clicca(tardi, RIPRENDI_PROVA);
     const confronto = offerta && await tardi.attendi(js(`return V(document.querySelector('#c-fine')) && document.body.innerText.includes(${q(SCADUTO)});`), REAZIONE);
     const testi = confronto && await tardi.valuta(js(`const t = document.querySelector('#c-fine').innerText; return ${q(p.testi)}.every((x) => t.includes(x));`));
     v.push({ gruppo: g, nome: 'oltre la scadenza la prova riaperta va al confronto, con il testo scritto', ok: !!(confronto && testi),
-      extra: !offerta ? `con l'orologio oltre la scadenza non compare «${OFFERTA}» con «Riapri il lavoro»`
+      extra: !offerta ? `con l'orologio oltre la scadenza non compare «${OFFERTA}» con «${RIPRENDI_PROVA}»`
         : !confronto ? `riaperta non mostra #c-fine con «${SCADUTO}»: in schermata ${await tardi.valuta(inSchermata)}` : 'il confronto non porta i testi scritti' });
     v.push({ gruppo: g, nome: 'scadenza: la prova scaduta non scrive righe da sola', ok: await nellaCopia(c, ctx, tardi, U.chiave) === 0, extra: 'righe nella copia prima del giudizio' });
   } finally { await c.chiudi(); }
@@ -3001,7 +3005,7 @@ async function c19giudizio(b, ctx, v, g) {
     const salvato = await tab.attendi(testoVisibile(SALVATO), REAZIONE);
     await tab.ricarica();
     await tab.attendi(PRONTO, CARICO);
-    const riaperta = await tab.attendi(testoVisibile(OFFERTA), CARICO) && await clicca(tab, 'Riapri il lavoro')
+    const riaperta = await tab.attendi(testoVisibile(OFFERTA), CARICO) && await clicca(tab, RIPRENDI_PROVA)
       && await tab.attendi(visibile('#c-fine'), REAZIONE);
     const tenuti = riaperta && await tab.valuta(premuto(giudizioC(0, true))) && await tab.valuta(premuto(giudizioC(1, false)))
       && !await tab.valuta(premuto(giudizioC(2, true))) && !await tab.valuta(premuto(giudizioC(2, false)));
@@ -3042,16 +3046,19 @@ async function c19uscita(b, ctx, v, g) {
     await tab.ricarica();
     await tab.attendi(PRONTO, CARICO);
     const ancora = await tab.attendi(testoVisibile(OFFERTA), CARICO);
-    await clicca(tab, 'Scarta la bozza');
+    // Lo scarto sta sulla porta della Simulazione d'esame (P-123): la Home propone soltanto la ripresa.
+    await apriPorta(tab, 'carteggio');
+    await clicca(tab, SCARTA);
     const chiede = await tab.attendi(testoVisibile(SCARTO), REAZIONE);
     await tab.ricarica();
     await tab.attendi(PRONTO, CARICO);
     const resta = await tab.attendi(testoVisibile(OFFERTA), CARICO);
     v.push({ gruppo: g, nome: 'lo scarto chiede conferma, e senza conferma il lavoro resta', ok: ancora && chiede && resta,
-      extra: !ancora ? 'dopo «Esci» e una ricarica il lavoro non e\' piu\' offerto' : !chiede ? `«Scarta la bozza» non chiede «${SCARTO}»` : 'senza conferma, dopo una ricarica il lavoro non c\'e\' piu\'' });
-    await clicca(tab, 'Scarta la bozza');
+      extra: !ancora ? 'dopo «Esci» e una ricarica il lavoro non e\' piu\' offerto' : !chiede ? `«${SCARTA}» non chiede «${SCARTO}»` : 'senza conferma, dopo una ricarica il lavoro non c\'e\' piu\'' });
+    await apriPorta(tab, 'carteggio');
+    await clicca(tab, SCARTA);
     await tab.attendi(testoVisibile(SCARTO), REAZIONE);
-    await clicca(tab, 'Sì, scarta la bozza');
+    await clicca(tab, SCARTA_SI);
     await tab.ricarica();
     await tab.attendi(PRONTO, CARICO);
     v.push({ gruppo: g, nome: 'scartata con conferma, la bozza non torna', ok: await maiPer(() => tab.valuta(testoVisibile(OFFERTA)), 1500),
@@ -8454,6 +8461,203 @@ async function c24ritorno(b, ctx, v, g) {
   } finally { await c.chiudi(); }
 }
 
+// --- C-25: la prova di carteggio interrotta, il ritorno e la fine (P-123, C-1) ------------
+//
+// P-121 ha trovato, percorrendo il sito con tocchi veri, che una prova di
+// carteggio lasciata a meta' aveva un vicolo cieco: dal runner «Torna al
+// Carteggio» riapriva la preparazione, e li' «Inizia la prova» rispondeva con un
+// avviso rosso senza un'azione (n. 1). Con una bozza nella copia dell'account,
+// chi apriva `/` finiva nel Carteggio, scorso fino alla scheda (n. 2). E P-120:
+// il fuoco sul campo apriva la tastiera da solo (n. 6), la fine della prova non
+// aveva un esito chiaro e diceva «1 risultati scritti» (n. 7), e «Q-CART4» si
+// leggeva in schermata (n. 16). Nessun controllo lo vedeva: C-19 prova la
+// ricarica, non il ritorno; i tragitti escono dal risultato, non a meta'.
+//
+// Il contratto (docs/specifica.md §7.3 e §7.6): con un lavoro di carteggio in
+// corso la porta «Simulazione d'esame» e la sua preparazione offrono «Riprendi la
+// prova» nel primo schermo; un pulsante del runner chiamato «Torna al Carteggio»
+// (testo o aria-label) torna al Carteggio; `/` apre la Home, con «Riprendi la
+// prova» in testa; all'apertura di un esercizio il fuoco non e' su un campo; alla
+// fine l'esito e' la scritta piu' grande, con i plurali giusti; e nel testo che
+// si vede nessun codice interno, nessuna «prima prova», le condizioni una volta.
+const RIPRENDI_PROVA = 'Riprendi la prova';
+const TORNA_CARTEGGIO = 'Torna al Carteggio';
+// Il pulsante, visibile, il cui centro sta nel primo schermo e non ha niente sopra (barra compresa).
+const nelPrimoSchermo = (testo) => js(`const b = [...document.querySelectorAll('button, a')].find((b) => V(b) && b.textContent.trim() === ${q(testo)});
+  if (!b) return { c: false, perche: 'non c\\'e\\'' };
+  const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (r.top < 0 || r.bottom > innerHeight) return { c: false, perche: 'fuori dal primo schermo: ' + Math.round(r.top) + '–' + Math.round(r.bottom) + ' px su ' + innerHeight };
+  const e = document.elementFromPoint(x, y);
+  return { c: !!e && (e === b || b.contains(e)), perche: e ? 'sopra c\\'e\\' ' + e.tagName + (e.id ? '#' + e.id : '') : 'niente' };`);
+const tornaCarteggio = (tab) => tab.valuta(js(`const b = [...document.querySelectorAll('#cartrun button')].find((b) => V(b)
+  && ((b.getAttribute('aria-label') || '').trim() === ${q(TORNA_CARTEGGIO)} || b.textContent.trim() === ${q(TORNA_CARTEGGIO)})); if (b) b.click(); return !!b;`));
+const indirizzo = js(`return location.pathname + location.search;`);
+const fuocoC = js(`const a = document.activeElement; if (!a || a === document.body) return { campo: false, dove: 'body' };
+  return { campo: /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable, nelRunner: !!a.closest('#cartrun'),
+    testo: (a.textContent || '').trim().slice(0, 60), dove: a.tagName + (a.id ? '#' + a.id : '') };`);
+// La scritta piu' grande che si vede nel risultato della carta: il suo corpo calcolato e il testo.
+const scrittaPiuGrande = js(`const f = document.querySelector('#c-fine'); if (!V(f)) return null;
+  let max = null;
+  for (const e of f.querySelectorAll('*')) {
+    if (!V(e) || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const s = parseFloat(getComputedStyle(e).fontSize);
+    if (!max || s > max.s) max = { s, t: e.textContent.replace(/\\s+/g, ' ').trim() };
+  }
+  return max;`);
+
+async function c25(b, ctx, v, parte) {
+  // Solo la parte con l'account crea account, e il server ne accetta cinque l'ora per indirizzo.
+  const vuole = (x) => { if (parte && parte !== x) return false; if (x === 'home') ctx.avanza(2 * 3600 * 1000); return true; };
+  if (vuole('ritorno')) await fermaAlPrimo(v, (w) => c25ritorno(b, ctx, w, 'C-25:ritorno'));
+  if (vuole('home')) await fermaAlPrimo(v, (w) => c25home(b, ctx, w, 'C-25:home'));
+  if (vuole('fuoco')) await fermaAlPrimo(v, (w) => c25fuoco(b, ctx, w, 'C-25:fuoco'));
+  if (vuole('testi')) await fermaAlPrimo(v, (w) => c25testi(b, ctx, w, 'C-25:testi'));
+  if (vuole('esito')) await fermaAlPrimo(v, (w) => c25esito(b, ctx, w, 'C-25:esito'));
+}
+
+/** Dal runner, con del testo, «Torna al Carteggio» torna al Carteggio; li' e nella preparazione la ripresa e' nel primo schermo. */
+async function c25ritorno(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const primo = await apriProvaC(tab);
+    v.push({ gruppo: g, nome: 'la prova si apre', ok: !!primo, extra: 'nessun esercizio della banca in #c-testo dopo #c-start' });
+    const testo = `Lat 42°49,9N ${g}`;
+    await scriviC(tab, testo);
+    const premuto = await tornaCarteggio(tab);
+    const arrivo = premuto && await tab.attendi(js(`return V(document.querySelector('#v-carteggio')) && !V(document.querySelector('#cartrun'))
+      && ![...document.querySelectorAll('[data-preparazione]')].some(V);`), REAZIONE);
+    v.push({ gruppo: g, nome: 'dal runner con del testo «Torna al Carteggio» torna al Carteggio, non alla preparazione', ok: !!arrivo && await tab.valuta(indirizzo) === '/?sezione=carteggio',
+      extra: !premuto ? `nel runner nessun pulsante «${TORNA_CARTEGGIO}»` : `in schermata: ${await tab.valuta(inSchermata)} · indirizzo ${await tab.valuta(indirizzo)}` });
+    const sez = await tab.attendiValore(nelPrimoSchermo(RIPRENDI_PROVA), (x) => x && x.c, REAZIONE);
+    v.push({ gruppo: g, nome: 'nel Carteggio, a 375×812, «Riprendi la prova» e\' nel primo schermo', ok: sez.ok, extra: `«${RIPRENDI_PROVA}» ${sez.valore ? sez.valore.perche : 'non c\'e\''}` });
+    await clic(tab, '[data-cporta="prova"]');
+    const prep = await tab.attendi(js(`return [...document.querySelectorAll('[data-preparazione]')].some(V);`), REAZIONE);
+    const inPrep = prep && await tab.attendiValore(nelPrimoSchermo(RIPRENDI_PROVA), (x) => x && x.c, REAZIONE);
+    const inizia = await tab.valuta(visibile('#c-start'));
+    v.push({ gruppo: g, nome: 'nella preparazione della simulazione «Riprendi la prova» e\' nel primo schermo, al posto di «Inizia la prova»', ok: !!(inPrep && inPrep.ok) && !inizia,
+      extra: !prep ? 'la preparazione non si apre' : inizia ? '«Inizia la prova» si offre con una prova in corso: il vicolo cieco' : `«${RIPRENDI_PROVA}» ${inPrep.valore ? inPrep.valore.perche : 'non c\'e\''}` });
+    await clicca(tab, RIPRENDI_PROVA);
+    const ripresa = await tab.attendiValore(campoC, (x) => x === testo, REAZIONE);
+    v.push({ gruppo: g, nome: '«Riprendi la prova» riapre il runner con il testo scritto', ok: ripresa.ok, extra: `in #c-input ${JSON.stringify(ripresa.valore)}` });
+  } finally { await c.chiudi(); }
+}
+
+/** Con una bozza, `/` resta `/` e mostra la Home con «Riprendi la prova» in testa; il lavoro si propone e non si riapre da solo. */
+async function c25home(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c25h');
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.dimensioni(375, 812);
+    const p = await provaConTesto(tab, v, g, U, 'home');
+    if (!p) return;
+    v.push({ gruppo: g, nome: 'il testo si dice salvato', ok: await tab.attendi(testoVisibile(SALVATO), REAZIONE), extra: `«${SALVATO}» non compare` });
+    await tab.vai(ctx.sito + '/');
+    await tab.attendi(PRONTO, CARICO);
+    // La proposta, o il runner riaperto da solo: tutti e due arrivano dopo la lettura della copia.
+    const qualcosa = await tab.attendi(`(${nellaPagina(RIPRENDI_PROVA)}) || (${runnerC})`, CARICO);
+    // Il dirottamento arrivava dopo la lettura della copia: si guarda ancora un poco.
+    await pausa(800);
+    const dove = await tab.valuta(indirizzo), home = await tab.valuta(visibile('#v-home')), runner = await tab.valuta(runnerC);
+    const offerta = qualcosa && await tab.valuta(nellaPagina(RIPRENDI_PROVA));
+    v.push({ gruppo: g, nome: 'con una prova in corso `/` resta `/` e mostra la Home, e il lavoro non si riapre da solo', ok: !!offerta && dove === '/' && home && !runner,
+      extra: runner ? 'il runner si e\' riaperto da solo (§7.6: si propone)' : !offerta ? `nessun «${RIPRENDI_PROVA}» dopo il caricamento` : `indirizzo ${dove}, Home ${home ? 'visibile' : 'non visibile'}: ${await tab.valuta(inSchermata)}` });
+    await tab.valuta('scrollTo(0, 0)');
+    const prima = await tab.attendiValore(nelPrimoSchermo(RIPRENDI_PROVA), (x) => x && x.c, REAZIONE);
+    v.push({ gruppo: g, nome: 'nella Home, a 375×812, «Riprendi la prova» e\' in testa, nel primo schermo', ok: prima.ok, extra: `«${RIPRENDI_PROVA}» ${prima.valore ? prima.valore.perche : 'non c\'e\''}` });
+    await clicca(tab, RIPRENDI_PROVA);
+    const ripresa = await tab.attendiValore(campoC, (x) => x === p.testi[1], REAZIONE);
+    v.push({ gruppo: g, nome: 'dalla Home «Riprendi la prova» riapre la prova dove era', ok: ripresa.ok, extra: `in #c-input ${JSON.stringify(ripresa.valore)}` });
+  } finally { await c.chiudi(); }
+}
+
+/** All'apertura di un esercizio il fuoco va al suo titolo, non al campo: al telefono la tastiera non si apre da sola. */
+async function c25fuoco(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const primo = await apriProvaC(tab);
+    v.push({ gruppo: g, nome: 'la prova si apre', ok: !!primo, extra: 'nessun esercizio della banca in #c-testo dopo #c-start' });
+    await pausa(300);
+    const f1 = await tab.valuta(fuocoC);
+    v.push({ gruppo: g, nome: 'aperto il primo esercizio, il fuoco e\' sul suo titolo e non sul campo', ok: !!f1 && !f1.campo && f1.nelRunner && /Esercizio/.test(f1.testo),
+      extra: `fuoco su ${f1 && f1.dove} «${f1 && f1.testo}»` });
+    await clic(tab, '#c-next');
+    await tab.attendiValore(esercizioC, (x) => CARTEGGIO.has(x) && x !== primo, REAZIONE);
+    await pausa(300);
+    const f2 = await tab.valuta(fuocoC);
+    v.push({ gruppo: g, nome: 'passando all\'esercizio dopo, il fuoco resta fuori dal campo', ok: !!f2 && !f2.campo && f2.nelRunner, extra: `fuoco su ${f2 && f2.dove} «${f2 && f2.testo}»` });
+  } finally { await c.chiudi(); }
+}
+
+/** Nel Carteggio e nelle sue preparazioni: nessun codice interno, nessuna «prima prova», le condizioni e l'introduzione una volta, parole intere. */
+async function c25testi(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const vietate = /Q-CART\d|prima prova|eliminatori|propedeutic/i;
+    await apriPorta(tab, 'carteggio');
+    await tab.attendi(visibile('#v-carteggio'), REAZIONE);
+    const sez = await tab.valuta(js(`return document.querySelector('#v-carteggio').innerText;`));
+    const m1 = sez && sez.match(vietate);
+    v.push({ gruppo: g, nome: 'nel Carteggio nessun codice interno e nessuna «prima prova»: il sito non si costruisce sul carteggio come prova che viene prima', ok: !!sez && !m1,
+      extra: sez ? `si legge «${m1 && m1[0]}»` : 'il Carteggio non si apre' });
+    await clic(tab, '[data-cporta="prova"]');
+    await tab.attendi(visibile('#c-start'), REAZIONE);
+    const prep = await tab.valuta(js(`return [...document.querySelectorAll('[data-preparazione]')].filter(V).map((p) => p.innerText).join(' ');`));
+    const m2 = prep.match(vietate), minuti = prep.split(`${E.PROVA_CARTEGGIO.minuti} minuti`).length - 1;
+    v.push({ gruppo: g, nome: 'nella preparazione della simulazione nessun «Q-CART4» e le condizioni una volta sola', ok: !m2 && minuti === 1,
+      extra: m2 ? `si legge «${m2[0]}»` : `«${E.PROVA_CARTEGGIO.minuti} minuti» si legge ${minuti} volte` });
+    await apriPorta(tab, 'tec');
+    await tab.attendi(visibile('#t-start'), REAZIONE);
+    const tec = await tab.valuta(js(`const p = [...document.querySelectorAll('[data-preparazione]')].find(V); if (!p) return null;
+      const spezza = [...p.querySelectorAll('*')].filter(V).filter((e) => getComputedStyle(e).overflowWrap === 'anywhere' || getComputedStyle(e).wordBreak === 'break-all').map((e) => e.tagName + (e.id ? '#' + e.id : '') + (e.className ? '.' + String(e.className).split(' ')[0] : ''));
+      return { t: p.innerText, spezza: [...new Set(spezza)].slice(0, 4) };`));
+    const intro = tec ? (tec.t.match(/scegli tutte le tecniche/gi) || []).length : 0;
+    v.push({ gruppo: g, nome: '«Che tecnica serve?» spiega l\'attivita\' una volta, e non spezza le parole a meta\'', ok: !!tec && intro === 1 && !tec.spezza.length,
+      extra: !tec ? 'la preparazione non si apre' : intro !== 1 ? `«scegli tutte le tecniche» si legge ${intro} volte` : `spezzano le parole ovunque: ${tec.spezza.join(', ')}` });
+  } finally { await c.chiudi(); }
+}
+
+/** La fine della prova: l'esito e' la scritta piu' grande, con i plurali giusti; e nel Carteggio la data si legge. */
+async function c25esito(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const primo = await apriProvaC(tab);
+    v.push({ gruppo: g, nome: 'la prova si apre', ok: !!primo, extra: 'nessun esercizio della banca in #c-testo dopo #c-start' });
+    await scriviC(tab, 'Lat 42°49,9N');
+    const confronto = await consegnaC(tab);
+    for (const [k, ok] of [[0, 1], [1, 1], [2, 1], [3, 0]]) await clic(tab, giudizioC(k, ok));
+    await clic(tab, '#c-salva');
+    const fine = confronto && await tab.attendi(js(`return /Esiti autovalutati/.test(document.querySelector('#c-fine').innerText)`), REAZIONE);
+    v.push({ gruppo: g, nome: 'consegnata e giudicata, la prova arriva al risultato', ok: !!fine, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    const grande = await tab.valuta(scrittaPiuGrande);
+    v.push({ gruppo: g, nome: 'l\'esito «Superata · 3 su 4» e\' la scritta piu\' grande del risultato', ok: !!grande && /Superata/.test(grande.t) && !/Non superata/.test(grande.t) && /3 su 4/.test(grande.t),
+      extra: grande ? `la piu' grande, a ${grande.s} px, e' «${grande.t.slice(0, 80)}»` : 'nessun risultato' });
+    const t = await tab.valuta(js(`return document.querySelector('#c-fine').innerText.replace(/\\s+/g, ' ');`));
+    const male = t.match(/\b1 (risultati|campi|esercizi)\b|\b([02-9]|\d{2,}) (risultato|campo|esercizio) /);
+    v.push({ gruppo: g, nome: 'il risultato dice «1 risultato scritto» e «3 campi vuoti»: i plurali giusti', ok: /\b1 risultato scritto\b/.test(t) && /\b3 campi vuoti\b/.test(t) && !male,
+      extra: male ? `si legge «${male[0]}»` : `nel risultato: ${t.slice(0, 200)}` });
+    await clic(tab, '[data-cfine="ritorno"]');
+    await apriPorta(tab, 'carteggio');
+    await tab.attendi(visibile('#v-carteggio'), REAZIONE);
+    const sez = await tab.valuta(js(`return document.querySelector('#v-carteggio').innerText.replace(/\\s+/g, ' ');`));
+    const iso = sez && sez.match(/\d{4}-\d\d-\d\dT\d\d:\d\d/);
+    v.push({ gruppo: g, nome: 'nel Carteggio la prova fatta porta una data che si legge, non «2026-12-09T10:27»', ok: !!sez && !iso && /Simulazione d'esame[^·]{0,40}alle \d{1,2}:\d\d/.test(sez),
+      extra: iso ? `si legge «${iso[0]}»` : `nessuna riga «Simulazione d'esame … alle hh:mm»: ${String(sez).slice(0, 200)}` });
+  } finally { await c.chiudi(); }
+}
+
 // --- M-01: le porte di prima arrivano al posto nuovo (porte-progetto §7.7, R-PORTE-05) ---
 //
 // La tabella e' del test, non della pagina, che la riscriverebbe insieme alle
@@ -8606,13 +8810,14 @@ const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05
   'C-23': c23,
   // Il modulo unico del regime «porte» (P-113, porte-progetto §3).
   'C-24': c24,
+  'C-25': c25,
   // Le porte di prima arrivano al posto nuovo: le righe del menu (P-113, porte-progetto §7.7).
   'M-01': m01 };
 // I gruppi che parlano con l'API: il server accetta una sola origine (§7.3),
 // quindi girano uno alla volta sul sito principale. Gli altri girano in
 // parallelo, ognuno con il suo sito e quindi con la sua origine.
 const CON_API = new Set(['C-05', 'C-04', 'C-06', 'C-07', 'C-08', 'C-21', 'C-10', 'C-11', 'C-12', 'C-13', 'C-14', 'C-15', 'C-16', 'C-17', 'C-19',
-  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', ...[...N01_API].map((x) => `N-01:${x}`)]);
+  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', ...[...N01_API].map((x) => `N-01:${x}`)]);
 const SOLO_ALTRE = new Set(['C-14']);
 // Una parte puo' parlare con l'API anche se il suo gruppo no: T-07:conto entra
 // in un account, T-07:prova no, e gira dove c'e' posto.

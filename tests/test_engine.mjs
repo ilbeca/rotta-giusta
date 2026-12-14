@@ -1562,8 +1562,11 @@ test('provaCarteggio: le condizioni della prova hanno una sorgente sola, e l ass
   assert.match(P.fonte, /art\. 6 c\. 6/);
   // Q-CART4: «uno per argomento» e' un'assunzione, e chi consuma il contratto
   // la riceve insieme alla lista, non la deve ricordare.
-  assert.match(P.assunzione, /Q-CART4/);
-  assert.match(P.assunzione, /assunzione/);
+  // Il testo si legge in schermata (P-123): una frase per chi studia, senza il
+  // codice della specifica, che rimanda alla scuola.
+  assert.doesNotMatch(P.assunzione, /Q-CART\d/, 'il codice interno non va in schermata');
+  assert.match(P.assunzione, /scelta del sito/);
+  assert.match(P.assunzione, /scuola/);
   assert.match(P.assunzione, /42\/D/, 'la carta senza esercizi di carburante si nomina');
   const out = E.provaCarteggio(bancaCarteggioVera(), {}, OGGI, { seme: 5 });
   assert.deepEqual(out.condizioni, { esercizi: 4, minuti: 60, soglia: 3, erroriMax: 1 });
