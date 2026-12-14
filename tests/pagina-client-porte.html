@@ -63,6 +63,8 @@ header p:empty{display:none}header a,header button{margin:var(--s-4)}
 [role="tablist"] button{margin:0}
 [role="tab"][aria-selected="true"]{font-weight:var(--w-700)}
 #r-tag button{margin:var(--s-4)}
+#r-ans .ans{display:block;width:100%}#r-ans{max-width:var(--testo-max)}
+#r-ans .ans+.ans{margin-top:12px}
 #v-home #home-anonima>h1{max-width:var(--testo-max)}
 #v-home #anteprime{margin-top:var(--s-48)}
 #v-home>#tappa-1{margin-top:0}
@@ -391,12 +393,12 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <p id="esame-libero" hidden>Accesso libero, facoltativo</p>
   <button id="esame-vela" role="switch" aria-checked="false" data-vela></button>
   <p id="esame-vela-riga" hidden></p>
-  <p id="esame-sola-vela">La sola vela, senza il quiz base, si allena in Allenati, con i quiz vela.</p>
   <p id="esame-perche"></p>
   <p id="esame-quanti" role="status"></p>
+  <p><a class="da-solo" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio ha la sua Simulazione d'esame nel Carteggio →</a></p>
   <p id="esame-accesso" data-ruolo="avviso"></p>
   <button id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button>
-  <p><a class="da-solo" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio, la prima prova dell'esame, ha la sua Simulazione d'esame nel Carteggio.</a></p>
+  <p id="esame-sola-vela">La sola vela, senza il quiz base, si allena in Allenati, con i quiz vela.</p>
   <details id="esame-modulo"><summary id="esame-sommario">Che cosa stai preparando? Non l'hai detto</summary>
   <p>Le scelte sono facoltative: decidono come parte la vela qui sopra, e non limitano le attività.</p>
   <label>Data d'esame (facoltativa) <input type="date" id="esame-data"></label>
@@ -407,7 +409,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
     <label><input type="radio" name="e-conseguimento" value="estensione_e12"> Estensione dalla entro 12 miglia</label>
     <button data-scelte="esame">Salva le scelte</button><p id="esame-scelte-esito" role="status"></p></fieldset>
   </details>
-  <div id="com-e-fatto"><h2>Com'è fatto l'esame</h2><p id="sintesi-esame"></p><p>La prova di carteggio la simuli nel Carteggio, in «Simulazione d'esame».</p></div>
+  <div id="com-e-fatto"><h2>Com'è fatto l'esame</h2><p id="sintesi-esame"></p><details><summary>Approfondisci</summary><p>All'esame la prova di carteggio si sostiene per prima.</p></details></div>
 </section>
 
 <section class="view" id="v-statistiche">
@@ -470,8 +472,8 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <p id="r-nbp" hidden></p>
   <div id="r-text"></div>
   <div id="r-fig"></div>
-  <div id="r-verdict"></div>
   <div id="r-ans"></div>
+  <div id="r-verdict"></div>
   <div id="r-tag" hidden><p>Se vuoi, indica perché hai sbagliato. Puoi saltare questo passaggio.</p>
     <button data-tag="N" aria-pressed="false">Non lo sapevo</button><button data-tag="S" aria-pressed="false">Svista</button>
     <p id="r-tag-motivo" role="status"></p></div>
@@ -479,7 +481,7 @@ input[type=file]{width:calc(100% - 8px);min-width:0}
   <button data-segnala>Segnala un problema</button>
   <button id="r-next" hidden>Avanti</button>
   <button id="r-ferma" hidden>Fermati qui</button>
-  <div id="r-consegna" role="dialog" hidden><p>Consegnare la prova?</p><button data-consegna="si">Consegna</button><button data-consegna="no">Continua la prova</button></div>
+  <div id="r-consegna" role="dialog" hidden><p>Consegnare la prova?</p><p id="r-consegna-txt"></p><button data-consegna="si">Consegna</button><button data-consegna="no">Continua la prova</button></div>
   <div id="r-fine"></div>
 </div>
 
@@ -900,11 +902,16 @@ function dipingiEsame() {
   $('esame-libero').hidden = sc.conseguimento !== 'estensione_e12';
   $('esame-vela').textContent = `Aggiungi le ${p ? p.vela.n : ''} domande di vela`;
   $('esame-vela').setAttribute('aria-checked', String(vela));
+  // Lo stato in parole accanto all'etichetta, non il solo colore (P-124, P-120 n. 28).
+  $('esame-vela').insertAdjacentHTML('beforeend', ` <span aria-hidden="true">${vela ? 'Acceso' : 'Spento'}</span>`);
   $('esame-vela-riga').hidden = !vela;
-  $('esame-vela-riga').textContent = p ? `Dopo il quiz base, il quiz vela: ${p.vela.n} domande · ${p.vela.minuti} minuti · al più ${p.vela.errori_max} errore. Due prove, con timer ed esito separati.` : '';
+  $('esame-vela-riga').textContent = p ? `Poi il quiz vela: ${p.vela.minuti} minuti, al più ${p.vela.errori_max} errore.` : '';
   $('esame-perche').innerHTML = sc.abilitazione === 'vela' ? 'Acceso perché hai detto che prepari anche la vela. <button data-esame="cambia">Cambia</button>'
     : sc.abilitazione === 'motore' ? 'Spento perché hai detto solo motore. <button data-esame="cambia">Cambia</button>' : '';
   $('esame-quanti').textContent = p ? `Quiz base: ${p.base.n} domande${vela ? `, poi quiz vela: ${p.vela.n}` : ''}` : '';
+  // Le parti nell'ordine quiz base, vela, carteggio, senza «prima prova» (nota della decisione 6 di P-120).
+  const c = E.PROVA_CARTEGGIO;
+  $('sintesi-esame').textContent = p ? `Il quiz base ha ${p.base.n} domande e ${p.base.minuti} minuti. Il quiz vela ha ${p.vela.n} domande e ${p.vela.minuti} minuti. La prova di carteggio, nel Carteggio, ha ${c.esercizi} esercizi e ${c.minuti} minuti.` : '';
   $('esame-accesso').textContent = ACCESSO();
   $('esame-start').disabled = !S.banca.length;
 }
@@ -1429,6 +1436,12 @@ function registraSim() {
   R.scelta = null;
   scriviRisposta(R, it, j);
 }
+/** La conferma della consegna dice quante domande restano senza risposta, e il prezzo (P-124, P-120 n. 27). */
+function apriConsegna() {
+  const R = S.run, date = R.esiti.length + (R.scelta != null ? 1 : 0), mancano = R.lista.length - date;
+  $('r-consegna-txt').textContent = `Hai risposto a ${date} su ${R.lista.length}.` + (mancano ? ` ${mancano} ${mancano === 1 ? 'domanda è' : 'domande sono'} senza risposta: con domande senza risposta la prova non è superata.` : '');
+  $('r-consegna').hidden = false;
+}
 function cronoRun() {
   const R = S.run;
   if (!R || !R.scadenza) return clearInterval(rTick);
@@ -1517,6 +1530,10 @@ function scriviRisposta(R, it, j) {
   [...$('r-ans').children].forEach((b, k) => { if (k === it.x) b.classList.add('ok'); else if (k === j) b.classList.add('ko'); });
   $('r-verdict').textContent = giusta ? 'Risposta esatta.' : 'Risposta errata.';
   if (!giusta) { R.erroreQui = true; dipingiTag(); }
+  // La scelta e la corretta nel primo schermo, senza muovere niente se ci stanno gia'.
+  const due = [...$('r-ans').children].filter((b, k) => k === it.x || k === j).map((b) => b.getBoundingClientRect());
+  const alto = Math.min(...due.map((r) => r.top)), basso = Math.max(...due.map((r) => r.bottom));
+  if (alto < 0 || basso > innerHeight) scrollBy(0, Math.min(alto - 8, basso - innerHeight + 8));
   // Anche dopo l'ultima domanda un pulsante per proseguire, come la pagina vera
   // (D-29, T-10): «Vedi il riepilogo».
   R.etichetta = R.i + 1 < R.lista.length ? 'Avanti' : 'Vedi il riepilogo';
@@ -1600,11 +1617,15 @@ function riepilogo() {
       : `<section class="invito"><h2>Vuoi conservare le attività di questa pagina?</h2>
       <p>Senza account, chiudendo o ricaricando la pagina perdi le risposte e le preferenze. Crea un account per salvare le risposte, ritrovarle su un altro dispositivo e vedere i Progressi quando ci sono abbastanza dati.</p>${privacy}${porte}</section>`;
   const riprova = r.errate === 1 ? 'Riprova questo quesito' : `Riprova questi ${r.errate} quesiti`;
-  const uscite = `<button data-ciclo="risposte">Rivedi le risposte</button>
-    ${r.errate ? `<button data-ciclo="errori">Rivedi gli errori</button><button data-ciclo="riprova" data-ruolo="principale">${riprova}</button>` : ''}
-    ${u.resto && u.resto.length ? `<button data-fase="1">Continua con la ${u.resto[0]}</button>` : ''}
-    <button data-ciclo="altra">Scegli un'altra attività</button>
-    <button data-ciclo="ritorno">${esc(ritorno)}</button>`;
+  // Tre uscite al piu', una sola principale (P-124, P-120 n. 26): la fase dopo o la
+  // riprova, la revisione, il ritorno. Dopo una simulazione conclusa, una riga di seguito.
+  const fase = u.resto && u.resto.length;
+  const principale = fase ? `<button data-fase="1" data-ruolo="principale">Continua con la ${u.resto[0]}</button>`
+    : r.errate ? `<button data-ciclo="riprova" data-ruolo="principale">${riprova}</button>` : '';
+  const rivedere = r.errate ? '<button data-ciclo="errori">Rivedi gli errori</button>' : r.risposte ? '<button data-ciclo="risposte">Rivedi le risposte</button>' : '';
+  const uscite = `${principale}${rivedere}
+    <button data-ciclo="ritorno"${principale ? '' : ' data-ruolo="principale"'}>${esc(ritorno)}</button>
+    ${u.sim && !fase ? '<p><button data-ciclo="rifai">Rifai la simulazione</button></p>' : ''}`;
   if (u.sim) {
     const prove = S.meta && S.meta.prove && S.meta.prove[u.kind];
     const max = prove ? prove.errori_max : (u.kind === 'vela' ? 1 : 4);
@@ -3254,13 +3275,14 @@ document.addEventListener('click', (e) => {
   if (t.id === 'r-next') return S.run && S.run.tec ? correggiTec() : avanti();
   if (t.id === 'r-auto') { autoAcceso = !autoAcceso; dipingiAuto(); if (!autoAcceso) fermaPassaggio(); return; }
   if (t.id === 'r-ferma') { fermaPassaggio(); return $('r-next').focus(); }
-  if (t.id === 'r-close') return S.run && S.run.sim ? ($('r-consegna').hidden = false) : termina();
+  if (t.id === 'r-close') return S.run && S.run.sim ? apriConsegna() : termina();
   if (t.dataset.consegna) { $('r-consegna').hidden = true; if (t.dataset.consegna === 'si') termina(); return; }
   if (t.dataset.ciclo === 'risposte') return rivedi();
   if (t.dataset.ciclo === 'errori') return rivedi(true);
   if (t.dataset.ciclo === 'riprova') return apriRun(S.banca.filter((q) => S.ultima.errori.includes(q.id)), 'sbagliate', false, { origineNav: S.ultima.origineNav, auto: false });
   if (t.dataset.ciclo === 'ritorno') return ritornoOrigine();
   if (t.dataset.ciclo === 'altra') { chiudiRunner(); return vai('/?sezione=allenati'); }
+  if (t.dataset.ciclo === 'rifai') { chiudiRunner(); return vai('/?sezione=esame'); }
   if (t.id === 'rv-close') return $('rivedi').classList.remove('on');
   if (t.dataset.v) return portaV(t.dataset.v);
   if (t.dataset.modo) return apriPreparazione({ modo: t.dataset.modo, prova: t.dataset.prova });
@@ -3648,7 +3670,7 @@ function mostraPrepCarta() {
 /** L'uscita, comune a «Termina», Esc e Indietro: la simulazione chiede di consegnare. */
 function gestoreUscita() {
   if (!S.run) return;
-  if (S.run.sim) { $('r-consegna').hidden = false; return; }
+  if (S.run.sim) { apriConsegna(); return; }
   return termina();
 }
 

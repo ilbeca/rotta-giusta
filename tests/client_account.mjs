@@ -412,8 +412,11 @@ async function unaRisposta(tab, v, gruppo, prefisso = '') {
   return await chiudiQuiz(tab, v, gruppo, prefisso) ? testo : null;
 }
 
+// La revisione dal riepilogo: «Rivedi le risposte», o con un errore «Rivedi gli
+// errori» (P-124: le uscite sono tre al piu', e con un errore la revisione e' quella).
+const RIVEDI = '[data-ciclo="risposte"], [data-ciclo="errori"]';
 async function revisione(tab, testo) {
-  if (!await clic(tab, '[data-ciclo="risposte"]')) return false;
+  if (!await clic(tab, RIVEDI)) return false;
   return tab.attendi(js(`const r = document.querySelector('#rivedi'); return r.classList.contains('on') && V(document.querySelector('#rv-body')) && document.querySelector('#rv-body').textContent.includes(${q(testo)});`), REAZIONE);
 }
 
@@ -3911,11 +3914,39 @@ function proseguire(K, sel) {
 const CASI_T10 = ['base-1293', 'base-829'];
 const MISURE_T10 = [[375, 812], [375, 667]];
 export const PROSEGUIRE = (W, H, giusta) => `a ${W}×${H}, dopo una risposta ${giusta ? 'giusta' : 'sbagliata'}, il pulsante per proseguire si vede o si raggiunge scorrendo, e niente gli sta sopra`;
+// La parte nuova di R-RIF-17 (P-124, decisione 3 di P-120): dopo un errore, a
+// 375×812, nel primo schermo stanno la risposta scelta e quella corretta, cosi'
+// come la pagina le lascia — il banco non scorre —, con il centro sotto il dito;
+// il verdetto e la richiesta del tag vengono sotto le due risposte, non sopra.
+// Prima di P-124 il verdetto e il tag stavano sopra e spingevano le risposte a
+// 891–1101 px (P-120 n. 3).
+export const SCELTE_IN_VISTA = 'a 375×812, dopo una risposta sbagliata, la risposta scelta e quella corretta stanno nel primo schermo, e il verdetto con il tag viene sotto';
+function scelteInVista(K) {
+  const H = innerHeight, W = innerWidth, difetti = [];
+  const px = (r) => `${Math.round(r.top)}–${Math.round(r.bottom)} px`;
+  const coppie = [['la risposta scelta', '#r-ans .ans.ko'], ['la risposta corretta', '#r-ans .ans.ok']];
+  let fondo = 0;
+  for (const [nome, sel] of coppie) {
+    const e = [...document.querySelectorAll(sel)].find(K.V);
+    if (!e) { difetti.push(`${nome} non si vede`); continue; }
+    const r = e.getBoundingClientRect(); fondo = Math.max(fondo, r.bottom);
+    if (r.top < 0 || r.bottom > H) { difetti.push(`${nome} sta a ${px(r)} su ${H}`); continue; }
+    const h = document.elementFromPoint(Math.min(W - 1, (r.left + r.right) / 2), (r.top + r.bottom) / 2);
+    if (!h || !(h === e || e.contains(h))) difetti.push(`${nome} ha sopra ${K.nome(h || document.body)}`);
+  }
+  for (const sel of ['#r-verdict', '#r-tag']) {
+    const e = [...document.querySelectorAll(sel)].find((x) => K.V(x) && x.textContent.trim());
+    if (!e) continue;
+    const r = e.getBoundingClientRect();
+    if (r.top < fondo - 1) difetti.push(`${sel} sta sopra le risposte (${px(r)}, le risposte finiscono a ${Math.round(fondo)} px)`);
+  }
+  return difetti;
+}
 
 async function t10(b, ctx, v) {
   const g = 'T-10';
   const c = await b.nuovoContesto();
-  const intoppi = [], per = new Map();
+  const intoppi = [], per = new Map(), errori = { misurati: 0, difetti: [] };
   try {
     for (const [W, H] of MISURE_T10) {
       for (const giusta of [true, false]) {
@@ -3931,6 +3962,12 @@ async function t10(b, ctx, v) {
           await tab.valuta(js(`const a = document.querySelector('#r-auto'); if (a && V(a) && a.classList.contains('on')) a.click(); return true;`));
           if (!await rispondiCome(tab, it, giusta)) { intoppi.push(`${caso}: la risposta non ha il suo riscontro`); continue; }
           if (!await tab.attendi(visibile('#r-next'), REAZIONE)) { intoppi.push(`${caso}: dopo la risposta non c'e' un pulsante per proseguire (#r-next)`); continue; }
+          if (!giusta && H === 812) {
+            await pausa(150);
+            const d = await tab.valuta(inPagina(scelteInVista));
+            errori.misurati++;
+            for (const x of d) errori.difetti.push(`${id}: ${x}`);
+          }
           const m = await tab.valuta(inPagina(proseguire, '#r-next'));
           misurati++;
           if (m.stato === 'primo' || m.stato === 'scorrendo') continue;
@@ -3947,6 +3984,8 @@ async function t10(b, ctx, v) {
       v.push({ gruppo: g, nome, ok: misurati === CASI_T10.length && !difetti.length,
         extra: misurati < CASI_T10.length ? `misurati ${misurati} casi su ${CASI_T10.length}` : perDifetto(difetti) });
     }
+    v.push({ gruppo: g, nome: SCELTE_IN_VISTA, ok: errori.misurati === CASI_T10.length && !errori.difetti.length,
+      extra: errori.misurati < CASI_T10.length ? `misurati ${errori.misurati} casi su ${CASI_T10.length}` : perDifetto(errori.difetti) });
   } finally { await c.chiudi(); }
 }
 
@@ -4283,6 +4322,12 @@ const SUPERFICI_T12_PORTE = [
   { dove: 'la Home', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
   { dove: 'la Home al computer', taglio: 'B-5a', dims: [[1280, 800], [1200, 700]], apri: (tab) => sezioneT12(tab, 'oggi', SIM_HOME_PORTE), porta: SIM_HOME_PORTE, avviso: null, scelte: true },
   { dove: 'Esame', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'esame', '#esame-start'), porta: '#esame-start', avviso: PRIMA, scelte: true, esamePorte: true },
+  // R-RIF-20 nei due stati del selettore (P-124, P-120 n. 4): con la vela accesa la
+  // riga in piu' del quiz vela spingeva «Inizia la prova» sotto il primo schermo a 375×667.
+  { dove: 'Esame con la vela accesa', apri: async (tab) => await sezioneT12(tab, 'esame', '#esame-start')
+    && tab.attendi(js(`const e = document.querySelector('#v-esame [role="switch"]'); if (!e) return false;
+      if (e.getAttribute('aria-checked') !== 'true') e.click(); return e.getAttribute('aria-checked') === 'true';`), REAZIONE),
+    porta: '#esame-start', avviso: PRIMA, scelte: true, esamePorte: true },
   { dove: 'il Carteggio', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0]), porta: PORTE_CARTEGGIO_PORTE[0], avviso: null, carteggioPorte: true },
   { dove: 'Allenati · Segnali', taglio: 'B-5a', apri: (tab) => sezioneT12(tab, 'seg', '#s-start'), porta: '#s-start', avviso: SEG_PRIMA },
   // Allenati nel regime «porte» (R-RIF-22, §7.5): le due porte, i temi e le
@@ -5935,7 +5980,7 @@ const FRASI_RIEPILOGO = [
 // Le uscite ammesse (ridisegno §7.2, area 3 §6.1) e i pulsanti dell'invito (client §4.1).
 const USCITE_RIEPILOGO = [
   /^Riprova (questo quesito|questi \d+( quesiti)?)$/, /^Rivedi gli errori$/, /^Rivedi le risposte$/, /^Rivedi il quiz base$/,
-  /^Torna (alla Home|ad Allenati · (Quiz|Carteggio|Segnali)|a Esame|ai Progressi)$/, /^Scegli un'altra attività$/,
+  /^Torna (alla Home|ad Allenati · (Quiz|Carteggio|Segnali)|ad Allenati|a Esame|ai Progressi|alle Statistiche|al Carteggio)$/, /^Scegli un'altra attività$/, /^Rifai la simulazione$/,
   /^Crea un account e salva$/, /^Continua senza account$/, /^Hai già un account\? Accedi$/, /^Come trattiamo i dati$/,
 ];
 // Un voto sulla preparazione, in qualunque punto del riepilogo: una
@@ -6958,7 +7003,7 @@ async function trattoQuiz(tab, T, { sim, fino = 'ritorno', risposte = null } = {
 
 /** Rivedi → Chiudi → ritorno, dal risultato dei quiz. */
 async function dopoRisultato(tab, T, n) {
-  if (!await gesto(tab, T, '[data-ciclo="risposte"]', js(`return V(document.querySelector('#rv-body'))`))) return { ok: false, perche: '«Rivedi le risposte» non apre la revisione' };
+  if (!await gesto(tab, T, RIVEDI, js(`return V(document.querySelector('#rv-body'))`))) return { ok: false, perche: '«Rivedi le risposte» non apre la revisione' };
   if (!await gesto(tab, T, '#rv-close', js(`return !V(document.querySelector('#rv-body')) && V(document.querySelector('#r-fine h1'))`))) return { ok: false, perche: 'Chiudi la revisione non torna al risultato' };
   if (!await gesto(tab, T, '[data-ciclo="ritorno"]', js(`return !V(document.querySelector('#r-fine'))`))) return { ok: false, perche: 'il ritorno non chiude il risultato' };
   return { ok: true, n };
@@ -7681,7 +7726,7 @@ async function n01invito(b, ctx, v, g) {
       w.push({ gruppo: g, nome: 'durante l\'attivita\' nessun invito', ok: !nelRunner.length, extra: nelRunner.join(', ') });
       await chiudiQuiz(tab, [], g, '');
       w.push({ gruppo: g, nome: 'il terzo posto: il riepilogo invita, con «Vuoi conservare le attività di questa pagina?»', ok: await tab.valuta(testoVisibile(DOPO)), extra: await tab.valuta(inSchermata) });
-      await clic(tab, '[data-ciclo="risposte"]');
+      await clic(tab, RIVEDI);
       await tab.attendi(visibile('#rv-body'), REAZIONE);
       const rev = await tab.valuta(INVITO_IN('#rivedi'));
       w.push({ gruppo: g, nome: 'la revisione non invita', ok: !rev.length, extra: rev.join(', ') });
@@ -8101,7 +8146,7 @@ const VELA_N_BANCO = 7;
 const SELETTORE = '#v-esame [role="switch"]';
 const statoSelettore = js(`const s = [...document.querySelectorAll(${q(SELETTORE)})].find(V); const e = document.querySelector('#v-esame');
   if (!s) return null; const t = e.innerText;
-  return { acceso: s.getAttribute('aria-checked'), testo: s.textContent.trim(), acceso_perche: t.includes('Acceso perché hai detto che prepari anche la vela'),
+  return { acceso: s.getAttribute('aria-checked'), testo: s.textContent.replace(/\s*(Acceso|Spento)\s*$/, '').trim(), acceso_perche: t.includes('Acceso perché hai detto che prepari anche la vela'),
     spento_perche: t.includes('Spento perché hai detto solo motore'), url: location.pathname + location.search, stato: JSON.stringify(history.state) };`);
 
 /** Le scelte dal Profilo, senza account: «Scelte applicate a questa pagina», poi la finestra si chiude. */
@@ -8658,6 +8703,234 @@ async function c25esito(b, ctx, v, g) {
   } finally { await c.chiudi(); }
 }
 
+// --- C-26: il runner dei quiz, il riepilogo ed Esame (P-124, C-2) -----------------------
+//
+// Le due analisi del 13 dicembre 2026 hanno trovato, sulle superfici dei quiz, quello
+// che i controlli di prima lasciavano passare: in Esame la riga del carteggio sotto
+// «Inizia la prova» e scritta come «la prima prova dell'esame» (P-121 n. 5 e la nota
+// della decisione 6 di P-120), «propedeutico» e «le prove pertinenti qui sotto» nella
+// sintesi, il selettore della vela che si legge solo dal colore (P-120 n. 28), e con
+// l'account l'avviso accanto a «Inizia la prova» che sparisce con il suo contenitore;
+// il runner al computer come un modulo stirato (n. 25); il riepilogo che dice
+// «Attivita' interrotta» anche a chi ha finito, con cinque uscite e piu' (n. 26); il
+// tempo della simulazione nel colore d'avviso da 29:59 e la consegna che non dice il
+// prezzo delle domande mancanti (n. 27); il risultato di una simulazione senza un
+// seguito che riguardi l'esame (P-121 n. 19); e due etichette rimaste di prima (n. 34).
+// La parte dopo un errore al telefono e' di T-10 (R-RIF-17), Esame con la vela accesa
+// a 375×667 di T-12 (R-RIF-20).
+//
+// Il contratto (docs/specifica.md §7.5, §7.9): in Esame, nel testo che si vede,
+// l'ordine quiz base, vela, carteggio e nessuna «prima prova», «eliminatoria»,
+// «propedeutico»; la riga del carteggio [data-esame-carteggio] sopra «Inizia la prova»,
+// nel primo schermo, verso /?sezione=carteggio; il selettore role="switch" che dice
+// «acceso» o «spento» in parole; il riepilogo con il titolo «Attivita' conclusa» o
+// «Attivita' interrotta», e al piu' tre uscite [data-ciclo] o [data-fase], una sola con
+// data-ruolo="principale"; il tempo #r-time fuori dal colore d'avviso sopra i cinque
+// minuti; la conferma della consegna con le domande senza risposta e «non superata»;
+// nel risultato «Rifai la simulazione», che riapre Esame; il ritorno della preparazione
+// delle tecniche «Torna al Carteggio».
+const VIETATE_ESAME = /prima prova|eliminatori|propedeutic|pertinenti/i;
+const PIENE = js(`return [...document.querySelectorAll('#r-fine [data-ciclo], #r-fine [data-fase]')].filter(V)
+  .map((b) => ({ t: b.textContent.replace(/\\s+/g, ' ').trim(), p: b.getAttribute('data-ruolo') === 'principale' }));`);
+const TITOLO_FINE = js(`const h = document.querySelector('#r-fine.on h1'); return V(h) ? h.textContent.trim() : null;`);
+// Il colore d'avviso: un testo caldo, rosso o ambra (il rosso supera il blu di molto).
+const TEMPO = js(`const t = document.querySelector('#r-time'); if (!V(t)) return null;
+  const c = getComputedStyle(t).color.match(/\\d+(\\.\\d+)?/g).map(Number);
+  return { testo: t.textContent.trim(), colore: getComputedStyle(t).color, avviso: c[0] > c[2] + 40 };`);
+
+async function c26(b, ctx, v, parte) {
+  const vuole = (x) => { if (parte && parte !== x) return false; if (x === 'conto') ctx.avanza(2 * 3600 * 1000); return true; };
+  if (vuole('esame')) await fermaAlPrimo(v, (w) => c26esame(b, ctx, w, 'C-26:esame'));
+  if (vuole('conto')) await fermaAlPrimo(v, (w) => c26conto(b, ctx, w, 'C-26:conto'));
+  if (vuole('largo')) await fermaAlPrimo(v, (w) => c26largo(b, ctx, w, 'C-26:largo'));
+  if (vuole('riepilogo')) await fermaAlPrimo(v, (w) => c26riepilogo(b, ctx, w, 'C-26:riepilogo'));
+  if (vuole('simulazione')) await fermaAlPrimo(v, (w) => c26simulazione(b, ctx, w, 'C-26:simulazione'));
+  if (vuole('etichette')) await fermaAlPrimo(v, (w) => c26etichette(b, ctx, w, 'C-26:etichette'));
+}
+
+/** Esame: la riga del carteggio sopra «Inizia la prova», l'ordine quiz, vela, carteggio, nessuna parola della nota 6, il selettore detto in parole. */
+async function c26esame(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 667);
+    const aperta = await portaSim(tab);
+    v.push({ gruppo: g, nome: 'Esame si apre con «Inizia la prova»', ok: !!aperta, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!aperta) return;
+    const riga = (acceso) => tab.valuta(js(`scrollTo(0, 0); const a = [...document.querySelectorAll('#v-esame [data-esame-carteggio]')].find(V), s = document.querySelector('#esame-start');
+      if (!a) return { ok: false, perche: 'nessuna riga [data-esame-carteggio] che si vede' };
+      const ra = a.getBoundingClientRect(), rs = s.getBoundingClientRect(), H = innerHeight;
+      const verso = new URL(a.getAttribute('href') || '', location.href);
+      const h = document.elementFromPoint(Math.min(innerWidth - 1, ra.left + 8), (ra.top + ra.bottom) / 2);
+      const perche = verso.pathname + verso.search !== '/?sezione=carteggio' ? 'porta a ' + verso.pathname + verso.search
+        : !(a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING) ? 'viene dopo «Inizia la prova» nel documento'
+        : ra.bottom > rs.top + 1 ? 'sta sotto «Inizia la prova» (' + Math.round(ra.top) + ' px contro ' + Math.round(rs.top) + ')'
+        : ra.top < 0 || ra.bottom > H ? 'fuori dal primo schermo: ' + Math.round(ra.top) + '–' + Math.round(ra.bottom) + ' px su ' + H
+        : !h || !(h === a || a.contains(h)) ? 'ha sopra ' + (h ? h.tagName : 'niente') : '';
+      return { ok: !perche, perche, testo: a.textContent.trim() };`));
+    const r0 = await riga(false);
+    v.push({ gruppo: g, nome: 'a 375×667, con la vela spenta, la riga del carteggio sta sopra «Inizia la prova», nel primo schermo, e porta al Carteggio', ok: r0.ok, extra: r0.perche });
+    const stato = js(`const s = [...document.querySelectorAll('#v-esame [role="switch"]')].find(V); if (!s) return null;
+      return { acceso: s.getAttribute('aria-checked'), t: s.innerText.replace(/\\s+/g, ' ').trim().toLowerCase() };`);
+    const parola = (x) => !!x && (x.acceso === 'true' ? /\bacces[oa]\b/.test(x.t) && !/\bspent[oa]\b/.test(x.t) : /\bspent[oa]\b/.test(x.t) && !/\bacces[oa]\b/.test(x.t));
+    const s0 = await tab.valuta(stato);
+    await clic(tab, '#v-esame [role="switch"]');
+    const s1 = (await tab.attendiValore(stato, (x) => !!x && s0 && x.acceso !== s0.acceso, REAZIONE)).valore;
+    v.push({ gruppo: g, nome: 'il selettore della vela dice in parole se e\' acceso o spento, nei due stati, non con il solo colore', ok: parola(s0) && parola(s1),
+      extra: `prima ${JSON.stringify(s0)}, dopo il tocco ${JSON.stringify(s1)}` });
+    const acceso = s1 && s1.acceso === 'true' ? true : (await clic(tab, '#v-esame [role="switch"]'), true);
+    const r1 = acceso && await riga(true);
+    const inizia = await tab.valuta(nelPrimoSchermo('Inizia la prova'));
+    v.push({ gruppo: g, nome: 'a 375×667, con la vela accesa, la riga del carteggio sta sopra «Inizia la prova», e tutti e due nel primo schermo', ok: !!r1 && r1.ok && inizia.c,
+      extra: r1 && !r1.ok ? r1.perche : `«Inizia la prova» ${inizia.perche}` });
+    const t = await tab.valuta(js(`return document.querySelector('#v-esame').innerText.replace(/\\s+/g, ' ');`));
+    const m = t.match(VIETATE_ESAME);
+    v.push({ gruppo: g, nome: 'nel testo che si vede di Esame nessuna «prima prova», «eliminatoria», «propedeutico», «pertinenti»', ok: !m,
+      extra: m ? `si legge «${m[0]}»: ${t.slice(Math.max(0, m.index - 60), m.index + 60)}` : '' });
+    const ordine = (x) => { const a = x.search(/quiz base/i), bb = x.search(/vela/i), cc = x.search(/carteggio/i); return { ok: a >= 0 && bb > a && cc > bb, a, b: bb, c: cc }; };
+    const sintesi = await tab.valuta(js(`const e = document.querySelector('#sintesi-esame'); return V(e) ? e.innerText.replace(/\\s+/g, ' ') : '';`));
+    const o1 = ordine(t), o2 = ordine(sintesi);
+    v.push({ gruppo: g, nome: 'Esame e «Com\'e\' fatto l\'esame» nominano le parti nell\'ordine quiz base, vela, carteggio', ok: o1.ok && o2.ok,
+      extra: !o1.ok ? `in Esame quiz base a ${o1.a}, vela a ${o1.b}, carteggio a ${o1.c}` : `nella sintesi quiz base a ${o2.a}, vela a ${o2.b}, carteggio a ${o2.c}: ${sintesi.slice(0, 200)}` });
+  } finally { await c.chiudi(); }
+}
+
+/** Con l'account: l'avviso accanto a «Inizia la prova» resta e dice l'account; niente «in questa pagina» delle prove. */
+async function c26conto(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c26c');
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.dimensioni(375, 812);
+    const entrato = await dentro(tab, U);
+    v.push({ gruppo: g, nome: 'si entra nell\'account', ok: !!entrato, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!entrato) return;
+    const aperta = await portaSim(tab);
+    v.push({ gruppo: g, nome: 'con l\'account Esame si apre con «Inizia la prova»', ok: !!aperta, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!aperta) return;
+    const a = await tab.valuta(js(`const s = document.querySelector('#esame-start'); const r = s.getBoundingClientRect();
+      const av = [...document.querySelectorAll('#v-esame [data-ruolo="avviso"]')].find((x) => V(x) && x.textContent.trim());
+      if (!av) return { ok: false, perche: 'nessun avviso che si vede accanto a «Inizia la prova»: ' + [...document.querySelectorAll('#v-esame [data-ruolo="avviso"]')].map((x) => (V(x) ? 'visibile' : 'nascosto') + ' «' + x.textContent.trim().slice(0, 60) + '»').join(', ') };
+      const ra = av.getBoundingClientRect(), d = Math.max(ra.top - r.bottom, r.top - ra.bottom);
+      return { ok: /account/i.test(av.textContent) && d <= 48, perche: '«' + av.textContent.trim().slice(0, 100) + '» a ' + Math.round(d) + ' px da «Inizia la prova»' };`));
+    v.push({ gruppo: g, nome: 'con l\'account l\'avviso accanto a «Inizia la prova» si vede e parla dell\'account, senza lasciare un vuoto', ok: a.ok, extra: a.perche });
+    const t = await tab.valuta(js(`return document.querySelector('#v-esame').innerText.replace(/\\s+/g, ' ');`));
+    v.push({ gruppo: g, nome: 'con l\'account Esame non dice «in questa pagina» delle simulazioni, che stanno nell\'account', ok: !/simulazioni[^.]{0,40}in questa pagina/i.test(t),
+      extra: (t.match(/[^.]*simulazioni[^.]{0,40}in questa pagina[^.]*/i) || [''])[0] });
+  } finally { await c.chiudi(); }
+}
+
+/** Il runner al computer: testo e risposte in una colonna leggibile, «Avanti» largo quanto serve. */
+async function c26largo(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(1280, 800);
+    const it = QUIZ_TUTTI.find((x) => x.id === 'base-1293');
+    const aperto = await apriPerNumero(tab, it);
+    v.push({ gruppo: g, nome: 'a 1280×800 il quesito si apre per numero', ok: !!aperto, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!aperto) return;
+    await tab.valuta(js(`const a = document.querySelector('#r-auto'); if (a && V(a) && a.classList.contains('on')) a.click(); return true;`));
+    await rispondiCome(tab, it, false);
+    await tab.attendi(visibile('#r-next'), REAZIONE);
+    const m = await tab.valuta(js(`const bs = [...document.querySelectorAll('#r-ans .ans')].filter(V).map((b) => b.getBoundingClientRect());
+      const t = document.querySelector('#r-text').getBoundingClientRect(), n = document.querySelector('#r-next').getBoundingClientRect();
+      const sx = new Set(bs.map((r) => Math.round(r.left))), larga = Math.max(...bs.map((r) => r.width));
+      return { colonne: sx.size, larga: Math.round(larga), testo: Math.round(t.width), avanti: Math.round(n.width) };`));
+    v.push({ gruppo: g, nome: 'a 1280×800 le risposte stanno in una colonna, larghe al piu\' 760 px', ok: m.colonne === 1 && m.larga <= 760, extra: `${m.colonne} colonne, larghe ${m.larga} px` });
+    v.push({ gruppo: g, nome: 'a 1280×800 la domanda e\' larga al piu\' 760 px e «Avanti» al piu\' 400', ok: m.testo <= 760 && m.avanti <= 400, extra: `domanda ${m.testo} px, «Avanti» ${m.avanti} px` });
+  } finally { await c.chiudi(); }
+}
+
+/** Il riepilogo: «Attivita' conclusa» a chi ha finito, «interrotta» a chi si e' fermato; tre uscite al piu', una piena. */
+async function c26riepilogo(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    // Un quesito solo, aperto per numero: risposto, e poi «Termina» invece di «Vedi il riepilogo».
+    const it = UNIVOCI[5];
+    const aperto = await apriPerNumero(tab, it);
+    v.push({ gruppo: g, nome: 'un quesito si apre per numero', ok: !!aperto, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!aperto) return;
+    await tab.valuta(js(`const a = document.querySelector('#r-auto'); if (a && V(a) && a.classList.contains('on')) a.click(); return true;`));
+    await rispondiCome(tab, it, false);
+    await clic(tab, '#r-close');
+    const t1 = (await tab.attendiValore(TITOLO_FINE, Boolean, REAZIONE)).valore;
+    v.push({ gruppo: g, nome: 'finita l\'unica domanda, anche con «Termina», il titolo e\' «Attivita\' conclusa»', ok: t1 === 'Attività conclusa', extra: `titolo «${t1}»` });
+    const u1 = await tab.valuta(PIENE);
+    v.push({ gruppo: g, nome: 'con un errore, nel riepilogo al piu\' tre uscite, e una sola principale', ok: u1.length >= 2 && u1.length <= 3 && u1.filter((x) => x.p).length === 1,
+      extra: `uscite: ${u1.map((x) => x.t + (x.p ? ' (piena)' : '')).join(', ')}` });
+    await clic(tab, '[data-ciclo="ritorno"]');
+    // Una lista lunga, fermata dopo una risposta.
+    await avviaPrima(tab);
+    await rispondiQuiz(tab, [], g, '');
+    await clic(tab, '#r-close');
+    const t2 = (await tab.attendiValore(TITOLO_FINE, Boolean, REAZIONE)).valore;
+    v.push({ gruppo: g, nome: 'fermata dopo una risposta su dieci, il titolo e\' «Attivita\' interrotta»', ok: t2 === 'Attività interrotta', extra: `titolo «${t2}»` });
+    const u2 = await tab.valuta(PIENE);
+    v.push({ gruppo: g, nome: 'anche fermata, al piu\' tre uscite e una sola principale', ok: u2.length >= 2 && u2.length <= 3 && u2.filter((x) => x.p).length === 1,
+      extra: `uscite: ${u2.map((x) => x.t + (x.p ? ' (piena)' : '')).join(', ')}` });
+  } finally { await c.chiudi(); }
+}
+
+/** La simulazione: il tempo non in avviso sopra i cinque minuti, la consegna che dice il prezzo, «Rifai la simulazione». */
+async function c26simulazione(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const aperta = await apriSim(tab, 'base');
+    v.push({ gruppo: g, nome: 'una simulazione base si apre', ok: !!aperta, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!aperta) return;
+    const tempo = (await tab.attendiValore(TEMPO, (x) => !!x && /^\d+:\d\d$/.test(x.testo), REAZIONE)).valore;
+    v.push({ gruppo: g, nome: 'con piu\' di cinque minuti, il tempo della simulazione non e\' nel colore d\'avviso', ok: !!tempo && !tempo.avviso,
+      extra: tempo ? `«${tempo.testo}» in ${tempo.colore}` : 'il tempo non si vede' });
+    await sceglieSim(tab, 0);
+    await clic(tab, '#r-close');
+    await tab.attendi(visibile('[data-consegna="si"]'), REAZIONE);
+    const n = META_SITO.prove.base.n;
+    const conferma = await tab.valuta(js(`const d = [...document.querySelectorAll('[data-consegna="si"]')].find(V); const box = d && (d.closest('[role="dialog"]') || d.parentElement);
+      return box ? box.innerText.replace(/\\s+/g, ' ') : '';`));
+    const ok = new RegExp(`\\b${n - 1} (domande )?(sono )?senza risposta`).test(conferma) && /non (è )?superata/.test(conferma);
+    v.push({ gruppo: g, nome: 'la conferma della consegna dice quante domande sono senza risposta, e che cosi\' la prova non e\' superata', ok,
+      extra: `nella conferma: «${conferma.slice(0, 240)}»` });
+    await clic(tab, '[data-consegna="si"]');
+    await tab.attendi(RIEPILOGO, REAZIONE);
+    const r = await tab.valuta(js(`const f = document.querySelector('#r-fine'); return f.innerText.replace(/\\s+/g, ' ');`));
+    const m = r.match(VIETATE_ESAME);
+    v.push({ gruppo: g, nome: 'il risultato offre «Rifai la simulazione», e nessuna «prima prova»', ok: await tab.valuta(nellaPagina('Rifai la simulazione')) && !m,
+      extra: m ? `si legge «${m[0]}»` : `nel risultato: ${r.slice(0, 240)}` });
+    await clicca(tab, 'Rifai la simulazione');
+    const esame = await tab.attendi(js(`return V(document.querySelector('#v-esame')) && V(document.querySelector('#esame-start')) && !V(document.querySelector('#r-fine'));`), REAZIONE);
+    v.push({ gruppo: g, nome: '«Rifai la simulazione» riapre Esame, la sua preparazione', ok: esame, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+  } finally { await c.chiudi(); }
+}
+
+/** Le etichette rimaste di prima: dalla preparazione delle tecniche il ritorno al Carteggio. */
+async function c26etichette(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const aperta = await portaCarteggio(tab, 'tecniche');
+    v.push({ gruppo: g, nome: 'la preparazione di «Che tecnica serve?» si apre', ok: !!aperta, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!aperta) return;
+    const testi = await tab.valuta(js(`const p = [...document.querySelectorAll('[data-preparazione]')].find(V) || document;
+      return [...p.querySelectorAll('[data-prep="chiudi"]')].filter(V).map((b) => (b.getAttribute('aria-label') || b.textContent).replace(/\\s+/g, ' ').trim());`));
+    v.push({ gruppo: g, nome: 'dalla preparazione di «Che tecnica serve?» il ritorno dice «Torna al Carteggio», dove ora sta', ok: testi.includes('Torna al Carteggio') && !testi.some((x) => /Allenati/.test(x)),
+      extra: `ritorni: ${testi.join(', ') || 'nessuno'}` });
+    await clicca(tab, 'Torna al Carteggio');
+    const qui = await tab.attendi(js(`return V(document.querySelector('#v-carteggio')) && ![...document.querySelectorAll('[data-preparazione]')].some(V);`), REAZIONE);
+    v.push({ gruppo: g, nome: '«Torna al Carteggio» torna al Carteggio', ok: qui, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+  } finally { await c.chiudi(); }
+}
+
 // --- M-01: le porte di prima arrivano al posto nuovo (porte-progetto §7.7, R-PORTE-05) ---
 //
 // La tabella e' del test, non della pagina, che la riscriverebbe insieme alle
@@ -8811,13 +9084,14 @@ const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05
   // Il modulo unico del regime «porte» (P-113, porte-progetto §3).
   'C-24': c24,
   'C-25': c25,
+  'C-26': c26,
   // Le porte di prima arrivano al posto nuovo: le righe del menu (P-113, porte-progetto §7.7).
   'M-01': m01 };
 // I gruppi che parlano con l'API: il server accetta una sola origine (§7.3),
 // quindi girano uno alla volta sul sito principale. Gli altri girano in
 // parallelo, ognuno con il suo sito e quindi con la sua origine.
 const CON_API = new Set(['C-05', 'C-04', 'C-06', 'C-07', 'C-08', 'C-21', 'C-10', 'C-11', 'C-12', 'C-13', 'C-14', 'C-15', 'C-16', 'C-17', 'C-19',
-  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', ...[...N01_API].map((x) => `N-01:${x}`)]);
+  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', ...[...N01_API].map((x) => `N-01:${x}`)]);
 const SOLO_ALTRE = new Set(['C-14']);
 // Una parte puo' parlare con l'API anche se il suo gruppo no: T-07:conto entra
 // in un account, T-07:prova no, e gira dove c'e' posto.
