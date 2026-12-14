@@ -173,7 +173,16 @@ a.da-solo{margin:var(--s-4)}
    non stanno nel primo schermo, e non si toglie una scelta). */
 #temi button{display:block;width:100%;min-height:72px;text-align:left;margin:var(--s-8) 0}
 #temi button small{display:block;font-size:var(--t-12)}
-#prep-testa,#prep-carta-testa{min-height:calc(100svh - 72px)}
+/* P-126 (C-4): le scelte subito sotto l'avvio, nel primo schermo; il ritorno in cima, «← sezione»;
+   le scelte larghe uguali in una griglia, «Quante» in quattro colonne; i temi su quattro colonne al computer. */
+.prep-ritorno{display:block;border:0;background:none;color:var(--acc);padding:0;margin:var(--s-8) 0}
+#prep-occhiello{font-size:var(--t-14);line-height:var(--lh-testo);margin:0}
+#prep-controlli fieldset,#c-scelta fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-8)}
+#prep-controlli fieldset label,#c-scelta fieldset label,#c-scelta fieldset button{margin:0}
+#prep-controlli fieldset[data-porta-campo="n"],#c-scelta fieldset.quante{grid-template-columns:repeat(4,minmax(44px,1fr))}
+.cart-porta{margin:var(--s-24) 0}
+[data-preparazione]{max-width:860px;margin-left:auto;margin-right:auto}
+@media(min-width:1000px){#temi{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-8)}#temi button{margin:0}}
 
 label{margin:var(--s-4)}
 
@@ -262,8 +271,8 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
       <div class="scandagli solo-volto" id="scandagli"></div>
       <button data-sim-home data-ruolo="principale">Simula il quiz base</button> <span class="condizioni-base"></span>
       <p class="solo-volto">La correzione arriva alla fine, come all'esame.</p>
-      <button data-breve data-rotta-start disabled class="solo-telefono">Allenati con 10 domande</button>
-      <p class="solo-telefono">Un allenamento breve, con correzione dopo ogni risposta.</p>
+      <button data-breve data-rotta-start disabled class="solo-telefono">Allenamento consigliato</button>
+      <p class="solo-telefono" id="home-breve-testo">10 domande, con la correzione dopo ogni risposta.</p>
       </div>
     </div>
     <div id="home-conto" hidden>
@@ -307,7 +316,7 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
       <li><b>Esame</b> — fai le prove come all'esame, nell'ordine in cui le sostieni.</li>
       <li><b>Progressi</b> — vedi che cosa hai fatto e dove sbagli.</li>
     </ul>
-    <button data-breve data-rotta-start disabled class="come-link" id="volto-breve">Allenati con 10 domande</button>
+    <button data-breve data-rotta-start disabled class="come-link" id="volto-breve">Allenamento consigliato · 10 domande</button>
   </section>
   <section id="tappa-3" class="solo-volto">
     <h2 tabindex="-1">Come funziona una domanda</h2>
@@ -352,10 +361,10 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
   <div id="seg-quiz">
     <section id="porta-allenati"><h2>Allenamento consigliato</h2>
       <p>Il sito sceglie le domande dalle tue risposte e ti dice perché ognuna è lì: prima esplora, poi ripara gli errori, poi conferma.</p>
-      <button data-porta="allenati" data-ruolo="principale">Allenamento consigliato</button></section>
+      <button data-porta="allenati" data-ruolo="principale">Prepara l’allenamento</button></section>
     <section id="porta-scegli"><h2>Scegli tu</h2>
       <p>Decidi tu dove, che cosa e quante: un argomento, solo gli errori, le domande che hai segnato.</p>
-      <button data-porta="scegli" class="contorno">Scegli tu</button>
+      <button data-porta="scegli" class="contorno">Scegli argomenti e quante</button>
       <h3>Gli argomenti</h3>
       <div id="temi"></div>
       <p id="scorciatoie"><button data-scorciatoia="rifare" hidden></button> <button data-scorciatoia="segnate" hidden></button></p></section>
@@ -369,7 +378,8 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
     <p>Fanali, segnali diurni e suoni da riconoscere a colpo d'occhio. Non sono quesiti del Ministero e non entrano nelle Statistiche.</p>
     <button data-v="seg">Gioca ai Segnali</button></section>
   <div id="seg-segnali" hidden>
-    <h2>Riconosci fanali e segnali</h2>
+    <button data-prep="chiudi" data-seg-torna class="prep-ritorno" aria-label="Torna ad Allenati">← Allenati</button>
+    <h1>Riconosci fanali e segnali</h1>
     <p>Il gioco è extra banca. Non entra nella copertura dei quiz e non registra le singole risposte.</p>
     <p id="seg-avviso" data-ruolo="avviso">Senza account anche i punteggi dei Segnali valgono solo per questa pagina.</p>
     <button id="s-start" data-ruolo="principale">Inizia</button>
@@ -380,19 +390,19 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
   <h1>Carteggio</h1>
   <div id="seg-carteggio">
     <p id="c-giudizio">Tu svolgi gli esercizi sulla carta. Rotta Giusta ti propone una selezione e mostra la risposta ministeriale per confrontare il risultato. Sei tu a giudicare: il sito non corregge il carteggio.</p>
-    <h2>Simulazione d'esame</h2>
+    <section class="cart-porta"><h2>Simulazione d'esame</h2>
     <p id="c-simulazione"></p>
     <div id="c-ripresa" hidden></div>
-    <button id="c-prepara" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>
-    <h2>Esercizi consigliati</h2>
+    <button id="c-prepara" data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button></section>
+    <section class="cart-porta"><h2>Esercizi consigliati</h2>
     <p>Il sito sceglie gli esercizi: un giro che tocca tutte le tecniche, prima quelle degli esercizi andati male.</p>
-    <button data-cporta="allenati" class="contorno">Esercizi consigliati</button>
-    <h2>Scegli tu</h2>
+    <button data-cporta="allenati" class="contorno">Prepara gli esercizi</button></section>
+    <section class="cart-porta"><h2>Scegli tu</h2>
     <p>Scegli tecnica, argomento o carta, e se rifare gli esercizi da rivedere o proseguire con quelli mai fatti.</p>
-    <button data-cporta="scegli" class="contorno">Scegli tu</button>
-    <h2>Che tecnica serve?</h2>
+    <button data-cporta="scegli" class="contorno">Scegli che cosa svolgere</button></section>
+    <section class="cart-porta"><h2>Che tecnica serve?</h2>
     <p>Senza carte: riconosci come impostare il problema. Non equivale a svolgerlo.</p>
-    <button data-cporta="tecniche" data-v="tec" class="contorno">Che tecnica serve?</button>
+    <button data-cporta="tecniche" data-v="tec" class="contorno">Riconosci le tecniche</button></section>
     <p>Prima di cominciare: per la prova e gli esercizi su carta servono le carte nautiche indicate nella selezione, squadrette nautiche, compasso, matita, gomma e fogli per i calcoli.</p>
     <div id="c-storico"></div>
   </div>
@@ -447,18 +457,20 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
 
 <section id="prep" data-preparazione hidden aria-labelledby="prep-titolo">
   <div id="prep-testa">
+  <button data-prep="chiudi" id="prep-chiudi" class="prep-ritorno"></button>
+  <div id="prep-occhiello" hidden></div>
   <h1 id="prep-titolo" tabindex="-1"></h1>
   <p id="prep-testo"></p>
   <p id="prep-quanti" role="status"></p>
   <p id="prep-accesso" data-ruolo="avviso"></p>
   <button id="start" data-ruolo="principale">Inizia</button>
-  <button data-prep="chiudi" id="prep-chiudi"></button>
   </div>
   <div id="prep-controlli"></div>
 </section>
 
 <section id="prep-carta" data-preparazione hidden>
   <div id="prep-carta-testa">
+  <button data-prep="chiudi" id="prep-carta-chiudi" class="prep-ritorno"></button>
   <h1 id="prep-carta-titolo" tabindex="-1"></h1>
   <p>Sei tu a giudicare: il sito non corregge il carteggio.</p>
   <p id="prep-carta-testo"></p>
@@ -468,7 +480,6 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
   <button id="c-start" data-ruolo="principale" hidden>Inizia la prova</button>
   <button id="c-esercizi" data-ruolo="principale" hidden>Inizia gli esercizi</button>
   <button id="t-start" data-ruolo="principale" hidden>Inizia il riconoscimento</button>
-  <button data-prep="chiudi" id="prep-carta-chiudi"></button>
   </div>
   <div id="c-scelta" hidden></div>
 </section>
@@ -476,7 +487,7 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
 <div id="quizrun">
   <h1 id="r-titolo"></h1>
   <span id="r-pos"></span> <span id="r-time" role="timer"></span>
-  <button id="r-close">Termina l'attività</button>
+  <button id="r-close" aria-label="Termina l'attività">Termina</button>
   <button id="r-auto" class="on" role="switch" aria-checked="true">Avanti da solo</button>
   <p data-save-warning role="alert" hidden>Non siamo riusciti a salvare le ultime risposte su questo dispositivo. Scarica le risposte adesso.</p>
   <p id="r-numero"></p>
@@ -498,7 +509,7 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
 </div>
 
 <div id="cartrun">
-  <h2 id="c-pos" tabindex="-1"></h2> <span id="c-time" role="timer"></span> <button id="c-close" aria-label="Torna al Carteggio">×</button>
+  <h2 id="c-pos" tabindex="-1"></h2> <span id="c-time" role="timer"></span> <button id="c-close" aria-label="Termina e torna al Carteggio">Termina</button>
   <div id="c-testo"></div>
   <label for="c-input">La tua risposta</label><textarea id="c-input"></textarea>
   <p id="c-memoria" hidden>Il lavoro e i giudizi di questa attività restano solo nella pagina aperta. Se la chiudi o la ricarichi li perdi.</p>
@@ -510,7 +521,7 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
 </div>
 
 <div id="segrun">
-  <span id="sr-pos"></span>
+  <span id="sr-pos"></span> <button id="sr-close" aria-label="Termina la partita">Termina</button>
   <div id="sr-verdict"></div>
   <div id="sr-ans"></div>
   <button id="sr-next" hidden>Avanti</button>
@@ -966,6 +977,7 @@ function mostraSezione(sezione, attivita) {
   if (sezione === 'allenati') {
     const seg = attivita === 'segnali';
     $('seg-quiz').hidden = seg; $('segnali-riquadro').hidden = seg; $('seg-segnali').hidden = !seg;
+    document.querySelector('#v-allenati > h1').hidden = seg; $('allenati-sotto').hidden = seg;
     if (!seg) dipingiAllenati();
   }
   if (sezione === 'carteggio') {
@@ -1480,8 +1492,10 @@ function apriRun(lista, mode, sim = false, fase = {}) {
   document.body.classList.add('in-attivita');
   $('quizrun').classList.add('on');
   $('r-fine').classList.remove('on');
-  $('r-titolo').textContent = sim ? `Simulazione quiz ${kind}` : `${TITOLI_MODO[mode] || 'Quiz'} · Quiz ${kind}`;
-  $('r-close').textContent = sim ? 'Consegna la prova' : 'Termina l\'attività';
+  S.run.titolo = fase.titolo || null;
+  $('r-titolo').textContent = sim ? `Simulazione quiz ${kind}` : fase.titolo || `${TITOLI_MODO[mode] || 'Quiz'} · Quiz ${kind}`;
+  $('r-close').textContent = sim ? 'Consegna la prova' : 'Termina';
+  $('r-close').setAttribute('aria-label', sim ? 'Consegna la prova' : 'Termina l\'attività');
   $('r-auto').hidden = !S.run.auto;
   dipingiAuto();
   $('r-time').textContent = '';
@@ -1589,7 +1603,7 @@ function termina(tempo = false) {
     if (S.conto) archivia(prova); else S.righe.push(prova);
   }
   S.ultima = { id: R.id, lista: R.lista.slice(0, R.esiti.length), esiti: R.esiti.slice(), sim: R.sim, n: R.lista.length,
-    prova: R.prova, resto: R.resto, origineNav: R.origineNav, mode: R.mode, kind: R.kind, tempo };
+    prova: R.prova, resto: R.resto, origineNav: R.origineNav, mode: R.mode, kind: R.kind, tempo, titolo: R.titolo || null };
   riepilogo();
 }
 
@@ -1652,7 +1666,7 @@ function riepilogo() {
   } else {
     const nome = `${TITOLI_MODO[u.mode] || 'Quiz'} · Quiz ${u.kind || 'base'}`;
     $('r-fine').innerHTML = `<h1 tabindex="-1">${M ? 'Attività interrotta' : 'Attività conclusa'}</h1>
-      <p>${esc(nome)}</p>
+      <p>${esc(nome)}</p>${u.titolo ? `<p>${esc(u.titolo)}</p>` : ''}
       <p>Hai affrontato ${plurDomande(r.risposte)} su ${u.n} ${u.n === 1 ? 'proposta' : 'proposte'}.${M ? ` ${M === 1 ? '1 non è stata affrontata' : `${M} non sono state affrontate`}.` : ''}</p>
       <ul><li>Risposte corrette: ${r.corrette}</li><li>Risposte errate: ${r.errate}</li></ul>
       ${r.errate ? '<p>Puoi rivedere le risposte o riprovare gli errori di questa attività.</p>' : r.risposte ? '<p>Tutte le risposte date in questa attività sono corrette.</p>' : ''}
@@ -1665,7 +1679,7 @@ function riepilogo() {
 
 function rivedi(soloErrori = false) {
   const u = S.ultima;
-  $('rv-body').innerHTML = `<h1>Rivedi le risposte</h1>` + u.lista.map((it, k) =>
+  $('rv-body').innerHTML = `<h1>Rivedi le risposte</h1>` + (u.titolo ? `<p>${esc(u.titolo)}</p>` : '') + u.lista.map((it, k) =>
     soloErrori && u.esiti[k] ? '' : `<p>${it.p ? `N. ${esc(it.p)} · ` : ''}${esc(it.d)} — ${u.esiti[k] ? 'esatta' : 'errata'}; Risposta ministeriale: ${esc(it.r[it.x])}</p>`).join('');
   $('rivedi').classList.add('on');
 }
@@ -3184,6 +3198,10 @@ document.addEventListener('keydown', (e) => {
   if (!$('legale').hidden) return indietro();
   if (!$('account').hidden) return chiudiPannello();
   if (!$('info').hidden) return chiudiInfo();
+  // P-126: Esc chiude la preparazione aperta, come il suo ritorno, e i Segnali tornano ad Allenati.
+  if (document.body.classList.contains('in-attivita')) return;
+  if (!$('prep').hidden || !$('prep-carta').hidden) return indietro();
+  if (!$('seg-segnali').hidden && $('v-allenati').classList.contains('on')) return vai('/?sezione=allenati');
 });
 
 
@@ -3221,6 +3239,7 @@ function gestoNuovo(t) {
   if (t.dataset.porta === 'allenati') { apriPreparazione({ modo: 'allenati', kind: 'base', n: 25 }); return true; }
   if (t.dataset.porta === 'scegli') { apriPreparazione({ modo: 'scegli', cosa: 'tutte', n: 20 }); return true; }
   if (t.dataset.scorciatoia) { apriPreparazione({ modo: 'scegli', cosa: t.dataset.scorciatoia, n: 0 }); return true; }
+  if (t.dataset.segTorna !== undefined) { vai('/?sezione=allenati'); return true; }
   if (t.dataset.prep === 'chiudi') { indietro(); return true; }
   if (t.dataset.cporta && !t.dataset.v) { apriPrepCarta(t.dataset.cporta); return true; }
   if (t.id === 'c-esercizi') { avviaCart(S.prepCarta.che); return true; }
@@ -3330,7 +3349,7 @@ document.addEventListener('click', (e) => {
   if (t.id === 's-start') return avviaSeg();
   if (t.dataset.si !== undefined) return rispondiSeg(Number(t.dataset.si));
   if (t.id === 'sr-next') { if (S.seg.i + 1 >= S.seg.dom.length) return risultatoSeg(); S.seg.i++; return mostraSeg(); }
-  if (t.id === 'sr-basta') {
+  if (t.id === 'sr-basta' || t.id === 'sr-close') {
     $('segrun').classList.remove('on'); $('sr-fine').classList.remove('on'); document.body.classList.remove('in-attivita');
     const o = S.seg.origineNav; S.attivita = null; if (!tornaA(o)) vai('/?sezione=allenati&attivita=segnali'); return;
   }
@@ -3514,10 +3533,24 @@ function prepara(P) {
   P.lista = P.preparazione.lista;
 }
 
+/** Il titolo di Scegli tu e' la selezione (decisione 4 di P-121), come nella pagina vera. */
+function nomeLeggibile(t) { const s = String(t).toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
+function titoloScelta(P) {
+  const cosa = P.cosa || 'tutte';
+  if (cosa === 'segnate') return 'Domande segnate';
+  const nomi = [...(P.temi || []), ...(P.voci || [])].map(nomeLeggibile);
+  const dove = !nomi.length ? '' : nomi.length === 1 ? nomi[0] : nomi.length === 2 ? `${nomi[0]} e ${nomi[1]}` : `${nomi.length} argomenti`;
+  const pr = P.preparazione, n = pr && pr.quanti;
+  const base = cosa === 'tutte' ? `${dove || 'Tutti gli argomenti'}${n ? ` · ${n} domande` : ''}` : `${PAROLE_COSE[cosa]} · ${dove || 'tutti gli argomenti'}`;
+  return base + (P.soloFigura ? ' · con figura' : '');
+}
+const NOMI_SEZIONE = { home: 'Home', esame: 'Esame', allenati: 'Allenati', carteggio: 'Carteggio', statistiche: 'Statistiche' };
+const frecciaDi = (t) => '← ' + (NOMI_SEZIONE[t && t.sezione] || 'Home');
+
 /** I controlli delle due porte: banca, quante; e per Scegli tu «Che cosa» con i numeri e il filtro figure. */
 function controlliPorta(P) {
   const pr = P.preparazione, kind = P.kind || 'base';
-  const radio = (nome, val, testo, su) => `<label><input type="radio" name="${nome}" value="${val}" ${su ? 'checked' : ''}> ${testo}</label>`;
+  const radio = (nome, val, testo, su, spento = false) => `<label><input type="radio" name="${nome}" value="${val}" ${su ? 'checked' : ''}${spento && !su ? ' disabled' : ''}> ${testo}</label>`;
   const banca = `<fieldset data-porta-campo="kind"><legend>Banca</legend>${radio('p-kind', 'base', 'Quiz base', kind === 'base')}${radio('p-kind', 'vela', 'Quiz vela', kind === 'vela')}</fieldset>`;
   if (P.modo === 'allenati') {
     const quante = [10, 25, 50].map((n) => radio('p-n', n, n, (P.n || 25) === n)).join('');
@@ -3525,15 +3558,15 @@ function controlliPorta(P) {
       ? ` Ti mancano ${pr.mancano} risposte per vedere almeno ${E.ALLENATI_MIN_PER_VOCE} domande di ogni gruppo della banca (${pr.voci.totale} in tutto).` : ''}</p>`;
     const pagina = S.conto && !S.scaduto ? '<p>Il sito sceglie dalle risposte del tuo account, anche quelle date su un altro dispositivo.</p>'
       : '<p>Il sito vede solo le risposte date in questa pagina: per questo comincia quasi sempre esplorando.</p>';
-    return fase + pagina + banca + `<fieldset data-porta-campo="n"><legend>Quante</legend>${quante}</fieldset>`;
+    return banca + `<fieldset data-porta-campo="n"><legend>Quante</legend>${quante}</fieldset>` + fase + pagina;
   }
   const c = pr.conteggi || {};
-  const cose = COSE.map((k) => radio('p-cosa', k, `${PAROLE_COSE[k]}${pr.conteggi ? ' · ' + c[k] : ''}`, (P.cosa || 'tutte') === k)).join('');
+  const cose = COSE.map((k) => radio('p-cosa', k, `${PAROLE_COSE[k]}${pr.conteggi ? ' · ' + c[k] : ''}`, (P.cosa || 'tutte') === k, !!pr.conteggi && !c[k])).join('');
+  const zero = pr.conteggi && COSE.some((k) => !c[k] && (P.cosa || 'tutte') !== k) ? '<p>Le scelte a zero non hanno domande in questa selezione: non si aprono.</p>' : '';
   const quante = [[20, '20'], [50, '50'], [100, '100'], [0, 'Tutte']].map(([n, t]) => radio('p-n', n, t, (P.n ?? 20) === n)).join('');
   const dove = P.cosa === 'segnate' ? '<p>I segnalibri si scelgono per banca.</p>'
     : `<p>${(P.temi || []).length ? 'Argomenti: ' + P.temi.map(esc).join(', ') : 'Tutti gli argomenti'}</p>`;
-  const titolo = pr.origine && pr.origine.da === 'statistiche' ? '<p id="prep-origine">Scegli tu · da Statistiche</p>' : '';
-  return titolo + dove + banca + `<fieldset data-porta-campo="cosa"><legend>Che cosa</legend>${cose}</fieldset>`
+  return dove + banca + `<fieldset data-porta-campo="cosa"><legend>Che cosa</legend>${cose}${zero}</fieldset>`
     + `<label><input type="checkbox" name="p-figura" ${P.soloFigura ? 'checked' : ''}> Solo quesiti con figura</label>`
     + `<fieldset data-porta-campo="n"><legend>Quante</legend>${quante}</fieldset>`;
 }
@@ -3565,7 +3598,9 @@ function riapriPreparazione(v, { fuoco = true } = {}) {
   $('prep-titolo').textContent = P.modo === 'sim' ? 'Simulazione' : (TITOLI_MODO[P.modo] || 'Quiz') + ' · Quiz base';
   $('prep-testo').textContent = TESTI_MODO[P.modo] || '';
   $('prep-accesso').textContent = ACCESSO();
-  $('prep-chiudi').textContent = ritornoDi(P.origine);
+  $('prep-chiudi').textContent = frecciaDi(P.origine);
+  $('prep-chiudi').setAttribute('aria-label', ritornoDi(P.origine));
+  $('prep-occhiello').hidden = true;
   const c = $('prep-controlli');
   if (P.modo === 'sim') {
     const base = S.meta && S.meta.prove;
@@ -3580,7 +3615,11 @@ function riapriPreparazione(v, { fuoco = true } = {}) {
     $('start').disabled = !S.banca.length;
   } else if (P.modo === 'allenati' || P.modo === 'scegli') {
     const pr = P.preparazione;
-    $('prep-titolo').textContent = TITOLI_MODO[P.modo];
+    $('prep-titolo').textContent = P.modo === 'scegli' ? titoloScelta(P) : TITOLI_MODO[P.modo];
+    if (P.modo === 'scegli') {
+      $('prep-occhiello').textContent = pr.origine && pr.origine.da === 'statistiche' ? 'Scegli tu · da Statistiche' : 'Scegli tu';
+      $('prep-occhiello').hidden = false;
+    }
     c.innerHTML = controlliPorta(P);
     $('prep-quanti').textContent = pr.stato === 'bloccata'
       ? (pr.motivo === 'lettura incompleta' ? 'Non riusciamo a caricare tutte le risposte. Riprova prima di usare questi dati per scegliere un\'attività.'
@@ -3606,7 +3645,8 @@ function iniziaPreparazione() {
   const P = S.prep; if (!P) return;
   if (P.modo === 'sim') return avviaSim();
   if (P.modo === 'allenati' || P.modo === 'scegli') {
-    const r = (P.modo === 'allenati' ? avviaAllenati : avviaScelta)(P.preparazione, fonteQuiz(), (lista, modo, opt) => apriRun(lista, modo, false, { perche: opt.perche }));
+    const titolo = P.modo === 'scegli' ? titoloScelta(P) : null;
+    const r = (P.modo === 'allenati' ? avviaAllenati : avviaScelta)(P.preparazione, fonteQuiz(), (lista, modo, opt) => apriRun(lista, modo, false, { perche: opt.perche, titolo }));
     if (!r.avviata) $('prep-quanti').textContent = 'La selezione è cambiata. Torna alla preparazione per vedere la lista aggiornata.';
     return;
   }
@@ -3662,9 +3702,10 @@ function mostraPrepCarta() {
     const opz = [['', 'Tutto il foglio'], ...[...new Set(S.cart.map((e) => e.argomento))].map((a) => ['argomento:' + a, a]),
       ...[...new Set(S.cart.map((e) => e.carta))].map((k) => ['carta:' + k, 'Carta ' + k])];
     $('c-scelta').innerHTML = `<label>Dove <select data-cdove>${opz.map(([v, t]) => `<option value="${esc(v)}" ${v === voce ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`
-      + '<p>' + [['tutti', 'Tutti'], ['mai', 'Mai fatti'], ['rivedere', 'Da rivedere']]
-        .map(([k, t]) => `<button data-cscelta="${k}" aria-pressed="${S.prepCarta.cosa === k}">${t} · ${c[k] ?? 0}</button>`).join(' ') + '</p>'
-      + '<p>Quante ' + [1, 2, 4, 8].map((n) => `<button data-cquante="${n}" aria-pressed="${S.prepCarta.n === n}">${n}</button>`).join(' ') + '</p>';
+      + '<fieldset><legend>Che cosa</legend>' + [['tutti', 'Tutti'], ['mai', 'Mai fatti'], ['rivedere', 'Da rivedere']]
+        .map(([k, t]) => `<button data-cscelta="${k}" aria-pressed="${S.prepCarta.cosa === k}"${!(c[k] ?? 0) && S.prepCarta.cosa !== k ? ' disabled' : ''}>${t} · ${c[k] ?? 0}</button>`).join('')
+      + (['tutti', 'mai', 'rivedere'].some((k) => !(c[k] ?? 0) && S.prepCarta.cosa !== k) ? '<p>Le scelte a zero non hanno esercizi in questa selezione: non si aprono.</p>' : '') + '</fieldset>'
+      + '<fieldset class="quante"><legend>Quante</legend>' + [1, 2, 4, 8].map((n) => `<button data-cquante="${n}" aria-pressed="${S.prepCarta.n === n}">${n}</button>`).join('') + '</fieldset>';
   }
   // Senza account la frase del §4.1, come in ogni preparazione (T-12), e quella del lavoro sulla carta.
   $('prep-carta-accesso').textContent = S.conto && !S.scaduto ? ACCESSO() : ACCESSO() + ' Il lavoro e i giudizi di questa attività restano solo nella pagina aperta. Se la chiudi o la ricarichi li perdi.';
@@ -3672,7 +3713,8 @@ function mostraPrepCarta() {
   $('c-esercizi').hidden = !(che === 'allenati' || che === 'scegli');
   $('c-esercizi').disabled = (che === 'allenati' || che === 'scegli') && !S.prepCarta.lista.length;
   $('t-start').hidden = che !== 'tecniche';
-  $('prep-carta-chiudi').textContent = ritornoDi(origine);
+  $('prep-carta-chiudi').textContent = frecciaDi(origine);
+  $('prep-carta-chiudi').setAttribute('aria-label', ritornoDi(origine));
   dipingiRipresa();
   $('prep-carta-titolo').focus({ preventScroll: true });
 }

@@ -383,8 +383,9 @@ consigliato, e «Vedi i Progressi» diventa **«Vedi le Statistiche»**.
   - **Allenati** — ti eserciti sui quiz: decide il sito, o scegli tu.
   - **Carteggio** — fai gli esercizi e la simulazione d'esame.
   - **Statistiche** — vedi che cosa hai fatto e dove sbagli.
-- **Azione (link):** Allenati con 10 domande → apre Allenati → Allenamento
-  consigliato con Quante = 10 (§4.2).
+- **Azione (link):** Allenamento consigliato · 10 domande → apre Allenati →
+  Allenamento consigliato con Quante = 10 (§4.2). Fino a P-126 si chiamava
+  «Allenati con 10 domande»: la porta ha un nome solo (decisione 1 di P-120, §7.14).
 - **Le parole.** 61 senza il titolo, contate come in `argomenti-pannelli.md`:
   sotto il tetto dei pannelli, 62, che è anche il conto del testo di oggi. La frase più lunga ne ha 19.
 - **Perché cambia.**
@@ -584,11 +585,12 @@ Dall'alto, a 375 px:
   scritto a mano.
 - **Porta 1, riquadro «Allenamento consigliato»** — «Il sito sceglie le domande
   dalle tue risposte e ti dice perché ognuna è lì: prima esplora, poi ripara gli
-  errori, poi conferma.» Pulsante pieno **«Allenamento consigliato»**
-  (`data-porta="allenati"`, `data-ruolo="principale"`).
+  errori, poi conferma.» Pulsante pieno **«Prepara l’allenamento»**
+  (`data-porta="allenati"`, `data-ruolo="principale"`): dice l'azione, non
+  ripete il titolo (P-126, §7.14).
 - **Porta 2, riquadro «Scegli tu»** — «Decidi tu dove, che cosa e quante: un
   argomento, solo gli errori, le domande che hai segnato.» Pulsante di contorno
-  **«Scegli tu»** (`data-porta="scegli"`).
+  **«Scegli argomenti e quante»** (`data-porta="scegli"`; P-126, §7.14).
   - **Le scorciatoie, sotto:** «Gli argomenti», gli otto temi in ordine di peso
     d'esame, ognuno apre Scegli tu con «Dove» = quel tema (A-1: Home → Allenati
     → tema → Inizia, tre tocchi). E due pulsanti piccoli che compaiono **solo
@@ -649,8 +651,11 @@ il 14 ottobre. Da domani esplora anche, e lo dice.
 - **Con l'account:** «Il sito sceglie dalle risposte del tuo account, anche
   quelle date su un altro dispositivo.», poi la frase HA della conservazione e
   lo stato dell'invio, come oggi.
-- **Pulsante pieno:** «Inizia l'allenamento». **Ritorno:** «Torna ad Allenati»
-  (`data-prep="chiudi"`), alla porta, con fuoco e scorrimento.
+- **Pulsante pieno:** «Inizia l'allenamento». **Ritorno:** «← Allenati» in
+  cima, sopra il titolo, con il nome accessibile «Torna ad Allenati»
+  (`data-prep="chiudi"`), alla porta, con fuoco e scorrimento; Esc fa lo stesso
+  (P-126, §7.14). Le scelte — Banca e Quante — stanno subito sotto Inizia, la
+  fase e la riga su che cosa vede il sito sotto le scelte.
 - **Nel runner** ogni domanda porta il suo perché, nella pillola dove oggi
   l'allenamento consigliato mette i motivi di `mirata()`. Avanzamento, tag,
   segnalibro e riepilogo come oggi; `mode` della riga `'allenati'` (§7.4).
@@ -678,7 +683,8 @@ con l'ordine del piano.
 
 **La preparazione, per esteso:**
 
-- **Titolo:** Scegli tu
+- **Titolo:** la selezione, con «Scegli tu» piccolo sopra (decisione 4 di
+  P-121, P-126): le forme sono nel §7.14.
 - **Testo:** «Scegli dove, che cosa e quante. Vedi la risposta esatta dopo ogni
   domanda.»
 - **Dove:**
@@ -709,8 +715,9 @@ con l'ordine del piano.
   disabilitano, con «I segnalibri si scelgono per banca.» Il motore non filtra i
   segnalibri per tema (`codaSegnalibri()`), e la pagina non lo fa da sé. I segni
   su quesiti che la banca non ha si nominano, come oggi (R-SEGNO-02).
-- **Pulsante pieno:** «Inizia i quiz». **Ritorno:** il nome dell'origine vera —
-  «Torna ad Allenati», «Torna alle Statistiche», «Torna alla Home».
+- **Pulsante pieno:** «Inizia i quiz». **Ritorno:** l'origine vera, in cima —
+  «← Allenati», «← Statistiche», «← Home», con il nome accessibile «Torna a …»
+  (P-126, §7.14).
 - **Senza account:** gli stati sono quelli delle risposte della pagina aperta; la
   pagina vuota ha «Mai viste» uguale a «Tutte» e le altre a zero, e le scelte a
   zero restano visibili, con il numero, ma non si avviano: «Niente da fare con
@@ -735,7 +742,7 @@ con l'ordine del piano.
 | Allenati → un tema | quel tema | Tutte | 20 | Torna ad Allenati | A-1 |
 | Allenati → «Da rifare · N» | Tutto, la banca di base | Da rifare | Tutte | Torna ad Allenati | il «Ripasso degli errori» di oggi apre **tutti** gli errori di sempre (`soloSbagliate`); da domani «Da rifare» apre i deboli (§7.2) |
 | Allenati → «Segnate · N» | la banca | Segnate | Tutte | Torna ad Allenati | R-SEGNO-02, senza tetto |
-| Home → «Allenati con 10 domande» | — | — | — | è l'Allenamento consigliato, Quante = 10 (§4.2) | `preparaBreve()` esce (§7.3) |
+| Home → «Allenamento consigliato · 10 domande» | — | — | — | è l'Allenamento consigliato, Quante = 10 (§4.2) | `preparaBreve()` esce (§7.3) |
 
 **Già compilato non vuol dire bloccato:** chi studia cambia ogni campo prima di
 Inizia. Ma a ogni cambio il conteggio si rifà, e il titolo dell'origine sparisce
@@ -782,13 +789,14 @@ La tabella di I-32, con il raccordo e la funzione del motore.
   `data-ruolo="principale"`), che apre la preparazione del §5.4 (decisione 8).
 - **Porta 2, «Esercizi consigliati»** — «Il sito sceglie gli esercizi: un giro
   che tocca tutte le tecniche, prima quelle degli esercizi andati male.»
-  Pulsante di contorno «Esercizi consigliati».
+  Pulsante di contorno «Prepara gli esercizi» (P-126, §7.14).
 - **Porta 3, «Scegli tu»** — «Scegli tecnica, argomento o carta, e se rifare gli
   esercizi da rivedere o proseguire con quelli mai fatti.» Pulsante di contorno
-  «Scegli tu».
+  «Scegli che cosa svolgere».
 - **A parte, «Che tecnica serve?»** — «Senza carte: riconosci come impostare il
   problema. Non equivale a svolgerlo.», com'è: è l'unica attività del Carteggio
-  che si fa senza carta (I-32).
+  che si fa senza carta (I-32). Pulsante di contorno «Riconosci le tecniche».
+  Ogni porta è una scheda con il titolo e il pulsante (P-126).
 - «Prima di cominciare», «Come funziona», «Vedi un esempio», com'è. «Ho carta e
   strumenti» e «Sono senza strumenti» escono (§2.2).
 - **Le simulazioni di carteggio fatte**, in fondo, con l'esito autovalutato e la
@@ -1852,6 +1860,49 @@ apre Scegli tu con «Mai viste» e Tutte, senza l'origine «da Statistiche» (il
 §4.4 nomina solo «Rifai» e «Allena»). La durata della preparazione si calcola
 ancora con `ritmo()` e `stimaImpegno()` e non si scrive, com'era nella
 preparazione di ieri (R-TEMPO-01): le due chiamate restano protette.
+
+### 7.14 Nota di P-126 (C-4), 14 dicembre 2026: Allenati e le preparazioni, come sono ora
+
+Dopo i collaudi di P-120 e P-121 (n. 5, 13, 14, 17, 18, 19, note 1, 2, 5,
+decisione 1; n. 3, 6, 7, 13, 14, decisioni 4, 5, 7, 8). I controlli sono il
+gruppo C-28 del banco del client (R-RIF-40…44, R-NAV-16, 17, R-PORTE-06…09,
+R-NUM-03); la selezione, i numeri e i `mode` non cambiano.
+
+**I titoli di Scegli tu** (`titoloScelta()`): «Scegli tu» piccolo sopra, il
+titolo è la selezione.
+
+| Selezione | Titolo |
+|---|---|
+| Tutte, nessun argomento | «Tutti gli argomenti · {quanti} domande» |
+| Tutte, un argomento | «Meteorologia · 20 domande» |
+| Mai viste, Da rifare, Da confermare | «Mai viste · Manovra e condotta», «Da rifare · tutti gli argomenti», «Da confermare · Navigazione cartografica ed elettronica» |
+| Segnate | «Domande segnate» |
+| Due argomenti | «Meteorologia e Motori · 20 domande» |
+| Tre argomenti o più | «3 argomenti · 20 domande», «Da rifare · 3 argomenti» |
+| Solo con figura | in coda, « · con figura» |
+
+Lo stesso titolo si legge nel runner, nel riepilogo (una riga sotto il nome
+dell'attività) e nella revisione. Dalle Statistiche sopra c'è «Scegli tu · da
+Statistiche», che sparisce appena il filtro cambia. Sono proposte di parole:
+l'autore le approva.
+
+**I pulsanti delle porte** dicono l'azione: «Prepara l’allenamento», «Scegli
+argomenti e quante» in Allenati; «Prepara la simulazione», «Prepara gli
+esercizi», «Scegli che cosa svolgere», «Riconosci le tecniche» nel Carteggio.
+
+**Le uscite, una regola sola.** In ogni preparazione — quiz, carta, «Che
+tecnica serve?», Segnali — il ritorno è «← nome della sezione» della porta,
+primo controllo, sopra il titolo, con il nome accessibile «Torna a …», ed Esc fa
+lo stesso. Nei runner l'uscita dice «Termina» (quiz, carta, Segnali); nella
+simulazione dei quiz resta «Consegna la prova». «Cambia attività» della carta
+esce: il ritorno fa lo stesso. Le destinazioni non cambiano.
+
+**Allenati al computer:** i temi su quattro colonne sopra i 1000 px (la
+decisione 7 di P-121, scelta fra quattro colonne e righe compatte). **I Segnali**
+hanno il loro titolo, «Riconosci fanali e segnali», e sopra il titolo di
+Allenati non c'è. **«Prova N mai visti»** della frase delle Statistiche è
+«Allena i N mai visti», e apre Scegli tu con l'origine «da Statistiche» come
+Rifai e Allena (corregge la scelta della nota di P-119 qui sopra).
 
 ## 8. Che cosa questo progetto non vede, e non decide
 

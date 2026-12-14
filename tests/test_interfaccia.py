@@ -1815,7 +1815,9 @@ VERIFICHE_CLIENT = {'C-01': 28, 'C-02': 16, 'C-03': 11, 'C-04': 20, 'C-05': 13, 
                     'C-23:specchio': 5, 'C-23:coda': 5,
                     'C-25:ritorno': 5, 'C-25:home': 5, 'C-25:fuoco': 3, 'C-25:testi': 3, 'C-25:esito': 5,
                     'C-26:esame': 6, 'C-26:conto': 4, 'C-26:largo': 3, 'C-26:riepilogo': 5, 'C-26:simulazione': 5, 'C-26:etichette': 3,
-                    'C-27:barra': 4, 'C-27:fuoco': 2, 'C-27:ombre': 3, 'C-27:segni': 2, 'C-27:avatar': 3, 'C-27:colonna': 2}
+                    'C-27:barra': 4, 'C-27:fuoco': 2, 'C-27:ombre': 3, 'C-27:segni': 2, 'C-27:avatar': 3, 'C-27:colonna': 2,
+                    'C-28:scelte': 1, 'C-28:uscite': 2, 'C-28:termina': 1, 'C-28:titolo': 5, 'C-28:statistiche': 3, 'C-28:porte': 2,
+                    'C-28:nome': 2, 'C-28:pillole': 2, 'C-28:temi': 1, 'C-28:segnali': 1, 'C-28:carta': 1, 'C-28:ricerca': 1}
 # Le tre scelte che fino a P-46 nessun gruppo premeva (R-ACC-63): sono parti dei
 # loro gruppi, e girano con loro, ma le verifiche portano il nome della parte e
 # hanno un controllo ciascuna, cosi' la specifica le nomina una per una.
@@ -1947,7 +1949,7 @@ ROTTURE_C26 = [
      [("    ${u.sim && !fase ? '<p><button data-ciclo=\"rifai\">Rifai la simulazione</button></p>' : ''}", '')],
      'Rifai la simulazione'),
     ('dalle tecniche il ritorno «Torna ad Allenati · Carteggio»', ['C-26:etichette'],
-     [("  $('prep-carta-chiudi').textContent = ritornoDi(origine);", "  $('prep-carta-chiudi').textContent = che === 'tecniche' ? 'Torna ad Allenati · Carteggio' : ritornoDi(origine);")],
+     [("  $('prep-carta-chiudi').setAttribute('aria-label', ritornoDi(origine));", "  $('prep-carta-chiudi').setAttribute('aria-label', che === 'tecniche' ? 'Torna ad Allenati · Carteggio' : ritornoDi(origine));")],
      'Torna al Carteggio'),
 ]
 
@@ -1998,6 +2000,76 @@ ROTTURE_C27 = [
     ('al computer il titolo del runner fuori dalla colonna della domanda', ['C-27:colonna'],
      [(':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}', ':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}@media (min-width:900px){#r-text{margin-left:360px}}')],
      'bordo sinistro'),
+]
+
+# P-126 (C-4): Allenati e le preparazioni, in Chrome (gruppo C-28 del banco del client;
+# docs/collaudo-p120 n. 5, 13, 14, 17, 18, 19 e note 1, 2, 5; collaudo-p121 n. 3, 6, 7, 13, 14,
+# decisioni 4, 5, 7, 8). Sulla pagina di `main` ogni parte era rossa al primo passo: le scelte
+# a 912–961 px su 812, i ritorni «Torna ad Allenati» in fondo, «×» nei runner della carta e
+# dei Segnali, il titolo «Scegli tu» al posto del tema, «Prova 155 mai visti», i pulsanti delle
+# porte che ripetono il titolo, «Allenati con 10 domande», le pillole larghe 173/162 px e gli
+# zeri selezionabili, i temi su due colonne, «Gioca ai Segnali» su tre righe, la carta
+# allineata a sinistra, e «Numeri che lo completano» sopra una lista vuota. C-28:statistiche
+# vuole la mappa delle Statistiche, che la pagina di riferimento del client non ha: gira sulla
+# pagina vera, e la sua rottura si applica a una copia della pagina vera (ROTTURE_C28_APP).
+PARTI_C28 = ['C-28:scelte', 'C-28:uscite', 'C-28:termina', 'C-28:titolo', 'C-28:statistiche', 'C-28:porte',
+             'C-28:nome', 'C-28:pillole', 'C-28:temi', 'C-28:segnali', 'C-28:carta', 'C-28:ricerca']
+PARTI_C28_RIF = [x for x in PARTI_C28 if x != 'C-28:statistiche']
+
+ROTTURE_C28 = [
+    ('la testa della preparazione alta uno schermo, come prima', ['C-28:scelte'],
+     [('[data-preparazione]{max-width:860px;', '#prep-testa,#prep-carta-testa{min-height:calc(100svh - 72px)}\n[data-preparazione]{max-width:860px;')],
+     'su 812'),
+    ('il ritorno con il nome di prima, «Torna ad Allenati»', ['C-28:uscite'],
+     [("  $('prep-chiudi').textContent = frecciaDi(P.origine);", "  $('prep-chiudi').textContent = ritornoDi(P.origine);")],
+     'il ritorno dice'),
+    ('il ritorno in fondo, dopo «Inizia»', ['C-28:uscite'],
+     [('  <button data-prep="chiudi" id="prep-chiudi" class="prep-ritorno"></button>\n', ''),
+      ('  <button id="start" data-ruolo="principale">Inizia</button>', '  <button id="start" data-ruolo="principale">Inizia</button>\n  <button data-prep="chiudi" id="prep-chiudi" class="prep-ritorno"></button>')],
+     'il primo controllo'),
+    ('Esc che non chiude la preparazione', ['C-28:uscite'],
+     [("  if (!$('prep').hidden || !$('prep-carta').hidden) return indietro();\n", '')],
+     'Esc non chiude'),
+    ('«×» nel runner della carta', ['C-28:termina'],
+     [('<button id="c-close" aria-label="Termina e torna al Carteggio">Termina</button>', '<button id="c-close" aria-label="Termina e torna al Carteggio">×</button>')],
+     'carta: «×»'),
+    ('il titolo della preparazione «Scegli tu», non la selezione', ['C-28:titolo'],
+     [("    $('prep-titolo').textContent = P.modo === 'scegli' ? titoloScelta(P) : TITOLI_MODO[P.modo];", "    $('prep-titolo').textContent = TITOLI_MODO[P.modo];")],
+     'titolo «Scegli tu»'),
+    ('nel runner il titolo di prima, «Scegli tu · Quiz base»', ['C-28:titolo'],
+     [(" : fase.titolo || `${TITOLI_MODO[mode] || 'Quiz'} · Quiz ${kind}`;", " : `${TITOLI_MODO[mode] || 'Quiz'} · Quiz ${kind}`;")],
+     '#r-title'),
+    ('il pulsante della porta che ripete il titolo', ['C-28:porte'],
+     [('<button data-porta="allenati" data-ruolo="principale">Prepara l’allenamento</button>', '<button data-porta="allenati" data-ruolo="principale">Allenamento consigliato</button>')],
+     'ripete il titolo'),
+    ('nella Home «Allenati con 10 domande»', ['C-28:nome'],
+     [('<button data-breve data-rotta-start disabled class="solo-telefono">Allenamento consigliato</button>', '<button data-breve data-rotta-start disabled class="solo-telefono">Allenati con 10 domande</button>')],
+     'Allenati con 10 domande'),
+    ('le scelte larghe quanto la parola', ['C-28:pillole'],
+     [('#prep-controlli fieldset,#c-scelta fieldset{display:grid;', '#prep-controlli fieldset,#c-scelta fieldset{display:block;')],
+     'larghezze'),
+    ('le scelte a zero che si scelgono', ['C-28:pillole'],
+     [("(P.cosa || 'tutte') === k, !!pr.conteggi && !c[k])).join('');", "(P.cosa || 'tutte') === k)).join('');")],
+     'si sceglie'),
+    ('i temi su una colonna al computer', ['C-28:temi'],
+     [('@media(min-width:1000px){#temi{display:grid;', '@media(min-width:9999px){#temi{display:grid;')],
+     'sulla prima riga'),
+    ('il pulsante dei Segnali che va a capo', ['C-28:segnali'],
+     [('[data-preparazione]{max-width:860px;', '#segnali-riquadro button{width:72px}\n[data-preparazione]{max-width:860px;')],
+     'righe'),
+    ('le preparazioni della carta allineate a sinistra', ['C-28:carta'],
+     [('[data-preparazione]{max-width:860px;', '#prep-carta{margin-left:0!important}\n[data-preparazione]{max-width:860px;')],
+     'dal centro'),
+    ('«Numeri che lo completano» sopra una lista vuota', ['C-28:ricerca'],
+     [("+ (r.parziali.length ? `<h3>Numeri che lo completano</h3>", "+ (true ? `<h3>Numeri che lo completano</h3>")],
+     'Numeri che lo completano'),
+]
+
+# Sulla pagina vera, perche' la pagina di riferimento non ha la mappa delle Statistiche.
+ROTTURE_C28_APP = [
+    ('«Prova N mai visti» al posto di «Allena i N mai visti»', ['C-28:statistiche'],
+     [("`Allena i ${azione.quanti} mai visti`", "`Prova ${azione.quanti} mai visti`")],
+     'Prova'),
 ]
 
 def difetti_dichiarati():
@@ -2989,10 +3061,10 @@ def banco_client():
     base = {'ingresso': '/', 'regime': 'porte', 'sito': {'/app': porta}, 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
     prove = [{'nome': 'app', 'pagina': app, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA,
               'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + ['M-01'] + GRUPPI_DEL_MENU},
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28 + ['M-01'] + GRUPPI_DEL_MENU},
              {**base, 'nome': 'riferimento', 'pagina': rif,
               'gruppi': GRUPPI_CLIENT + ['C-19'] + GRUPPI_RIFINITURA + gruppi_raccordo(rif) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + ['M-01'] + GRUPPI_DEL_MENU}]
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + ['M-01'] + GRUPPI_DEL_MENU}]
     applicate = {}
     for cosa, gruppi, sostituzioni in VARIANTI_CLIENT:
         variante, ok = rif, True
@@ -3002,7 +3074,7 @@ def banco_client():
         applicate['variante: ' + cosa] = ok
         if ok:
             prove.append({**base, 'nome': 'variante: ' + cosa, 'pagina': variante, 'gruppi': gruppi})
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28:
         rotta, ok = rif, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3010,6 +3082,15 @@ def banco_client():
         applicate[cosa] = ok
         if ok and rotta != rif:
             prove.append({**base, 'nome': 'rottura: ' + cosa, 'pagina': rotta, 'gruppi': gruppi})
+    # P-126: le rotture che vogliono la mappa delle Statistiche, su una copia della pagina vera.
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_C28_APP:
+        rotta, ok = app, True
+        for vecchio, nuovo in sostituzioni:
+            ok = ok and vecchio in rotta
+            rotta = rotta.replace(vecchio, nuovo, 1)
+        applicate[cosa] = ok
+        if ok and rotta != app:
+            prove.append({'nome': 'rottura: ' + cosa, 'pagina': rotta, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA, 'gruppi': gruppi})
     for cosa, gruppi, percorso, file, sostituzioni, _ in ROTTURE_SITO_CLIENT:
         vero = (SITE / file).read_text(encoding='utf-8')
         rotto, ok = vero, True
@@ -3431,6 +3512,81 @@ def test_colonna_al_computer():
     registra_client('C-27:colonna')
 
 
+def test_preparazioni_scelte():
+    """R-RIF-40 (C-28:scelte, P-126): a 375×812 la prima scelta di ogni preparazione sta
+    nel primo schermo, subito sotto l'avvio, con al piu' 48 px vuoti sopra (P-120 n. 5)."""
+    registra_client('C-28:scelte')
+
+
+def test_preparazioni_uscite():
+    """R-NAV-16 (C-28:uscite, P-126): in ogni preparazione il ritorno dice «← sezione»,
+    sta in cima e sopra il titolo, ed Esc chiude e riporta alla sezione (P-121 n. 6, 7)."""
+    registra_client('C-28:uscite')
+
+
+def test_runner_termina():
+    """R-NAV-17 (C-28:termina, P-126): nei runner dei quiz, della carta e dei Segnali
+    l'uscita dice «Termina» (P-121 n. 7)."""
+    registra_client('C-28:termina')
+
+
+def test_titolo_selezione():
+    """R-PORTE-06 (C-28:titolo, P-126): toccato un tema, il titolo della preparazione, del
+    runner, del riepilogo e della revisione e' la selezione, con «Scegli tu» piccolo sopra;
+    da «Da rifare» il titolo dice «Da rifare» (decisione 4 di P-121)."""
+    registra_client('C-28:titolo')
+
+
+def test_statistiche_allena():
+    """R-PORTE-07 (C-28:statistiche, P-126): nella frase delle Statistiche il pulsante dice
+    «Allena i N mai visti», e apre Scegli tu con «da Statistiche» sopra e la selezione nel
+    titolo (P-120 n. 18)."""
+    registra_client('C-28:statistiche')
+
+
+def test_porte_pulsanti():
+    """R-PORTE-08 (C-28:porte, P-126): le porte di Allenati e del Carteggio sono schede con
+    un titolo e un pulsante che dice l'azione, non il titolo (P-120 n. 13, decisione 5)."""
+    registra_client('C-28:porte')
+
+
+def test_nome_consigliato():
+    """R-PORTE-09 (C-28:nome, P-126): nella Home la porta si chiama «Allenamento
+    consigliato», con «10 domande» accanto (P-120 n. 14, decisione 1)."""
+    registra_client('C-28:nome')
+
+
+def test_scelte_pillole():
+    """R-RIF-41 (C-28:pillole, P-126): in Scegli tu e in Scegli tu sulla carta le scelte di un
+    gruppo sono larghe uguali, almeno 44×44 px, e un'opzione a zero non si sceglie e lo dice
+    (P-120 n. 17, nota 2)."""
+    registra_client('C-28:pillole')
+
+
+def test_allenati_temi():
+    """R-RIF-42 (C-28:temi, P-126): a 1280×800 i temi di Allenati stanno su quattro colonne
+    (P-121 n. 13, decisione 7)."""
+    registra_client('C-28:temi')
+
+
+def test_segnali_riquadro():
+    """R-RIF-43 (C-28:segnali, P-126): a 375×812 il pulsante del riquadro dei Segnali sta su
+    una riga (P-120 n. 19)."""
+    registra_client('C-28:segnali')
+
+
+def test_carta_in_colonna():
+    """R-RIF-44 (C-28:carta, P-126): a 1280×800 le preparazioni della carta stanno in una
+    colonna centrata, larga quanto quella dei quiz (P-121 n. 14)."""
+    registra_client('C-28:carta')
+
+
+def test_ricerca_titoli():
+    """R-NUM-03 (C-28:ricerca, P-126): nella ricerca per numero un titolo compare solo sopra
+    una lista non vuota (P-120 n. 18)."""
+    registra_client('C-28:ricerca')
+
+
 def test_esame_testi():
     """R-ESAME-02 (C-26:esame, P-124): in Esame la riga del carteggio sta sopra «Inizia la
     prova», nel primo schermo a 375×667 con la vela spenta e accesa, e porta al Carteggio;
@@ -3792,7 +3948,7 @@ def test_client_provato_al_contrario():
     v = out.get('riferimento', [])
     rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
     check('la pagina di riferimento del client passa il banco del browser', not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + PARTI_C27:
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF:
         n = sum(1 for x in v if x['gruppo'] == g)
         check('il banco del browser ha eseguito %s sulla pagina di riferimento' % g,
               n >= VERIFICHE_CLIENT[g], 'troppo poche verifiche: il giro non e\' arrivato in fondo (%d su %d)' % (n, VERIFICHE_CLIENT[g]))
@@ -3811,8 +3967,9 @@ def test_client_provato_al_contrario():
         rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vv if not x['ok']]
         check('variante dei tragitti «%s»: il banco resta verde' % cosa, bool(vv) and not rossi,
               '; '.join(rossi[:3]) or 'nessuna verifica eseguita')
-    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27:
-        check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa, applicate.get(cosa),
+    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C28_APP:
+        check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa if (cosa, gruppi, _, atteso) not in ROTTURE_C28_APP
+              else 'rottura del client «%s»: si applica alla pagina vera' % cosa, applicate.get(cosa),
               'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
         vr = out.get('rottura: ' + cosa)
         if vr is None:
@@ -3905,7 +4062,7 @@ ROTTURE_NAV = [
      [('<button data-v="allenati">Vai ad Allenati</button>', '<p>Conserva le risposte.</p><button data-v="allenati">Vai ad Allenati</button>')],
      'quarto'),
     ('l\'invito nella revisione', ['N-01:invito'],
-     [("$('rv-body').innerHTML = `<h1>Rivedi le risposte</h1>` + u.lista", "$('rv-body').innerHTML = `<h1>Rivedi le risposte</h1><p>Vuoi conservare le attività di questa pagina?</p>` + u.lista")],
+     [("$('rv-body').innerHTML = `<h1>Rivedi le risposte</h1>` + (u.titolo", "$('rv-body').innerHTML = `<h1>Rivedi le risposte</h1><p>Vuoi conservare le attività di questa pagina?</p>` + (u.titolo")],
      'revisione'),
     ('la rinuncia nella Home non tiene la memoria', ['N-01:invito'],
      [("if (t.dataset.invito === 'rinuncia') { S.rinunciaHome = S.righe.length; dipingiHome(); return true; }",
@@ -4558,8 +4715,8 @@ ROTTURE_RIFINITURA = [
     ('l\'avviso grande come mezzo schermo', ['T-12:avviso'], [(_PRIMA, _PRIMA_CON('style="padding:0 0 300px"'))], '% del primo schermo'),
     ('la frase senza data-ruolo', ['T-12:aggancio'], [(_PRIMA, '<p id="prep-accesso">')], 'non sta in un data-ruolo'),
     ('data-ruolo="principale" sul pulsante sbagliato', ['T-12:aggancio'],
-     [('  <button id="start" data-ruolo="principale">Inizia</button>\n  <button data-prep="chiudi" id="prep-chiudi"></button>',
-       '  <button id="start">Inizia</button>\n  <button data-prep="chiudi" id="prep-chiudi" data-ruolo="principale"></button>')],
+     [('  <button id="start" data-ruolo="principale">Inizia</button>', '  <button id="start">Inizia</button>'),
+      ('<button data-prep="chiudi" id="prep-chiudi" class="prep-ritorno">', '<button data-prep="chiudi" id="prep-chiudi" class="prep-ritorno" data-ruolo="principale">')],
      'non su'),
     ('due pulsanti pieni nel riepilogo con un errore', ['T-12:principale'],
      [('<button data-ciclo="errori">Rivedi gli errori</button>', '<button data-ciclo="errori" style="background:#123e63; color:#fff">Rivedi gli errori</button>')],
@@ -4584,7 +4741,7 @@ ROTTURE_RIFINITURA = [
        '  <button id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button>\n  <button>Quiz base</button><button>Quiz vela</button><button>Argomenti</button><button>Filtri</button>\n')],
      'bersagli nel primo schermo'),
     ('«Inizia» dei Segnali sotto la piega a 375×667', ['T-12:primo-schermo'],
-     [('    <h2>Riconosci fanali e segnali</h2>', '    <h2 style="margin-top:420px">Riconosci fanali e segnali</h2>')],
+     [('    <h1>Riconosci fanali e segnali</h1>', '    <h1 style="margin-top:420px">Riconosci fanali e segnali</h1>')],
      'su 667'),
 ]
 
@@ -5766,7 +5923,7 @@ ROTTURE_CLIENT_PORTE = [
     ('«Da rifare · N» apre Scegli tu con «Tutte»', ['M-01'],
      [("apriPreparazione({ modo: 'scegli', cosa: t.dataset.scorciatoia, n: 0 })", "apriPreparazione({ modo: 'scegli', cosa: 'tutte', n: 0 })")], 'Ripassa gli errori'),
     ('il Carteggio senza «Che tecnica serve?»', ['M-01'],
-     [('    <button data-cporta="tecniche" data-v="tec" class="contorno">Che tecnica serve?</button>', '')], 'Che tecnica serve?'),
+     [('    <section class="cart-porta"><h2>Che tecnica serve?</h2>', '    <section class="cart-porta" hidden><h2>Che tecnica serve?</h2>')], 'Che tecnica serve?'),
     ('«Allenati con 10 domande» apre ancora la preparazione del breve', ['N-01:tragitti-H0'],
      [("  apriPreparazione({ modo: 'allenati', kind: 'base', n: S.conto && !S.scaduto ? 25 : 10 });", "  apriPreparazione({ modo: S.conto && !S.scaduto ? 'allenati' : 'breve', kind: 'base', n: 25 });")], 'allenati({ n: 10 })'),
     ('la barra a cinque colonne uguali', ['T-13:distanze'],
@@ -5796,7 +5953,7 @@ ROTTURE_CLIENT_PORTE = [
      [('function apriPreparazione(cfg) {\n', "function apriPreparazione(cfg) {\n  if (cfg.modo === 'allenati' || cfg.modo === 'scegli') return;\n"),
       ('function apriPrepCarta(che) {\n', "function apriPrepCarta(che) {\n  if (che === 'allenati' || che === 'scegli') return;\n")], 'non si apre'),
     ('Allenati senza la porta dell\'Allenamento consigliato', ['T-12:superfici'],
-     [('<button data-porta="allenati" data-ruolo="principale">Allenamento consigliato</button>', '<button data-ruolo="principale">Allenamento consigliato</button>')],
+     [('<button data-porta="allenati" data-ruolo="principale">Prepara l’allenamento</button>', '<button data-ruolo="principale">Prepara l’allenamento</button>')],
      'Allenati non si apre'),
     ('«Simula il quiz base» fuori dal giro del fuoco', ['T-15:fuoco'],
      [('<button data-sim-home data-ruolo="principale">Simula il quiz base</button>', '<button data-sim-home data-ruolo="principale" tabindex="-1">Simula il quiz base</button>')], 'azione principale'),
@@ -6340,6 +6497,9 @@ def main():
               test_carteggio_ripresa, test_carteggio_home_ripresa, test_carteggio_fuoco, test_carteggio_testi, test_carteggio_esito,
               test_esame_testi, test_esame_con_account, test_runner_al_computer, test_riepilogo_titolo_uscite,
               test_simulazione_tempo_consegna, test_ritorno_tecniche,
+              test_preparazioni_scelte, test_preparazioni_uscite, test_runner_termina, test_titolo_selezione, test_statistiche_allena,
+              test_porte_pulsanti, test_nome_consigliato, test_scelte_pillole, test_allenati_temi, test_segnali_riquadro,
+              test_carta_in_colonna, test_ricerca_titoli,
               test_client_condizioni, test_client_modulo_visto,
               test_client_bozza_senza_account, test_client_bozza,
               test_client_provato_al_contrario,
