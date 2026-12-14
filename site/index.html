@@ -217,7 +217,7 @@ select,input{background:var(--bg3);border:1px solid var(--line);color:var(--fg);
 .pill.auto::before{content:'';flex:0 0 auto;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:transparent}
 .pill.auto.on{background:var(--sky-soft);border-color:var(--acc);color:var(--acc)}
 .pill.auto.on::before{background:currentColor}
-.pill.crono{background:var(--amber-soft);border-color:var(--amber-dark);color:var(--warn);font-variant-numeric:tabular-nums}
+.pill.crono{font-variant-numeric:tabular-nums}
 .pill.crono.rosso{background:var(--danger-soft);border-color:var(--ko);color:var(--ko)}
 
 /* Esame (porte-progetto §6.1): il selettore della vela e' un interruttore, come
@@ -227,6 +227,9 @@ select,input{background:var(--bg3);border:1px solid var(--line);color:var(--fg);
 .interruttore .pallino{flex:0 0 auto;width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;background:transparent}
 .interruttore[aria-checked="true"]{border-color:var(--acc);color:var(--acc);background:var(--sky-soft)}
 .interruttore[aria-checked="true"] .pallino{background:currentColor}
+/* Lo stato in parole accanto al pallino (P-120 n. 28): «Spento» o «Acceso», non il solo colore. */
+.interruttore-stato{flex:0 0 auto;margin-left:var(--s-4);padding:0 var(--s-8);border:1px solid currentColor;border-radius:99px;font-size:var(--t-12);font-weight:var(--w-700);line-height:var(--lh-testo)}
+.interruttore:not([aria-checked="true"]) .interruttore-stato{color:var(--dim)}
 .esame-prova p{margin:var(--s-4) 0}
 .esame-carteggio{margin:var(--s-16) 0}
 .cart-simulazione{margin:var(--s-16) 0}
@@ -445,8 +448,13 @@ nav button.on{color:var(--acc)}
   .qtext{flex:0 1 640px;font-size:var(--t-20)}
   .qfig{margin-top:0;flex:0 1 460px}
   .qfig img{max-height:52vh}
-  .qans{grid-template-columns:1fr 1fr 1fr;max-width:1200px;margin:0 auto;width:100%}
-  .verdict,.qfoot>.btn{max-width:1200px;margin-left:auto;margin-right:auto}
+  /* Le risposte in una colonna, larga quanto il testo (--testo-max, D-19), e non
+     tre colonne stirate su 1200 px; «Avanti» largo quanto serve, non tutta la
+     riga (P-120 n. 25). */
+  .qfoot{width:100%;max-width:var(--testo-max);margin-left:auto;margin-right:auto}
+  .qans{grid-template-columns:minmax(0,1fr);width:100%}
+  .qans .ans{max-width:none}
+  .qfoot>.btn{width:auto;min-width:min(100%,200px);padding-left:var(--s-24);padding-right:var(--s-24)}
   #quizrun{padding:var(--s-24) var(--s-24)}
   /* Domanda e risposte si centrano **insieme**, invece di stare una in mezzo e
      le altre incollate al fondo. Su un telefono le risposte sotto il pollice
@@ -557,7 +565,7 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 .weak .n{background:var(--danger-soft);color:var(--danger)}
 .ans.ok{background:var(--success-soft);border-color:var(--success)}.ans.ko{background:var(--danger-soft);border-color:var(--danger)}
 .ans.ok .k{background:var(--success);color:var(--surface)}.ans.ko .k{background:var(--danger);color:var(--surface)}
-.nb,.qhead .pill.rich,.pill.crono{background:var(--amber-soft);border-color:var(--amber-dark);color:var(--amber-dark)}
+.nb,.qhead .pill.rich{background:var(--amber-soft);border-color:var(--amber-dark);color:var(--amber-dark)}
 .pill.crono.rosso{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
 .fine .esito .verdetto.ok{background:var(--success-soft);color:var(--success)}.fine .esito .verdetto.ko{background:var(--danger-soft);color:var(--danger)}.fine .esito .verdetto.warn{background:var(--amber-soft);color:var(--amber-dark)}
 #quizrun,#cartrun,#segrun,.fine,#rivedi{background:var(--paper)}
@@ -752,6 +760,7 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 .ciclo .ciclo-verdetto{display:inline-block;margin-top:var(--s-16);padding:var(--s-8) var(--s-16);border-radius:99px;font-weight:var(--w-700)}
 .ciclo-verdetto.ok{background:var(--success-soft);color:var(--success)}.ciclo-verdetto.ko{background:var(--danger-soft);color:var(--danger)}
 .ciclo-azioni{display:grid;gap:var(--s-12);margin-top:var(--s-24)}
+.ciclo-seguito{display:flex;flex-wrap:wrap;gap:var(--s-8) var(--s-24);margin-top:var(--s-16)}
 .ciclo-azioni .btn{min-height:48px;font-size:var(--t-16);white-space:normal}
 .ciclo-azioni .note{margin:0}
 @media(min-width:760px){.ciclo-valori{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.ciclo-azioni{display:flex;flex-wrap:wrap;align-items:center}.ciclo-azioni .btn{width:auto;padding:0 var(--s-24)}.ciclo-azioni .note{flex:1 0 100%}}
@@ -789,6 +798,8 @@ details.card summary{min-height:44px}
 .account-invite{margin-top:var(--s-24);padding:var(--s-16);border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .account-invite .btn{min-height:44px;margin:var(--s-4) var(--s-8) var(--s-4) 0}.account-warning{padding:var(--s-12);border:2px solid var(--warn);border-radius:10px;margin:var(--s-12) 0}
 .account-invite h2{text-transform:none;font-size:var(--t-24);line-height:var(--lh-titoli);letter-spacing:0;color:var(--navy)}
+/* Nel riepilogo dei quiz l'invito sta nel primo schermo, sotto «Attività conclusa» e le tre uscite: a 20 px resta nei cinque corpi (T-13). */
+#r-fine .account-invite h2{font-size:var(--t-20)}
 #conto-stato{margin:0 auto;padding:var(--s-8) var(--s-16);max-width:1120px;font-size:var(--t-14);font-weight:var(--w-600);color:var(--navy)}#conto-stato:empty{display:none}
 .ciclo .qfig{margin-top:var(--s-12)}
 .fig-box{display:block}.fig-box img{display:block;margin:0 auto}
@@ -1321,7 +1332,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
     <section id="c-storico" class="card" hidden></section>
   </div>
 
-</section><section class="view" id="v-esame"><h1>Esame</h1><p class="sub">La prova dei quiz come all'esame: le domande sono estratte con le regole del decreto, senza guardare le tue risposte, e la correzione arriva alla fine. Il risultato riguarda questa simulazione: non garantisce l'esito dell'esame.</p><div class="card esame-prova"><p id="esame-prova"><b>Quiz base</b> · <span class="condizioni-base"></span></p><p id="base-facoltativo"></p><button type="button" class="interruttore" id="esame-vela" role="switch" aria-checked="false" data-vela><span class="pallino" aria-hidden="true"></span><span id="esame-vela-testo">Aggiungi le domande di vela</span></button><p id="esame-vela-riga" hidden></p><p id="esame-perche"></p></div><p id="esame-quanti" role="status"></p><div class="note prova-avviso" id="esame-accesso" data-ruolo="avviso"></div><button class="btn primary" id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button><p id="esame-sola-vela" class="note">La sola vela, senza il quiz base, si allena in Allenati, con i quiz vela.</p><p class="esame-carteggio"><a class="link-freccia" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio, la prima prova dell'esame, ha la sua Simulazione d'esame nel Carteggio.</a></p><details class="card" id="esame-modulo"><summary id="esame-sommario">Che cosa stai preparando? Non l'hai detto</summary><h2>Che cosa stai preparando?</h2><p>Le scelte sono facoltative: decidono come parte la vela qui sopra, e non limitano le attività.</p><div id="esame-scelte"></div><label for="esame-data">Data d'esame (facoltativa)</label><div class="row"><input type="date" id="esame-data"><button class="btn" id="esame-rimuovi" hidden>Togli la data</button></div><p id="esame-sub"></p><p id="esame-scelte-esito" role="status"></p></details><div><h2>Com'è fatto l'esame</h2><p id="sintesi-esame">Stiamo caricando le condizioni delle prove…</p><p>La prova di carteggio la simuli nel Carteggio, in «Simulazione d'esame».</p><details><summary>Approfondisci</summary><p>Le condizioni dei quiz e il ruolo propedeutico del carteggio sono descritti nel DM 10 agosto 2021 n. 323, art. 6 e Allegato C; le estensioni nell'art. 7. Il programma della categoria A è nell'Allegato A. La banca dei quesiti è l'Allegato A al DD 131/2022. La composizione della prova di carteggio del sito, un esercizio per argomento, è un'assunzione del progetto: verifica con la tua scuola. Le carte e il materiale richiesto possono dipendere dalla sede. Il sito non certifica il procedimento svolto né la preparazione alla prova pratica.</p><p>Fonti controllate nel dossier il 9 settembre 2026.</p><ul id="fonti-esame"><li><a href="https://www.gazzettaufficiale.it/eli/id/2021/09/28/21A05657/sg" target="_blank" rel="noopener">DM 10 agosto 2021 n. 323 — Gazzetta Ufficiale</a></li><li><a href="https://www.mit.gov.it/normativa/decreto-dirigenziale-numero-131-del-31052022" target="_blank" rel="noopener">DD 131 del 31 maggio 2022 — banca dei quesiti</a></li></ul></details></div><div><h2 id="esame-fatte-title">Prove di questa pagina</h2><div id="esame-fatte"></div></div>
+</section><section class="view" id="v-esame"><h1>Esame</h1><p class="sub">Come all'esame: la correzione arriva alla fine.</p><div class="esame-prova"><p id="esame-prova"><b>Quiz base</b> · <span class="condizioni-base"></span></p><p id="base-facoltativo"></p><button type="button" class="interruttore" id="esame-vela" role="switch" aria-checked="false" data-vela><span class="pallino" aria-hidden="true"></span><span id="esame-vela-testo">Aggiungi le domande di vela</span><span class="interruttore-stato" id="esame-vela-stato" aria-hidden="true">Spento</span></button><p id="esame-vela-riga" hidden></p><p id="esame-perche"></p></div><p id="esame-quanti" role="status"></p><p class="esame-carteggio"><a class="link-freccia" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio ha la sua Simulazione d'esame nel Carteggio</a></p><div class="note prova-avviso" id="esame-accesso" data-ruolo="avviso"></div><button class="btn primary" id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button><p id="esame-sola-vela" class="note">La sola vela, senza il quiz base, si allena in Allenati, con i quiz vela.</p><details class="card" id="esame-modulo"><summary id="esame-sommario">Che cosa stai preparando? Non l'hai detto</summary><h2>Che cosa stai preparando?</h2><p>Le scelte sono facoltative: decidono come parte la vela qui sopra, e non limitano le attività.</p><div id="esame-scelte"></div><label for="esame-data">Data d'esame (facoltativa)</label><div class="row"><input type="date" id="esame-data"><button class="btn" id="esame-rimuovi" hidden>Togli la data</button></div><p id="esame-sub"></p><p id="esame-scelte-esito" role="status"></p></details><div><h2>Com'è fatto l'esame</h2><p id="sintesi-esame">Stiamo caricando le condizioni delle prove…</p><details><summary>Approfondisci</summary><p>Le condizioni delle prove sono descritte nel DM 10 agosto 2021 n. 323, art. 6 e Allegato C; le estensioni nell'art. 7. All'esame la prova di carteggio si sostiene per prima. Il programma della categoria A è nell'Allegato A. La banca dei quesiti è l'Allegato A al DD 131/2022. La composizione della prova di carteggio del sito, un esercizio per argomento, è un'assunzione del progetto: verifica con la tua scuola. Le carte e il materiale richiesto possono dipendere dalla sede. Il sito non certifica il procedimento svolto né la preparazione alla prova pratica.</p><p>Fonti controllate nel dossier il 9 settembre 2026.</p><ul id="fonti-esame"><li><a href="https://www.gazzettaufficiale.it/eli/id/2021/09/28/21A05657/sg" target="_blank" rel="noopener">DM 10 agosto 2021 n. 323 — Gazzetta Ufficiale</a></li><li><a href="https://www.mit.gov.it/normativa/decreto-dirigenziale-numero-131-del-31052022" target="_blank" rel="noopener">DD 131 del 31 maggio 2022 — banca dei quesiti</a></li></ul></details></div><div><h2 id="esame-fatte-title">Prove di questa pagina</h2><div id="esame-fatte"></div></div>
 </section>
 <section class="view" id="v-statistiche">
     <div id="progressi-porta"><h1>Statistiche</h1><div id="progressi-pagina"></div><button class="btn" data-v="allenati">Vai ad Allenati</button><details><summary>Perché qui manca lo storico</summary><p>Le Statistiche nel tempo descrivono le attività salvate nel tuo account. Senza account puoi fare tutte le attività e rivedere quelle della pagina aperta. Con l'account ritrovi le risposte accolte dal server anche quando torni e da un altro dispositivo. Le misure compaiono solo quando ci sono abbastanza dati.</p></details></div>
@@ -1379,7 +1390,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
   <section id="prep-tecniche" data-preparazione hidden>
     <h1>Che tecnica serve?</h1>
     <p class="sub">Leggi il problema e scegli tutte le tecniche che ritieni necessarie, anche più di una. Il riscontro confronta le scelte con la classificazione di Rotta Giusta: non è un elenco ministeriale di procedimenti. Non svolgi il problema sulla carta e questa attività non conta come esercizio risolto.</p>
-    <div style="margin-top:var(--s-16)"><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><button class="btn primary" id="t-start" data-ruolo="principale">Inizia il riconoscimento</button><button class="btn" data-prep="chiudi">Torna ad Allenati · Carteggio</button></div>
+    <div style="margin-top:var(--s-16)"><div class="note prova-avviso" data-ruolo="avviso">Senza account le risposte valgono solo finché questa pagina resta aperta. Se la chiudi o la ricarichi, le perdi. Non salviamo niente, nemmeno le tue preferenze.</div><button class="btn primary" id="t-start" data-ruolo="principale">Inizia il riconoscimento</button><button class="btn" data-prep="chiudi">Torna al Carteggio</button></div>
 
     <div id="t-stat"></div>
     <div class="card" id="t-prep" aria-live="polite"></div>
@@ -2290,7 +2301,10 @@ function aggiornaPorteConto() {
   document.getElementById('conto-porta').hidden = false;
   if(!API)document.getElementById('conto-porta').textContent='Profilo';
   document.querySelector('#info [data-account="porta"]').hidden = !API;
-  document.querySelectorAll('.prova-avviso').forEach(x=>x.hidden=!!S.conto);
+  // L'avviso «senza account» si nasconde con l'account; quello di Esame no: con
+  // l'account dice che cosa vale con l'account (avvisoAvvio()), e prima di P-124
+  // spariva con il suo contenitore, lasciando «Inizia la prova» senza (P-120 n. 28).
+  document.querySelectorAll('.prova-avviso').forEach(x=>x.hidden=!!S.conto&&x.id!=='esame-accesso');
   document.getElementById('progressi-porta').hidden = !!S.conto;
   document.getElementById('progressi-contenuto').hidden = !S.conto;
   document.getElementById('azzera').textContent = S.conto ? 'Azzera i progressi dell’account' : 'Azzera le risposte di questa pagina';
@@ -3185,7 +3199,10 @@ function dipingi() {
     document.querySelectorAll('.condizioni-'+k).forEach(el => el.textContent = `${c.n} domande · ${c.minuti} minuti · al più ${c.errori_max} ${c.errori_max===1?'errore':'errori'}`);
   }
   const c = E.PROVA_CARTEGGIO, base = S.meta.prove.base, vela = S.meta.prove.vela;
-  document.getElementById('sintesi-esame').textContent = `Per la patente senza limiti dalla costa, il carteggio apre la prova teorica ed è propedeutico ai quiz. La prova proposta qui ha ${c.esercizi} esercizi, ${c.minuti} minuti e richiede almeno ${c.soglia} risultati corretti: il giudizio nel sito è tuo. Il quiz base ha ${base.n} domande, ${base.minuti} minuti e ammette al più ${base.errori_max} errori. Se prepari anche la vela, il quiz vela ha ${vela.n} domande, ${vela.minuti} minuti e ammette al più ${vela.errori_max} errore. La pratica si prepara con la scuola: questo sito non la simula. Per l'estensione dalla entro 12, controlla le prove pertinenti qui sotto. L'ordine dell'esame non limita la libertà di esercitarti.`;
+  // Le parti nell'ordine quiz base, vela, carteggio, ognuna una volta e senza enfasi:
+  // il sito non si costruisce sul carteggio come prova che viene prima (nota della
+  // decisione 6 di P-120). L'ordine dell'esame sta una volta, nell'approfondimento.
+  document.getElementById('sintesi-esame').textContent = `Il quiz base ha ${base.n} domande, ${base.minuti} minuti e ammette al più ${base.errori_max} ${base.errori_max === 1 ? 'errore' : 'errori'}. Se prepari anche la vela, il quiz vela ha ${vela.n} domande, ${vela.minuti} minuti e ammette al più ${vela.errori_max} ${vela.errori_max === 1 ? 'errore' : 'errori'}. La prova di carteggio, che simuli nel Carteggio, ha ${c.esercizi} esercizi, ${c.minuti} minuti e richiede almeno ${c.soglia} risultati corretti: il giudizio nel sito è tuo. Le domande delle simulazioni sono estratte con le regole del decreto, senza guardare le tue risposte, e il risultato non garantisce l'esito dell'esame. La pratica si prepara con la scuola: questo sito non la simula. Per l'estensione dalla entro 12 miglia le prove sono diverse: verifica con la tua scuola quali ti servono. L'ordine dell'esame non limita la libertà di esercitarti.`;
   document.getElementById('esame-data').value = S.conto?.data_esame || LS.get('esame','') || '';
   document.getElementById('esame-rimuovi').hidden = !document.getElementById('esame-data').value;
   const scelta = scelteConfermate(), preparazione = [scelta.abilitazione === 'motore' ? 'motore' : scelta.abilitazione === 'vela' ? 'motore e vela' : '', scelta.conseguimento === 'prima' ? 'prima patente' : scelta.conseguimento === 'estensione_e12' ? 'estensione dalla entro 12 miglia' : ''].filter(Boolean).join(', ');
@@ -3201,7 +3218,7 @@ function dipingi() {
   }
   document.getElementById('base-facoltativo').textContent = scelteConfermate().conseguimento === 'estensione_e12' ? 'Accesso libero, facoltativo' : '';
   document.getElementById('esame-fatte-title').textContent = S.conto ? 'Le prove fatte' : 'Prove di questa pagina';
-  document.getElementById('esame-fatte').innerHTML = proveSostenute().filter(x=>x.kind!=='carteggio').map(x=>rigaProva(x,`Quiz ${x.kind}`)).join('') || '<p>Non hai concluso simulazioni dei quiz in questa pagina.</p>';
+  document.getElementById('esame-fatte').innerHTML = proveSostenute().filter(x=>x.kind!=='carteggio').map(x=>rigaProva(x,`Quiz ${x.kind}`)).join('') || (S.conto ? '<p>Non ci sono simulazioni dei quiz nel tuo account.</p>' : '<p>Non hai concluso simulazioni dei quiz in questa pagina.</p>');
   dipingiEsame(); dipingiDiag(); dipingiTec(); dipingiCart();
 }
 
@@ -3507,12 +3524,18 @@ function dipingiEsame() {
   const pronta = !S.caricamento && !S.bancaErrore && S.banca.length > 0 && proveQuizValide();
   el('esame-vela-testo').textContent = `Aggiungi le ${p ? p.vela.n : ''} domande di vela`;
   el('esame-vela').setAttribute('aria-checked', String(v.vela));
+  // Lo stato in parole, non nel solo colore (P-120 n. 28): role="switch" lo dice a
+  // chi non vede, la parola a chi vede.
+  el('esame-vela-stato').textContent = v.vela ? 'Acceso' : 'Spento';
+  // Con la vela accesa, una riga sola sotto il selettore, che e' anche il conteggio:
+  // prima c'erano la riga del quiz vela e il conteggio, e a 375×667 «Inizia la
+  // prova» finiva sotto la barra (P-120 n. 4, R-RIF-20).
   el('esame-vela-riga').hidden = !v.vela || !p;
-  el('esame-vela-riga').textContent = p ? `Dopo il quiz base, il quiz vela: ${p.vela.n} domande · ${p.vela.minuti} minuti · al più ${p.vela.errori_max} ${p.vela.errori_max === 1 ? 'errore' : 'errori'}. Due prove, con timer ed esito separati.` : '';
+  el('esame-vela-riga').textContent = p ? `Quiz base, poi quiz vela: ${p.vela.n} domande · ${p.vela.minuti} minuti · al più ${p.vela.errori_max} ${p.vela.errori_max === 1 ? 'errore' : 'errori'}, con timer ed esito suoi.` : '';
   el('esame-perche').innerHTML = sc.abilitazione === 'vela' ? 'Acceso perché hai detto che prepari anche la vela. <button class="text-btn" data-esame-cambia>Cambia</button>'
     : sc.abilitazione === 'motore' ? 'Spento perché hai detto solo motore. <button class="text-btn" data-esame-cambia>Cambia</button>' : '';
   el('esame-quanti').textContent = S.caricamento ? 'Caricamento dei quiz…' : !pronta ? 'Non riusciamo a caricare la prova. Controlla la connessione e riprova.'
-    : `Quiz base: ${p.base.n} domande${v.vela ? `, poi quiz vela: ${p.vela.n}` : ''}`;
+    : '';
   el('esame-accesso').textContent = avvisoAvvio();
   el('esame-start').disabled = !pronta || !!S.run;
 }
@@ -3833,6 +3856,9 @@ function mostra() {
       : `<span class="solo-tastiera" style="color:var(--dim)">tasti: ${tasti} oppure ${lettere}</span>`)
     + `<div id="r-nbp">${notaPrima(it)}</div>`;
   document.getElementById('r-next').style.display = 'none';
+  // Prima della risposta il verdetto (l'avviso, la nota di un oscurato) sta sopra
+  // le risposte; dopo un errore scende sotto (rispondi()).
+  posizionaVerdetto(false);
   document.getElementById('r-ans').innerHTML = it.r.map((t, i) =>
     `<button class="ans" data-i="${i}"><span class="k">${KEYS[i]}</span><span>${esc(t)}</span></button>`).join('');
   cronometro(); dipingiStrumenti();
@@ -3913,6 +3939,13 @@ function rispondi(i) {
     + `<div id="r-nbp">${notaPrima(it)}</div>` + nota(it);
   const next = document.getElementById('r-next');
   next.style.display = 'block';
+  // Dopo la risposta la cosa da vedere sono le due risposte, la scelta e la
+  // corretta: verdetto e tag vengono sotto, e il runner le porta nel primo
+  // schermo (decisione 3 di P-120, R-RIF-17). Prima di P-124 il verdetto e la
+  // richiesta del tag stavano sopra e, con un quesito lungo, spingevano le
+  // risposte a 891–1101 px su 812.
+  posizionaVerdetto(true);
+  risposteInVista(it.x, i);
   R.etichetta = R.i + 1 < R.coda.length ? (R.primaBase || R.riprovaDi ? 'Prossima domanda' : 'Avanti') : 'Vedi il riepilogo';
   next.textContent = R.etichetta;
 
@@ -3923,6 +3956,28 @@ function rispondi(i) {
   // l'oscuramento sta prima della risposta (0.14.1), e la stessa regola del
   // gioco dei Segnali.
   if (passaDaSolo(it, ok, R.autoCorrente)) avviaPassaggio(R);
+}
+
+/** Il verdetto sopra le risposte (prima di rispondere) o sotto (dopo): spostato
+ *  davvero nel documento, cosi' l'ordine di lettura e' quello che si vede. */
+function posizionaVerdetto(sotto) {
+  const v = document.getElementById('r-verdict'), ans = document.getElementById('r-ans');
+  ans.parentNode.insertBefore(v, sotto ? ans.nextSibling : ans);
+}
+
+/** Porta nel primo schermo del runner la risposta esatta e quella scelta, senza
+ *  muovere niente se ci stanno gia'. Si scorre il runner, che e' quello che
+ *  scorre con il dito (P-91); sopra resta la testata. */
+function risposteInVista(giusta, scelta) {
+  const run = document.getElementById('quizrun');
+  const bs = [...document.querySelectorAll('#r-ans .ans')].filter((b, j) => j === giusta || j === scelta);
+  if (!bs.length) return;
+  const top = Math.min(...bs.map((b) => b.getBoundingClientRect().top));
+  const bottom = Math.max(...bs.map((b) => b.getBoundingClientRect().bottom));
+  const testa = document.querySelector('.app-header');
+  const alto = Math.max(0, testa ? testa.getBoundingClientRect().bottom : 0) + 12, basso = innerHeight - 12;
+  if (top >= alto && bottom <= basso) return;
+  run.scrollTop += Math.min(top - alto, bottom - basso);
 }
 
 /** Se dopo questa risposta si passa da soli alla prossima (I-31). */
@@ -4211,7 +4266,15 @@ function htmlRiepilogo(ctx, r) {
     <p>Puoi concludere qui.</p></div>`;
 }
 
-/** Le uscite, nella gerarchia del §6.1: una principale, le altre visibili. */
+/**
+ * Le uscite, nella gerarchia del §6.1: tre al piu', una sola piena (P-120 n. 26).
+ * La principale — la fase dopo, la riprova degli errori, o il ritorno —, la
+ * revisione — degli errori quando ce ne sono, se no di tutte le risposte; nella
+ * revisione si passa dall'una all'altra —, e il ritorno all'origine vera. Fino a
+ * P-124 erano fino a sei, con «Rivedi le risposte», «Rivedi gli errori» e «Scegli
+ * un'altra attività» insieme. «Rivedi il quiz base» e «Rifai la simulazione» sono
+ * righe di seguito sotto le uscite, non pulsanti in piu'.
+ */
 function azioniRiepilogo(ctx, r) {
   const p = r.riprova;
   const fase = ctx.fasi && ctx.fasi[0];
@@ -4223,16 +4286,18 @@ function azioniRiepilogo(ctx, r) {
   if (fase) {
     out.push(`<button class="btn primary" data-ruolo="principale" data-fase="1">${r.superata ? `Continua con la ${fase.nome}` : 'Prosegui comunque con la vela'}</button>`);
     if (!r.superata) nota = '<p class="note">Il quiz base non è superato. Puoi proseguire con la vela per esercitarti; all\'esame il quiz base deve essere superato per proseguire.</p>';
-    if (riprova) out.push(b('riprova', riprova));
   } else if (riprova) out.push(b('riprova', riprova, true));
-  if (r.errate) out.push(b('errori', 'Rivedi gli errori'));
-  if (r.risposte) out.push(b('risposte', 'Rivedi le risposte', !fase && !riprova && r.errate));
-  if (ctx.basePrecedente && CICLO.contesti.has(String(ctx.basePrecedente))) out.push(b('base', 'Rivedi il quiz base'));
+  if (r.errate) out.push(b('errori', 'Rivedi gli errori', !fase && !riprova));
+  else if (r.risposte) out.push(b('risposte', 'Rivedi le risposte'));
   out.push(b('ritorno', testoRitorno(ctx), !fase && !riprova && !r.errate));
-  out.push(b('scegli', 'Scegli un\'altra attività'));
-  // La principale per prima nel DOM, che e' anche l'ordine di lettura.
-  const [prima, ...altre] = out.sort((x, y) => (y.includes(' primary"') ? 1 : 0) - (x.includes(' primary"') ? 1 : 0));
-  return `<div class="ciclo-azioni">${prima}${nota}${altre.join('')}</div>`;
+  const [prima, ...altre] = out;
+  // Le righe di seguito: la revisione del quiz base dalla vela, e dopo una
+  // simulazione conclusa una nuova, che riguarda l'esame (P-121 n. 19). Mai «la
+  // prima prova è il carteggio» (nota della decisione 6 di P-120).
+  const seguito = [];
+  if (ctx.basePrecedente && CICLO.contesti.has(String(ctx.basePrecedente))) seguito.push('<button class="text-btn link-freccia" data-ciclo="base">Rivedi il quiz base</button>');
+  if (ctx.sim && !fase) seguito.push('<button class="text-btn link-freccia" data-ciclo="rifai">Rifai la simulazione</button>');
+  return `<div class="ciclo-azioni">${prima}${nota}${altre.join('')}</div>${seguito.length ? `<div class="ciclo-seguito">${seguito.join('')}</div>` : ''}`;
 }
 
 /** Porta in primo piano una superficie del runner, e la sola: le altre non
@@ -4323,6 +4388,8 @@ function azioneCiclo(azione, t) {
   if (azione === 'ritorno') return chiudi();
   if (azione === 'scegli') return sceltaDalCiclo(false);
   if (azione === 'scegli-comunque') return sceltaDalCiclo(true);
+  // «Rifai la simulazione»: la preparazione, non un runner nuovo (§6.3: un runner si apre solo da Inizia).
+  if (azione === 'rifai') { chiudi(); return mostraVista('esame'); }
 }
 
 /** Esc sul ciclo: un livello per volta — anteprima o pannello → riepilogo;
@@ -4345,7 +4412,9 @@ function fine(tempoScaduto, parziale = false) {
   clearInterval(tick); fermaPassaggio(false);
   chiudiConsegna(false);
   const stato = R.sim ? (tempoScaduto ? 'scaduta' : 'consegnata')
-    : parziale || R.esiti.length < R.coda.length ? 'parziale' : 'completa';
+    // «Interrotta» solo a chi si e' fermato prima: chi ha risposto a tutte e preme
+    // «Termina» ha finito (P-120 n. 26).
+    : R.esiti.length < R.coda.length ? 'parziale' : 'completa';
   const ctx = contestoDaRun(R, stato);
   CICLO.contesti.set(String(ctx.id), ctx);
   if (R.sim) {
@@ -4378,8 +4447,11 @@ function terminaAttivita() {
 function apriConsegna() {
   const R = S.run; if (!R || !R.sim || R.concluso) return;
   const box = document.getElementById('r-consegna');
+  const date = R.esiti.length + (R.scelta != null ? 1 : 0), mancano = R.coda.length - date;
   document.getElementById('r-consegna-txt').textContent =
-    `Hai risposto a ${plurDomande(R.esiti.length + (R.scelta != null ? 1 : 0))} su ${R.coda.length}. Dopo la consegna non puoi completare questa prova.`;
+    `Hai risposto a ${plurDomande(date)} su ${R.coda.length}`
+    + (mancano ? `: ${mancano === 1 ? '1 è senza risposta' : `le altre ${mancano} sono senza risposta`}, e con domande senza risposta la prova non è superata.` : '.')
+    + ' Dopo la consegna non puoi completare questa prova.';
   box.hidden = false;
   runnerAttivo(box);
   document.getElementById('r-consegna-tit').focus();

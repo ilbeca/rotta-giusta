@@ -1813,7 +1813,8 @@ VERIFICHE_CLIENT = {'C-01': 28, 'C-02': 16, 'C-03': 11, 'C-04': 20, 'C-05': 13, 
                     'C-19:senza': 4, 'C-19:ricarica': 4, 'C-19:scadenza': 4, 'C-19:guasto': 3, 'C-19:giudizio': 5,
                     'C-19:uscita': 4, 'C-19:schede': 4, 'F-01': 21, 'C-20': 5, 'C-22': 8, 'C-10:avvio': 6,
                     'C-23:specchio': 5, 'C-23:coda': 5,
-                    'C-25:ritorno': 5, 'C-25:home': 5, 'C-25:fuoco': 3, 'C-25:testi': 3, 'C-25:esito': 5}
+                    'C-25:ritorno': 5, 'C-25:home': 5, 'C-25:fuoco': 3, 'C-25:testi': 3, 'C-25:esito': 5,
+                    'C-26:esame': 6, 'C-26:conto': 4, 'C-26:largo': 3, 'C-26:riepilogo': 5, 'C-26:simulazione': 5, 'C-26:etichette': 3}
 # Le tre scelte che fino a P-46 nessun gruppo premeva (R-ACC-63): sono parti dei
 # loro gruppi, e girano con loro, ma le verifiche portano il nome della parte e
 # hanno un controllo ciascuna, cosi' la specifica le nomina una per una.
@@ -1891,6 +1892,62 @@ ROTTURE_PROVA = [
     ('la data della prova scritta come la scrive la macchina', ['C-25:esito'],
      [('${quandoCarta(x.fine)} · ${pl(x.n', '${new Date(x.fine).toISOString().slice(0, 16)} · ${pl(x.n')],
      'data che si legge'),
+]
+
+# Il runner dei quiz, il riepilogo ed Esame (P-124, C-2 della riga 54): la riga del carteggio
+# sotto «Inizia la prova» e «la prima prova» in Esame (P-121 n. 5, nota della decisione 6 di
+# P-120), il selettore che si leggeva dal solo colore e l'avviso che con l'account spariva
+# (P-120 n. 28), il runner stirato al computer (n. 25), il titolo e le uscite del riepilogo
+# (n. 26), il tempo e la consegna della simulazione (n. 27), il seguito del risultato (P-121
+# n. 19), le etichette rimaste (P-120 n. 34). Dopo un errore al telefono e' di T-10, Esame con
+# la vela accesa di T-12. Ogni parte ha la sua rottura, rossa per il suo motivo.
+PARTI_C26 = ['C-26:esame', 'C-26:conto', 'C-26:largo', 'C-26:riepilogo', 'C-26:simulazione', 'C-26:etichette']
+_ESAME_RIGA = ('  <p><a class="da-solo" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio ha la sua Simulazione d\'esame nel Carteggio →</a></p>\n'
+               '  <p id="esame-accesso" data-ruolo="avviso"></p>\n'
+               '  <button id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button>')
+ROTTURE_C26 = [
+    ('in Esame la riga del carteggio sotto «Inizia la prova»', ['C-26:esame'],
+     [(_ESAME_RIGA, '\n'.join(_ESAME_RIGA.split('\n')[1:] + _ESAME_RIGA.split('\n')[:1]))],
+     'dopo «Inizia la prova»'),
+    ('il selettore della vela che dice lo stato con il solo colore', ['C-26:esame'],
+     [("  $('esame-vela').insertAdjacentHTML('beforeend', ` <span aria-hidden=\"true\">${vela ? 'Acceso' : 'Spento'}</span>`);\n", '')],
+     'in parole'),
+    ('in Esame il carteggio detto «la prima prova»', ['C-26:esame'],
+     [('data-esame-carteggio>Il carteggio ha la sua', 'data-esame-carteggio>Il carteggio, la prima prova dell\'esame, ha la sua')],
+     'prima prova'),
+    ('«Com\'e\' fatto l\'esame» che comincia dal carteggio', ['C-26:esame'],
+     [("textContent = p ? `Il quiz base ha ${p.base.n}", "textContent = p ? `La prova di carteggio viene prima. Il quiz base ha ${p.base.n}")],
+     'ordine quiz base'),
+    ('con l\'account l\'avviso di Esame che sparisce', ['C-26:conto'],
+     [("  $('esame-accesso').textContent = ACCESSO();", "  $('esame-accesso').textContent = ACCESSO(); $('esame-accesso').hidden = !!S.conto;")],
+     'parla dell\'account'),
+    ('con l\'account Esame che parla delle simulazioni «in questa pagina»', ['C-26:conto'],
+     [("  $('esame-accesso').textContent = ACCESSO();", "  $('esame-accesso').textContent = ACCESSO() + (S.conto ? ' Non hai concluso simulazioni dei quiz in questa pagina.' : '');")],
+     'in questa pagina'),
+    ('al computer le risposte su tre colonne', ['C-26:largo'],
+     [('#r-ans .ans{display:block;width:100%}#r-ans{max-width:var(--testo-max)}', '#r-ans .ans{display:inline-block;width:32%}#r-ans{max-width:1200px}')],
+     'in una colonna'),
+    ('al computer «Avanti» largo tutta la riga', ['C-26:largo'],
+     [('#r-ans .ans{display:block;width:100%}', '#r-next{width:1200px}#r-ans .ans{display:block;width:100%}')],
+     '«Avanti»'),
+    ('«Attivita\' interrotta» anche a chi ha finito', ['C-26:riepilogo'],
+     [("<h1 tabindex=\"-1\">${M ? 'Attività interrotta' : 'Attività conclusa'}</h1>", "<h1 tabindex=\"-1\">${'Attività interrotta'}</h1>")],
+     'conclusa'),
+    ('una quarta uscita nel riepilogo: «Scegli un\'altra attivita\'»', ['C-26:riepilogo'],
+     [("  const uscite = `${principale}${rivedere}", "  const uscite = `${principale}${rivedere}<button data-ciclo=\"altra\">Scegli un'altra attività</button>")],
+     'al piu\' tre uscite'),
+    ('il tempo della simulazione nel colore d\'avviso da subito', ['C-26:simulazione'],
+     [('#r-tag button{margin:var(--s-4)}', '#r-tag button{margin:var(--s-4)}#r-time{color:#b3261e}')],
+     'colore d\'avviso'),
+    ('la conferma della consegna che non dice il prezzo', ['C-26:simulazione'],
+     [(" + (mancano ? ` ${mancano} ${mancano === 1 ? 'domanda è' : 'domande sono'} senza risposta: con domande senza risposta la prova non è superata.` : '');", ";")],
+     'senza risposta'),
+    ('il risultato della simulazione senza «Rifai la simulazione»', ['C-26:simulazione'],
+     [("    ${u.sim && !fase ? '<p><button data-ciclo=\"rifai\">Rifai la simulazione</button></p>' : ''}", '')],
+     'Rifai la simulazione'),
+    ('dalle tecniche il ritorno «Torna ad Allenati · Carteggio»', ['C-26:etichette'],
+     [("  $('prep-carta-chiudi').textContent = ritornoDi(origine);", "  $('prep-carta-chiudi').textContent = che === 'tecniche' ? 'Torna ad Allenati · Carteggio' : ritornoDi(origine);")],
+     'Torna al Carteggio'),
 ]
 
 
@@ -2056,7 +2113,7 @@ ROTTURE_CLIENT = [
        "if (t.matches('[data-rotta-start]')) { moduloUnico('invito'); return avvia(); }")],
      'un campo password'),
     ('il riepilogo senza la revisione', ['C-01'],
-     [('<button data-ciclo="risposte">Rivedi le risposte</button>', '')],
+     [("const rivedere = r.errate ? '<button data-ciclo=\"errori\">Rivedi gli errori</button>' : r.risposte ? '<button data-ciclo=\"risposte\">Rivedi le risposte</button>' : '';", "const rivedere = '';")],
      'la revisione mostra il quesito risposto'),
     # Fino al 3 ottobre 2026 qui c'erano «la banca chiesta fuori dal guscio» e
     # «il service worker mai registrato»: tenevano l'offline di C-01, che
@@ -2137,7 +2194,7 @@ ROTTURE_CLIENT = [
      'le risposte della pagina sono intatte'),
     # C-01, le altre attivita' (P-39)
     ('la simulazione consegna senza conferma', ['C-01:attivita'],
-     [("if (t.id === 'r-close') return S.run && S.run.sim ? ($('r-consegna').hidden = false) : termina();",
+     [("if (t.id === 'r-close') return S.run && S.run.sim ? apriConsegna() : termina();",
        "if (t.id === 'r-close') return termina();")],
      'chiede conferma in pagina'),
     ('la simulazione corregge durante la prova', ['C-01:attivita'],
@@ -2647,7 +2704,7 @@ ROTTURE_CLIENT = [
      [("'<p>Puoi rivedere le risposte o riprovare gli errori di questa attività.</p>'", '\'<p style="visibility:hidden">Puoi rivedere le risposte o riprovare gli errori di questa attività.</p>\'')],
      'il riepilogo dice quali rivedere'),
     ('un\'uscita in piu\' nel riepilogo', ['F-01'],
-     [('    <button data-ciclo="ritorno">${esc(ritorno)}</button>`;', '    <button data-ciclo="ritorno">${esc(ritorno)}</button><button data-v="quiz">Allenati sulla Navigazione</button>`;')],
+     [("""    <button data-ciclo="ritorno"${principale ? '' : ' data-ruolo="principale"'}>${esc(ritorno)}</button>""", """    <button data-ciclo="ritorno"${principale ? '' : ' data-ruolo="principale"'}>${esc(ritorno)}</button><button data-v="quiz">Allenati sulla Navigazione</button>""")],
      'nessuna quarta affermazione'),
     ('la frase su che cosa non hai toccato nascosta', ['F-01'],
      [("'<p>Le domande non affrontate non sono conteggiate come errori.</p>'", "'<p hidden>Le domande non affrontate non sono conteggiate come errori.</p>'")],
@@ -2883,10 +2940,10 @@ def banco_client():
     base = {'ingresso': '/', 'regime': 'porte', 'sito': {'/app': porta}, 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
     prove = [{'nome': 'app', 'pagina': app, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA,
               'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + ['M-01'] + GRUPPI_DEL_MENU},
+              + PARTI_PROVA + PARTI_C26 + ['M-01'] + GRUPPI_DEL_MENU},
              {**base, 'nome': 'riferimento', 'pagina': rif,
               'gruppi': GRUPPI_CLIENT + ['C-19'] + GRUPPI_RIFINITURA + gruppi_raccordo(rif) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + ['M-01'] + GRUPPI_DEL_MENU}]
+              + PARTI_PROVA + PARTI_C26 + ['M-01'] + GRUPPI_DEL_MENU}]
     applicate = {}
     for cosa, gruppi, sostituzioni in VARIANTI_CLIENT:
         variante, ok = rif, True
@@ -2896,7 +2953,7 @@ def banco_client():
         applicate['variante: ' + cosa] = ok
         if ok:
             prove.append({**base, 'nome': 'variante: ' + cosa, 'pagina': variante, 'gruppi': gruppi})
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26:
         rotta, ok = rif, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3281,6 +3338,50 @@ def test_carteggio_esito():
     registra_client('C-25:esito')
 
 
+def test_esame_testi():
+    """R-ESAME-02 (C-26:esame, P-124): in Esame la riga del carteggio sta sopra «Inizia la
+    prova», nel primo schermo a 375×667 con la vela spenta e accesa, e porta al Carteggio;
+    il testo che si vede dice le parti nell'ordine quiz base, vela, carteggio, senza «prima
+    prova», «eliminatoria», «propedeutico»; il selettore dice in parole se e' acceso (P-121
+    n. 5 e decisione 3, P-120 n. 28 e la nota della decisione 6)."""
+    registra_client('C-26:esame')
+
+
+def test_esame_con_account():
+    """R-ESAME-03 (C-26:conto, P-124): con l'account l'avviso accanto a «Inizia la prova»
+    resta e parla dell'account, e Esame non dice «in questa pagina» delle simulazioni
+    (P-120 n. 28, riprodotto: l'avviso spariva con il suo contenitore; n. 34)."""
+    registra_client('C-26:conto')
+
+
+def test_runner_al_computer():
+    """R-RIF-35 (C-26:largo, P-124): a 1280×800 il runner dei quiz non e' un modulo
+    stirato: le risposte in una colonna, domanda e risposte larghe al piu' 760 px, «Avanti»
+    al piu' 400 (P-120 n. 25, D-19)."""
+    registra_client('C-26:largo')
+
+
+def test_riepilogo_titolo_uscite():
+    """R-UX-09 (C-26:riepilogo, P-124): il riepilogo dei quiz dice «Attivita' conclusa» a chi
+    ha risposto a tutte, anche con «Termina», e «Attivita' interrotta» solo a chi si e'
+    fermato prima; al piu' tre uscite, una sola principale (P-120 n. 26)."""
+    registra_client('C-26:riepilogo')
+
+
+def test_simulazione_tempo_consegna():
+    """R-FLU-28 (C-26:simulazione, P-124): il tempo della simulazione non e' nel colore
+    d'avviso sopra i cinque minuti; la conferma della consegna dice quante domande sono
+    senza risposta e che cosi' la prova non e' superata; il risultato offre «Rifai la
+    simulazione», che riapre Esame (P-120 n. 27, P-121 n. 19)."""
+    registra_client('C-26:simulazione')
+
+
+def test_ritorno_tecniche():
+    """R-UX-10 (C-26:etichette, P-124): dalla preparazione di «Che tecnica serve?» il
+    ritorno dice «Torna al Carteggio», dove la preparazione sta, e ci torna (P-120 n. 34)."""
+    registra_client('C-26:etichette')
+
+
 def test_client_coda_segnalibro():
     """R-SEGNO-04 (C-23:coda, P-89): con l'account una coda con una risposta e
     un segnalibro si dice «1 risposta da inviare», non due: il segnalibro non e'
@@ -3598,7 +3699,7 @@ def test_client_provato_al_contrario():
     v = out.get('riferimento', [])
     rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
     check('la pagina di riferimento del client passa il banco del browser', not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA:
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26:
         n = sum(1 for x in v if x['gruppo'] == g)
         check('il banco del browser ha eseguito %s sulla pagina di riferimento' % g,
               n >= VERIFICHE_CLIENT[g], 'troppo poche verifiche: il giro non e\' arrivato in fondo (%d su %d)' % (n, VERIFICHE_CLIENT[g]))
@@ -3617,7 +3718,7 @@ def test_client_provato_al_contrario():
         rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vv if not x['ok']]
         check('variante dei tragitti «%s»: il banco resta verde' % cosa, bool(vv) and not rossi,
               '; '.join(rossi[:3]) or 'nessuna verifica eseguita')
-    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA:
+    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26:
         check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa, applicate.get(cosa),
               'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
         vr = out.get('rottura: ' + cosa)
@@ -3840,7 +3941,7 @@ def test_ridisegno_tragitti():
     vecchi = [x for x in v if not x['gruppo'].startswith('N-01')]
     rossi = [x['gruppo'] + ' ' + x['nome'] + ' — ' + x.get('extra', '') for x in vecchi if not x['ok']]
     check('tragitti: la pagina di riferimento passa tutti i gruppi del client', bool(vecchi) and not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + list(VERIFICHE_RIFINITURA):
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + list(VERIFICHE_RIFINITURA):
         n = sum(1 for x in v if x['gruppo'] == g)
         check('tragitti: il banco del client ha eseguito %s per intero' % g,
               n >= {**VERIFICHE_CLIENT, **VERIFICHE_RIFINITURA}[g],
@@ -4201,9 +4302,9 @@ ECCEZIONI_SCALA = [
 ] + [{'selettore':'main', 'proprieta':'paddingBottom', 'valore':90}]
 PARTI_RIFINITURA = [g for g in GRUPPI_RIFINITURA if g not in ('T-12','T-13')] + PARTI_T12 + PARTI_T13
 VERIFICHE_RIFINITURA = {'T-01': 9, 'T-02': 9, 'T-03': 11, 'T-04': 6, 'T-05:finestra': 5, 'T-05:arresti': 2, 'T-06': 4,
-                        'T-07:prova': 5, 'T-07:conto': 3, 'T-08': 2, 'T-09': 2, 'T-10': 5, 'T-11': 2, 'T-16': 4, 'T-17': 5,
+                        'T-07:prova': 5, 'T-07:conto': 3, 'T-08': 2, 'T-09': 2, 'T-10': 6, 'T-11': 2, 'T-16': 4, 'T-17': 5,
                         'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1,
-                        'T-12:aggancio': 2, 'T-12:superfici': 15,
+                        'T-12:aggancio': 2, 'T-12:superfici': 16,
                         **{p: {'T-13:corpi': 2, 'T-13:spazi': 2, 'T-13:superfici': 19}.get(p, 1) for p in PARTI_T13},
                         **{p: {'T-15:movimento': 4, 'T-15:velo': 2, 'T-15:carteggio': 2}.get(p, 1) for p in PARTI_T15}}
 
@@ -4217,6 +4318,19 @@ _PRIMA_CON = lambda attr: _PRIMA[:-1] + ' ' + attr + '>'
 _INFO = ("  const righe = S.conto && S.db ? (await tx(() => null)).righe : S.righe.concat(S.prova || []);\n"
          "  $('info-conta').textContent = `risposte ai quiz ${righe.filter((r) => r._t === 'q').length} · prove avviate ${righe.filter((r) => r._t === 'a').length}`;")
 ROTTURE_RIFINITURA = [
+    # T-10, la parte nuova di R-RIF-17 (P-124, decisione 3 di P-120): dopo un errore la
+    # scelta e la corretta nel primo schermo, il verdetto sotto.
+    ('dopo un errore il verdetto sopra le risposte', ['T-10'],
+     [('  <div id="r-ans"></div>\n  <div id="r-verdict"></div>', '  <div id="r-verdict"></div>\n  <div id="r-ans"></div>')],
+     'sta sopra le risposte'),
+    ('dopo un errore le due risposte lasciate fuori dal primo schermo', ['T-10'],
+     [('  if (alto < 0 || basso > innerHeight) scrollBy(0, Math.min(alto - 8, basso - innerHeight + 8));', '')],
+     'su 812'),
+    # T-12, R-RIF-20 con la vela accesa (P-124, P-120 n. 4).
+    ('con la vela accesa una riga lunga che spinge «Inizia la prova» sotto il primo schermo', ['T-12:primo-schermo'],
+     [('`Poi il quiz vela: ${p.vela.minuti} minuti, al più ${p.vela.errori_max} errore.`',
+       '`Dopo il quiz base, il quiz vela: ${p.vela.n} domande · ${p.vela.minuti} minuti · al più ${p.vela.errori_max} errore. Due prove, con timer ed esito separati, una dopo l\'altra, ognuna con il suo riepilogo e la sua riprova degli errori.`')],
+     'Esame con la vela accesa a 375×667'),
     # T-01: senza account nessuna frase dice che le risposte sono conservate
     ('senza account il riepilogo dice «Risposte salvate»', ['T-01'],
      [('      <p>Hai affrontato ${plurDomande(r.risposte)}', '      <p>Risposte salvate: ${r.risposte}.</p><p>Hai affrontato ${plurDomande(r.risposte)}')],
@@ -5418,7 +5532,7 @@ ROTTURE_PORTE = [
     ('il «5» scritto a mano', [("b.textContent = 'Aggiungi le ' + n + ' domande di vela';", "b.textContent = 'Aggiungi le 5 domande di vela';")], 'scritto a mano'),
     ('la prova di carteggio resta in Esame', [('  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>', '  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>\n  <button data-cporta="prova">Prova di carteggio</button>')], 'si simula nel Carteggio'),
     ('Esame apre ancora una preparazione', [('  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>', '  <button id="esame-start" data-ruolo="principale">Inizia la prova</button>\n  <button data-modo="sim" data-prova="base">Simula il quiz base</button>')], 'preparazione a parte'),
-    ('in Esame manca la riga sul carteggio', [('<p><a href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio, la prima prova dell\'esame, ha la sua Simulazione d\'esame nel Carteggio.</a></p>', '')], 'decisione 20'),
+    ('in Esame manca la riga sul carteggio', [('<p><a href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio ha la sua Simulazione d\'esame nel Carteggio.</a></p>', '')], 'decisione 20'),
     ('nel Carteggio la Simulazione non e\' la prima porta', [('  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>\n  <button data-cporta="allenati">Esercizi consigliati</button>',
                                                              '  <button data-cporta="allenati">Esercizi consigliati</button>\n  <button data-cporta="prova" data-ruolo="principale">Prepara la simulazione</button>')], 'prima porta'),
     ('nel Carteggio due porte piene', [('<button data-cporta="allenati">Esercizi consigliati</button>', '<button data-cporta="allenati" data-ruolo="principale">Esercizi consigliati</button>')], 'sola con data-ruolo'),
@@ -6128,6 +6242,8 @@ def main():
               test_client_scarica_dopo_azzeramento, test_client_cancella_dopo_recupero, test_client_conferma_mancante, test_client_uscita_segnali,
               test_client_specchio, test_client_coda_segnalibro,
               test_carteggio_ripresa, test_carteggio_home_ripresa, test_carteggio_fuoco, test_carteggio_testi, test_carteggio_esito,
+              test_esame_testi, test_esame_con_account, test_runner_al_computer, test_riepilogo_titolo_uscite,
+              test_simulazione_tempo_consegna, test_ritorno_tecniche,
               test_client_condizioni, test_client_modulo_visto,
               test_client_bozza_senza_account, test_client_bozza,
               test_client_provato_al_contrario,

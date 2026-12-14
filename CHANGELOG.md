@@ -112,6 +112,90 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   intero è verde. Questa sessione non ha toccato il riepilogo dei quiz della
   pagina di riferimento; il perché non l'ho cercato.
 
+### Corretto — P-124 (C-2): il runner dei quiz, il riepilogo ed Esame
+
+- **Dopo un errore, al telefono, le due risposte da guardare uscivano dallo
+  schermo** (P-120 n. 3, decisione 3). Verdetto e richiesta del tag stavano sopra
+  le risposte: misurato a 375×812, con base-1293 la scelta a 850–1024 px e la
+  corretta a 619–838, con base-829 la scelta a 907–1057 e la corretta a
+  1069–1242. Ora verdetto e tag scendono sotto le risposte, e il runner porta nel
+  primo schermo la scelta e la corretta, senza muovere niente se ci stanno già.
+- **Esame, con la vela accesa a 375×667, aveva «Inizia la prova» sotto la barra**
+  (P-120 n. 4). La riga di presentazione è più corta, la scheda non ha più la
+  cornice, e le condizioni del quiz vela stanno in una riga sola, che è anche il
+  conteggio: «Quiz base, poi quiz vela: …».
+- **Esame non si costruisce più sul carteggio come prima prova** (nota della
+  decisione 6 di P-120, decisione 3 di P-121). La riga «Il carteggio ha la sua
+  Simulazione d'esame nel Carteggio →» sta sopra «Inizia la prova» e nel primo
+  schermo, senza «la prima prova»; la sintesi di «Com'è fatto l'esame» dice quiz
+  base, vela, carteggio, e che all'esame il carteggio si sostiene per primo lo
+  dice una volta sola, l'approfondimento. Via «propedeutico» e «le prove
+  pertinenti qui sotto». Il selettore della vela dice «Acceso» o «Spento» in
+  parole, accanto al colore. Il testo della riga tiene le parole della decisione
+  20, «ha la sua Simulazione d'esame nel Carteggio», senza la prima prova: lo
+  stesso nella pagina di riferimento della navigazione, `tests/pagina-porte.html`.
+- **Con l'account l'avviso accanto a «Inizia la prova» spariva** (P-120 n. 28).
+  Era dedotto dal codice; riprodotto con un account sul server in locale:
+  l'avviso c'era nel DOM, nascosto, perché il codice nascondeva con l'account
+  ogni `.prova-avviso`. Ora resta, con la frase dell'account. E Esame con
+  l'account non dice più «in questa pagina» delle simulazioni, che stanno
+  nell'account.
+- **Al computer il runner era un modulo stirato** (P-120 n. 25, D-19): a
+  1280×800 tre colonne di risposte da 392 px e «Avanti» largo 1200. Ora domanda e
+  risposte in una colonna larga quanto il testo (`--testo-max`) e «Avanti» largo
+  quanto serve.
+- **Il riepilogo diceva «Attività interrotta» a chi aveva finito, e offriva
+  cinque uscite** (P-120 n. 26). Ora «Attività conclusa» a chi ha risposto a
+  tutte le domande, anche premendo «Termina», e al più tre uscite, una sola
+  piena: la fase dopo o la riprova, la revisione — «Rivedi gli errori» quando ce
+  ne sono, se no «Rivedi le risposte» —, e il ritorno. «Scegli un'altra
+  attività» esce: il ritorno all'origine vera fa lo stesso lavoro. Con le uscite
+  più corte l'invito a registrarsi entra nel primo schermo, e il suo titolo nel
+  riepilogo dei quiz scende da 24 a 20 px, per restare nei cinque corpi (T-13);
+  l'invito della Home non cambia.
+- **La simulazione dava un allarme falso e taceva il prezzo** (P-120 n. 27,
+  P-121 n. 19): il tempo era ambra da 30:00; ora ha il colore del testo e diventa
+  rosso sotto i cinque minuti, come prima. La conferma della consegna dice quante
+  domande sono senza risposta e che così la prova non è superata. Il risultato
+  offre «Rifai la simulazione», che riapre Esame, cioè la preparazione.
+- **Da «Che tecnica serve?» il ritorno diceva «Torna ad Allenati · Carteggio»**,
+  il nome di prima del menu nuovo (P-120 n. 34): ora «Torna al Carteggio».
+- **Prima i controlli, rossi sulla pagina di `main`.** Un gruppo nuovo del banco
+  del client, C-26, in sei parti — esame, conto, largo, riepilogo, simulazione,
+  etichette —, e due estensioni: T-10 misura dopo un errore la scelta e la
+  corretta nel primo schermo, T-12 ha la superficie «Esame con la vela accesa».
+  Sulla pagina di `main` ogni parte nuova era rossa, ognuna con il difetto qui
+  sopra; dopo sono verdi sulla pagina vera e sulla pagina di riferimento del
+  client, che ha imparato il comportamento nuovo.
+- **Provato al contrario su diciassette rotture** della pagina di riferimento,
+  tutte rosse ognuna per il suo motivo: quattordici di C-26 (la riga del
+  carteggio sotto «Inizia», «prima prova», il selettore con il solo colore, la
+  sintesi che comincia dal carteggio, l'avviso nascosto con l'account, «in questa
+  pagina» con l'account, le tre colonne, «Avanti» largo 1200, «interrotta» a chi
+  ha finito, un'uscita in più, il tempo ambra, la consegna senza il prezzo,
+  nessun «Rifai», il ritorno con il nome di ieri) e tre della rifinitura (il
+  verdetto sopra le risposte, le risposte non portate in vista, la riga lunga del
+  quiz vela). Tre rotture vecchie seguono il testo nuovo della pagina di
+  riferimento.
+- **Guardato:** schermate prima e dopo in `docs/collaudo-c2/`, a 375×812,
+  375×667 e 1280×800, senza account e con un account di prova.
+- Specifica: §5.4, §7.5 e §7.9 dicono la pagina com'è; R-RIF-17 e R-RIF-20
+  prendono le parti nuove; entrano R-ESAME-02, R-ESAME-03, R-RIF-35, R-UX-09,
+  R-UX-10 e R-FLU-28.
+- **Suite:**
+  - motore 240/244 con i quattro skip previsti; server 89/89 con Node 26.13
+    (motore e server non toccati; la LTS 24 non c'è sul disco);
+  - dati 268, specifica **1.266** (erano 1.242), guardiano verde;
+  - interfaccia **7.773** (erano 7.595), con la 8620 guardata libera per 90 s.
+    Il primo giro intero aveva otto rossi, tutti di questa sessione: la pagina
+    di riferimento con le risposte a 4 px l'una dall'altra (T-13:distanze),
+    il titolo dell'invito da 24 px nel primo schermo del riepilogo (T-13:corpi)
+    e la riga del carteggio senza le parole della decisione 20; corretti, il
+    secondo giro è verde.
+- **Non visto:** il tempo sotto i cinque minuti, che chiede un orologio portato
+  avanti; Safari, un telefono vero, un lettore di schermo. Le parole nuove sono
+  proposte, e le approva l'autore.
+
 ## [0.37.1] — 2026-12-13
 
 **Le Statistiche dicono i numeri di ogni argomento.** Fino a ieri, aperto un
