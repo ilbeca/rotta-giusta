@@ -30,6 +30,114 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - **Non guardato:** la prova di carteggio interrotta e ripresa, e Esame con
   l'account vero, sul sito pubblicato in un browser.
 
+### Corretto — P-125 (C-3): il sistema visivo
+
+- **A 768 px l'intestazione sbordava su ogni superficie** (P-120 n. 2, decisione 4).
+  Fra 761 e 900 px la barra sta in alto, e la regola che doveva stringerla
+  colpiva `.app-nav button`, che dal menu nuovo non c'è più: le voci tenevano 16 px
+  per lato, e «Accedi» usciva di 49 px, la pagina scorreva di lato di 48. Ora le
+  voci hanno 8 px per lato e l'intestazione 16; tutto sta, anche «Account». T-07
+  (R-RIF-09) misura anche 768 px, senza e con l'account: sulla pagina di `main`
+  le due verifiche nuove erano rosse su tutte le sezioni. T-12 e T-13 non misurano
+  768: lì la pagina ha la disposizione del computer, che misurano a 1280, e quello
+  che a 768 è suo è lo sbordo, che T-07 prende; in più C-27:barra guarda a 768 le
+  distanze fra le voci (R-RIF-28).
+- **La voce attiva della barra** (P-121 n. 11, decisione 9): in colore pieno e a peso
+  700, le altre più chiare (`--faint`, `#4D6772`, a 6:1 sul bianco) e a peso 600, la
+  barretta resta. Prima attiva e altre stavano a 1,04:1 fra loro e tutte a 700; ora
+  a 1,48:1.
+- **Il contorno del browser sui titoli che prendono il fuoco da script** (P-120 n. 11):
+  `:is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}`; il fuoco resta, e quello dei
+  controlli non cambia. **Trovato misurando:** la barra non sposta il fuoco sul
+  titolo della sezione, resta sulla voce; i titoli che lo ricevono sono quelli delle
+  preparazioni, dei runner, dei riepiloghi e delle finestre. Il controllo apre da
+  tastiera le preparazioni di Allenati e del Carteggio.
+- **Ombre e sfocature** (P-120 n. 39, decisione 8). Contate prima, nel CSS: 21 righe
+  con `box-shadow`, 3 con `backdrop-filter`, 1 `filter`, 1 effetto al passaggio. Nei
+  valori calcolati, sulle cinque sezioni e nella finestra «Accedi» a 375 e 1280 px: la
+  barra sfocata in 12 misure su 12 (la regola `nav{}` della barra di prima, che
+  valeva ancora), nove ombre a riposo a 1280 px su schede e pulsanti pieni con sette
+  valori diversi, `.btn:active` con `filter` e le schede che si sollevavano al
+  passaggio. Tolte le ombre a riposo (`.card` due volte, `.btn.primary`,
+  `.recommend-card`, `.home-prova`, la scheda della luce nella Home), le sfocature e
+  i due effetti; le finestre sopra la pagina — il modulo e i pannelli dell'account,
+  «Com'è fatto l'esame», le conferme della carta, la spiegazione `#sp-pop` — hanno
+  un'ombra sola, `--ombra-finestra`. Restano gli anelli (`0 0 0 2px`), che sono bordi,
+  e il bordo interno della risposta scelta. La riga «da decidere» del registro dei
+  disaccordi di `docs/procedure-disegno.md` è chiusa con la decisione.
+- **«Accedi» e la sua icona** (P-121 n. 17): una sagoma di persona, con e senza
+  account. L'icona di Info diceva «informazioni»; con l'account spariva perché
+  quattro punti scrivevano `textContent` sul pulsante intero: ora cambia l'etichetta,
+  `etichettaConto()`. Il pallino ambra dei guasti resta sull'avatar.
+- **Le emoji** (P-120 n. 35): ⚠ nelle note e ✓ nella miniatura della Home sono segni
+  disegnati, `#i-avviso` e `#i-giusta`.
+- **Il CSS morto** (P-120 n. 36), tolto: la regola `nav{}` della barra di prima a
+  sette colonne, con la sfocatura e lo `z-index` che ancora reggeva la barra fra 651
+  e 760 px (ora è di `.app-nav`); `nav button`, `nav button i`, `nav button.on`,
+  `nav button:hover` e le loro varianti a 400 e 900 px; `.app-nav button`,
+  `.app-nav button.on`, `.app-nav button.on::after` e le loro varianti a 650, 900 px e
+  al passaggio; le quattro colonne di `.app-nav` sotto i 650 px, sempre sovrascritte;
+  `backdrop-filter:none` sul percorso della Home, che senza la regola generica non
+  serve. Nessun elemento li usava: la barra ha link dal menu nuovo.
+- **Un indirizzo che il sito non ha** (P-121 n. 15, decisione 10). statichost.eu usa
+  `/404.html` se c'è: la sua documentazione, letta il 14 dicembre 2026,
+  <https://www.statichost.eu/docs/error-pages/> («please add a file called `404.html`
+  to your site») e <https://www.statichost.eu/docs/routing/> («the /404.html page is
+  used by default if it exists»); il codice che risponde non lo scrive, ma il sito di
+  statichost.eu stesso risponde 404 con la sua pagina in HTML (misurato con `curl`).
+  Nuovo `site/404.html`: il marchio, «Vai alla Home», le quattro sezioni, meta
+  viewport, indirizzi assoluti e puliti, nessuno script né risorsa da altri host.
+  `strumenti/serve.py` la serve con il 404, e senza il file il testo di prima (i siti
+  vecchi di `test_copia_del_sito`); il banco del client fa lo stesso. **Su
+  `.pages.dev`**, finché è acceso, un indirizzo che non c'è smette di rispondere 200
+  con la Home: anche Pages usa il `404.html`. **In produzione la pagina si vede solo
+  dopo il rilascio**: la verifica vera, `curl -i https://rottagiusta.it/allenati`, è
+  della regia.
+- **La specifica che diceva due cose** (P-121 n. 20): la riga del §2.3 di
+  `docs/porte-progetto.md` dice ora che descrive `navigazioneSito()`, non l'host, con
+  una nota; R-NAV-08 dice che cosa si vede su `/allenati`.
+- **Quello che C-2 aveva lasciato**: al computer un pulsante pieno è largo quanto la
+  parola (al più 400 px, R-RIF-39) — «Inizia la prova» di Esame era largo 1056 px,
+  «Prepara la simulazione» 1022 —, e il titolo del runner e i suoi strumenti stanno
+  nella colonna della domanda (prima a 40 px, la domanda a 400). Sono del sistema, e
+  toccano anche le schede della Home a pannelli e di Allenati, di C-5 e C-4. **Il
+  risultato di una simulazione a 375×812, con le uscite sotto il primo schermo, è
+  della superficie**: misurato, la principale sta a 748–797 px su 812, le altre due
+  sotto, spinte dall'elenco dei valori (244 px) e da tre paragrafi; non è una regola
+  del sistema, e va alla regia come seguito del riepilogo, fuso con C-2.
+- **Prima i controlli, rossi sulla pagina di `main`.** Un gruppo nuovo del banco del
+  client, C-27, in sei parti — barra, fuoco, ombre, segni, avatar, colonna —, e T-07
+  a 768 px, senza e con l'account. Sulla pagina di `main` ogni parte era rossa al
+  primo passo: la barra «Esame pesa 700, l'attiva 700; a 1,04:1 dall'attiva»; il
+  fuoco «H1 «Allenamento consigliato» ha il contorno auto 1px»; le ombre 12
+  sfocature; i segni «✓» nella miniatura a 1280; l'avatar `#i-info`; la colonna
+  «Inizia la prova» largo 1056 px. Dopo sono verdi sulla pagina vera e sulla pagina
+  di riferimento del client, che ha imparato la barra, il fuoco e la sagoma. N-01
+  guarda che `/allenati` mostri la pagina con «Vai alla Home»; `test_dati.py` ha
+  `test_pagina_non_trovata` (R-ARCH-21) e `test_serve` la pretende.
+- **Provato al contrario:** tredici rotture della pagina di riferimento, tutte rosse
+  per il loro motivo — l'attiva con lo stesso peso, l'attiva distinta dalla sola
+  barretta, le altre troppo chiare sul fondo, il contorno rimesso sui titoli,
+  un'ombra a riposo, una sfocatura sotto la barra, un pulsante che si solleva, ⚠
+  nella nota, l'icona di Info, l'icona che con l'account sparisce, il pulsante pieno
+  largo tutta la colonna, il titolo del runner fuori colonna, e l'intestazione che
+  sborda solo a 768 px —; e per la pagina d'errore, a mano: senza «Vai alla Home»,
+  senza meta viewport, e con `serve.py` che non la legge, `test_dati.py` è rosso per
+  il motivo giusto. Una rottura vecchia («dopo il 401 la porta resta «Account»») segue
+  il testo nuovo della pagina di riferimento.
+- **Guardato:** schermate prima e dopo in `docs/collaudo-c3/`, a 375×812, 768×1024 e
+  1280×800, senza account e con un account di prova sul server in locale.
+- Specifica: §5.2 e §6.3 dicono il sistema com'è; R-RIF-09, R-ARCH-12 e R-NAV-08
+  cambiano; entrano R-NAV-15, R-RIF-36…39, R-ACC-89 e R-ARCH-21.
+- **Suite:** motore 240/244 con i quattro skip previsti, server 89/89, con Node 26.13
+  (motore e server non toccati; la LTS 24 non c'è sul disco); dati **289** (erano
+  268); specifica **1.294** (erano 1.266); interfaccia **7.824** (erano 7.773) in 6 min
+  24 s, con la 8620 guardata libera per 90 s; guardiano verde. Un primo giro intero
+  dell'interfaccia era rosso in 7 verifiche: la rottura vecchia del 401, il cui testo
+  era cambiato (corretta), e sei di T-12:superfici sulla pagina di riferimento, «il
+  riepilogo con un errore non si apre». Da solo T-12 era verde, e il secondo giro
+  intero è verde: un rosso intermittente, non cercato oltre.
+
 ## [0.38.0] — 2026-12-14
 
 **Una prova di carteggio lasciata a metà si riprende, e Esame non mette il

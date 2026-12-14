@@ -280,7 +280,14 @@ loro al posto giusto, invece di diventare «parametro sconosciuto».
 | `sezione=info` | Home, pannello Info | `/` |
 | `/app`, con o senza query o frammento | Allenati | `/?sezione=allenati` |
 | `#profilo` | il pannello Profilo sopra la sezione chiesta | invariato |
-| `/allenati`, `/esame`, ogni percorso non servito | Home, «Questa destinazione non è disponibile…» | `/` |
+| `/allenati`, `/esame`, ogni percorso non servito, se arriva a `navigazioneSito()` (un link dentro il documento, la cronologia) | Home, «Questa destinazione non è disponibile…» | `/` |
+
+**La tabella descrive `navigazioneSito()`, non l'host** (P-125, P-121 n. 20). Un
+indirizzo come `/allenati` aperto da fuori — un segnalibro, un link di prima, una
+ricarica — non arriva mai alla pagina: l'host risponde 404 prima, e da P-125 con
+la pagina d'errore del sito, `site/404.html`, con il marchio e «Vai alla Home»
+(R-ARCH-21, R-NAV-08 della specifica). La riga di `/allenati` dice soltanto che
+cosa fa la funzione se quell'indirizzo le arriva da dentro il documento.
 
 **Il selettore della vela non sta nell'indirizzo.** Viene dalle scelte di chi
 studia (§2.4), e l'indirizzo non porta niente di chi studia (§3 del progetto del

@@ -194,7 +194,13 @@ function sito(corrente) {
     let f = normalize(join(radice, p === '/' ? 'index.html' : p));
     if (!f.startsWith(radice)) { res.writeHead(404); return res.end(); }
     if ((!existsSync(f) || statSync(f).isDirectory()) && existsSync(f + '.html')) f += '.html';
-    if (!existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('404'); }
+    // Un indirizzo che il sito non ha: la pagina d'errore del sito, se c'e', come la
+    // serve statichost.eu e strumenti/serve.py (P-125, R-ARCH-21); altrimenti il testo.
+    if (!existsSync(f) || statSync(f).isDirectory()) {
+      const nostra = join(radice, '404.html');
+      if (existsSync(nostra)) { res.writeHead(404, { 'Content-Type': TIPI['.html'] }); return res.end(readFileSync(nostra)); }
+      res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('404');
+    }
     res.writeHead(200, { 'Content-Type': TIPI[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(readFileSync(f));
   });
@@ -3744,7 +3750,7 @@ async function t06(b, ctx, v) {
   } finally { await c.chiudi(); }
 }
 
-// --- T-07: nessuna vista sborda — 1280, 640, 375, 320 ----------------------------------------
+// --- T-07: nessuna vista sborda — 1280, 768, 640, 375, 320 ----------------------------------------
 
 async function t07(b, ctx, v, parte) {
   if (!parte || parte === 'prova') await t07prova(b, ctx, v, 'T-07:prova');
@@ -3763,8 +3769,10 @@ async function t07prova(b, ctx, v, g) {
   try {
     const tab = await c.apri(ctx.sito + ingresso(ctx));
     await tab.attendi(PRONTO, CARICO);
-    const per = { 1280: [], 640: [], 375: [], 320: [] }, altre = { 375: [], 320: [] };
-    for (const L of [1280, 640, 375, 320]) {
+    // 768 (P-125, decisione 4 di P-120): la larghezza da tablet, dove fino a P-125
+    // l'intestazione sbordava di 48 px su ogni superficie e «Accedi» era tagliato.
+    const per = { 1280: [], 768: [], 640: [], 375: [], 320: [] }, altre = { 375: [], 320: [] };
+    for (const L of [1280, 768, 640, 375, 320]) {
       await tab.dimensioni(L, 800);
       for (const x of await visteRif(tab)) { await apriVista(tab, x); await sbordaA(tab, L, NOMI_VISTE[x], per[L]); }
     }
@@ -3775,9 +3783,9 @@ async function t07prova(b, ctx, v, g) {
       for (const L of [375, 320]) await sbordaA(tab, L, dove, altre[L]);
       await tab.dimensioni(375, 800);
     });
-    const nome = { 1280: 'a 1280 px nessuna vista scorre di lato o esce dallo schermo', 640: 'a 640 px — la larghezza CSS di 1280 px con lo zoom al 200 %, non lo zoom — nessuna vista sborda',
+    const nome = { 1280: 'a 1280 px nessuna vista scorre di lato o esce dallo schermo', 768: 'a 768 px — la larghezza da tablet — nessuna vista scorre di lato o esce dallo schermo', 640: 'a 640 px — la larghezza CSS di 1280 px con lo zoom al 200 %, non lo zoom — nessuna vista sborda',
       375: 'a 375 px nessuna vista sborda' };
-    for (const L of [1280, 640, 375]) v.push({ gruppo: g, nome: nome[L], ok: !per[L].length, extra: perDifetto(per[L]) });
+    for (const L of [1280, 768, 640, 375]) v.push({ gruppo: g, nome: nome[L], ok: !per[L].length, extra: perDifetto(per[L]) });
     v.push({ gruppo: g, nome: 'a 375 px il runner, il riepilogo e la finestra «Accedi» non sbordano', ok: !intoppo && !altre[375].length, extra: intoppo || perDifetto(altre[375]) });
     v.push({ gruppo: g, nome: 'a 320 px nessuna vista, ne\' il runner, il riepilogo o la finestra «Accedi», sborda', ok: !intoppo && !per[320].length && !altre[320].length,
       extra: intoppo || perDifetto([...per[320], ...altre[320]]) });
@@ -3795,8 +3803,8 @@ async function t07conto(b, ctx, v, g) {
     if (!await dentro(tab, U)) { v.push({ gruppo: g, nome: 'si entra nell\'account', ok: false, extra: `in schermata: ${await tab.valuta(inSchermata)}` }); return; }
     const n = await numeroInInfo(tab, (x) => x === 40);
     v.push({ gruppo: g, nome: 'la copia dell\'account ha le sue risposte', ok: n.ok, extra: `Info dice «risposte ai quiz ${n.valore}»` });
-    const per = { 375: [], 320: [] };
-    for (const L of [375, 320]) {
+    const per = { 768: [], 375: [], 320: [] };
+    for (const L of [768, 375, 320]) {
       for (const x of ['oggi', 'diag', 'info']) { await tab.dimensioni(L, 800); await apriVista(tab, x); await sbordaA(tab, L, NOMI_VISTE[x], per[L]); }
       await tab.dimensioni(L, 800);
       await clic(tab, '#conto-porta');
@@ -3805,6 +3813,7 @@ async function t07conto(b, ctx, v, g) {
       await tab.tasto('Escape');
       await tab.attendi(`!(${modaleVisibile})`, REAZIONE);
     }
+    v.push({ gruppo: g, nome: 'con l\'account, a 768 px Percorso, Progressi, Info e il pannello dell\'account non sbordano', ok: !per[768].length, extra: perDifetto(per[768]) });
     v.push({ gruppo: g, nome: 'con l\'account, a 375 px Percorso, Progressi, Info e il pannello dell\'account non sbordano', ok: !per[375].length, extra: perDifetto(per[375]) });
     v.push({ gruppo: g, nome: 'con l\'account, a 320 px Percorso, Progressi, Info e il pannello dell\'account non sbordano', ok: !per[320].length, extra: perDifetto(per[320]) });
   } finally { await c.chiudi(); }
@@ -7599,6 +7608,10 @@ async function n01indirizzi(b, ctx, v, g) {
     v.push({ gruppo: g, nome: `${p} risponde 200`, ok: await http(p) === 200, extra: `HTTP ${await http(p)}` });
   }
   v.push({ gruppo: g, nome: '/allenati risponde 404: non e\' una rotta del sito', ok: await http('/allenati') === 404, extra: `HTTP ${await http('/allenati')}` });
+  // E quello che si vede (P-125, P-121 n. 15): la pagina d'errore del sito, con «Vai alla Home».
+  const errore = await fetch(ctx.sito + '/allenati').then(async (r) => ({ st: r.status, t: await r.text() }), () => ({ st: 0, t: '' }));
+  v.push({ gruppo: g, nome: '/allenati mostra la pagina d\'errore del sito, con «Vai alla Home» verso /', ok: errore.st === 404 && /<a [^>]*href="\/"[^>]*>\s*Vai alla Home\s*<\/a>/.test(errore.t),
+    extra: `HTTP ${errore.st}: ${errore.t.slice(0, 80)}` });
   // [indirizzo, sezione, segmento, indirizzo canonico]
   const DIRETTI = [['/?sezione=carteggio', 'carteggio', null, '/?sezione=carteggio'], ['/?sezione=esame', 'esame', null, '/?sezione=esame'],
     ['/?sezione=statistiche', 'statistiche', null, '/?sezione=statistiche'],
@@ -9061,6 +9074,267 @@ async function m01(b, ctx, v) {
   } finally { await c.chiudi(); }
 }
 
+// --- C-27: il sistema visivo (P-125, C-3) ---------------------------------------------
+//
+// Le due analisi del 13 dicembre 2026 hanno trovato, in quello che vale per tutte le
+// superfici, quello che i controlli di prima lasciavano passare: la voce attiva della
+// barra distinta da una barretta sola, con il colore a 1,04:1 dalle altre e lo stesso
+// peso (P-121 n. 11, decisione 9); il contorno del browser, a gradino e largo tutta la
+// riga, sui titoli che ricevono il fuoco da script (P-120 n. 11); ombre a riposo, una
+// sfocatura sotto la barra e pulsanti con un effetto al passaggio o al tocco (n. 39,
+// decisione 8); «Accedi» con l'icona di Info, che con l'account sparisce (P-121 n. 17);
+// due emoji in schermata (P-120 n. 35); al computer «Inizia la prova» largo tutta la
+// colonna e il titolo del runner fuori dalla colonna della domanda (docs/collaudo-c2,
+// «Che cosa resta a te»). I 768 px stanno in T-07 (R-RIF-09, decisione 4).
+//
+// Il contratto (docs/specifica.md §5.2, §6.3; R-NAV-15, R-RIF-36…39, R-ACC-89): la voce attiva della
+// barra, [aria-current="page"], e' l'unica con la barretta, pesa piu' delle altre ed e'
+// in colore pieno — piu' contrasto col fondo —, e le altre restano almeno a 4,5:1; un
+// titolo che prende il fuoco da script non ha contorno, e il fuoco ci resta; le ombre
+// solo sulle finestre sopra la pagina, un'ombra sola, nessuna sfocatura, nessun effetto
+// :hover o :active con transform, filter o box-shadow; il pulsante dell'avatar porta la
+// stessa icona con e senza account, mai quella di Info, e il pallino dei guasti gli sta
+// accanto; nessuna emoji nel testo che si vede; al computer un pulsante pieno e' largo
+// quanto la parola, al piu' 400 px, e il titolo del runner sta nella colonna della domanda.
+
+/** La voce attiva della barra, misurata contro le altre. */
+function barraMisura(K) {
+  const rgb = (t) => (String(t).match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+  const L = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const rapp = (x, y) => { const a = L(rgb(x)), b = L(rgb(y)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  const visto = (c) => { const p = rgb(c); return p.length < 4 || p[3] > 0; };
+  const barretta = (e) => {
+    const s = getComputedStyle(e), d = getComputedStyle(e, '::after');
+    const bordo = ['Top', 'Bottom'].some((k) => parseFloat(s['border' + k + 'Width']) >= 2 && s['border' + k + 'Style'] !== 'none' && visto(s['border' + k + 'Color']));
+    const dopo = d.content !== 'none' && d.display !== 'none' && parseFloat(d.height) >= 2 && visto(d.backgroundColor);
+    return bordo || dopo;
+  };
+  const voci = [...document.querySelectorAll('#barra a[data-v], #barra button[data-v]')].filter(K.V);
+  const att = voci.filter((x) => x.getAttribute('aria-current') === 'page');
+  if (att.length !== 1) return { attiva: null, err: [`${att.length} voci con aria-current="page"`] };
+  const a = att[0], ca = K.contrasto(a), pa = Number(getComputedStyle(a).fontWeight), err = [];
+  if (!barretta(a)) err.push('l\'attiva senza barretta');
+  const dati = { attiva: `${a.textContent.trim()} ${getComputedStyle(a).color} ${pa}` };
+  for (const x of voci.filter((y) => y !== a)) {
+    const cx = K.contrasto(x), px = Number(getComputedStyle(x).fontWeight), n = x.textContent.trim();
+    const tra = rapp(getComputedStyle(a).color, getComputedStyle(x).color);
+    dati[n] = `${getComputedStyle(x).color} ${px}, ${tra.toFixed(2)}:1 dall'attiva, ${cx ? cx.r.toFixed(2) : '?'}:1 sul fondo`;
+    if (!(px < pa)) err.push(`«${n}» pesa ${px}, l'attiva ${pa}`);
+    if (tra < 1.3) err.push(`«${n}» a ${tra.toFixed(2)}:1 dall'attiva`);
+    if (!cx || cx.r < 4.5) err.push(`«${n}» a ${cx ? cx.r.toFixed(2) : '?'}:1 sul fondo`);
+    if (ca && cx && !(ca.r > cx.r)) err.push(`«${n}» non e' piu' chiara dell'attiva (${cx.r.toFixed(2)} contro ${ca.r.toFixed(2)}:1)`);
+    if (barretta(x)) err.push(`«${n}» ha la barretta anche lei`);
+  }
+  const r = voci.map((x) => x.getBoundingClientRect()).sort((p, q) => p.left - q.left);
+  const distanze = r.slice(1).map((x, i) => Math.round((x.left - r[i].right) * 10) / 10);
+  return { attiva: a.dataset.v, err, dati, distanze };
+}
+
+/** Le ombre, le sfocature e i filtri nei valori calcolati, e le regole con un effetto al passaggio o al tocco. */
+function ombreMisura(K) {
+  const ombra = (s) => !!s && s !== 'none' && s.split(/,(?![^(]*\))/).some((l) => {
+    if (/inset/.test(l)) return false;
+    const n = (l.replace(/rgba?\([^)]*\)|#[0-9a-f]+/gi, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+    return n.length >= 3 && (n[0] !== 0 || n[1] !== 0 || n[2] !== 0);
+  });
+  const finestra = (e) => !!e.closest('[aria-modal="true"], dialog, [role="dialog"], [role="alertdialog"]') || getComputedStyle(e).position === 'fixed';
+  const ombre = [], fuori = [], sfocate = [];
+  for (const e of document.querySelectorAll('body *')) {
+    if (!K.V(e) || e.closest('svg')) continue;
+    const s = getComputedStyle(e);
+    if (ombra(s.boxShadow)) { ombre.push(s.boxShadow); if (!finestra(e)) fuori.push(`${K.nome(e)}: ${s.boxShadow}`); }
+    if ((s.backdropFilter && s.backdropFilter !== 'none') || (s.filter && s.filter !== 'none')) sfocate.push(`${K.nome(e)}: ${s.backdropFilter !== 'none' ? s.backdropFilter : s.filter}`);
+  }
+  const effetti = [];
+  const giro = (regole) => { for (const r of regole) { if (r.cssRules && !r.selectorText) giro(r.cssRules); else if (r.selectorText && /:hover|:active/.test(r.selectorText) && /(^|;)\s*(transform|filter|box-shadow|backdrop-filter)\s*:/.test(r.style.cssText)) effetti.push(`${r.selectorText} { ${r.style.cssText} }`); } };
+  for (const f of document.styleSheets) { try { giro(f.cssRules); } catch (e) { /* un foglio di un altro host non si legge: qui non ce ne sono */ } }
+  return { ombre, fuori, sfocate, effetti };
+}
+
+const EMOJI = /[\p{Extended_Pictographic}✓✔✗✘ⓘℹ]/u;
+const SEGNI = js(`const m = M(); const t = (m === document ? document.body : m).innerText; const x = t.match(${EMOJI}g);
+  return x ? x.map((c) => c + ' in «' + t.slice(Math.max(0, t.indexOf(c) - 30), t.indexOf(c) + 30).replace(/\\s+/g, ' ') + '»') : [];`);
+const AVATAR = js(`const b = document.getElementById('conto-porta'); const s = b && b.closest('[data-avatar]');
+  return { icone: b ? [...b.querySelectorAll('use')].map((u) => u.getAttribute('href') || u.getAttribute('xlink:href')) : null,
+    etichetta: b ? b.textContent.trim() : null, pallino: !!s && !!s.querySelector('#nav-info-dot, #info-segnale, .ndot') };`);
+
+async function c27(b, ctx, v, parte) {
+  const vuole = (x) => { if (parte && parte !== x) return false; if (x === 'avatar') ctx.avanza(2 * 3600 * 1000); return true; };
+  if (vuole('barra')) await fermaAlPrimo(v, (w) => c27barra(b, ctx, w, 'C-27:barra'));
+  if (vuole('fuoco')) await fermaAlPrimo(v, (w) => c27fuoco(b, ctx, w, 'C-27:fuoco'));
+  if (vuole('ombre')) await fermaAlPrimo(v, (w) => c27ombre(b, ctx, w, 'C-27:ombre'));
+  if (vuole('segni')) await fermaAlPrimo(v, (w) => c27segni(b, ctx, w, 'C-27:segni'));
+  if (vuole('avatar')) await fermaAlPrimo(v, (w) => c27avatar(b, ctx, w, 'C-27:avatar'));
+  if (vuole('colonna')) await fermaAlPrimo(v, (w) => c27colonna(b, ctx, w, 'C-27:colonna'));
+}
+
+const SEZIONI_BARRA = ['home', 'esame', 'allenati', 'carteggio', 'statistiche'];
+
+/** La barra con ogni voce attiva, a 375, 768 e 1280 px. */
+async function c27barra(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    for (const [w, h] of [[375, 812], [768, 1024], [1280, 800]]) {
+      await tab.dimensioni(w, h);
+      const err = [], dati = [];
+      let dist = null;
+      for (const s of SEZIONI_BARRA) {
+        await clicPorta(tab, `#barra [data-v="${s}"]`);
+        const m = (await tab.attendiValore(inPagina(barraMisura), (x) => x && x.attiva === s, REAZIONE)).valore;
+        if (!m || m.attiva !== s) { err.push(`toccata «${s}», attiva ${m ? m.attiva : 'nessuna'}`); continue; }
+        for (const e of m.err) err.push(`${s}: ${e}`);
+        dati.push(`${s}: ${JSON.stringify(m.dati)}`);
+        if (s === 'esame') dist = m.distanze;
+      }
+      v.push({ gruppo: g, nome: `a ${w}×${h} la voce attiva della barra si distingue per colore pieno, peso e barretta, con le altre almeno a 4,5:1`, ok: !err.length,
+        extra: err.length ? err.slice(0, 4).join('; ') : dati[0] });
+      if (w === 768) v.push({ gruppo: g, nome: 'a 768×1024 le cinque voci della barra stanno almeno a 8 px l\'una dall\'altra', ok: !!dist && dist.length === 4 && dist.every((d) => d >= 8),
+        extra: `distanze ${JSON.stringify(dist)}` });
+    }
+  } finally { await c.chiudi(); }
+}
+
+/**
+ * Aperta una preparazione da tastiera — la porta piena di Allenati e quella del
+ * Carteggio —, il fuoco va al suo titolo (tabindex="-1", apriSuperficie()), e il titolo
+ * non ha il contorno a gradino del browser. Una sezione dalla barra non sposta il
+ * fuoco: resta sulla voce, che ha il suo indicatore (R-RIF-07).
+ */
+async function c27fuoco(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      await tab.dimensioni(w, h);
+      const err = [], visti = [];
+      for (const s of ['allenati', 'carteggio']) {
+        await clicPorta(tab, `#barra [data-v="${s}"]`);
+        const pronta = await tab.attendi(js(`const p = [...document.querySelectorAll('#v-${s} [data-ruolo="principale"]')].find(V); if (!p) return false; p.focus(); return document.activeElement === p;`), REAZIONE);
+        if (!pronta) { err.push(`${s}: nessuna azione principale da raggiungere con il fuoco`); continue; }
+        await tab.tasto('Enter');
+        const f = (await tab.attendiValore(js(`const a = document.activeElement; if (!a || !/^H[1-3]$/.test(a.tagName)) return null;
+          const st = getComputedStyle(a); return { t: a.tagName + ' «' + a.textContent.trim().slice(0, 30) + '»', ti: a.getAttribute('tabindex'),
+          contorno: st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0 ? st.outlineStyle + ' ' + st.outlineWidth : '',
+          anello: st.boxShadow !== 'none' ? st.boxShadow : '' };`), (x) => !!x, REAZIONE)).valore;
+        if (!f) err.push(`${s}: aperta la preparazione il fuoco non e' su un titolo, ma su ${await tab.valuta('document.activeElement ? document.activeElement.tagName + "#" + document.activeElement.id + " " + document.activeElement.textContent.trim().slice(0, 30) : "niente"')}`);
+        else {
+          visti.push(f.t);
+          if (f.ti !== '-1') err.push(`${s}: ${f.t} senza tabindex="-1"`);
+          if (f.contorno || f.anello) err.push(`${s}: ${f.t} ha il contorno ${f.contorno || f.anello}`);
+        }
+        await clic(tab, '[data-prep="chiudi"]');
+        await pausa(200);
+      }
+      v.push({ gruppo: g, nome: `a ${w}×${h}, aperta una preparazione da tastiera, il fuoco sta sul suo titolo e il titolo non ha contorno`, ok: !err.length,
+        extra: err.length ? err.slice(0, 3).join('; ') : visti.join(', ') });
+    }
+  } finally { await c.chiudi(); }
+}
+
+/** Le ombre e le sfocature, contate nei valori calcolati, e gli effetti dei pulsanti. */
+async function c27ombre(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    const ombre = new Set(), fuori = [], sfocate = [];
+    let effetti = [];
+    const conta = async (dove) => {
+      const m = await tab.valuta(inPagina(ombreMisura));
+      for (const x of m.ombre) ombre.add(x);
+      for (const x of m.fuori) fuori.push(`${dove}: ${x}`);
+      for (const x of m.sfocate) sfocate.push(`${dove}: ${x}`);
+      effetti = m.effetti;
+    };
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      await tab.dimensioni(w, h);
+      for (const s of SEZIONI_BARRA) { await clicPorta(tab, `#barra [data-v="${s}"]`); await pausa(150); await conta(`${s} a ${w}`); }
+      if (await apriAccedi(tab)) {
+        await conta(`la finestra «Accedi» a ${w}`);
+        await tab.tasto('Escape');
+        await tab.attendi(`!(${modaleVisibile})`, REAZIONE);
+      } else fuori.push(`a ${w} la finestra «Accedi» non si apre`);
+    }
+    v.push({ gruppo: g, nome: 'nessuna sfocatura e nessun filtro, sulle cinque sezioni e sulla finestra «Accedi», a 375 e 1280 px', ok: !sfocate.length,
+      extra: `${sfocate.length}: ${sfocate.slice(0, 4).join('; ')}` });
+    v.push({ gruppo: g, nome: 'le ombre solo sulle finestre sopra la pagina, e un\'ombra sola', ok: !fuori.length && ombre.size <= 1,
+      extra: `${fuori.length} ombre fuori da una finestra, ${ombre.size} ombre diverse: ${(fuori.length ? fuori : [...ombre]).slice(0, 4).join('; ')}` });
+    v.push({ gruppo: g, nome: 'nessun pulsante o scheda con un effetto al passaggio o al tocco (transform, filter, box-shadow)', ok: !effetti.length,
+      extra: `${effetti.length}: ${effetti.slice(0, 3).join(' ')}` });
+  } finally { await c.chiudi(); }
+}
+
+/** Nessuna emoji nel testo che si vede: la Home al telefono e al computer, e un quesito con la nota prima della risposta. */
+async function c27segni(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    const trovati = [];
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      await tab.dimensioni(w, h);
+      await clicPorta(tab, '#barra [data-v="home"]');
+      await pausa(300);
+      for (const x of await tab.valuta(SEGNI)) trovati.push(`la Home a ${w}: ${x}`);
+    }
+    v.push({ gruppo: g, nome: 'nella Home, a 375 e 1280 px, nessuna emoji nel testo che si vede', ok: !trovati.length, extra: trovati.slice(0, 3).join('; ') });
+    await tab.dimensioni(375, 812);
+    const it = QUIZ_TUTTI.find((x) => x.id === 'base-106');
+    const aperto = !!it && !!it.nbp && await apriPerNumero(tab, it);
+    const t = aperto ? await tab.valuta(SEGNI) : null;
+    v.push({ gruppo: g, nome: 'un quesito con la nota prima della risposta (base-106) non ha emoji nel testo che si vede', ok: !!t && !t.length,
+      extra: !aperto ? `base-106 non si apre per numero: ${await tab.valuta(inSchermata)}` : t.slice(0, 2).join('; ') });
+  } finally { await c.chiudi(); }
+}
+
+/** Il pulsante dell'avatar: senza l'icona di Info, la stessa icona con e senza account, il pallino accanto. */
+async function c27avatar(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c27a');
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.dimensioni(375, 812);
+    await tab.attendi(PRONTO, CARICO);
+    const prima = await tab.valuta(AVATAR);
+    v.push({ gruppo: g, nome: 'senza account «Accedi» non porta l\'icona di Info', ok: !!prima.icone && !prima.icone.includes('#i-info'),
+      extra: `icone ${JSON.stringify(prima.icone)}, «${prima.etichetta}»` });
+    const entrato = await dentro(tab, U);
+    v.push({ gruppo: g, nome: 'si entra nell\'account', ok: !!entrato, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!entrato) return;
+    const dopo = await tab.valuta(AVATAR);
+    v.push({ gruppo: g, nome: 'con e senza account il pulsante dell\'avatar porta la stessa icona, o nessuna, e il pallino dei guasti gli sta accanto',
+      ok: JSON.stringify(dopo.icone) === JSON.stringify(prima.icone) && /account/i.test(dopo.etichetta || '') && prima.pallino && dopo.pallino,
+      extra: `senza ${JSON.stringify(prima.icone)} «${prima.etichetta}», con ${JSON.stringify(dopo.icone)} «${dopo.etichetta}», pallino ${prima.pallino}/${dopo.pallino}` });
+  } finally { await c.chiudi(); }
+}
+
+/** Al computer: un pulsante pieno largo quanto la parola, e il titolo del runner nella colonna della domanda. */
+async function c27colonna(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(1280, 800);
+    const larghi = [];
+    for (const s of SEZIONI_BARRA) {
+      await clicPorta(tab, `#barra [data-v="${s}"]`);
+      await pausa(200);
+      for (const x of await tab.valuta(js(`return [...document.querySelectorAll('button[data-ruolo="principale"], a[data-ruolo="principale"]')].filter(V)
+        .map((b) => ({ t: b.textContent.trim().replace(/\\s+/g, ' ').slice(0, 30), w: Math.round(b.getBoundingClientRect().width) }));`))) if (x.w > 400) larghi.push(`${s}: «${x.t}» largo ${x.w} px`);
+    }
+    v.push({ gruppo: g, nome: 'a 1280×800 ogni azione principale delle cinque sezioni e\' larga quanto la parola, al piu\' 400 px', ok: !larghi.length, extra: larghi.join('; ') });
+    const it = QUIZ_TUTTI.find((x) => x.id === 'base-1293');
+    const aperto = await apriPerNumero(tab, it);
+    const m = aperto && await tab.valuta(js(`const t = [...document.querySelectorAll('#quizrun h1')].find(V), d = document.querySelector('#r-text');
+      if (!V(t) || !V(d)) return null; return { titolo: Math.round(t.getBoundingClientRect().left), domanda: Math.round(d.getBoundingClientRect().left) };`));
+    v.push({ gruppo: g, nome: 'a 1280×800 il titolo del runner sta nella colonna della domanda, con lo stesso bordo sinistro', ok: !!m && Math.abs(m.titolo - m.domanda) <= 2,
+      extra: m ? `titolo a ${m.titolo} px, domanda a ${m.domanda} px` : `il runner non si apre: ${await tab.valuta(inSchermata)}` });
+  } finally { await c.chiudi(); }
+}
+
 const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05, 'C-06': c06, 'C-07': c07, 'C-08': c08, 'C-21': c21,
   'C-10': c10, 'C-11': c11, 'C-12': c12, 'C-13': c13, 'C-14': c14, 'C-15': c15, 'C-16': c16, 'C-17': c17, 'C-19': c19,
   // L'area 6 (P-45): la rifinitura trasversale.
@@ -9085,13 +9359,15 @@ const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05
   'C-24': c24,
   'C-25': c25,
   'C-26': c26,
+  // Il sistema visivo (P-125, C-3).
+  'C-27': c27,
   // Le porte di prima arrivano al posto nuovo: le righe del menu (P-113, porte-progetto §7.7).
   'M-01': m01 };
 // I gruppi che parlano con l'API: il server accetta una sola origine (§7.3),
 // quindi girano uno alla volta sul sito principale. Gli altri girano in
 // parallelo, ognuno con il suo sito e quindi con la sua origine.
 const CON_API = new Set(['C-05', 'C-04', 'C-06', 'C-07', 'C-08', 'C-21', 'C-10', 'C-11', 'C-12', 'C-13', 'C-14', 'C-15', 'C-16', 'C-17', 'C-19',
-  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', ...[...N01_API].map((x) => `N-01:${x}`)]);
+  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', 'C-27:avatar', ...[...N01_API].map((x) => `N-01:${x}`)]);
 const SOLO_ALTRE = new Set(['C-14']);
 // Una parte puo' parlare con l'API anche se il suo gruppo no: T-07:conto entra
 // in un account, T-07:prova no, e gira dove c'e' posto.

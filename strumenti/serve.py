@@ -15,7 +15,8 @@ Le regole sono quelle **misurate** su rottagiusta.it il 25 settembre 2026
   /privacy         -> privacy.html        e /privacy.html -> privacy.html, 200
   /index           -> index.html          nessun redirect, in nessuna direzione
   /figure, /figure/ -> 404                 una cartella non si elenca e non si apre
-  inesistente      -> 404, «404 Not Found» in testo semplice
+  inesistente      -> 404 con site/404.html, se c'e' (dal P-125); senza, «404 Not
+                      Found» in testo semplice, come risponde l'host di suo
   Cache-Control    -> quello di site/_headers se c'e' una regola, altrimenti
                       `public, max-age=0, must-revalidate`; `no-cache` sul 404
   riconvalida      -> 304 a una richiesta con If-Modified-Since, se il file e'
@@ -95,9 +96,16 @@ class Statichost(http.server.SimpleHTTPRequestHandler):
         return super().send_head()
 
     def _non_trovato(self):
-        corpo = b'404 Not Found'
+        # La pagina d'errore nostra, se c'e': statichost.eu usa /404.html (docs/routing,
+        # «Custom 404 Not Found pages», letto il 14 dicembre 2026) e risponde 404 con lei.
+        # Senza il file, il testo semplice che l'host manda da se'.
+        nostra = os.path.join(self.directory, '404.html')
+        if os.path.isfile(nostra):
+            corpo, tipo = open(nostra, 'rb').read(), 'text/html; charset=utf-8'
+        else:
+            corpo, tipo = b'404 Not Found', 'text/plain; charset=utf-8'
         self.send_response(404)
-        self.send_header('Content-Type', 'text/plain; charset=utf-8')
+        self.send_header('Content-Type', tipo)
         self.send_header('Content-Length', str(len(corpo)))
         self._cache = 'no-cache'
         self.end_headers()

@@ -1814,7 +1814,8 @@ VERIFICHE_CLIENT = {'C-01': 28, 'C-02': 16, 'C-03': 11, 'C-04': 20, 'C-05': 13, 
                     'C-19:uscita': 4, 'C-19:schede': 4, 'F-01': 21, 'C-20': 5, 'C-22': 8, 'C-10:avvio': 6,
                     'C-23:specchio': 5, 'C-23:coda': 5,
                     'C-25:ritorno': 5, 'C-25:home': 5, 'C-25:fuoco': 3, 'C-25:testi': 3, 'C-25:esito': 5,
-                    'C-26:esame': 6, 'C-26:conto': 4, 'C-26:largo': 3, 'C-26:riepilogo': 5, 'C-26:simulazione': 5, 'C-26:etichette': 3}
+                    'C-26:esame': 6, 'C-26:conto': 4, 'C-26:largo': 3, 'C-26:riepilogo': 5, 'C-26:simulazione': 5, 'C-26:etichette': 3,
+                    'C-27:barra': 4, 'C-27:fuoco': 2, 'C-27:ombre': 3, 'C-27:segni': 2, 'C-27:avatar': 3, 'C-27:colonna': 2}
 # Le tre scelte che fino a P-46 nessun gruppo premeva (R-ACC-63): sono parti dei
 # loro gruppi, e girano con loro, ma le verifiche portano il nome della parte e
 # hanno un controllo ciascuna, cosi' la specifica le nomina una per una.
@@ -1950,6 +1951,54 @@ ROTTURE_C26 = [
      'Torna al Carteggio'),
 ]
 
+
+# Il sistema visivo (P-125, C-3 della riga 54): la voce attiva della barra (P-121 n. 11,
+# decisione 9), il contorno sui titoli che prendono il fuoco da script (P-120 n. 11), le
+# ombre e le sfocature (n. 39, decisione 8), l'icona di «Accedi» (P-121 n. 17), le emoji
+# (P-120 n. 35), e al computer il pulsante pieno largo tutta la colonna e il titolo del
+# runner fuori dalla colonna (docs/collaudo-c2). I 768 px sono di T-07. Ogni parte ha la
+# sua rottura, rossa per il suo motivo.
+PARTI_C27 = ['C-27:barra', 'C-27:fuoco', 'C-27:ombre', 'C-27:segni', 'C-27:avatar', 'C-27:colonna']
+_BARRA_ATTIVA = '#barra a[aria-current="page"]{color:var(--acc);font-weight:var(--w-700);border-bottom-color:var(--acc)}'
+ROTTURE_C27 = [
+    ('la voce attiva della barra con lo stesso peso delle altre', ['C-27:barra'],
+     [('#barra a{color:var(--ink-3);font-weight:var(--w-600);', '#barra a{color:var(--ink-3);font-weight:var(--w-700);'),
+      ('@media (max-width: 899px){#barra a{font-weight:var(--w-600);', '@media (max-width: 899px){#barra a{font-weight:var(--w-700);')],
+     'pesa'),
+    ('la voce attiva distinta dalla sola barretta, come prima', ['C-27:barra'],
+     [('#barra a{color:var(--ink-3);', '#barra a{color:#0b4f6c;')],
+     'dall\'attiva'),
+    ('le voci non attive troppo chiare sul fondo', ['C-27:barra'],
+     [('#barra a{color:var(--ink-3);', '#barra a{color:#9aa9b0;')],
+     'sul fondo'),
+    ('il contorno del browser sui titoli che prendono il fuoco', ['C-27:fuoco'],
+     [(':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}', '')],
+     'contorno'),
+    ('un\'ombra a riposo sull\'azione principale', ['C-27:ombre'],
+     [(':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}', ':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}button[data-ruolo="principale"]{box-shadow:0 10px 22px -12px #0a4f6e80}')],
+     'fuori da una finestra'),
+    ('una sfocatura sotto la barra', ['C-27:ombre'],
+     [(':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}', ':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}#barra{backdrop-filter:blur(12px)}')],
+     'blur'),
+    ('un pulsante che si solleva al passaggio', ['C-27:ombre'],
+     [(':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}', ':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}button:hover{transform:translateY(-2px)}')],
+     'transform'),
+    ('l\'emoji ⚠ nella nota prima della risposta', ['C-27:segni'],
+     [("  $('r-nbp').textContent = it.nbp || '';", "  $('r-nbp').textContent = it.nbp ? '⚠ ' + it.nbp : '';")],
+     '⚠'),
+    ('«Accedi» con l\'icona di Info', ['C-27:avatar'],
+     [('<use href="#i-persona"/></svg><span id="conto-etichetta">', '<use href="#i-info"/></svg><span id="conto-etichetta">')],
+     'i-info'),
+    ('con l\'account l\'icona dell\'avatar che sparisce', ['C-27:avatar'],
+     [("  $('conto-etichetta').textContent = 'Account';", "  $('conto-porta').textContent = 'Account';")],
+     'stessa icona'),
+    ('al computer l\'azione principale larga tutta la colonna', ['C-27:colonna'],
+     [(':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}', ':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}@media (min-width:900px){button[data-ruolo="principale"]{display:block;width:100%}}')],
+     'al piu\' 400 px'),
+    ('al computer il titolo del runner fuori dalla colonna della domanda', ['C-27:colonna'],
+     [(':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}', ':is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}@media (min-width:900px){#r-text{margin-left:360px}}')],
+     'bordo sinistro'),
+]
 
 def difetti_dichiarati():
     """[(parte, verifica)] dei difetti aperti dichiarati, o None se la tabella manca."""
@@ -2940,10 +2989,10 @@ def banco_client():
     base = {'ingresso': '/', 'regime': 'porte', 'sito': {'/app': porta}, 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
     prove = [{'nome': 'app', 'pagina': app, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA,
               'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + ['M-01'] + GRUPPI_DEL_MENU},
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + ['M-01'] + GRUPPI_DEL_MENU},
              {**base, 'nome': 'riferimento', 'pagina': rif,
               'gruppi': GRUPPI_CLIENT + ['C-19'] + GRUPPI_RIFINITURA + gruppi_raccordo(rif) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + ['M-01'] + GRUPPI_DEL_MENU}]
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + ['M-01'] + GRUPPI_DEL_MENU}]
     applicate = {}
     for cosa, gruppi, sostituzioni in VARIANTI_CLIENT:
         variante, ok = rif, True
@@ -2953,7 +3002,7 @@ def banco_client():
         applicate['variante: ' + cosa] = ok
         if ok:
             prove.append({**base, 'nome': 'variante: ' + cosa, 'pagina': variante, 'gruppi': gruppi})
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27:
         rotta, ok = rif, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3338,6 +3387,50 @@ def test_carteggio_esito():
     registra_client('C-25:esito')
 
 
+def test_barra_voce_attiva():
+    """R-NAV-15 (C-27:barra, P-125): la voce attiva della barra, a 375, 768 e 1280 px e per
+    ognuna delle cinque sezioni, si distingue per colore pieno — piu' contrasto col fondo e
+    almeno 1,3:1 dalle altre —, peso e barretta, e le altre restano almeno a 4,5:1 sul fondo;
+    a 768 px le cinque voci stanno a 8 px l'una dall'altra (P-121 n. 11, decisione 9)."""
+    registra_client('C-27:barra')
+
+
+def test_fuoco_sui_titoli():
+    """R-RIF-36 (C-27:fuoco, P-125): aperta da tastiera una preparazione — Allenati e
+    Carteggio, a 375 e 1280 px — il fuoco sta sul suo titolo, con tabindex="-1", e il titolo
+    non ha il contorno del browser (P-120 n. 11). Il fuoco dei controlli e' di R-RIF-06 e
+    R-RIF-07."""
+    registra_client('C-27:fuoco')
+
+
+def test_ombre_e_sfocature():
+    """R-RIF-37 (C-27:ombre, P-125): nelle cinque sezioni e nella finestra «Accedi», a 375 e
+    1280 px, nessuna sfocatura o filtro, le ombre solo sulle finestre sopra la pagina e
+    un'ombra sola, e nessuna regola :hover o :active con transform, filter o box-shadow
+    (P-120 n. 39, decisione 8)."""
+    registra_client('C-27:ombre')
+
+
+def test_niente_emoji():
+    """R-RIF-38 (C-27:segni, P-125): nessuna emoji nel testo che si vede della Home, a 375 e
+    1280 px, e di un quesito con la nota prima della risposta (P-120 n. 35)."""
+    registra_client('C-27:segni')
+
+
+def test_avatar_icona():
+    """R-ACC-89 (C-27:avatar, P-125): «Accedi» non porta l'icona di Info, e con e senza
+    account il pulsante dell'avatar porta la stessa icona, con il pallino dei guasti
+    accanto (P-121 n. 17, R-STA-05)."""
+    registra_client('C-27:avatar')
+
+
+def test_colonna_al_computer():
+    """R-RIF-39 (C-27:colonna, P-125): a 1280×800 ogni azione principale delle cinque sezioni
+    e' larga quanto la parola, al piu' 400 px, e il titolo del runner sta nella colonna
+    della domanda (docs/collaudo-c2, «Che cosa resta a te»)."""
+    registra_client('C-27:colonna')
+
+
 def test_esame_testi():
     """R-ESAME-02 (C-26:esame, P-124): in Esame la riga del carteggio sta sopra «Inizia la
     prova», nel primo schermo a 375×667 con la vela spenta e accesa, e porta al Carteggio;
@@ -3699,7 +3792,7 @@ def test_client_provato_al_contrario():
     v = out.get('riferimento', [])
     rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
     check('la pagina di riferimento del client passa il banco del browser', not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26:
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + PARTI_C27:
         n = sum(1 for x in v if x['gruppo'] == g)
         check('il banco del browser ha eseguito %s sulla pagina di riferimento' % g,
               n >= VERIFICHE_CLIENT[g], 'troppo poche verifiche: il giro non e\' arrivato in fondo (%d su %d)' % (n, VERIFICHE_CLIENT[g]))
@@ -3718,7 +3811,7 @@ def test_client_provato_al_contrario():
         rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vv if not x['ok']]
         check('variante dei tragitti «%s»: il banco resta verde' % cosa, bool(vv) and not rossi,
               '; '.join(rossi[:3]) or 'nessuna verifica eseguita')
-    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26:
+    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27:
         check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa, applicate.get(cosa),
               'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
         vr = out.get('rottura: ' + cosa)
@@ -3754,7 +3847,7 @@ PORTA_PORTE = PORTA_RIFERIMENTO
 SENZA_GRAFO = RADICE / 'tests' / 'pagina-porte.html'
 PARTI_NAV = ['N-01:documento', 'N-01:cronologia', 'N-01:indirizzi', 'N-01:storage', 'N-01:invito', 'N-01:registrazione',
              'N-01:stati', 'N-01:gesti', 'N-01:ricerca', 'N-01:scelte', 'N-01:tragitti-H0', 'N-01:tragitti-H1', 'N-01:tragitti-HA']
-VERIFICHE_NAV = {'N-01:documento': 16, 'N-01:cronologia': 12, 'N-01:indirizzi': 23, 'N-01:storage': 7, 'N-01:invito': 11,
+VERIFICHE_NAV = {'N-01:documento': 16, 'N-01:cronologia': 12, 'N-01:indirizzi': 24, 'N-01:storage': 7, 'N-01:invito': 11,
                  'N-01:registrazione': 9, 'N-01:stati': 8, 'N-01:gesti': 15, 'N-01:ricerca': 11, 'N-01:scelte': 11,
                  'N-01:tragitti-H0': 24, 'N-01:tragitti-H1': 24, 'N-01:tragitti-HA': 24}
 # Le parti del tragitto che i controlli dei requisiti nominano uno per uno.
@@ -4302,7 +4395,7 @@ ECCEZIONI_SCALA = [
 ] + [{'selettore':'main', 'proprieta':'paddingBottom', 'valore':90}]
 PARTI_RIFINITURA = [g for g in GRUPPI_RIFINITURA if g not in ('T-12','T-13')] + PARTI_T12 + PARTI_T13
 VERIFICHE_RIFINITURA = {'T-01': 9, 'T-02': 9, 'T-03': 11, 'T-04': 6, 'T-05:finestra': 5, 'T-05:arresti': 2, 'T-06': 4,
-                        'T-07:prova': 5, 'T-07:conto': 3, 'T-08': 2, 'T-09': 2, 'T-10': 6, 'T-11': 2, 'T-16': 4, 'T-17': 5,
+                        'T-07:prova': 6, 'T-07:conto': 4, 'T-08': 2, 'T-09': 2, 'T-10': 6, 'T-11': 2, 'T-16': 4, 'T-17': 5,
                         'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1,
                         'T-12:aggancio': 2, 'T-12:superfici': 16,
                         **{p: {'T-13:corpi': 2, 'T-13:spazi': 2, 'T-13:superfici': 19}.get(p, 1) for p in PARTI_T13},
@@ -4372,7 +4465,7 @@ ROTTURE_RIFINITURA = [
       ('  const giusta = j === it.x;', '  const giusta = j === it.x;\n  S.date = (S.date || 0) + 1;')],
      'Info conta'),
     ('dopo il 401 la porta resta «Account»', ['T-04'],
-     [("function scaduto() {\n  S.scaduto = true;\n  $('conto-porta').textContent = 'Accedi';", 'function scaduto() {\n  S.scaduto = true;')],
+     [("function scaduto() {\n  S.scaduto = true;\n  $('conto-etichetta').textContent = 'Accedi';", 'function scaduto() {\n  S.scaduto = true;')],
      'offre di nuovo «Accedi»'),
     # T-05: il fuoco
     ('la finestra non prende il fuoco', ['T-05:finestra'],
@@ -4403,6 +4496,9 @@ ROTTURE_RIFINITURA = [
      'ha sopra'),
     # T-07: sbordi
     ('l\'intestazione sborda a 320 px', ['T-07:prova'], [('<header>', '<header style="min-width:340px">')], 'a 320 px'),
+    # P-125 (P-120 n. 2): la larghezza da tablet, rossa solo li'.
+    ('l\'intestazione sborda a 768 px', ['T-07:prova'],
+     [(_STILE, _STILE + '\n@media (min-width:700px) and (max-width:800px){header{min-width:820px}}')], 'a 768 px'),
     ('una tabella sborda a 375 px', ['T-07:prova'],
      [('  <h1>Allenati</h1>\n', '  <h1>Allenati</h1>\n  <table style="width:420px"><tr><td>Tecnica</td><td>Fatti</td></tr></table>\n')],
      'a 375 px nessuna vista'),
@@ -4750,7 +4846,7 @@ def test_rifinitura_avvisi():
 
 
 def test_rifinitura_larghezze():
-    """R-RIF-09: a 1280, 640, 375 e 320 px nessuna superficie sborda, nei due regimi (T-07)."""
+    """R-RIF-09: a 1280, 768, 640, 375 e 320 px nessuna superficie sborda, nei due regimi (T-07)."""
     registra_rifinitura('T-07:prova')
     registra_rifinitura('T-07:conto')
 
@@ -5612,10 +5708,10 @@ GRUPPI_PORTE_CLIENT = ['C-04', 'C-05', 'C-08', 'C-11', 'C-20', 'C-24', 'M-01', '
 VERIFICHE_PORTE = {'C-04': 20, 'C-05': 13, 'C-08': 18, 'C-08:cancella': 8, 'C-11': 8, 'C-20': 5,
                    'C-24:intestazione': 5, 'C-24:esistente': 1, 'C-24:invito': 2, 'C-24:ritorno': 1, 'M-01': 24,
                    'T-12:principale': 1, 'T-12:primo-schermo': 4, 'T-12:esame': 2, 'T-12:avviso': 4, 'T-12:scelte': 1, 'T-12:aggancio': 2,
-                   'T-12:superfici': 15, 'T-07:prova': 5, 'T-13:distanze': 1, 'N-01:scelte': 11, 'N-01:esame': 15,
+                   'T-12:superfici': 15, 'T-07:prova': 6, 'T-13:distanze': 1, 'N-01:scelte': 11, 'N-01:esame': 15,
                    'N-01:tragitti-H0': 24, 'N-01:tragitti-H1': 24, 'N-01:tragitti-HA': 24,
                    'C-01': 28, 'C-02': 16, 'T-16': 4, 'N-01:invito': 11, 'N-01:ricerca': 11,
-                   'N-01:documento': 16, 'N-01:indirizzi': 23, 'N-01:cronologia': 12, 'N-01:registrazione': 9,
+                   'N-01:documento': 16, 'N-01:indirizzi': 24, 'N-01:cronologia': 12, 'N-01:registrazione': 9,
                    'N-01:stati': 8, 'N-01:gesti': 15, 'T-15:fuoco': 1, 'T-13:superfici': 19}
 # Le rotture della pagina di riferimento «porte»: (che cosa, gruppi, sostituzioni,
 # parola che il rosso deve contenere).
