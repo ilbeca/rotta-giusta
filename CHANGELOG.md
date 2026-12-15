@@ -11,6 +11,22 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+## [0.39.0] — 2026-12-15
+
+**Allenati si legge meglio, e il sito ha un aspetto solo.** Nelle preparazioni
+le scelte stanno nel primo schermo, sotto «Inizia», e il titolo dice che cosa
+si studia — «Meteorologia · 20 domande» — anche durante l'attività, nel
+riepilogo e nella revisione. Le porte di Allenati e del Carteggio sono schede
+con un pulsante che dice l'azione, al computer i temi stanno su quattro
+colonne, e da una preparazione si torna alla sezione con «←» o con Esc. Su
+tutto il sito la voce attiva della barra si distingue dalle altre, a 768 px
+l'intestazione non esce più dallo schermo, le ombre e le sfocature sono
+sparite tranne quella delle finestre, «Accedi» ha la sagoma di una persona, e
+un indirizzo che il sito non ha mostra una pagina d'errore con «Vai alla Home»
+invece del testo dell'host. Il server non cambia: si porta allo stesso tag con
+`rg-aggiorna` perché `GET /v1/salute` dica la versione nuova. Le voci che
+seguono sono il lavoro di questi giorni, com'è stato scritto allora.
+
 ### Verificato — la v0.38.0, in linea
 
 - **Il tag e la pagina.** `v0.38.0` è un tag annotato su `47365bd`, pushato con
