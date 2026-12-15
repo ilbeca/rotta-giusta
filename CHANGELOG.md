@@ -11,6 +11,30 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+### Verificato — la v0.39.0, in linea
+
+- **Il tag e la pagina.** `v0.39.0` è un tag annotato su `f241ac3`, pushato con
+  `main` con il sì dell'autore del 15 dicembre. «Build now» su statichost.eu
+  l'ha premuto l'autore. Da fuori `meta.json` dice 0.39.0 su `rottagiusta.it` e
+  su `.pages.dev`; la Home, la porta `/app`, `404.html`, `engine.js`,
+  `meta.json`, `quiz.json`, `concetti.json`, `sw.js`, privacy, avvertenza e
+  manifest sono identici byte per byte a `v0.39.0:site/` sui due indirizzi (su
+  `.pages.dev` `/404.html` risponde 308 verso `/404`, con lo stesso file). `/`,
+  `/app` e le quattro `/?sezione=…` rispondono 200.
+- **La pagina d'errore, in produzione.** `/allenati` risponde **404** in
+  `text/html` con `site/404.html`, byte per byte, e «Vai alla Home», su
+  `rottagiusta.it` e su `.pages.dev`: era la verifica che C-3 lasciava al
+  rilascio (R-ARCH-21). Su `.pages.dev` un indirizzo che non c'è non risponde
+  più 200 con la Home.
+- **Il server.** `rg-aggiorna v0.39.0 f241ac3…` lanciato dalla regia, con
+  `rg-aggiorna` e `rg-torna` uguali a quelli del repo (SHA-256). La copia di
+  prima è `aggiorna-20261215T072417Z.db`, con `integrity_check` ok, 235 righe,
+  2 account, schema 6. Da fuori `GET /v1/salute` dice 0.39.0, schema 6/6, la
+  stessa epoca e le sole scelte di preparazione accese; il CORS espone
+  `Retry-After` al sito. `/var/lib/rg/precedente` dice `v0.38.0`.
+- **Non guardato:** le preparazioni nuove e la barra a 768 px sul sito
+  pubblicato in un browser.
+
 ## [0.39.0] — 2026-12-15
 
 **Allenati si legge meglio, e il sito ha un aspetto solo.** Nelle preparazioni
