@@ -4345,19 +4345,19 @@ const SUPERFICI_T12_PORTE = [
   // temi scendono, nessuna porta esce.
   { dove: 'Allenati', taglio: 'B-5b', apri: (tab) => sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0]), porta: PORTE_QUIZ_PORTE[0], avviso: null, scelte: true },
   { dove: 'la preparazione dell\'Allenamento consigliato dalla Home', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && preparazioneDa(tab, '[data-rotta-start]'),
-    porta: INIZIA, avviso: PRIMA, scelte: true },
+    porta: INIZIA, avviso: PRIMA, scelte: true, preparazione: true },
   { dove: 'la preparazione dell\'Allenamento consigliato', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0])
-    && preparazioneDa(tab, PORTE_QUIZ_PORTE[0]), porta: INIZIA, avviso: PRIMA, scelte: true },
+    && preparazioneDa(tab, PORTE_QUIZ_PORTE[0]), porta: INIZIA, avviso: PRIMA, scelte: true, preparazione: true },
   { dove: 'la preparazione di Scegli tu', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[1])
-    && preparazioneDa(tab, PORTE_QUIZ_PORTE[1]), porta: INIZIA, avviso: PRIMA, scelte: true },
+    && preparazioneDa(tab, PORTE_QUIZ_PORTE[1]), porta: INIZIA, avviso: PRIMA, scelte: true, preparazione: true },
   { dove: 'la preparazione della Simulazione d\'esame', taglio: 'B-5a', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0])
-    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[0], '#c-start'), porta: '#c-start', avviso: PRIMA, scelte: true },
+    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[0], '#c-start'), porta: '#c-start', avviso: PRIMA, scelte: true, preparazione: true },
   { dove: 'la preparazione delle Esercizi consigliati', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1])
-    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[1], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true },
+    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[1], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true, preparazione: true },
   { dove: 'la preparazione di Scegli tu sulla carta', taglio: 'B-5b', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[3])
-    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[3], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true },
+    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[3], '#c-esercizi'), porta: '#c-esercizi', avviso: PRIMA, scelte: true, preparazione: true },
   { dove: 'la preparazione di «Che tecnica serve?»', apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[2])
-    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[2], '#t-start'), porta: '#t-start', avviso: PRIMA, scelte: true },
+    && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[2], '#t-start'), porta: '#t-start', avviso: PRIMA, scelte: true, preparazione: true },
 ];
 
 /**
@@ -4512,11 +4512,15 @@ function disegnoT12(K, cfg) {
     }
   }
 
-  // scelte: i bersagli nel primo schermo, barra, avatar e ritorno della preparazione esclusi.
+  // scelte: i bersagli nel primo schermo, barra e avatar esclusi. Nella Home e in Esame il ritorno non
+  // conta; in una preparazione contano soltanto l'avvio e il ritorno, e le scelte sotto l'avvio no
+  // (decisione 1 dell'autore su P-120 n. 5, R-RIF-22, P-126): fino a P-126 il ritorno era escluso e le
+  // scelte contavano, e per stare nei quattro bersagli la pagina le spingeva fuori dal primo schermo.
   if (cfg.scelte) {
     const visti = new Set();
+    const sotto = (e) => cfg.preparazione && !!(porte[0].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.closest('[data-prep="chiudi"]');
     for (let e of document.querySelectorAll('button, a[href], summary, select, textarea, input:not([type=hidden]), [role=button]')) {
-      if (!K.V(e) || escluso(e) || K.opacita(e) < 0.1 || e.closest('[data-prep="chiudi"]')) continue;
+      if (!K.V(e) || escluso(e) || K.opacita(e) < 0.1 || (!cfg.preparazione && e.closest('[data-prep="chiudi"]')) || sotto(e)) continue;
       if (e.tagName === 'A' && [...e.parentElement.childNodes].some((x) => x !== e && x.nodeType === 3 && x.textContent.trim())) continue;
       if (e.matches('input[type=checkbox], input[type=radio]')) e = e.closest('label') || e;
       const r = e.getBoundingClientRect();
@@ -4561,7 +4565,7 @@ async function t12(b, ctx, v, parte) {
       for (const [w, h] of dimensioni) {
         await tab.dimensioni(w, h);
         await pausa(80);
-        const m = await tab.valuta(inPagina(disegnoT12, { inizio: s.inizio, porta: s.porta, gruppo: s.gruppo, avviso: s.avviso, frasi: AVVISI_T12, significato: SIGNIFICATO_AVVISO, scelte: s.scelte, esamePorte: s.esamePorte, carteggioPorte: s.carteggioPorte }));
+        const m = await tab.valuta(inPagina(disegnoT12, { inizio: s.inizio, porta: s.porta, gruppo: s.gruppo, avviso: s.avviso, frasi: AVVISI_T12, significato: SIGNIFICATO_AVVISO, scelte: s.scelte, preparazione: !!s.preparazione, esamePorte: s.esamePorte, carteggioPorte: s.carteggioPorte }));
         const dove = `${s.dove} a ${w}×${h}`;
         if (!m || m.manca) { (corrente ? corrente.difetti : extra.intoppi).push(`${dove}: ${m ? m.manca : 'la misura non gira'}`); continue; }
         for (const x of m.principale) per.principale.push(`${dove}: ${x}`);
@@ -4646,7 +4650,7 @@ const T12 = {
   accanto: 'in ogni preparazione l\'avviso sta accanto all\'azione principale, uno solo e senza niente in mezzo',
   testo: 'l\'avviso e\' testo, non un riquadro, e occupa al piu\' il 15 % del primo schermo',
   visto: 'in ogni preparazione l\'avviso si vede davvero',
-  scelte: 'al piu\' quattro bersagli nel primo schermo della Home e delle preparazioni, anche al computer con il percorso escluso',
+  scelte: 'al piu\' quattro bersagli nel primo schermo della Home e di Esame, e nelle preparazioni fra il ritorno e l\'avvio, anche al computer con il percorso escluso',
   ganci: 'ogni superficie dichiara la sua azione principale con data-ruolo="principale"',
   superficie: (dove) => `T-12 apre e misura ${dove}`,
   gancioAvviso: 'ogni avviso sta dentro un data-ruolo="avviso"',
@@ -7158,7 +7162,8 @@ async function compito(tab, ctx, stato, c) {
     // La riga del tema dice anche quante domande porta nella prova (§4.1): il tema si riconosce dal suo aggancio.
     if (!await tocca(tab, T, `[data-tema="${TEMA_02}"]`, { porta: true })) return { errore: `nessun argomento «${TEMA_02}»` };
     if (!await tab.attendi(js(`return V(document.querySelector('[data-preparazione] #start'))`), REAZIONE)) return { errore: 'la preparazione dell\'argomento non si apre' };
-    if (!await tab.attendi(js(`return document.querySelector('#prep-titolo').innerText.trim() === 'Scegli tu' && document.querySelector('[data-preparazione]').innerText.includes(${q(TEMA_02)});`), REAZIONE))
+    // Da P-126 il titolo e' il tema, con «Scegli tu» piccolo sopra (decisione 4 di P-121).
+    if (!await tab.attendi(js(`const o = document.querySelector('#prep-occhiello'); return !!o && o.innerText.trim() === 'Scegli tu' && new RegExp(${q(TEMA_02)}, 'i').test(document.querySelector('#prep-titolo').innerText);`), REAZIONE))
       return { errore: `il tema non apre Scegli tu con «Dove» = ${TEMA_02}: ${await tab.valuta(TESTO_VISTO('[data-preparazione]'))}` };
     await tocca(tab, T, '[data-preparazione] #start');
     const a = await arrivo(`la prima domanda di ${TEMA_02}`, (await quesitoVisto(tab)).ok);
@@ -8547,8 +8552,10 @@ const nelPrimoSchermo = (testo) => js(`const b = [...document.querySelectorAll('
   if (r.top < 0 || r.bottom > innerHeight) return { c: false, perche: 'fuori dal primo schermo: ' + Math.round(r.top) + '–' + Math.round(r.bottom) + ' px su ' + innerHeight };
   const e = document.elementFromPoint(x, y);
   return { c: !!e && (e === b || b.contains(e)), perche: e ? 'sopra c\\'e\\' ' + e.tagName + (e.id ? '#' + e.id : '') : 'niente' };`);
+// Da P-126 l'uscita del runner dice «Termina», e il suo nome per chi non vede e' «Termina e torna al
+// Carteggio» (P-121 n. 6, decisione 5): il banco la cerca per «torna al Carteggio» nel nome, non per il testo intero.
 const tornaCarteggio = (tab) => tab.valuta(js(`const b = [...document.querySelectorAll('#cartrun button')].find((b) => V(b)
-  && ((b.getAttribute('aria-label') || '').trim() === ${q(TORNA_CARTEGGIO)} || b.textContent.trim() === ${q(TORNA_CARTEGGIO)})); if (b) b.click(); return !!b;`));
+  && ((b.getAttribute('aria-label') || '') + ' ' + b.textContent).toLowerCase().includes(${q(TORNA_CARTEGGIO.toLowerCase())})); if (b) b.click(); return !!b;`));
 const indirizzo = js(`return location.pathname + location.search;`);
 const fuocoC = js(`const a = document.activeElement; if (!a || a === document.body) return { campo: false, dove: 'body' };
   return { campo: /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable, nelRunner: !!a.closest('#cartrun'),
@@ -8936,9 +8943,10 @@ async function c26etichette(b, ctx, v, g) {
     if (!aperta) return;
     const testi = await tab.valuta(js(`const p = [...document.querySelectorAll('[data-preparazione]')].find(V) || document;
       return [...p.querySelectorAll('[data-prep="chiudi"]')].filter(V).map((b) => (b.getAttribute('aria-label') || b.textContent).replace(/\\s+/g, ' ').trim());`));
+    // Da P-126 il ritorno si legge «← Carteggio», e per chi non vede «Torna al Carteggio» (decisione 5 di P-121).
     v.push({ gruppo: g, nome: 'dalla preparazione di «Che tecnica serve?» il ritorno dice «Torna al Carteggio», dove ora sta', ok: testi.includes('Torna al Carteggio') && !testi.some((x) => /Allenati/.test(x)),
       extra: `ritorni: ${testi.join(', ') || 'nessuno'}` });
-    await clicca(tab, 'Torna al Carteggio');
+    await clic(tab, '[data-preparazione] [data-prep="chiudi"]');
     const qui = await tab.attendi(js(`return V(document.querySelector('#v-carteggio')) && ![...document.querySelectorAll('[data-preparazione]')].some(V);`), REAZIONE);
     v.push({ gruppo: g, nome: '«Torna al Carteggio» torna al Carteggio', ok: qui, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
   } finally { await c.chiudi(); }
@@ -9335,6 +9343,388 @@ async function c27colonna(b, ctx, v, g) {
   } finally { await c.chiudi(); }
 }
 
+// --- C-28: Allenati e le preparazioni (P-126, C-4) --------------------------------------
+//
+// Le due analisi del 13 dicembre 2026 hanno trovato, in Allenati e nelle
+// preparazioni, quello che i controlli di prima lasciavano passare: al telefono le
+// scelte di una preparazione sotto una striscia bianca, fuori dal primo schermo — la
+// mettevano li' i quattro bersagli di R-RIF-22 (P-120 n. 5, decisione 1); un tema
+// toccato che si intitola «Scegli tu», e la parola del tema che non c'e' ne' nella
+// preparazione ne' nel runner, nel riepilogo o nella revisione (P-121 n. 3, decisione
+// 4); «Prova N mai visti» dalle Statistiche, senza il titolo dell'origine (revisione
+// di B-5b; n. 14); sei forme di uscita — «Torna ad Allenati», «Cambia attivita'»,
+// nessun ritorno nei Segnali e Esc muto, «×» nei runner della carta e dei Segnali (n.
+// 6, decisione 5); porte che ripetono il titolo nel pulsante, o schede intere
+// toccabili (n. 7, decisione 8); tre nomi per l'Allenamento consigliato (n. 13,
+// decisione 7); pillole di larghezze diverse, «Quante» a 34 px, opzioni a zero che si
+// scelgono (P-120 n. 14); otto temi su due colonne al computer (n. 17); il riquadro
+// dei Segnali che a 375 px va a capo su tre righe (n. 18); le preparazioni della carta
+// incollate a sinistra al computer (n. 13); e il titolo «Numeri che lo completano»
+// con la lista vuota (n. 19).
+//
+// Il contratto (docs/specifica.md §5.2, §5.4, §7.2, §7.3, §7.7; docs/porte-progetto.md
+// §4, §5): in ogni preparazione il ritorno `[data-prep="chiudi"]` e' il primo
+// controllo, sopra il titolo, e dice «← {sezione}» della porta effettiva, ed Esc la
+// chiude; nei runner l'uscita dice «Termina»; le scelte stanno nel primo schermo
+// subito sotto l'avvio; in Scegli tu il titolo e' la selezione, con «Scegli tu» sopra
+// (#prep-occhiello), e cosi' nel runner (#r-title), nel riepilogo e nella revisione;
+// ogni porta di Allenati e del Carteggio e' una scheda con un titolo e un pulsante che
+// dice un'altra cosa; dentro un gruppo di scelte le opzioni sono larghe uguali, almeno
+// 44×44 px, e un'opzione a zero non si sceglie e lo dice.
+
+const SEZIONE_DI = { home: 'Home', esame: 'Esame', allenati: 'Allenati', carteggio: 'Carteggio', statistiche: 'Statistiche' };
+// Le preparazioni, dalla loro porta: `radice` e' dove sta la preparazione, `inizia` il
+// suo avvio, `ritorno` la sezione da cui si arriva, `scelte` se ha scelte sotto l'avvio.
+const PREP_C28 = [
+  { dove: 'l\'Allenamento consigliato', ritorno: 'Allenati', inizia: INIZIA, scelte: true,
+    apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[0]) && preparazioneDa(tab, PORTE_QUIZ_PORTE[0]) },
+  { dove: 'Scegli tu', ritorno: 'Allenati', inizia: INIZIA, scelte: true,
+    apri: async (tab) => await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[1]) && preparazioneDa(tab, PORTE_QUIZ_PORTE[1]) },
+  { dove: 'l\'Allenamento consigliato dalla Home', ritorno: 'Home', inizia: INIZIA, scelte: true,
+    apri: async (tab) => await sezioneT12(tab, 'oggi', '[data-rotta-start]') && preparazioneDa(tab, '[data-rotta-start]') },
+  { dove: 'la Simulazione d\'esame', ritorno: 'Carteggio', inizia: '#c-start', scelte: true,
+    apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[0]) && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[0], '#c-start') },
+  { dove: 'gli Esercizi consigliati', ritorno: 'Carteggio', inizia: '#c-esercizi', scelte: false,
+    apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1]) && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[1], '#c-esercizi') },
+  { dove: 'Scegli tu sulla carta', ritorno: 'Carteggio', inizia: '#c-esercizi', scelte: true,
+    apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[3]) && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[3], '#c-esercizi') },
+  { dove: '«Che tecnica serve?»', ritorno: 'Carteggio', inizia: '#t-start', scelte: false,
+    apri: async (tab) => await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[2]) && preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[2], '#t-start') },
+  { dove: 'i Segnali', ritorno: 'Allenati', inizia: '#s-start', scelte: true, radice: '#seg-segnali',
+    apri: (tab) => sezioneT12(tab, 'seg', '#s-start') },
+];
+
+/** La preparazione aperta: la sua radice, l'avvio, il ritorno, il titolo e la prima scelta sotto l'avvio, misurati. */
+function prepMisura(K, cfg) {
+  scrollTo(0, 0);
+  for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0;
+  const H = innerHeight;
+  const radice = cfg.radice ? document.querySelector(cfg.radice) : [...document.querySelectorAll('[data-preparazione]')].find(K.V);
+  if (!K.V(radice)) return { manca: 'nessuna preparazione visibile' };
+  const avvio = [...radice.querySelectorAll(cfg.inizia)].find(K.V);
+  if (!avvio) return { manca: `manca ${cfg.inizia}` };
+  const interattivi = [...radice.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button]')].filter(K.V);
+  const ritorni = interattivi.filter((e) => e.closest('[data-prep="chiudi"]'));
+  const titolo = [...radice.querySelectorAll('h1')].find(K.V);
+  const r = (e) => { const x = e.getBoundingClientRect(); return { top: Math.round(x.top), bottom: Math.round(x.bottom), left: Math.round(x.left), right: Math.round(x.right) }; };
+  const out = { ritorni: ritorni.map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim()), primo: interattivi[0] ? K.nome(interattivi[0]) : null,
+    primoRitorno: !!interattivi[0] && !!interattivi[0].closest('[data-prep="chiudi"]'),
+    ritornoSopra: !!ritorni[0] && !!titolo && r(ritorni[0]).bottom <= r(titolo).top + 1, titolo: titolo ? titolo.textContent.trim() : null,
+    avvio: r(avvio), ritorno: ritorni[0] ? r(ritorni[0]) : null,
+    altre: interattivi.filter((e) => !e.closest('[data-prep="chiudi"]') && e !== avvio && !avvio.contains(e)).length };
+  // La prima scelta: il primo controllo dopo l'avvio, che non e' il ritorno.
+  const scelta = interattivi.find((e) => (avvio.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.closest('[data-prep="chiudi"]') && !avvio.contains(e));
+  if (scelta) {
+    const s = (scelta.closest('label') || scelta), rs = s.getBoundingClientRect();
+    // Lo spazio vuoto sopra la scelta: dal fondo dell'ultimo testo o controllo che la precede.
+    let sopra = out.avvio.bottom;
+    for (const e of radice.querySelectorAll('*')) {
+      if (!K.V(e) || e.contains(s) || s.contains(e) || !(e.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      if (!(K.haTesto(e) || e.matches('button, a[href], input, select, textarea, summary'))) continue;
+      const b = e.getBoundingClientRect(); if (b.height && b.bottom <= rs.top + 1) sopra = Math.max(sopra, b.bottom);
+    }
+    const x = Math.min(innerWidth - 1, rs.left + Math.min(rs.width / 2, 20)), y = rs.top + rs.height / 2, t = document.elementFromPoint(x, y);
+    out.scelta = { nome: K.nome(s), top: Math.round(rs.top), bottom: Math.round(rs.bottom), vuoto: Math.round(rs.top - sopra),
+      sotto: y < H && !!t && (s.contains(t) || t.contains(s) || t === scelta), copre: t ? K.nome(t) : null };
+  }
+  return out;
+}
+
+/** In ogni preparazione: il ritorno nominato, primo e sopra il titolo, Esc che chiude, e le scelte in vista sotto l'avvio. */
+async function c28prep(b, ctx, v, g, parte) {
+  const c = await b.nuovoContesto();
+  const ritorni = [], esc = [], scelte = [], viste = [];
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    for (const p of PREP_C28) {
+      await tab.dimensioni(375, 812);
+      await clicPorta(tab, '#barra [data-v="home"]');
+      if (!await p.apri(tab)) { (parte === 'scelte' ? scelte : ritorni).push(`${p.dove}: non si apre`); continue; }
+      await pausa(150);
+      const m = await tab.valuta(inPagina(prepMisura, { radice: p.radice || null, inizia: p.inizia }));
+      if (!m || m.manca) { ritorni.push(`${p.dove}: ${m ? m.manca : 'la misura non gira'}`); continue; }
+      if (parte === 'uscite') {
+        const atteso = `← ${p.ritorno}`;
+        if (m.ritorni.length !== 1) ritorni.push(`${p.dove}: ${m.ritorni.length} ritorni visibili ${JSON.stringify(m.ritorni)}`);
+        else if (m.ritorni[0] !== atteso) ritorni.push(`${p.dove}: il ritorno dice «${m.ritorni[0]}», non «${atteso}»`);
+        else if (!m.primoRitorno) ritorni.push(`${p.dove}: il primo controllo e' ${m.primo}, non il ritorno`);
+        else if (!m.ritornoSopra) ritorni.push(`${p.dove}: il ritorno non sta sopra il titolo`);
+        else viste.push(`${p.dove}: «${m.ritorni[0]}» a ${m.ritorno.top} px, titolo «${m.titolo}»`);
+        // Esc chiude la preparazione e riporta alla sezione della porta.
+        await tab.valuta(js(`const a = document.activeElement; if (a && a !== document.body && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) a.blur(); return true;`));
+        await tab.tasto('Escape');
+        const chiusa = await tab.attendi(js(`const r = ${q(p.radice || '')} ? document.querySelector(${q(p.radice || 'x')}) : [...document.querySelectorAll('[data-preparazione]')].find(V);
+          return !V(r) && V(document.querySelector('#v-${p.ritorno === 'Home' ? 'home' : p.ritorno.toLowerCase()}'));`), REAZIONE);
+        if (!chiusa) esc.push(`${p.dove}: Esc non chiude, in schermata ${await tab.valuta(inSchermata)}`);
+      } else if (p.scelte) {
+        // Senza scelte in tutta la preparazione non c'e' niente da mettere in vista; con scelte, stanno dopo l'avvio.
+        if (!m.scelta) (m.altre ? scelte : viste).push(m.altre ? `${p.dove}: ${m.altre} controlli, nessuno dopo l'avvio` : `${p.dove}: senza scelte`);
+        else if (!m.scelta.sotto) scelte.push(`${p.dove}: la prima scelta ${m.scelta.nome} sta a ${m.scelta.top}–${m.scelta.bottom} px su 812${m.scelta.copre ? `, sotto ${m.scelta.copre}` : ''}`);
+        else if (m.scelta.vuoto > 48) scelte.push(`${p.dove}: sopra la prima scelta ${m.scelta.vuoto} px vuoti`);
+        else viste.push(`${p.dove}: ${m.scelta.nome} a ${m.scelta.top} px, ${m.scelta.vuoto} px dall'ultimo testo`);
+      }
+    }
+  } finally { await c.chiudi(); }
+  if (parte === 'uscite') {
+    v.push({ gruppo: g, nome: 'in ogni preparazione il ritorno dice «← sezione» della porta, e' + ' il primo controllo, sopra il titolo', ok: !ritorni.length, extra: ritorni.length ? lista(ritorni) : lista(viste, 3) });
+    v.push({ gruppo: g, nome: 'in ogni preparazione Esc chiude e riporta alla sezione', ok: !ritorni.length && !esc.length, extra: lista(esc.length ? esc : ritorni) });
+  } else {
+    v.push({ gruppo: g, nome: 'a 375×812 le scelte di ogni preparazione stanno nel primo schermo, subito sotto l\'avvio', ok: !scelte.length && !ritorni.length, extra: lista([...ritorni, ...scelte].length ? [...ritorni, ...scelte] : viste, 4) });
+  }
+}
+
+/** Nei runner dei quiz, della carta e dei Segnali l'uscita dice «Termina». */
+async function c28termina(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  const male = [], visti = [];
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const uscita = (sel) => tab.valuta(js(`const e = document.querySelector(${q(sel)}); return V(e) ? e.textContent.replace(/\\s+/g, ' ').trim() : null;`));
+    // I quiz: Scegli tu fino alla prima domanda.
+    if (await sezioneT12(tab, 'quiz', PORTE_QUIZ_PORTE[1]) && await preparazioneDa(tab, PORTE_QUIZ_PORTE[1]) && await clic(tab, INIZIA) && (await quesitoVisto(tab)).ok) {
+      const t = await uscita('#r-close'); (t === 'Termina' ? visti : male).push(`quiz: «${t}»`);
+      await clic(tab, '#r-close'); await tab.attendi(RIEPILOGO, REAZIONE); await clic(tab, '[data-ciclo="ritorno"]');
+    } else male.push(`il runner dei quiz non si apre: ${await tab.valuta(inSchermata)}`);
+    // La carta: gli Esercizi consigliati.
+    await clicPorta(tab, '#barra [data-v="home"]');
+    if (await sezioneT12(tab, 'cart', PORTE_CARTEGGIO_PORTE[1]) && await preparazioneDa(tab, PORTE_CARTEGGIO_PORTE[1], '#c-esercizi') && await clic(tab, '#c-esercizi')
+      && await tab.attendi(visibile('#cartrun'), REAZIONE)) {
+      const t = await uscita('#c-close'); (t === 'Termina' ? visti : male).push(`carta: «${t}»`);
+      await clic(tab, '#c-close'); await pausa(200);
+    } else male.push(`il runner della carta non si apre: ${await tab.valuta(inSchermata)}`);
+    // I Segnali.
+    await clicPorta(tab, '#barra [data-v="home"]');
+    if (await sezioneT12(tab, 'seg', '#s-start') && await clic(tab, '#s-start') && await tab.attendi(visibile('#segrun'), REAZIONE)) {
+      const t = await uscita('#sr-close'); (t === 'Termina' ? visti : male).push(`Segnali: «${t}»`);
+    } else male.push(`il runner dei Segnali non si apre: ${await tab.valuta(inSchermata)}`);
+  } finally { await c.chiudi(); }
+  v.push({ gruppo: g, nome: 'nei runner dei quiz, della carta e dei Segnali l\'uscita dice «Termina»', ok: !male.length, extra: lista(male.length ? male : visti) });
+}
+
+/** Il titolo e' la selezione: un tema, fino al runner, al riepilogo e alla revisione; «Da rifare». */
+async function c28titolo(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const tema = TEMA_02, re = new RegExp(tema, 'i');
+    const testo = (sel) => tab.valuta(TESTO_VISTO(sel));
+    await clicPorta(tab, '#barra [data-v="allenati"]');
+    await tab.attendi(visibile(`[data-tema="${tema}"]`), REAZIONE);
+    await clic(tab, `[data-tema="${tema}"]`);
+    await tab.attendi(visibile(INIZIA), REAZIONE);
+    const t1 = await testo('#prep-titolo'), occ = await testo('#prep-occhiello');
+    const sopra = await tab.valuta(js(`const o = document.querySelector('#prep-occhiello'), h = document.querySelector('#prep-titolo');
+      return V(o) && V(h) && o.getBoundingClientRect().bottom <= h.getBoundingClientRect().top + 1 && parseFloat(getComputedStyle(o).fontSize) < parseFloat(getComputedStyle(h).fontSize);`));
+    v.push({ gruppo: g, nome: 'toccato un tema, il titolo della preparazione e\' il tema, con «Scegli tu» piccolo sopra', ok: re.test(t1 || '') && /Scegli tu/.test(occ || '') && !!sopra,
+      extra: `titolo «${t1}», sopra «${occ}», piu' piccolo e sopra: ${sopra}` });
+    await clic(tab, INIZIA);
+    const r = await quesitoVisto(tab);
+    const t2 = r.ok ? await testo('#r-title, #r-titolo') : null;
+    v.push({ gruppo: g, nome: 'nel runner il titolo e\' il tema', ok: re.test(t2 || ''), extra: `#r-title «${t2}»` });
+    await rispondiCosi(tab, [], g, '', false);
+    await clic(tab, '#r-close');
+    const riep = await tab.attendi(RIEPILOGO, REAZIONE);
+    const t3 = riep ? await testo('#r-fine') : null;
+    v.push({ gruppo: g, nome: 'nel riepilogo si legge il tema', ok: re.test(t3 || ''), extra: `riepilogo «${(t3 || '').slice(0, 160)}»` });
+    const rv = riep && await clic(tab, '[data-ciclo="errori"], [data-ciclo="risposte"]') && await tab.attendi(visibile('#rivedi'), REAZIONE);
+    const t4 = rv ? await testo('#rv-body') : null;
+    v.push({ gruppo: g, nome: 'nella revisione si legge il tema', ok: re.test(t4 || ''), extra: `revisione «${(t4 || '').slice(0, 160)}»` });
+    // «Da rifare»: dopo l'errore la scorciatoia di Allenati.
+    await tab.tasto('Escape'); await pausa(150);
+    if (await tab.valuta(visibile('#rivedi'))) await clic(tab, '#rv-close');
+    if (await tab.valuta(RIEPILOGO)) await clic(tab, '[data-ciclo="ritorno"]');
+    await clicPorta(tab, '#barra [data-v="allenati"]');
+    const sc = await tab.attendi(visibile('[data-scorciatoia="rifare"]'), REAZIONE) && await clic(tab, '[data-scorciatoia="rifare"]') && await tab.attendi(visibile(INIZIA), REAZIONE);
+    const t5 = sc ? await testo('#prep-titolo') : null;
+    v.push({ gruppo: g, nome: 'da «Da rifare» il titolo della preparazione dice «Da rifare»', ok: /Da rifare/.test(t5 || ''), extra: sc ? `titolo «${t5}»` : `la scorciatoia non apre la preparazione: ${await tab.valuta(inSchermata)}` });
+  } finally { await c.chiudi(); }
+}
+
+/** Dalle Statistiche, «Allena i N mai visti» della frase in cima apre Scegli tu con il titolo dell'origine. */
+async function c28statistiche(b, ctx, v, g) {
+  // Venticinque risposte giuste in Navigazione: la frase indica Manovra, per i mai visti (specifica §4.3).
+  const nav = UNIVOCI.filter((it) => it.t === 'NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA').slice(0, 25);
+  const K = await nuovoAccount(ctx, 'c28s');
+  ctx.aggiungi(K.email, nav.map((it, i) => rigaQ(it, true, (30 - i) * ORA, 'c28-storia')));
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.vai(ctx.sito + '/');
+    await tab.dimensioni(375, 812);
+    v.push({ gruppo: g, nome: 'si entra nell\'account', ok: await dentro(tab, K), extra: 'l\'accesso non riesce' });
+    await clicPorta(tab, '#barra [data-v="statistiche"]');
+    const bott = await tab.attendiValore(js(`return [...document.querySelectorAll('#progressi-frase button')].filter(V).map((b) => b.textContent.replace(/\\s+/g, ' ').trim());`), (x) => x && x.length, CARICO);
+    const mai = (bott.valore || []).find((t) => /mai visti/.test(t));
+    v.push({ gruppo: g, nome: 'il pulsante della frase dice «Allena i N mai visti»', ok: !!mai && /^Allena i \d+ mai visti$/.test(mai), extra: `pulsanti ${JSON.stringify(bott.valore)}` });
+    if (!mai) return;
+    await tab.valuta(js(`const b = [...document.querySelectorAll('#progressi-frase button')].find((b) => V(b) && b.textContent.trim() === ${q(mai)}); b.click(); return true;`));
+    const aperta = await tab.attendi(visibile(INIZIA), REAZIONE);
+    const occ = aperta ? await tab.valuta(TESTO_VISTO('#prep-occhiello')) : null, tit = aperta ? await tab.valuta(TESTO_VISTO('#prep-titolo')) : null;
+    v.push({ gruppo: g, nome: 'apre Scegli tu con il titolo dell\'origine, «da Statistiche», e la selezione nel titolo', ok: /da Statistiche/.test(occ || '') && /Mai viste/.test(tit || '') && /manovra/i.test(tit || ''),
+      extra: aperta ? `sopra «${occ}», titolo «${tit}»` : 'la preparazione non si apre' });
+  } finally { await c.chiudi(); }
+}
+
+/** Le porte di Allenati e del Carteggio: una scheda con un titolo e un pulsante che dice l'azione, non il titolo. */
+async function c28porte(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    const PORTE = js(`return [...document.querySelectorAll('#v-allenati [data-porta], #v-carteggio [data-cporta]')].filter(V).map((b) => {
+      const s = b.closest('section, article, .card, .quiz-porta') , h = s && s !== b && !b.contains(s) ? [...s.querySelectorAll('h2, h3')].find(V) : null;
+      const t = b.textContent.replace(/\\s+/g, ' ').trim();
+      return { porta: b.dataset.porta || b.dataset.cporta, pulsante: t, titolo: h ? h.textContent.trim() : null, dentro: !!(h && b.contains(h)), w: Math.round(b.getBoundingClientRect().width), sw: s ? Math.round(s.getBoundingClientRect().width) : 0 };
+    });`);
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      await tab.dimensioni(w, h);
+      const male = [], dati = [];
+      for (const s of ['allenati', 'carteggio']) {
+        await clicPorta(tab, `#barra [data-v="${s}"]`); await pausa(150);
+        for (const p of await tab.valuta(PORTE)) {
+          dati.push(`${p.porta}: «${p.titolo}» / «${p.pulsante}»`);
+          if (!p.titolo) male.push(`${s} ${p.porta}: il pulsante «${p.pulsante.slice(0, 40)}» non sta in una scheda con un titolo`);
+          else if (p.pulsante.toLowerCase() === p.titolo.toLowerCase()) male.push(`${s} ${p.porta}: il pulsante ripete il titolo «${p.titolo}»`);
+          else if (w > 900 && p.w > 400) male.push(`${s} ${p.porta}: al computer il pulsante e' largo ${p.w} px`);
+        }
+      }
+      v.push({ gruppo: g, nome: `a ${w}×${h} ogni porta di Allenati e del Carteggio e' una scheda con un titolo e un pulsante che dice l'azione`, ok: !male.length, extra: lista(male.length ? male : dati, 6) });
+    }
+  } finally { await c.chiudi(); }
+}
+
+/** La porta consigliata ha un nome solo: «Allenamento consigliato», con «10 domande» come dettaglio nella Home. */
+async function c28nome(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      await tab.dimensioni(w, h);
+      await clicPorta(tab, '#barra [data-v="home"]'); await pausa(250);
+      const m = await tab.valuta(js(`return [...document.querySelectorAll('[data-rotta-start]')].filter(V).map((b) => ({ t: b.textContent.replace(/\\s+/g, ' ').trim(),
+        vicino: (b.parentElement ? b.parentElement.innerText : '').replace(/\\s+/g, ' ') }));`));
+      const male = m.filter((x) => !/^Allenamento consigliato\b/.test(x.t) || !/\b10 domande\b/.test(x.t + ' ' + x.vicino));
+      v.push({ gruppo: g, nome: `a ${w}×${h} nella Home la porta si chiama «Allenamento consigliato», con «10 domande» accanto`, ok: m.length > 0 && !male.length,
+        extra: m.length ? JSON.stringify(m.map((x) => x.t)) + (male.length ? ` · accanto: «${male[0].vicino.slice(0, 80)}»` : '') : 'nessun [data-rotta-start] visibile' });
+    }
+  } finally { await c.chiudi(); }
+}
+
+/** Le scelte: larghe uguali dentro un gruppo, almeno 44×44 px, e un'opzione a zero che non si sceglie e lo dice. */
+function pilloleMisura(K) {
+  const out = { gruppi: [], male: [] };
+  const radice = [...document.querySelectorAll('[data-preparazione]')].find(K.V);
+  if (!radice) return { manca: 'nessuna preparazione' };
+  for (const f of radice.querySelectorAll('fieldset')) {
+    if (!K.V(f)) continue;
+    const nome = (f.querySelector('legend') || {}).textContent || '?';
+    const opz = [...f.querySelectorAll('label:has(input[type=radio]), button')].filter(K.V);
+    if (opz.length < 2) continue;
+    const ws = opz.map((o) => Math.round(o.getBoundingClientRect().width)), hs = opz.map((o) => Math.round(o.getBoundingClientRect().height));
+    out.gruppi.push(`${nome.trim()}: ${ws.join('/')}×${Math.min(...hs)}`);
+    if (Math.max(...ws) - Math.min(...ws) > 2) out.male.push(`«${nome.trim()}»: larghezze ${ws.join(', ')} px`);
+    if (Math.min(...ws) < 44 || Math.min(...hs) < 44) out.male.push(`«${nome.trim()}»: un'opzione ${Math.min(...ws)}×${Math.min(...hs)} px, sotto i 44`);
+    for (const o of opz) {
+      const t = o.textContent.replace(/\s+/g, ' ').trim();
+      if (!/ · 0$/.test(t)) continue;
+      const i = o.matches('button') ? o : o.querySelector('input');
+      const scelta = i.matches('input') ? i.checked : i.getAttribute('aria-pressed') === 'true';
+      if (scelta) continue;
+      if (!(i.disabled || i.getAttribute('aria-disabled') === 'true')) out.male.push(`«${t}» si sceglie`);
+      else if (!/zero/i.test(f.innerText + ' ' + (f.nextElementSibling ? f.nextElementSibling.innerText : ''))) out.male.push(`«${t}» non si sceglie, ma accanto non c'e' il perche'`);
+    }
+  }
+  return out;
+}
+async function c28pillole(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    for (const [dove, apri] of [['Scegli tu', PREP_C28[1].apri], ['Scegli tu sulla carta', PREP_C28[5].apri]]) {
+      await clicPorta(tab, '#barra [data-v="home"]');
+      if (!await apri(tab)) { v.push({ gruppo: g, nome: `${dove}: le scelte larghe uguali, almeno 44×44 px, e le opzioni a zero che non si scelgono`, ok: false, extra: 'non si apre' }); continue; }
+      await pausa(150);
+      const m = await tab.valuta(inPagina(pilloleMisura));
+      v.push({ gruppo: g, nome: `${dove}: le scelte larghe uguali, almeno 44×44 px, e le opzioni a zero che non si scelgono`, ok: !!m && !m.manca && !m.male.length && m.gruppi.length >= 2,
+        extra: m && !m.manca ? lista(m.male.length ? m.male : m.gruppi) : m ? m.manca : 'la misura non gira' });
+    }
+  } finally { await c.chiudi(); }
+}
+
+/** Allenati al computer: i temi su quattro colonne; il riquadro dei Segnali a 375 px con il pulsante su una riga; la carta in colonna come i quiz; la ricerca. */
+async function c28allenati(b, ctx, v, g, parte) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    if (parte === 'temi') {
+      await tab.dimensioni(1280, 800);
+      await clicPorta(tab, '#barra [data-v="allenati"]');
+      const m = (await tab.attendiValore(js(`const t = [...document.querySelectorAll('#v-allenati [data-tema]')].filter(V); if (!t.length) return null;
+        const r = t.map((x) => x.getBoundingClientRect()); const riga = r.filter((x) => Math.abs(x.top - r[0].top) < 4);
+        return { temi: t.length, prima: riga.length, w: Math.round(r[0].width) };`), (x) => !!x, REAZIONE)).valore;
+      v.push({ gruppo: g, nome: 'a 1280×800 i temi di Allenati stanno su quattro colonne', ok: !!m && m.prima >= Math.min(4, m.temi), extra: m ? `${m.temi} temi, ${m.prima} sulla prima riga, larghi ${m.w} px` : 'nessun tema' });
+    } else if (parte === 'segnali') {
+      await tab.dimensioni(375, 812);
+      await clicPorta(tab, '#barra [data-v="allenati"]');
+      const m = (await tab.attendiValore(js(`const b = document.querySelector('#segnali-riquadro button'); if (!V(b)) return null;
+        const rg = document.createRange(); rg.selectNodeContents(b); const tops = new Set([...rg.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top)));
+        const s = document.querySelector('#segnali-riquadro'); return { righe: tops.size, testo: b.textContent.trim(), w: Math.round(b.getBoundingClientRect().width), sw: Math.round(s.getBoundingClientRect().width) };`), (x) => !!x, REAZIONE)).valore;
+      v.push({ gruppo: g, nome: 'a 375×812 il pulsante del riquadro dei Segnali sta su una riga', ok: !!m && m.righe === 1, extra: m ? `«${m.testo}» su ${m.righe} righe, largo ${m.w} px nel riquadro di ${m.sw}` : 'nessun riquadro' });
+    } else if (parte === 'carta') {
+      await tab.dimensioni(1280, 800);
+      // Il centro rispetto alla larghezza utile: una barra di scorrimento sposta il centro della pagina, non la colonna.
+      const centro = (sel) => js(`const e = [...document.querySelectorAll(${q(sel)})].find(V); if (!e) return null; const r = e.getBoundingClientRect(); return { c: Math.round(r.left + r.width / 2 - document.documentElement.clientWidth / 2), l: Math.round(r.left), w: Math.round(r.width) };`);
+      await clicPorta(tab, '#barra [data-v="home"]');
+      const q1 = await PREP_C28[1].apri(tab) ? await tab.valuta(centro('[data-preparazione]')) : null;
+      const err = [], dati = [];
+      for (const i of [3, 4, 5]) {
+        await clicPorta(tab, '#barra [data-v="home"]');
+        const m = await PREP_C28[i].apri(tab) ? await tab.valuta(centro('[data-preparazione]')) : null;
+        dati.push(`${PREP_C28[i].dove}: ${JSON.stringify(m)}`);
+        if (!m || !q1 || Math.abs(m.c) > 2 || Math.abs(q1.c) > 2 || Math.abs(m.w - q1.w) > 2) err.push(`${PREP_C28[i].dove} a ${m ? m.c : '?'} px dal centro, larga ${m ? m.w : '?'}; i quiz a ${q1 ? q1.c : '?'} px, larghi ${q1 ? q1.w : '?'}`);
+      }
+      v.push({ gruppo: g, nome: 'a 1280×800 le preparazioni della carta stanno in una colonna allineata come quelle dei quiz', ok: !err.length, extra: lista(err.length ? err : dati) });
+    } else if (parte === 'ricerca') {
+      await tab.dimensioni(375, 812);
+      const cerca = async (testo) => {
+        await clicPorta(tab, '#barra [data-v="allenati"]');
+        await tab.attendi(visibile('[data-ricerca]'), REAZIONE);
+        await tab.valuta(js(`const f = document.querySelector('[data-ricerca]'); f.elements.numero.value = ${q(testo)}; return true;`));
+        await clic(tab, '[data-ricerca] button');
+        return (await tab.attendiValore(js(`const e = document.querySelector('#ricerca-esito'); return V(e) && e.innerText.trim() ? [...e.querySelectorAll('h3')].filter(V).map((h) => ({ t: h.textContent.trim(), n: (() => { let n = 0; for (let x = h.nextElementSibling; x && x.tagName !== 'H3'; x = x.nextElementSibling) if (V(x)) n += x.matches('button') ? 1 : [...x.querySelectorAll('button')].filter(V).length; return n; })() })) : null;`), (x) => !!x, REAZIONE)).valore;
+      };
+      // Un numero esatto senza numeri che lo completano, e una parte senza esatti.
+      const esatto = UNIVOCI.find((it) => !QUIZ_TUTTI.some((x) => x !== it && x.p && x.p.startsWith(it.p) && x.p !== it.p));
+      const a = await cerca(esatto.p), bb = await cerca(esatto.p.split('-')[0]);
+      const vuoti = [...(a || []), ...(bb || [])].filter((h) => !h.n);
+      v.push({ gruppo: g, nome: 'nella ricerca per numero un titolo compare solo sopra una lista non vuota', ok: !!a && !!bb && !vuoti.length,
+        extra: `«${esatto.p}»: ${JSON.stringify(a)} · «${esatto.p.split('-')[0]}»: ${JSON.stringify(bb)}` });
+    }
+  } finally { await c.chiudi(); }
+}
+
+async function c28(b, ctx, v, parte) {
+  const vuole = (x) => { if (parte && parte !== x) return false; if (x === 'statistiche') ctx.avanza(2 * 3600 * 1000); return true; };
+  if (vuole('scelte')) await fermaAlPrimo(v, (w) => c28prep(b, ctx, w, 'C-28:scelte', 'scelte'));
+  if (vuole('uscite')) await fermaAlPrimo(v, (w) => c28prep(b, ctx, w, 'C-28:uscite', 'uscite'));
+  if (vuole('termina')) await fermaAlPrimo(v, (w) => c28termina(b, ctx, w, 'C-28:termina'));
+  if (vuole('titolo')) await fermaAlPrimo(v, (w) => c28titolo(b, ctx, w, 'C-28:titolo'));
+  if (vuole('statistiche')) await fermaAlPrimo(v, (w) => c28statistiche(b, ctx, w, 'C-28:statistiche'));
+  if (vuole('porte')) await fermaAlPrimo(v, (w) => c28porte(b, ctx, w, 'C-28:porte'));
+  if (vuole('nome')) await fermaAlPrimo(v, (w) => c28nome(b, ctx, w, 'C-28:nome'));
+  if (vuole('pillole')) await fermaAlPrimo(v, (w) => c28pillole(b, ctx, w, 'C-28:pillole'));
+  for (const x of ['temi', 'segnali', 'carta', 'ricerca']) if (vuole(x)) await fermaAlPrimo(v, (w) => c28allenati(b, ctx, w, `C-28:${x}`, x));
+}
+
 const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05, 'C-06': c06, 'C-07': c07, 'C-08': c08, 'C-21': c21,
   'C-10': c10, 'C-11': c11, 'C-12': c12, 'C-13': c13, 'C-14': c14, 'C-15': c15, 'C-16': c16, 'C-17': c17, 'C-19': c19,
   // L'area 6 (P-45): la rifinitura trasversale.
@@ -9361,13 +9751,15 @@ const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05
   'C-26': c26,
   // Il sistema visivo (P-125, C-3).
   'C-27': c27,
+  // Allenati e le preparazioni (P-126, C-4).
+  'C-28': c28,
   // Le porte di prima arrivano al posto nuovo: le righe del menu (P-113, porte-progetto §7.7).
   'M-01': m01 };
 // I gruppi che parlano con l'API: il server accetta una sola origine (§7.3),
 // quindi girano uno alla volta sul sito principale. Gli altri girano in
 // parallelo, ognuno con il suo sito e quindi con la sua origine.
 const CON_API = new Set(['C-05', 'C-04', 'C-06', 'C-07', 'C-08', 'C-21', 'C-10', 'C-11', 'C-12', 'C-13', 'C-14', 'C-15', 'C-16', 'C-17', 'C-19',
-  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', 'C-27:avatar', ...[...N01_API].map((x) => `N-01:${x}`)]);
+  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', 'C-27:avatar', 'C-28:statistiche', ...[...N01_API].map((x) => `N-01:${x}`)]);
 const SOLO_ALTRE = new Set(['C-14']);
 // Una parte puo' parlare con l'API anche se il suo gruppo no: T-07:conto entra
 // in un account, T-07:prova no, e gira dove c'e' posto.

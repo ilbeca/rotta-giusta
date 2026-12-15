@@ -138,6 +138,82 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   riepilogo con un errore non si apre». Da solo T-12 era verde, e il secondo giro
   intero è verde: un rosso intermittente, non cercato oltre.
 
+### Corretto — P-126 (C-4): Allenati e le preparazioni
+
+- **Le scelte di una preparazione stavano uno schermo sotto «Inizia»** (P-120 n. 5).
+  `#prep-testa` era alta quanto il telefono apposta: R-RIF-22 contava le scelte fra i
+  bersagli del primo schermo, e la testa le spingeva fuori. Misurato a 375×812: nell'
+  Allenamento consigliato e in Scegli tu la prima scelta stava a 912–961 px, nella
+  Simulazione d'esame «Altre opzioni» a 880–924. Ora R-RIF-22, nelle preparazioni,
+  conta solo dal ritorno all'avvio, il ritorno compreso: le scelte sono il contenuto
+  della preparazione, non rumore. La testa non ha più l'altezza minima, la fase e la
+  riga su che cosa vede il sito scendono sotto le scelte, e nella Simulazione d'esame
+  «Altre opzioni» sta subito dopo le condizioni.
+- **Il titolo di Scegli tu è la selezione** (decisione 4 di P-121, P-120 n. 13).
+  Toccato un tema, preparazione, runner, riepilogo e revisione dicevano «Scegli tu»,
+  e il tema non c'era. Ora il titolo è «Meteorologia · 20 domande», «Da rifare ·
+  tutti gli argomenti», «Domande segnate», «Mai viste · Manovra e condotta», con
+  «Scegli tu» piccolo sopra; dalle Statistiche «Scegli tu · da Statistiche», che
+  sparisce quando il filtro cambia. Lo stesso titolo nel runner, una riga nel
+  riepilogo e nella revisione. Le forme per ogni «Che cosa» e per più argomenti sono
+  nel §7.14 di `docs/porte-progetto.md`: proposte.
+- **Le uscite hanno una regola sola** (P-121 n. 6 e 7, decisione 5). I ritorni
+  avevano quattro nomi e stavano in fondo («Torna ad Allenati», «Torna alla Home»,
+  «Cambia attività», «Torna al Carteggio»). Ora in ogni preparazione — quiz, carta,
+  «Che tecnica serve?», Segnali — il ritorno è «← sezione» in cima, sopra il titolo,
+  con il nome accessibile «Torna a …», ed Esc fa lo stesso; nei runner l'uscita dice
+  «Termina» (prima «Termina l'attività», e «×» nella carta e nei Segnali). Le
+  destinazioni non cambiano.
+- **Le porte dicono l'azione** (P-120 n. 13, decisione 5): «Prepara l’allenamento» e
+  «Scegli argomenti e quante» in Allenati, dove i pulsanti ripetevano il titolo;
+  «Prepara gli esercizi», «Scegli che cosa svolgere», «Riconosci le tecniche» nel
+  Carteggio, dove le porte erano righe senza una scheda.
+- **«Allenamento consigliato» anche nella Home** (P-120 n. 14, decisione 1), con «10
+  domande» accanto: prima «Allenati con 10 domande». Il banco lo cercava per selettore
+  (`[data-rotta-start]`), quindi nessun controllo vecchio ha cambiato nome.
+- **«Prova N mai visti» diventa «Allena i N mai visti»** e apre Scegli tu con
+  l'origine «da Statistiche», come Rifai e Allena (P-120 n. 18; corregge la scelta di
+  P-119).
+- **Le pillole** (P-120 n. 17, nota 2): larghe uguali in una griglia, «Quante» in
+  quattro colonne da almeno 44 px, e un'opzione a zero non selezionata non si sceglie,
+  con «Le scelte a zero non hanno domande in questa selezione: non si aprono.»
+  accanto. Prima «Banca» 173/162 px, «Che cosa» da 139 a 186, e «Da rifare · 0» si
+  sceglieva. Lo stesso in Scegli tu sulla carta.
+- **Allenati al computer**: i temi su quattro colonne sopra i 1000 px (decisione 7 di
+  P-121: scelte le colonne, non le righe compatte); prima due, larghi 524 px. **I
+  Segnali**: «Gioca ai Segnali» su una riga a 375 px (prima tre righe in 83 px), e la
+  loro preparazione ha il suo titolo, senza «Allenati» sopra. **La carta** a 1280 px in
+  una colonna centrata come i quiz (prima il centro a 425 px contro 633). **La
+  ricerca**: «Numero esatto» e «Numeri che lo completano» solo sopra una lista non
+  vuota.
+- **Fuori da C-4, al minimo:** il titolo nel runner, nel riepilogo e nella revisione
+  (C-2), «Termina» nei runner della carta e dei Segnali (C-1, C-2), il nome della porta
+  nella Home (C-5). Nient'altro di quelle superfici.
+- **Prima i controlli, rossi sulla pagina di `main`.** Un gruppo nuovo del banco del
+  client, C-28, in dodici parti — scelte, uscite, termina, titolo, statistiche, porte,
+  nome, pillole, temi, segnali, carta, ricerca —, ognuna rossa sulla pagina di `main`
+  con il difetto qui sopra; T-12:scelte conta nelle preparazioni fra il ritorno e
+  l'avvio. Dopo sono verdi sulla pagina vera e sulla pagina di riferimento del client,
+  che ha imparato tutto tranne la frase delle Statistiche, che non ha: C-28:statistiche
+  gira sulla pagina vera, e la sua rottura si applica a una copia della pagina vera.
+  C-25, C-26:etichette, N-01 (compito 02) e la ricerca del banco seguono i nomi nuovi
+  senza cambiare che cosa provano.
+- **Provato al contrario:** sedici rotture, tutte rosse per il loro motivo — la testa
+  alta uno schermo, il ritorno col nome di prima, il ritorno dopo «Inizia», Esc che non
+  chiude, «×» nella carta, il titolo «Scegli tu» nella preparazione e nel runner, il
+  pulsante che ripete il titolo, «Allenati con 10 domande», le scelte larghe quanto la
+  parola, gli zeri che si scelgono, i temi su una colonna, il pulsante dei Segnali che
+  va a capo, la carta a sinistra, «Numeri che lo completano» sopra una lista vuota, e
+  sulla pagina vera «Prova N mai visti». Sei rotture vecchie seguono le righe nuove
+  della pagina di riferimento senza cambiare che cosa rompono.
+- **Guardato:** schermate prima e dopo in `docs/collaudo-c4/`, a 375×812, 375×667 e
+  1280×800, senza account e con un account di prova sul server in locale.
+- Specifica: §5.2, §5.3, §7.1 e §7.2 dicono la pagina com'è; R-RIF-22, R-UX-10 e
+  R-BOZZA-08 cambiano; entrano R-RIF-40…44, R-NAV-16, 17, R-PORTE-06…09 e R-NUM-03.
+- **Suite:** motore 240/244 con i quattro skip previsti, server 89/89, con Node 26.13
+  (motore e server non toccati; la LTS 24 non c'è sul disco); dati 289; specifica
+  **1.342** (erano 1.294); interfaccia **8.073** (erano 7.824) in 6 min 42 s, con la 8620 guardata libera per 90 s, verde al primo giro intero; guardiano verde.
+
 ## [0.38.0] — 2026-12-14
 
 **Una prova di carteggio lasciata a metà si riprende, e Esame non mette il
