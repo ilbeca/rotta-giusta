@@ -8,28 +8,36 @@
 <meta name="description" content="Privacy di Rotta Giusta: prova senza conservare le risposte; con un account salvi sul server, puoi esportare e cancellare i dati.">
 <title>Privacy · Rotta Giusta</title>
 <style>
+/* L'aspetto del sito (P-128, P-120 n. 31): i colori e il carattere della Regata, le righe
+   corte del testo (--testo-max, D-19) e i titoli a 20 px. Fino a P-128 queste pagine
+   avevano il tema scuro di prima del ridisegno e i titoli a 13 px in maiuscolo. */
+@font-face{font-family:Manrope;font-style:normal;font-display:swap;font-weight:200 800;src:url(/caratteri/manrope-latin-wght-normal.woff2) format('woff2')}
 :root{
-  --bg:#0B1F33; --bg2:#0E2B45; --line:#123C61;
-  --fg:#F2F4F7; --dim:#94A8B9; --faint:#7790A6; --acc:#3BA7DB;
+  --ink:#0B2530;--ink-2:#33505B;--ink-3:#4D6772;--mare:#0A4F6E;
+  --line:#C3D1D7;--acqua:#EEF4F6;--testo-max:480px;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;background:var(--bg);color:var(--fg);
-  font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  margin:0;background:#FFFFFF;color:var(--ink);
+  font:16px/1.45 Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
-main{max-width:720px;margin:0 auto;padding:22px 18px 48px}
-a{color:var(--acc)}
-.back{display:inline-block;font-size:14px;color:var(--dim);text-decoration:none;margin-bottom:24px}
-.back:hover{color:var(--fg)}
-h1{font-size:26px;margin:0 0 4px;letter-spacing:-.3px}
-.date{color:var(--dim);font-size:13px;margin:0 0 26px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:28px 0 8px;font-weight:600}
+main{max-width:calc(var(--testo-max) + 32px);margin:0 auto;padding:24px 16px 48px}
+a{color:var(--mare);text-underline-offset:3px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--mare);text-decoration:none;margin-bottom:16px}
+h1{font-size:32px;line-height:1.2;font-weight:800;margin:0 0 4px}
+.date{color:var(--ink-3);font-size:14px;margin:0 0 24px}
+h2{font-size:20px;line-height:1.2;font-weight:700;color:var(--ink);margin:32px 0 8px;scroll-margin-top:16px}
 p{margin:0 0 12px}
 ul{margin:0 0 12px;padding-left:20px}
-li{margin:6px 0}
-code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
-.foot{margin:40px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);text-align:center;line-height:1.7}
-.foot a{color:var(--dim)}
+li{margin:8px 0}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--acqua);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.indice{margin:0 0 24px;padding:12px 16px;border:1px solid var(--line);border-radius:12px}
+.indice p{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.indice ul{list-style:none;margin:0;padding:0}
+.indice li{margin:0}
+.indice a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.foot{margin:48px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);text-align:center;line-height:1.7}
+.foot a{color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -39,20 +47,22 @@ code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg2)
 <h1>Privacy</h1>
 <p class="date">Aggiornata il 20 ottobre 2026</p>
 
+<nav class="indice" aria-label="In questa pagina"><p>In questa pagina</p><ul><li><a href="#chi-tratta-i-dati">Chi tratta i dati e come contattarlo</a></li><li><a href="#con-un-account-quali">Con un account: quali dati e perché</a></li><li><a href="#il-registro-di-sicurezza">Il registro di sicurezza</a></li><li><a href="#per-quanto-li-conserviamo">Per quanto li conserviamo</a></li><li><a href="#cookie-e-dispositivo">Cookie e dispositivo</a></li><li><a href="#dove-stanno-i-dati">Dove stanno i dati e chi fornisce il servizio</a></li><li><a href="#i-tuoi-diritti">I tuoi diritti</a></li></ul></nav>
+
 <p><b>Puoi provare senza account.</b> In questo caso le risposte, i punteggi dei Segnali, la data d'esame e le preferenze valgono soltanto finché la pagina resta aperta: il sito non li conserva e non li invia al server degli account. Se crei un account o accedi e scegli di portare le risposte della pagina, quelle risposte diventano dati del tuo account.</p>
 
-<h2>Chi tratta i dati e come contattarlo</h2>
+<h2 id="chi-tratta-i-dati">Chi tratta i dati e come contattarlo</h2>
 <p>Il titolare del trattamento è <b>Francesco Becattini</b>, persona fisica, autore di Rotta Giusta. Per domande sulla privacy o per esercitare i tuoi diritti, scrivi a <a href="mailto:privacy@rottagiusta.it">privacy@rottagiusta.it</a>: è il recapito del titolare, e ti rispondiamo entro un mese, salvo una proroga che ti comunichiamo entro lo stesso mese. Non inviare dati personali nelle issue pubbliche del progetto.</p>
 
-<h2>Con un account: quali dati e perché</h2>
+<h2 id="con-un-account-quali">Con un account: quali dati e perché</h2>
 <p>Trattiamo l'indirizzo email, le risposte ai quiz e agli esercizi legate all'account, con le classificazioni che metti sui tuoi errori (&quot;Non lo sapevo&quot;, &quot;Svista&quot;) e i segnalibri sui quesiti, i risultati delle attività e dei Segnali, la data d'esame e che cosa stai preparando (solo motore o anche vela, prima patente o estensione dalla entro 12 miglia), se li indichi, le informazioni necessarie per accedere e recuperare l'account e gli eventi di sicurezza del servizio. Le risposte che scegli di importare da un file o dalla pagina aperta entrano nello stesso account. La base giuridica per il salvataggio, la sincronia, i Progressi, i messaggi necessari all'account e il supporto che ci chiedi è l'esecuzione del contratto, cioè delle <a href="/avvertenza#condizioni">condizioni per l'account</a> (articolo 6, paragrafo 1, lettera b del GDPR). Per le statistiche sul funzionamento del servizio è il nostro legittimo interesse a capire come viene usato e a migliorarlo (lettera f): sono conteggi aggregati, senza email e senza identificativi, e non servono a decidere nulla su di te. Puoi opporti scrivendo a <a href="mailto:privacy@rottagiusta.it">privacy@rottagiusta.it</a>: le tue risposte restano nel tuo account ed escono dai conteggi.</p>
 <p>L'email è necessaria per creare l'account: senza, puoi usare il sito ma non salvare. La data d'esame e queste scelte sono facoltative. L'account è per chi ha compiuto 18 anni; se ne hai meno, usa il sito senza account. Non inviamo newsletter e non usiamo cookie di tracciamento o analytics sul sito.</p>
 <p>Il profilo conserva anche la data d'esame e le scelte di preparazione. Le risposte sul server sono conservate in chiaro. Il titolare legge quelle di un singolo account solo quando glielo chiedi per un problema, o per indagare un problema di sicurezza; ogni lettura è annotata nel registro di sicurezza. Le statistiche sono conteggi aggregati. Puoi scaricare le tue risposte dal <b>Profilo</b>, alla voce <b>Dati</b>; puoi anche chiedere la cancellazione dell'account. Un account non confermato viene cancellato dopo sette giorni, alla scadenza mostrata nella Home. Dopo due anni di inattività ti avvisiamo prima della cancellazione dell'account.</p>
 
-<h2>Il registro di sicurezza</h2>
+<h2 id="il-registro-di-sicurezza">Il registro di sicurezza</h2>
 <p>Il server annota gli accessi riusciti e falliti, le registrazioni, i cambi di password e d'indirizzo, gli azzeramenti, le cancellazioni, le letture fatte dal titolare e le mail che il fornitore rifiuta, con l'indirizzo IP da cui arrivano. Non annota le pagine che visiti, e mai password, codici o cookie. Serve a proteggere gli account e il servizio, e ad accorgerci in tempo di una violazione. La base giuridica è il legittimo interesse del titolare alla sicurezza del servizio (articolo 6, paragrafo 1, lettera f, e considerando 49 del GDPR). Puoi opporti a questo trattamento scrivendo a <a href="mailto:privacy@rottagiusta.it">privacy@rottagiusta.it</a>. Valutiamo ogni richiesta; di norma il registro resta, perché protegge anche gli account degli altri, e te ne spieghiamo il motivo.</p>
 
-<h2>Per quanto li conserviamo</h2>
+<h2 id="per-quanto-li-conserviamo">Per quanto li conserviamo</h2>
 <ul>
   <li><b>L'account e le sue risposte</b>: finché l'account esiste. Lo cancelli tu dal Profilo, oppure lo cancelliamo dopo due anni senza attività, con un avviso trenta giorni prima. Un account non confermato si cancella dopo sette giorni.</li>
   <li><b>Le copie di sicurezza</b>: un dato cancellato sparisce anche dalle copie entro 30 giorni.</li>
@@ -60,13 +70,13 @@ code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg2)
   <li><b>Le richieste che ci scrivi</b> e le nostre risposte: due anni dalla chiusura. Risponderti è un obbligo di legge; conservare lo scambio serve a poter dimostrare come l'abbiamo trattato (legittimo interesse).</li>
 </ul>
 
-<h2>Cookie e dispositivo</h2>
+<h2 id="cookie-e-dispositivo">Cookie e dispositivo</h2>
 <p>Per l'account usiamo un solo cookie tecnico, che dura al massimo trenta giorni dall'accesso e serve a riconoscerlo. Non è un cookie di tracciamento. Le risposte dell'account hanno anche una copia isolata in questo dispositivo, utile quando non c'è rete; l'invio al server riprende quando torni online. All'uscita confermata cancelliamo la copia locale dell'account. Il testo che scrivi durante il carteggio resta, con l'account, come bozza nella copia di questo dispositivo finché non concludi l'attività, e non va sul server; senza account resta solo nella memoria della pagina aperta.</p>
 
-<h2>Dove stanno i dati e chi fornisce il servizio</h2>
+<h2 id="dove-stanno-i-dati">Dove stanno i dati e chi fornisce il servizio</h2>
 <p>Il sito statico è servito da <a href="https://www.statichost.eu/">statichost.eu</a>, responsabile del trattamento con un accordo scritto: per inviarti le pagine riceve l'indirizzo IP del dispositivo, e lo tratta nell'Unione europea, avvalendosi di Hetzner (Germania) e BunnyWay (Slovenia), secondo la propria <a href="https://www.statichost.eu/privacy/">informativa</a>. Il server degli account è fornito da Scaleway, anch'essa responsabile del trattamento con un accordo scritto: i dati dell'account sono in Polonia e le copie di sicurezza nei Paesi Bassi. I messaggi necessari all'account, come verifica dell'email, recupero della password e avviso prima della cancellazione, passano per il servizio di posta transazionale di Scaleway, in Francia. Le mail che scrivi a <a href="mailto:privacy@rottagiusta.it">privacy@rottagiusta.it</a> arrivano in una casella fornita da OVHcloud, anch'essa responsabile del trattamento con un accordo scritto, nell'Unione europea. I dati non escono dall'Unione europea.</p>
 
-<h2>I tuoi diritti</h2>
+<h2 id="i-tuoi-diritti">I tuoi diritti</h2>
 <p>Puoi chiedere accesso, rettifica, cancellazione, limitazione e, quando applicabile, portabilità dei dati, e puoi opporti al trattamento basato sul legittimo interesse. Il file dei progressi del <b>Profilo</b>, alla voce <b>Dati</b>, è leggibile e riutilizzabile. Per richieste che non riesci a completare nel Profilo, o per chiarimenti sui tempi e sui dati conservati, scrivi a <a href="mailto:privacy@rottagiusta.it">privacy@rottagiusta.it</a>. Se ritieni che il trattamento violi il GDPR puoi proporre reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a>.</p>
 
 

@@ -1818,7 +1818,9 @@ VERIFICHE_CLIENT = {'C-01': 28, 'C-02': 16, 'C-03': 11, 'C-04': 20, 'C-05': 13, 
                     'C-27:barra': 4, 'C-27:fuoco': 2, 'C-27:ombre': 3, 'C-27:segni': 2, 'C-27:avatar': 3, 'C-27:colonna': 2,
                     'C-28:scelte': 1, 'C-28:uscite': 2, 'C-28:termina': 1, 'C-28:titolo': 5, 'C-28:statistiche': 3, 'C-28:porte': 2,
                     'C-28:nome': 2, 'C-28:pillole': 2, 'C-28:temi': 1, 'C-28:segnali': 1, 'C-28:carta': 1, 'C-28:ricerca': 1,
-                    'C-29:esame': 4, 'C-29:piena': 4, 'C-29:data': 7, 'C-29:ultime': 5, 'C-29:sessioni': 3, 'C-29:mappa': 4, 'C-29:nomi': 5}
+                    'C-29:esame': 4, 'C-29:piena': 4, 'C-29:data': 7, 'C-29:ultime': 5, 'C-29:sessioni': 3, 'C-29:mappa': 4, 'C-29:nomi': 5,
+                    'C-30:modulo': 6, 'C-30:sbagliato': 5, 'C-30:striscia': 5, 'C-30:profilo': 5, 'C-30:porte': 5, 'C-30:info': 3,
+                    'C-30:legali': 6, 'C-30:uscita': 2}
 # Le tre scelte che fino a P-46 nessun gruppo premeva (R-ACC-63): sono parti dei
 # loro gruppi, e girano con loro, ma le verifiche portano il nome della parte e
 # hanno un controllo ciascuna, cosi' la specifica le nomina una per una.
@@ -2139,6 +2141,78 @@ ROTTURE_C29_APP = [
     ('i pulsanti degli errori senza l\'ambito', ['C-29:nomi'],
      [("${riga ? ` di ${nomeRiga(riga)}` : ''}`", "`")],
      'ambito'),
+]
+
+# P-128 (C-6): l'account, il Profilo e le pagine legali, in Chrome (gruppo C-30 del banco del
+# client; docs/collaudo-p120 n. 9, 10, 12, 15, 29, 30, 31, 32 e collaudo-p121 n. 3, 12, 16).
+# C-30:modulo, sbagliato, legali e uscita girano anche sulla pagina di riferimento del client;
+# la striscia della conferma, il Profilo a gruppi, le sue porte e le parole di Info vogliono
+# il Profilo e Info della pagina vera, che la pagina di riferimento non ha: girano sulla pagina
+# vera, e le loro rotture si applicano a una copia della pagina vera (ROTTURE_C30_APP).
+PARTI_C30 = ['C-30:modulo', 'C-30:sbagliato', 'C-30:striscia', 'C-30:profilo', 'C-30:porte', 'C-30:info', 'C-30:legali', 'C-30:uscita']
+PARTI_C30_RIF = ['C-30:modulo', 'C-30:sbagliato', 'C-30:legali', 'C-30:uscita']
+
+ROTTURE_C30 = [
+    ('il ritorno del modulo sotto la password dimenticata e l\'informativa, come prima', ['C-30:modulo'],
+     [("    <button data-account=\"torna\">${ritornoModulo()}</button>\n    ${CODA_MODULO(email, voci)}`);",
+       "    ${CODA_MODULO(email, voci)}\n    <p>Usiamo l'email per l'accesso e per gli avvisi sull'account, e per nient'altro: niente newsletter.</p>\n    <button data-account=\"torna\">${ritornoModulo()}</button>`);")],
+     'ritorno:'),
+    ('l\'informativa prima di «Continua», aperta', ['C-30:modulo'],
+     [("    <p>Se non hai ancora un account, lo crei con questa email e questa password. Almeno 15 caratteri.</p>\n",
+       "    <p>Se non hai ancora un account, lo crei con questa email e questa password. Almeno 15 caratteri.</p>\n    <p>Usiamo l'email per l'accesso. <a href=\"/privacy\">Come trattiamo i dati</a></p>\n")],
+     'si legge prima di Continua'),
+    ('il modulo con le porte del Profilo da anonimi', ['C-30:modulo'],
+     [("    ${CODA_MODULO(email, voci)}`);", "    ${CODA_MODULO(email, voci)}${voci ? VOCI_PROFILO : ''}`);")],
+     'Data d'),
+    ('dopo il 401 i campi spariscono', ['C-30:sbagliato'],
+     [("    <label>Email <input type=\"email\" name=\"email\" autocomplete=\"username\" value=\"${esc(email)}\"></label>\n    <label>Password <input type=\"password\" name=\"password\" autocomplete=\"current-password\" value=\"${esc(password || '')}\"></label>\n",
+       "    <p>Email: ${esc(email)}</p>\n")],
+     '"email":null'),
+    ('il 401 detto come un avviso rosso', ['C-30:sbagliato'],
+     [('<p id="account-esito" role="status">Non troviamo un account', '<p id="account-esito" role="alert">Non troviamo un account')],
+     'Non troviamo'),
+    ('dopo il 401 «Crea l\'account con questi dati» pieno', ['C-30:sbagliato'],
+     [('    <button data-account="crea-dati">Crea l\'account con questi dati</button>',
+       '    <button data-account="crea-dati" style="background:#0a4f6e;color:#fff">Crea l\'account con questi dati</button>')],
+     'pieno'),
+    ('il testo legale aperto sul titolo, con «Chiudi» scorso via', ['C-30:legali'],
+     [('#legale [data-legale=chiudi] {position:sticky; top:0}', '#legale [data-legale=chiudi] {}'),
+      ('    box.scrollTop = 0;\n', "    box.scrollTop = 0; box.insertAdjacentHTML('afterbegin', '<div style=\"height:900px\"></div>');\n"),
+      ('    else if (h) h.focus({ preventScroll: true });', '    else if (h) { h.scrollIntoView(); h.focus({ preventScroll: true }); }')],
+     'Chiudi'),
+    ('gli h2 del testo legale sopra il lavoro in maiuscolo a 13 px', ['C-30:legali'],
+     [('#legale-testo h2 {font-size:20px; text-transform:none}', '#legale-testo h2 {font-size:13px; text-transform:uppercase}')],
+     '13px'),
+    ('l\'uscita con una prova in corso con le parole di prima', ['C-30:uscita'],
+     [("<b>Prova di carteggio in corso</b>. Sta solo in questo dispositivo: uscendo dall'account la perdi.", "Su questo dispositivo c'è del lavoro di carteggio non concluso: uscendo dall'account la perdi."),
+      ('<button data-conto="scarta-esci">Scarta la prova ed esci</button>', '<button data-conto="scarta-esci">Scarta il lavoro ed esci</button>')],
+     'Scarta il lavoro'),
+    ('lo scarto della prova pieno, all\'uscita', ['C-30:uscita'],
+     [('<button data-conto="scarta-esci">Scarta la prova ed esci</button>', '<button data-conto="scarta-esci" style="background:#0a4f6e;color:#fff">Scarta la prova ed esci</button>')],
+     'lo scarto e\' pieno'),
+]
+
+# Sulla pagina vera, perche' la pagina di riferimento non ha il Profilo a gruppi, Info e la striscia.
+ROTTURE_C30_APP = [
+    ('la striscia della conferma anche nella revisione', ['C-30:striscia'],
+     [("metti(`<div class=\"ciclo\">${avvisiCiclo()}${testa}${filtri}", "metti(`<div class=\"ciclo\">${avvisiCiclo(true)}${testa}${filtri}")],
+     'nella revisione'),
+    ('«Riprova l\'invio» nel Profilo anche con niente da inviare', ['C-30:profilo'],
+     [("data-profilo-riprova ${S.daInviare || S.guastoInvio ? '' : 'hidden'}>", 'data-riprova-sempre>')],
+     'non c\'e\''),
+    ('«Azzera i progressi» come un pulsante qualunque', ['C-30:profilo'],
+     [('<button class="btn pericolo" data-pericolo data-account="azzera-account">', '<button class="btn" data-account="azzera-account">')],
+     '--ko'),
+    ('«Dati» nel Profilo che apre Info', ['C-30:porte'],
+     [('data-profilo-info="dati">Dati', 'data-profilo-info="info">Dati')],
+     'apre'),
+    ('chiuso Info aperto dal Profilo, il fuoco cade sul body', ['C-30:porte'],
+     [("  if(da&&S.conto){pannelloConto();el('account').querySelector(`[data-profilo-info=\"${da}\"]`)?.focus();return;}", "  if(da&&S.conto){return;}")],
+     'fuoco'),
+    ('Info con il gergo in vista', ['C-30:info'],
+     [('`<details class="info-tecnico"><summary>Dettagli tecnici</summary><span id="i-tecnico">archivio in ${dove}</span></details>`',
+       '`<span id="i-tecnico">archivio in ${dove}</span>`')],
+     'IndexedDB'),
 ]
 
 def difetti_dichiarati():
@@ -2551,8 +2625,9 @@ ROTTURE_CLIENT = [
     ('l\'email sconosciuta distinta dalla password sbagliata', ['C-08:accesso'],
      # Dall'intestazione un 401 porta all'offerta del modulo unico (P-118): la rottura
      # sta li', e non piu' nella frase di erroreAccesso() del modulo d'accesso di ieri.
-     [('    <p role="alert">Non troviamo un account con questa email e questa password.</p>',
-       "    <p role=\"alert\">${/nessuno-/.test(email) ? 'Nessun account con questa email.' : 'Non troviamo un account con questa email e questa password.'}</p>")],
+     # Da P-128 la frase sta in #account-esito, e il modulo resta compilato.
+     [('    <p id="account-esito" role="status">Non troviamo un account con questa email e questa password.</p>',
+       "    <p id=\"account-esito\" role=\"status\">${/nessuno-/.test(email) ? 'Nessun account con questa email.' : 'Non troviamo un account con questa email e questa password.'}</p>")],
      'la stessa frase'),
     ('il 429 senza l\'attesa', ['C-08:accesso'],
      [('  else if (r.codice === 429) e.textContent = `Troppi tentativi. Puoi riprovare fra ${secondi(r.attesa)}.`;',
@@ -2956,8 +3031,10 @@ ROTTURE_CLIENT = [
     # R-ACC-76: la finestra si vede davvero. La prima e' il difetto della pagina
     # vera, rifatto qui: il modulo aperto sotto il riepilogo.
     ('il modulo aperto sotto il riepilogo', ['C-20'],
-     [('<style>[hidden]{display:none!important}',
-       '<style>[hidden]{display:none!important}\n#quizrun.on{position:fixed;inset:0;z-index:80;background:#fff;overflow:auto} '
+     # Da P-128 la pagina di riferimento ha il modulo come finestra fissa: la rottura la
+     # rimette sotto il riepilogo dopo quella regola.
+     [('#legale-testo [id] {scroll-margin-top:56px}',
+       '#legale-testo [id] {scroll-margin-top:56px}\n#quizrun.on{position:fixed;inset:0;z-index:80;background:#fff;overflow:auto} '
        '#account{position:fixed;inset:0;z-index:30;background:#fff;overflow:auto}')],
      'ha sopra'),
     ('la frase sulle condizioni trasparente', ['C-20'],
@@ -2978,11 +3055,21 @@ ROTTURE_SITO_CLIENT = [
      [('<h2 id="condizioni">', '<h2>')],
      'l\'ancora «condizioni» non c\'e\' in /avvertenza'),
     ('l\'ancora delle condizioni su un\'altra sezione', ['C-20'], '/avvertenza', 'avvertenza.html',
-     [('<h2 id="condizioni">', '<h2>'), ('<h2>Segnalare un errore</h2>', '<h2 id="condizioni">Segnalare un errore</h2>')],
+     [('<h2 id="condizioni">', '<h2>'), ('<h2 id="segnalare-un-errore">Segnalare un errore</h2>', '<h2 id="condizioni">Segnalare un errore</h2>')],
      'non e\' la sezione delle condizioni'),
     ('la sezione delle condizioni nascosta', ['C-20'], '/avvertenza', 'avvertenza.html',
      [('<h2 id="condizioni">', '<h2 id="condizioni" hidden>')],
      'ma non si vede'),
+    # P-128 (C-6): le pagine legali da sole hanno l'aspetto del sito.
+    ('la privacy con gli h2 di prima, in maiuscolo a 13 px', ['C-30:legali'], '/privacy', 'privacy.html',
+     [('h2{font-size:20px;', 'h2{font-size:13px;text-transform:uppercase;')],
+     '13px uppercase'),
+    ('la privacy senza l\'indice', ['C-30:legali'], '/privacy', 'privacy.html',
+     [('<nav class="indice" aria-label="In questa pagina">', '<div class="indice">'), ('</ul></nav>', '</ul></div>')],
+     'nessun indice'),
+    ('l\'avvertenza con le righe lunghe di prima', ['C-30:legali'], '/avvertenza', 'avvertenza.html',
+     [('main{max-width:calc(var(--testo-max) + 32px)', 'main{max-width:720px')],
+     'caratteri'),
 ]
 
 # Rotture del sw.js (C-22, P-60): la pagina di riferimento intatta, e al
@@ -3130,10 +3217,10 @@ def banco_client():
     base = {'ingresso': '/', 'regime': 'porte', 'sito': {'/app': porta}, 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
     prove = [{'nome': 'app', 'pagina': app, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA,
               'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28 + PARTI_C29 + ['M-01'] + GRUPPI_DEL_MENU},
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28 + PARTI_C29 + PARTI_C30 + ['M-01'] + GRUPPI_DEL_MENU},
              {**base, 'nome': 'riferimento', 'pagina': rif,
               'gruppi': GRUPPI_CLIENT + ['C-19'] + GRUPPI_RIFINITURA + gruppi_raccordo(rif) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + PARTI_C29_RIF + ['M-01'] + GRUPPI_DEL_MENU}]
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + PARTI_C29_RIF + PARTI_C30_RIF + ['M-01'] + GRUPPI_DEL_MENU}]
     applicate = {}
     for cosa, gruppi, sostituzioni in VARIANTI_CLIENT:
         variante, ok = rif, True
@@ -3143,7 +3230,7 @@ def banco_client():
         applicate['variante: ' + cosa] = ok
         if ok:
             prove.append({**base, 'nome': 'variante: ' + cosa, 'pagina': variante, 'gruppi': gruppi})
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C29:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C29 + ROTTURE_C30:
         rotta, ok = rif, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3152,7 +3239,7 @@ def banco_client():
         if ok and rotta != rif:
             prove.append({**base, 'nome': 'rottura: ' + cosa, 'pagina': rotta, 'gruppi': gruppi})
     # P-126: le rotture che vogliono la mappa delle Statistiche, su una copia della pagina vera.
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_C28_APP + ROTTURE_C29_APP:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_C28_APP + ROTTURE_C29_APP + ROTTURE_C30_APP:
         rotta, ok = app, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3662,6 +3749,65 @@ def test_statistiche_nomi():
     registra_client('C-29:nomi')
 
 
+def test_modulo_primo_schermo():
+    """R-ACC-90 (C-30:modulo, P-128): il modulo unico ha «Continua» e il ritorno nel primo
+    schermo, dall'avatar a 375×667 e dal riepilogo a 375×667 e 1280×800; la frase delle
+    condizioni e dei 18 anni prima di «Continua»; l'informativa dopo, in un <details> chiuso;
+    e da anonimi niente porte del Profilo (P-120 n. 29, P-121 n. 3)."""
+    registra_client('C-30:modulo')
+
+
+def test_accesso_sbagliato():
+    """R-ACC-91 (C-30:sbagliato, P-128): dopo un accesso che non trova l'account il modulo
+    resta compilato e l'email si corregge; nessun role="alert"; «Riprova» e «Crea l'account
+    con questi dati» con lo stesso peso, nessuno pieno; corretta l'email, «Riprova» entra e
+    nessun account nasce con l'email sbagliata (P-120 n. 30). R-ACC-87 resta."""
+    registra_client('C-30:sbagliato')
+
+
+def test_striscia_conferma():
+    """R-ACC-92 (C-30:striscia, P-128): la scadenza della conferma si dice nella Home e nel
+    Profilo dal primo momento (R-ACC-47), e la striscia non sta sopra il runner né sopra la
+    revisione (P-120 n. 9)."""
+    registra_client('C-30:striscia')
+
+
+def test_profilo_gruppi():
+    """R-ACC-93 (C-30:profilo, P-128): il Profilo a gruppi, l'account in testa, le voci, l'accesso,
+    e in fondo le due azioni distruttive con il testo e il bordo del pericolo; «Riprova l'invio»
+    solo quando c'e' qualcosa da inviare (P-120 n. 10, 32)."""
+    registra_client('C-30:profilo')
+
+
+def test_profilo_porte():
+    """R-ACC-94 (C-30:porte, P-128): ogni porta del Profilo apre il suo pannello (Dati non e' Info),
+    Info non offre «Accedi» a chi e' dentro, il Profilo dalla Home dice «Torna alla Home», e
+    chiudendo Info, Dati o un legale aperti dal Profilo si torna al Profilo con il fuoco sulla
+    porta (P-120 n. 12, 15; P-121 n. 12, 16). Allarga R-RIF-06."""
+    registra_client('C-30:porte')
+
+
+def test_info_parole():
+    """R-ACC-95 (C-30:info, P-128): Info parla a chi studia, senza IndexedDB, MB o chiavi in vista
+    (il dettaglio in un <details>), e i suoi titoli hanno il loro stacco (P-120 n. 15)."""
+    registra_client('C-30:info')
+
+
+def test_legali_aspetto():
+    """R-ARCH-22 (C-30:legali, P-128): /privacy e /avvertenza, da sole a 375×812 e 1280×800, con i
+    colori e il carattere del sito, gli h2 a 20 px, un indice in testa e righe sotto i 75
+    caratteri; aperte sopra il lavoro dall'inizio (o all'ancora), con «Chiudi» in vista
+    (P-120 n. 31). Il testo non cambia."""
+    registra_client('C-30:legali')
+
+
+def test_uscita_carteggio():
+    """R-BOZZA-11 (C-30:uscita, P-128): uscendo dall'account con una prova di carteggio in corso
+    la finestra dice «Prova di carteggio in corso» con le parole di C-1, offre «Resta qui» e
+    «Scarta la prova ed esci», che non e' pieno, e non esce da sola (R-BOZZA-06)."""
+    registra_client('C-30:uscita')
+
+
 def test_porte_pulsanti():
     """R-PORTE-08 (C-28:porte, P-126): le porte di Allenati e del Carteggio sono schede con
     un titolo e un pulsante che dice l'azione, non il titolo (P-120 n. 13, decisione 5)."""
@@ -3831,7 +3977,7 @@ def test_client_condizioni():
     # Provato al contrario, sul file vero.
     for cosa, vecchio, nuovo in (
             ('l\'ancora tolta', '<h2 id="condizioni">', '<h2>'),
-            ('l\'ancora ripetuta', '<h2>Segnalare un errore</h2>', '<h2 id="condizioni">Segnalare un errore</h2>'),
+            ('l\'ancora ripetuta', '<h2 id="segnalare-un-errore">Segnalare un errore</h2>', '<h2 id="condizioni">Segnalare un errore</h2>'),
             ('l\'ancora in un commento', '<h2 id="condizioni">', '<!-- <h2 id="condizioni"> --><h2>'),
             ('l\'ancora su un paragrafo', '<h2 id="condizioni">Le condizioni per l\'account</h2>',
              '<h2>Le condizioni per l\'account</h2><p id="condizioni">Senza account.</p>'),
@@ -3841,7 +3987,7 @@ def test_client_condizioni():
         check('C-20 provato al contrario: %s in avvertenza.html si vede' % cosa,
               bool(difetti_ancora(avvertenza.replace(vecchio, nuovo, 1))), 'passata verde')
     # Le rotture del sito: la pagina di riferimento intatta, l'avvertenza rotta.
-    for cosa, _, _, _, _, atteso in ROTTURE_SITO_CLIENT:
+    for cosa, gruppi, _, _, _, atteso in ROTTURE_SITO_CLIENT:
         check('rottura del sito «%s»: si applica a site/' % cosa, applicate.get(cosa),
               'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
         vr = out.get('rottura: ' + cosa)
@@ -3851,7 +3997,10 @@ def test_client_condizioni():
         check('rottura del sito «%s»: il banco diventa rosso' % cosa, bool(rossi), 'e\' passata verde')
         check('rottura del sito «%s»: e il rosso nomina il difetto' % cosa, any(atteso in r for r in rossi),
               'rossi: ' + '; '.join(rossi[:3]))
-        # Il link e' giusto: il rosso viene solo dall'ancora seguita.
+        # Il link e' giusto: il rosso viene solo dall'ancora seguita. Le rotture di C-30
+        # (P-128) guardano l'aspetto delle pagine legali da sole, non il link.
+        if 'C-30:legali' in gruppi:
+            continue
         check('rottura del sito «%s»: rossa solo dove il link viene seguito' % cosa,
               all('seguito il link' in r for r in rossi), 'rossi: ' + '; '.join(rossi[:3]))
 
@@ -4066,7 +4215,7 @@ def test_client_provato_al_contrario():
     v = out.get('riferimento', [])
     rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
     check('la pagina di riferimento del client passa il banco del browser', not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + PARTI_C29_RIF:
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + PARTI_C29_RIF + PARTI_C30_RIF:
         n = sum(1 for x in v if x['gruppo'] == g)
         check('il banco del browser ha eseguito %s sulla pagina di riferimento' % g,
               n >= VERIFICHE_CLIENT[g], 'troppo poche verifiche: il giro non e\' arrivato in fondo (%d su %d)' % (n, VERIFICHE_CLIENT[g]))
@@ -4085,8 +4234,8 @@ def test_client_provato_al_contrario():
         rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vv if not x['ok']]
         check('variante dei tragitti «%s»: il banco resta verde' % cosa, bool(vv) and not rossi,
               '; '.join(rossi[:3]) or 'nessuna verifica eseguita')
-    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C28_APP + ROTTURE_C29 + ROTTURE_C29_APP:
-        check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa if (cosa, gruppi, _, atteso) not in ROTTURE_C28_APP + ROTTURE_C29_APP
+    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C28_APP + ROTTURE_C29 + ROTTURE_C29_APP + ROTTURE_C30 + ROTTURE_C30_APP:
+        check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa if (cosa, gruppi, _, atteso) not in ROTTURE_C28_APP + ROTTURE_C29_APP + ROTTURE_C30_APP
               else 'rottura del client «%s»: si applica alla pagina vera' % cosa, applicate.get(cosa),
               'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
         vr = out.get('rottura: ' + cosa)
@@ -4171,10 +4320,11 @@ ROTTURE_NAV = [
      [("history.pushState({ nav: id }, '', url);", "history.pushState({ nav: id, voce: { ...voce, fuoco: null } }, '', url);")],
      'history.state'),
     ('la data d\'esame finisce in sessionStorage', ['N-01:storage'],
-     [("esito.textContent = 'Scelte applicate a questa pagina';", "esito.textContent = 'Scelte applicate a questa pagina'; sessionStorage.setItem('rg.esame', data);")],
+     # Da P-128 le scelte senza account si salvano da Esame (salvaScelteEsame()).
+     [("$('esame-scelte-esito').textContent = 'Scelte applicate a questa pagina';", "$('esame-scelte-esito').textContent = 'Scelte applicate a questa pagina'; sessionStorage.setItem('rg.esame', $('esame-data').value);")],
      'storage'),
     ('senza account «Scelte salvate»', ['N-01:storage'],
-     [("esito.textContent = 'Scelte applicate a questa pagina';", "esito.textContent = 'Scelte salvate';")],
+     [("$('esame-scelte-esito').textContent = 'Scelte applicate a questa pagina';", "$('esame-scelte-esito').textContent = 'Scelte salvate';")],
      'applicate'),
     ('un quarto posto dell\'invito: le Statistiche senza account', ['N-01:invito'],
      [('<button data-v="allenati">Vai ad Allenati</button>', '<p>Conserva le risposte.</p><button data-v="allenati">Vai ad Allenati</button>')],
@@ -4560,8 +4710,8 @@ ROTTURE_RACCORDO = [
     ('il riquadro con il server di prima', ['E-01:prima'],
      [(_RIQUADRO_SI, "  if (io && !Array.isArray(io.esiti)) io.esiti = [];\n" + _RIQUADRO_SI)], 'server di prima'),
     ('«Il tuo esame» senza account', ['E-01:senza'],
-     [('    <button data-account="dimenticata" data-email="${esc(email)}">Ho dimenticato la password</button>',
-       '    <button data-account="dimenticata" data-email="${esc(email)}">Ho dimenticato la password</button>\n    <button data-esito="profilo">Il tuo esame</button>')],
+     [('<button data-account="dimenticata" data-email="${esc(email || \'\')}">Ho dimenticato la password</button>',
+       '<button data-account="dimenticata" data-email="${esc(email || \'\')}">Ho dimenticato la password</button>\n    <button data-esito="profilo">Il tuo esame</button>')],
      '«Il tuo esame»'),
     ('una richiesta a /v1/esito senza account', ['E-01:senza'],
      [('  if (API) await avvioConto();', "  if (API) { fetch(API + '/v1/esito', { credentials: 'include' }).catch(() => {}); await avvioConto(); }")],
@@ -5997,7 +6147,7 @@ ROTTURE_CLIENT_PORTE = [
      [("if (r.codice === 401 && S.modulo && S.modulo.origine === 'intestazione') return offriCreazione();",
        "if (r.codice === 401 && S.modulo && S.modulo.origine === 'intestazione') return registra();")], 'POST /v1/registrazione 1'),
     ('l\'offerta di creare l\'account senza le condizioni', ['C-24:intestazione'],
-     [('    <p>Email: ${esc(email)}</p>\n    ${FRASE_CONDIZIONI}\n', '    <p>Email: ${esc(email)}</p>\n')], 'condizioni visibili prima'),
+     [('value="${esc(password || \'\')}"></label>\n    ${FRASE_CONDIZIONI}\n', 'value="${esc(password || \'\')}"></label>\n')], 'condizioni visibili prima'),
     ('accanto a «Continua» un secondo pulsante «Crea un account»', ['C-24:intestazione'],
      [('    <button data-account="avanti">Continua</button>', '    <button data-account="avanti">Continua</button><button data-account="registra">Crea un account</button>')], 'un modulo solo'),
     ('un invito che prova prima l\'accesso', ['C-24:invito'],
@@ -6620,6 +6770,8 @@ def main():
               test_carta_in_colonna, test_ricerca_titoli,
               test_home_parti_esame, test_home_una_piena, test_statistiche_mancano, test_statistiche_ultime,
               test_statistiche_sessioni, test_statistiche_temi_chiusi, test_statistiche_nomi,
+              test_modulo_primo_schermo, test_accesso_sbagliato, test_striscia_conferma, test_profilo_gruppi,
+              test_profilo_porte, test_info_parole, test_legali_aspetto, test_uscita_carteggio,
               test_client_condizioni, test_client_modulo_visto,
               test_client_bozza_senza_account, test_client_bozza,
               test_client_provato_al_contrario,

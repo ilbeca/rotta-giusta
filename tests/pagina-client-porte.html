@@ -29,6 +29,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rotta Giusta — quiz e carteggio per la patente nautica</title>
 <style>[hidden]{display:none!important}
+/* P-128 (C-6): il modulo e i testi legali sono finestre sopra il lavoro, come nella pagina vera:
+   «Continua» e il ritorno nel primo schermo, «Chiudi» sempre in vista, i titoli a 20 px. */
+#account, #legale {position:fixed; inset:0; z-index:200; overflow:auto; background:#fff; padding:8px 16px}
+#legale [data-legale=chiudi] {position:sticky; top:0}
+#legale-testo h2 {font-size:20px; text-transform:none}
+#legale-testo [id] {scroll-margin-top:56px}
 /* Area 6, T-09: ogni controllo almeno 44 × 44 px; un link dentro una frase no (WCAG 2.5.8). */
 button, input, select, textarea, summary, label, a.da-solo {min-height:44px; min-width:44px; box-sizing:border-box}
 a.da-solo, label {display:inline-block}
@@ -903,6 +909,19 @@ function sommarioEsame() {
   $('esame-sommario').textContent = parti.length ? `Stai preparando: ${parti.join(', ')}${d ? ' · esame il ' + d : ''}` : `Che cosa stai preparando? Non l'hai detto${d ? ' · esame il ' + d : ''}`;
   dipingiEsame();
 }
+/**
+ * «Salva le scelte» in Esame (P-128, C-6): senza account le scelte valgono per la pagina e si
+ * dicono qui, come nella pagina vera; con l'account si passa dal modulo, che sa del server.
+ * Fino a P-128 apriva sempre il modulo: il banco ci arrivava dal Profilo del modulo d'accesso,
+ * che da P-128 non porta piu' le porte del Profilo a chi non ha l'account.
+ */
+function salvaScelteEsame() {
+  if (S.conto && !S.scaduto) { moduloScelte(); return; }
+  const val = (n) => (document.querySelector(`#esame-scelte [name="e-${n}"]:checked`) || {}).value || null;
+  S.scelte = { abilitazione: val('abilitazione'), conseguimento: val('conseguimento') };
+  sommarioEsame();
+  $('esame-scelte-esito').textContent = 'Scelte applicate a questa pagina';
+}
 
 /** Le scelte che decidono come parte Esame: quelle della pagina, o dell'account se il server le dichiara (§2.4, R-ACC-55). */
 function scelteConfermate() {
@@ -917,7 +936,9 @@ function scelteConfermate() {
  * scelte non cambiano. Mai in uno storage, in history.state o nell'indirizzo.
  */
 function dipingiEsame() {
+  // Le scelte di Esame dicono quelle della pagina, come nella pagina vera (P-128).
   const sc = scelteConfermate();
+  for (const k of ['abilitazione', 'conseguimento']) for (const r of document.querySelectorAll(`#esame-scelte [name="e-${k}"]`)) r.checked = r.value === (sc || {})[k];
   const chiave = sc.abilitazione + '|' + sc.conseguimento;
   if (!S.velaSel || S.velaSel.chiave !== chiave) S.velaSel = { vela: velaDiPartenza(sc), toccato: false, chiave };
   else if (!S.velaSel.toccato) S.velaSel.vela = velaDiPartenza(sc);
@@ -2315,7 +2336,7 @@ function chiudiPannello() {
 }
 $('account').addEventListener('keydown', (e) => {
   if (e.key !== 'Tab') return;
-  const f = [...$('account').querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')].filter((x) => x.getClientRects().length);
+  const f = [...$('account').querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex="0"]')].filter((x) => x.getClientRects().length && (!x.closest('details:not([open])') || x.matches('details:not([open]) > summary')));
   if (!f.length) return;
   const i = f.indexOf(document.activeElement);
   if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -2349,13 +2370,12 @@ function moduloUnico(origine, email = '', { voci = false } = {}) {
     <label>Email <input type="email" name="email" autocomplete="username" value="${esc(email)}"></label>
     <label>Password <input type="password" name="password" autocomplete="${origine === 'invito' ? 'new-password' : 'current-password'}"></label>
     <label><input type="checkbox" data-account="mostra"> Mostra password</label>
-    <p>Se non hai ancora un account, lo crei con questa email e questa password. Almeno 15 caratteri: puoi usare una frase di tre o quattro parole.</p>
-    <p>Usiamo l'email per l'accesso e per gli avvisi sull'account. <a href="/privacy">Come trattiamo i dati</a></p>
+    <p>Se non hai ancora un account, lo crei con questa email e questa password. Almeno 15 caratteri.</p>
     ${FRASE_CONDIZIONI}
     <p id="account-esito" role="status"></p>
     <button data-account="avanti">Continua</button>
-    <button data-account="dimenticata" data-email="${esc(email)}">Ho dimenticato la password</button>
-    <button data-account="torna">${ritornoModulo()}</button>${voci ? VOCI_PROFILO : ''}`);
+    <button data-account="torna">${ritornoModulo()}</button>
+    ${CODA_MODULO(email, voci)}`);
 }
 /** I dati scritti nel modulo, tenuti in memoria per la seconda strada: mai in uno storage. */
 function datiModulo() {
@@ -2371,17 +2391,28 @@ function avantiModulo() {
 }
 /** Dall'intestazione, un 401: non lo si crea da solo, lo si offre (§3.2, R-ACC-87). */
 function offriCreazione() {
-  const { email } = S.modulo;
+  const { email, password } = S.modulo;
+  // I dati restano scritti e l'email si corregge; «Riprova» e la creazione hanno lo stesso
+  // peso, e non e' un avviso rosso (P-128, C-6): fino a P-128 i campi sparivano.
   pannello(`<h2>Accedi o crea un account</h2>
-    <p role="alert">Non troviamo un account con questa email e questa password.</p>
-    <p>Email: ${esc(email)}</p>
+    <p id="account-esito" role="status">Non troviamo un account con questa email e questa password.</p>
+    <label>Email <input type="email" name="email" autocomplete="username" value="${esc(email)}"></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" value="${esc(password || '')}"></label>
     ${FRASE_CONDIZIONI}
-    <p id="account-esito" role="status"></p>
+    <button data-account="avanti">Riprova</button>
     <button data-account="crea-dati">Crea l'account con questi dati</button>
-    <button data-account="dimenticata" data-email="${esc(email)}">Ho dimenticato la password</button>
-    <button data-account="torna">${ritornoModulo()}</button>`);
+    <button data-account="torna">${ritornoModulo()}</button>
+    ${CODA_MODULO(email, false)}`);
 }
 
+/**
+ * Dopo «Continua» e il ritorno: la password dimenticata, la sola porta a Info per chi non
+ * ha l'account, e l'informativa in un <details> chiuso (P-128, C-6). Fino a P-128 il
+ * modulo portava anche le porte del Profilo, e «Continua» finiva sotto il primo schermo.
+ */
+const CODA_MODULO = (email, info) => `<button data-account="dimenticata" data-email="${esc(email || '')}">Ho dimenticato la password</button>
+    ${info ? '<button data-profilo="info">Info e risposte di questa pagina</button>' : ''}
+    <details><summary>Come usiamo l'email e i dati</summary><p>Usiamo l'email per l'accesso e per gli avvisi sull'account. <a href="/privacy">Come trattiamo i dati</a></p></details>`;
 const VOCI_PROFILO = `<h3>Profilo</h3>
     <button data-profilo="scelte">Data d'esame</button> <button data-profilo="scelte">Che cosa stai preparando?</button>
     <button data-profilo="info">Dati</button> <button data-profilo="info">Info e diagnostica</button>
@@ -2822,7 +2853,8 @@ async function esci(tutti = false) {
   return chiudiAccesso(chiave, tutti);
 }
 
-const USCITA_BOZZA_HTML = (illeggibile) => `${illeggibile ? 'Non riusciamo a leggere il lavoro di carteggio salvato qui. ' : ''}Su questo dispositivo c'è del lavoro di carteggio non concluso: uscendo lo perdi. <button data-conto="resta">Resta qui</button> <button data-conto="copia-uscita">Copia i risultati</button> <button data-conto="scarta-esci">Scarta il lavoro ed esci</button>`;
+// Le parole di C-1 (P-128): «Prova di carteggio in corso», e la scelta detta per esteso.
+const USCITA_BOZZA_HTML = (illeggibile) => `${illeggibile ? 'Non riusciamo a leggere il lavoro di carteggio salvato qui. ' : ''}<b>Prova di carteggio in corso</b>. Sta solo in questo dispositivo: uscendo dall'account la perdi. <button data-conto="resta">Resta qui</button> <button data-conto="copia-uscita">Copia i risultati</button> <button data-conto="scarta-esci">Scarta la prova ed esci</button>`;
 
 /** Conta le bozze di una copia chiusa, riaprendola solo per leggere: dentro il lucchetto, con le altre schede ferme. */
 function contaBozzeChiuse(chiave) {
@@ -3265,7 +3297,7 @@ function gestoNuovo(t) {
   if (t.dataset.info === 'chiudi') { chiudiInfo(); return true; }
   if (t.dataset.profilo === 'info') { chiudiPannello(); apriInfo(); return true; }
   if (t.dataset.profilo === 'scelte') { moduloScelte(); return true; }
-  if (t.dataset.scelte === 'esame') { moduloScelte(); return true; }
+  if (t.dataset.scelte === 'esame') { salvaScelteEsame(); return true; }
   if (t.dataset.legale === 'chiudi') { indietro(); return true; }
   if (t.dataset.legale === 'riprova') { apriLegaleDa(voceQui()); return true; }
   if (t.dataset.invito === 'rinuncia') { S.rinunciaHome = S.righe.length; dipingiHome(); return true; }
@@ -3803,8 +3835,9 @@ async function apriLegaleDa(voce) {
     const h = testo.querySelector('h1');
     if (h) { h.id = 'legale-titolo'; h.tabIndex = -1; }
     const ancora = voce.href.includes('#') ? testo.querySelector('#' + voce.href.split('#')[1]) : null;
-    if (ancora) { ancora.tabIndex = -1; ancora.scrollIntoView(); ancora.focus({ preventScroll: true }); }
-    else if (h) h.focus();
+    box.scrollTop = 0;
+    if (ancora) { ancora.tabIndex = -1; ancora.scrollIntoView({ block: 'start' }); ancora.focus({ preventScroll: true }); }
+    else if (h) h.focus({ preventScroll: true });
   } catch {
     testo.innerHTML = `<h1 id="legale-titolo" tabindex="-1">Testo non disponibile</h1><p role="alert">Non riusciamo ad aprire questo testo. Le risposte sono ancora in questa pagina.</p>
       <button data-legale="riprova">Riprova</button><a class="da-solo" href="${esc(voce.href)}" target="_blank" rel="noopener">Apri in una nuova scheda</a>`;
