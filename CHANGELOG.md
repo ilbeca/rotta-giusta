@@ -35,6 +35,83 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - **Non guardato:** le preparazioni nuove e la barra a 768 px sul sito
   pubblicato in un browser.
 
+### Corretto — P-127 (C-5): la Home e le Statistiche
+
+- **La Home metteva il carteggio davanti a tutto.** Il pannello «Da dove si
+  comincia» diceva «il carteggio, il quiz base e, se prendi la vela, il quiz
+  vela», e quello del carteggio «All’esame si comincia da qui, e va superato per
+  andare avanti»; al telefono nessuna frase nominava le tre parti. Il sito serve
+  anche chi fa l'esame entro le 12 miglia, e non si costruisce sul carteggio come
+  prima prova (nota della decisione 6 di P-120). Ora l'ordine è quiz base, vela,
+  carteggio — il testo del pannello 1, la miniatura «Le prove dell'esame», e al
+  telefono una frase in «Che cosa trovi qui» con una riga per il Carteggio —, e il
+  pannello 3 dice «La prova di carteggio: 4 esercizi sulla carta nautica in 60
+  minuti, almeno 3 giusti». Che all'esame il carteggio venga per primo resta detto
+  una volta, in «Com'è fatto l'esame» (R-ESAME-02).
+- **Al computer, in H1 e in HA, le azioni piene erano due o nessuna** (P-120
+  n. 20). Misurato sui colori calcolati, a 1280×800: in H1 «Conserva le risposte»
+  era pieno, e «Simula il quiz base», navy sul mare scuro, stava a 1,08:1 dalla
+  pagina, cioè non si vedeva come pulsante; con l'account non confermato i due
+  pulsanti chiari della striscia della conferma erano pieni accanto a lui. La
+  misura di R-RIF-19 guardava H1 solo a 375 px e la Home al computer solo in H0.
+  Ora «Simula il quiz base» ha il fondo chiaro della carta, «Conserva le
+  risposte» è di contorno, e i pulsanti della striscia sono di contorno sul mare:
+  il minimo, perché la striscia è di C-6.
+- **Le Statistiche non dicevano quanto manca all'esame** (P-121 n. 4): la data
+  stava solo nel sommario di Esame e nel Profilo. Ora c'è una riga in testa, nei
+  due stati: con la data i giorni che mancano e, con l'account, i giusti, i da
+  rifare, i mai visti dei quiz base e i quesiti al giorno fino al traguardo, tutti
+  da `traccia()`; senza data dice di scriverla in Esame, con il collegamento, e
+  nessun numero. Senza account la data vale per la pagina aperta, e la riga non
+  dice la copertura, che senza storico non c'è.
+- **Riprovare gli errori di ieri chiedeva quattro tocchi** (P-121 n. 9):
+  Statistiche ⇢ Sessioni → la riga → Revisione → Riprova. Ora con l'account in
+  testa ci sono «Le ultime attività», le tre più recenti, con «Riprova gli errori»
+  dove ce ne sono, che apre l'anteprima della riprova di quell'attività dal
+  raccordo del ciclo (`riepilogoQuiz()`, `anteprimaRiprova()`) e poi Inizia.
+- **Le sessioni**: senza colori d'esito — un allenamento non ha un voto —, con i
+  temi che hanno toccato invece di nove righe «Allenamento consigliato» uguali, e
+  «gruppo ricostruito dalle risposte» al posto di «confine ricostruito». **La
+  mappa**: la barra dei cinque stati già sul tema chiuso, con i numeri di
+  `contaStati()` della riga, e la nota «Conta soltanto la prima risposta» una volta
+  sola, sul totale — prima su ogni tema e ogni voce, fino a 53 volte. **I nomi**:
+  i temi nella forma di Allenati (prima in maiuscolo), una funzione `plurale()` per
+  «1 domanda» e «1 errore», e i pulsanti della mappa con l'ambito, «Rifai i N errori
+  di Meteorologia», «Rifai l’errore di …». Le selezioni non cambiano.
+- **Prima i controlli, rossi sulla pagina di `main`.** Un gruppo nuovo del banco
+  del client, C-29, in sette parti, ognuna rossa al primo passo: esame «nessuna
+  frase nomina le tre parti» a 375 px; piena «Conserva le risposte ha il fondo
+  pieno fuori dall'azione principale; Simula il quiz base non ha il fondo pieno
+  (1,08:1 con la pagina)»; data «nessuna riga [data-mancano]»; ultime «nessuna
+  vista»; sessioni «colori d'esito su 9/10» e «non dice Normativa»; mappa «nessuna
+  barra visibile sul tema chiuso»; nomi «NAVIGAZIONE… nelle Statistiche, Navigazione
+  in Allenati». Sulla pagina di riferimento del client esame e piena (HA, due
+  pulsanti pieni) erano rossi anche loro; ha imparato le parti dell'esame e la
+  Home con un pieno solo. La mappa e le sessioni la pagina di riferimento non le
+  ha: quelle parti girano sulla pagina vera, e le loro rotture si applicano a una
+  sua copia, come C-28:statistiche.
+- **Provato al contrario:** diciassette rotture, tutte rosse per il loro motivo —
+  cinque della pagina di riferimento (il carteggio davanti, «si comincia da qui»,
+  nessuna frase al telefono, «Conserva le risposte» pieno in cima, due pieni in
+  HA) e dodici di una copia della pagina vera (la data senza i numeri di
+  `traccia()`, un numero inventato senza data, «Riprova» anche senza errori,
+  «Riprova» che apre la revisione, le sessioni colorate, «confine ricostruito»,
+  le sessioni che non dicono che cosa hanno toccato, la barra solo nel tema
+  aperto, la nota su ogni riga, i temi in maiuscolo, «1 domande», i pulsanti senza
+  ambito). La rottura di C-28 su «Prova N mai visti» segue il testo nuovo.
+- **Guardato:** schermate prima e dopo in `docs/collaudo-c5/`, a 375×812, 375×667 e
+  1280×800, con i cinque pannelli al computer, senza account e con un account di
+  prova sul server in locale.
+- Specifica: il §5.4, il §7.1 e il §7.4 dicono la pagina com'è; entrano
+  R-HOME-01, R-RIF-45, R-STAT-01…04 e R-MAPPA-19. Il §2.5 e la nota §7.15 di
+  `docs/porte-progetto.md` e `argomenti-pannelli.md` hanno i testi nuovi dei
+  pannelli 1 e 3.
+- **Suite:** motore 240/244 con i quattro skip previsti e server 89/89, con Node
+  26.13 (motore e server non toccati; la LTS 24 non c'è sul disco); dati 289;
+  specifica **1.370** (erano 1.342); interfaccia **8.256** (erano 8.073) in 6 min
+  38 s, con la 8620 guardata libera per 90 s, verde al primo giro intero;
+  guardiano verde.
+
 ## [0.39.0] — 2026-12-15
 
 **Allenati si legge meglio, e il sito ha un aspetto solo.** Nelle preparazioni

@@ -9725,6 +9725,300 @@ async function c28(b, ctx, v, parte) {
   for (const x of ['temi', 'segnali', 'carta', 'ricerca']) if (vuole(x)) await fermaAlPrimo(v, (w) => c28allenati(b, ctx, w, `C-28:${x}`, x));
 }
 
+// --- C-29: la Home e le Statistiche (P-127, C-5) --------------------------------------------
+//
+// Le due analisi del 13 dicembre 2026 hanno trovato, nella Home e nelle Statistiche, quello che
+// i controlli di prima lasciavano passare. La Home al telefono non diceva di che parti e' fatto
+// l'esame, e quella al computer lo diceva al contrario della nota della decisione 6 di P-120:
+// «il carteggio, il quiz base e … il quiz vela», e nel pannello del carteggio «All'esame si
+// comincia da qui, e va superato per andare avanti» (P-120 n. 21). Con risposte senza account,
+// al computer, «Simula il quiz base» e «Conserva le risposte» erano tutti e due pieni: T-12
+// misurava H1 solo a 375 e la Home al computer solo in H0 (n. 20). Nessuna superficie diceva
+// che cosa manca prima dell'esame (P-121 n. 4, decisione 2); rifare gli errori di ieri voleva
+// quattro tocchi e due scorrimenti lunghi (n. 9, decisione 6); le sessioni erano righe uguali,
+// col punteggio colorato come un voto, e «confine ricostruito» in corsivo (n. 10, P-120 n. 23,
+// decisione 9); a temi chiusi la mappa non mostrava niente da confrontare e la nota «Conta
+// soltanto la prima risposta» si ripeteva fino a 53 volte (P-120 n. 22); i temi in maiuscolo
+// nelle Statistiche e no in Allenati, e «1 domande nella prova», «Rifai 1 errori» (P-120 n. 24,
+// P-121 n. 18).
+//
+// Il contratto (docs/specifica.md §5.4, §7.1, §7.4): `[data-mancano]` in testa alle Statistiche;
+// `[data-ultime]` con le righe `[data-ultima="<id>"]` e il pulsante `[data-ultima-riprova]`, che
+// apre l'anteprima della riprova storica (`[data-rv="inizia"]`); le righe delle sessioni
+// `#sessioni [data-sessione]`; la barra dei cinque stati `[role="img"]` dentro il `summary` di
+// ogni `details.progress-theme`. Le Statistiche con la mappa stanno solo nella pagina vera: le
+// parti che le guardano girano sulla pagina vera, e le loro rotture su una sua copia.
+
+/** Il nome di un tema o di una voce come lo scrive la pagina: minuscolo, con la maiuscola in testa. */
+const leggibile = (t) => { const x = String(t).toLowerCase().replace(/unita'/g, 'unità'); return x.charAt(0).toUpperCase() + x.slice(1); };
+const migliaiaC29 = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+/** Le parole che presentano il carteggio come la prova che viene prima o che decide il resto. */
+const PRIMA_PROVA_C29 = /prima prova|eliminatori|propedeutic|si comincia da qui|si comincia dal carteggio|comincia dal carteggio|va superat[oa] per andare avanti/i;
+/** Le tre parti nominate in una frase, nell'ordine quiz base, vela, carteggio — e mai il carteggio davanti. */
+const ORDINE_C29 = /quiz base[^.!?]*\bvela\b[^.!?]*carteggio/i;
+const ROVESCIO_C29 = /carteggio[^.!?]*quiz base[^.!?]*\bvela\b/i;
+
+/** L'archivio di prova delle Statistiche: cinque attivita' in sei temi, con errori, la piu' recente ieri. */
+function archivioC29() {
+  const tema = (t) => UNIVOCI.filter((it) => it.t === t);
+  const att = [
+    { sim: 'c29-a1', mode: 'allenati', ore: 72, qs: [...tema('NAVIGAZIONE CARTOGRAFICA ED ELETTRONICA').slice(0, 8), ...tema('METEOROLOGIA').slice(0, 4)], sbagli: 3 },
+    { sim: 'c29-a2', mode: 'scegli', ore: 50, qs: tema('METEOROLOGIA').slice(4, 14), sbagli: 0 },
+    { sim: 'c29-a3', mode: 'allenati', ore: 26, qs: [...tema('MANOVRA E CONDOTTA').slice(0, 6), ...tema('SICUREZZA DELLA NAVIGAZIONE').slice(0, 6)], sbagli: 4 },
+    { sim: 'c29-a4', mode: 'scegli', ore: 20, qs: tema('NORMATIVA DIPORTISTICA E AMBIENTALE').slice(0, 10), sbagli: 1 },
+    // Righe senza legame: un gruppo che il motore ricostruisce dalle risposte (R-FLU-04).
+    { sim: null, mode: 'argomento', ore: 100, qs: tema('MOTORI').slice(0, 5), sbagli: 1 },
+  ];
+  const righe = [];
+  for (const a of att) a.qs.forEach((it, i) => righe.push({ ...rigaQ(it, i >= a.sbagli, a.ore * ORA - i * 40e3, a.sim), mode: a.mode }));
+  return righe;
+}
+
+/** Un account con l'archivio di prova, dentro, sulle Statistiche. */
+async function contoC29(b, ctx, v, g, w = 375, h = 812, data = null) {
+  ctx.avanza(2 * 3600 * 1000);
+  const K = await nuovoAccount(ctx, 'c29');
+  const righe = archivioC29();
+  ctx.aggiungi(K.email, righe);
+  if (data) ctx.dataEsame(K.email, data);
+  const c = await b.nuovoContesto();
+  const tab = await c.apri(null);
+  await tab.vai(ctx.sito + '/');
+  await tab.dimensioni(w, h);
+  const ok = await dentro(tab, K);
+  v.push({ gruppo: g, nome: 'si entra nell\'account di prova', ok, extra: 'l\'accesso non riesce' });
+  if (ok) {
+    await clicPorta(tab, '#barra [data-v="statistiche"]');
+    const pronta = await tab.attendi(visibile('#d-mappa .progress-theme, #d-mappa .progress-voice'), CARICO);
+    v.push({ gruppo: g, nome: 'le Statistiche con l\'account si aprono, con la mappa', ok: pronta, extra: 'nessuna riga della mappa visibile' });
+  }
+  return { c, tab, K, righe };
+}
+
+/** La Home: le parti dell'esame nell'ordine quiz base, vela, carteggio, e nessuna «prima prova», al telefono e al computer. */
+async function c29esame(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      await tab.dimensioni(w, h);
+      await tab.vai(ctx.sito + '/');
+      await tab.attendi(PRONTO, CARICO);
+      await pausa(300);
+      // Il testo che si vede della Home: innerText lascia fuori quello che non si vede, ma tiene le parti fuori dal primo schermo.
+      const testo = await tab.valuta(js(`const h = document.querySelector('#v-home'); return h ? h.innerText.replace(/\\s+/g, ' ') : '';`));
+      const frasi = testo.split(/(?<=[.!?])\s+/);
+      const ordine = frasi.filter((f) => ORDINE_C29.test(f));
+      const rovescio = frasi.filter((f) => ROVESCIO_C29.test(f));
+      const prima = frasi.filter((f) => PRIMA_PROVA_C29.test(f));
+      v.push({ gruppo: g, nome: `a ${w}×${h} la Home nomina le parti dell'esame nell'ordine quiz base, vela, carteggio`, ok: ordine.length > 0 && !rovescio.length,
+        extra: rovescio.length ? `il carteggio davanti: «${rovescio[0].slice(0, 160)}»` : ordine.length ? `«${ordine[0].slice(0, 160)}»` : 'nessuna frase nomina il quiz base, la vela e il carteggio in quest\'ordine' });
+      v.push({ gruppo: g, nome: `a ${w}×${h} la Home non presenta il carteggio come la prova che viene prima`, ok: !prima.length,
+        extra: prima.length ? `«${prima[0].slice(0, 160)}»` : '' });
+    }
+  } finally { await c.chiudi(); }
+}
+
+/** La Home al computer con risposte senza account (H1) e con l'account (HA): un'azione piena sola. */
+async function c29piena(b, ctx, v, g) {
+  const misura = async (tab, stato) => {
+    await tab.dimensioni(1280, 800);
+    await pausa(500);
+    const m = await tab.valuta(inPagina(disegnoT12, { porta: SIM_HOME_PORTE, avviso: null, frasi: AVVISI_T12, significato: SIGNIFICATO_AVVISO, scelte: true, preparazione: false }));
+    const ok = !!m && !m.manca && !m.principale.length;
+    v.push({ gruppo: g, nome: `la Home ${stato} a 1280×800 ha un solo fondo pieno fra le cose che si toccano, ed e' «Simula il quiz base»`, ok,
+      extra: !m ? 'la misura non gira' : m.manca ? m.manca : lista(m.principale) });
+  };
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.dimensioni(375, 812);
+    // H1: una risposta senza account, poi la Home.
+    const una = await unaRisposta(tab, [], g);
+    v.push({ gruppo: g, nome: 'una risposta senza account, poi la Home (H1)', ok: !!una && await alPercorso(tab), extra: 'l\'attivita\' non arriva al riepilogo o la Home non torna' });
+    await tab.attendi(visibile('#invito-home, #rotta-last'), REAZIONE);
+    await misura(tab, 'con risposte senza account (H1)');
+  } finally { await c.chiudi(); }
+  // HA: un account con le sue risposte.
+  ctx.avanza(2 * 3600 * 1000);
+  const K = await nuovoAccount(ctx, 'c29p');
+  ctx.aggiungi(K.email, archivioC29());
+  const d = await b.nuovoContesto();
+  try {
+    const tab = await d.apri(null);
+    await tab.vai(ctx.sito + '/');
+    await tab.dimensioni(375, 812);
+    v.push({ gruppo: g, nome: 'si entra nell\'account (HA)', ok: await dentro(tab, K), extra: 'l\'accesso non riesce' });
+    await clicPorta(tab, '#barra [data-v="home"]');
+    await tab.attendi(PRONTO, CARICO);
+    await misura(tab, 'con l\'account (HA)');
+  } finally { await d.chiudi(); }
+}
+
+/** La riga in testa alle Statistiche: la data, i giorni e i numeri di traccia(); senza data nessun numero. */
+async function c29data(b, ctx, v, g) {
+  // Senza account: la riga c'e', e senza data non inventa niente.
+  const a = await b.nuovoContesto();
+  try {
+    const tab = await a.apri(ctx.sito + ingresso(ctx));
+    await tab.dimensioni(375, 812);
+    await tab.attendi(PRONTO, CARICO);
+    await clicPorta(tab, '#barra [data-v="statistiche"]');
+    const r = await tab.attendiValore(TESTO_VISTO('[data-mancano]'), (x) => !!x, REAZIONE);
+    v.push({ gruppo: g, nome: 'senza account e senza data la riga in testa alle Statistiche dice dove mettere la data, senza numeri', ok: r.ok && !/\d/.test(r.valore) && /data/i.test(r.valore) && /Esame/.test(r.valore),
+      extra: r.ok ? `«${r.valore}»` : 'nessuna [data-mancano] visibile' });
+  } finally { await a.chiudi(); }
+  // Con l'account, senza data.
+  let { c, tab } = await contoC29(b, ctx, v, g);
+  try {
+    const m = await tab.valuta(js(`const r = [...document.querySelectorAll('[data-mancano]')].find(V); const f = document.querySelector('#d-mappa');
+      if (!r) return null; return { testo: r.innerText.replace(/\\s+/g, ' ').trim(), prima: !!(r.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING),
+        esame: [...r.querySelectorAll('[data-v="esame"], a[href*="sezione=esame"]')].some(V) };`));
+    v.push({ gruppo: g, nome: 'con l\'account e senza data la riga sta in testa, porta a Esame e non ha numeri', ok: !!m && m.prima && m.esame && !/\d/.test(m.testo),
+      extra: JSON.stringify(m) });
+  } finally { await c.chiudi(); }
+  // Con l'account e la data: fra quaranta giorni.
+  const oggi = E.isoLocale().slice(0, 10), data = E.addGiorni(oggi, 40);
+  ({ c, tab } = await contoC29(b, ctx, v, g, 375, 812, data));
+  try {
+    const righe = archivioC29();
+    const sp = E.ripiega(righe).quiz;
+    const inizio = righe.map((r) => r.ts.slice(0, 10)).sort()[0];
+    const t = E.traccia(QUIZ_TUTTI, sp, oggi, 'base', E.addGiorni(data, -4), inizio);
+    const testo = (await tab.valuta(TESTO_VISTO('[data-mancano]'))) || '';
+    const attesi = { giorni: 40, giusti: t.coperti, 'da rifare': t.da_ripassare, 'mai visti': t.mai_visti, 'al giorno': t.quota };
+    const mancano = Object.entries(attesi).filter(([, n]) => !new RegExp(`(^|[^\\d.])${migliaiaC29(n).replace('.', '\\.')}([^\\d.]|$)`).test(testo)).map(([k, n]) => `${k} ${n}`);
+    v.push({ gruppo: g, nome: 'con la data la riga dice i giorni che mancano e i numeri di traccia(): giusti, da rifare, mai visti e la quota', ok: !!testo && !mancano.length,
+      extra: `«${testo}»${mancano.length ? ` — mancano: ${mancano.join(', ')}` : ''}` });
+  } finally { await c.chiudi(); }
+}
+
+/** «Le ultime attivita'»: tre righe, «Riprova gli errori» dove ce ne sono, e la stessa lista del riepilogo fino alla prima domanda. */
+async function c29ultime(b, ctx, v, g) {
+  const { c, tab, righe } = await contoC29(b, ctx, v, g);
+  try {
+    const sessioni = E.sessioni(righe, { confine: 'attivita' }).sort((x, y) => String(y.fine).localeCompare(String(x.fine)));
+    const attese = sessioni.slice(0, 3).map((s) => ({ id: String(s.id), errori: E.erroriSessione(righe, QUIZ_TUTTI, s.id).quanti }));
+    const viste = await tab.valuta(js(`const s = [...document.querySelectorAll('[data-ultime]')].find(V); if (!s) return null;
+      const h = [...s.querySelectorAll('h2')].find(V); const d = document.querySelector('#d-mappa');
+      return { titolo: h ? h.textContent.trim() : null, prima: !!(s.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING),
+        righe: [...s.querySelectorAll('[data-ultima]')].filter(V).map((r) => ({ id: r.dataset.ultima, riprova: [...r.querySelectorAll('[data-ultima-riprova]')].filter(V).map((b) => b.textContent.trim()) })) };`));
+    const giuste = !!viste && viste.titolo === 'Le ultime attività' && viste.prima && viste.righe.length === 3
+      && viste.righe.every((r, i) => r.id === attese[i].id && (attese[i].errori > 0 ? r.riprova.length === 1 && r.riprova[0] === 'Riprova gli errori' : !r.riprova.length));
+    v.push({ gruppo: g, nome: '«Le ultime attività» in testa alle Statistiche: tre righe, le piu\' recenti, con «Riprova gli errori» solo dove ce ne sono', ok: giuste,
+      extra: `viste ${JSON.stringify(viste)}, attese ${JSON.stringify(attese)}` });
+    const con = attese.find((x) => x.errori > 1) || attese.find((x) => x.errori);
+    if (!con) return;
+    const r = E.erroriSessione(righe, QUIZ_TUTTI, con.id);
+    await tab.valuta(js(`const b = [...document.querySelectorAll('[data-ultima="${con.id}"] [data-ultima-riprova]')].find(V); if (b) b.click(); return !!b;`));
+    const anteprima = await tab.attendi(visibile('[data-rv="inizia"]'), REAZIONE);
+    const testo = anteprima ? await tab.valuta(js(`return document.querySelector('#rv-body').innerText.replace(/\\s+/g, ' ');`)) : '';
+    v.push({ gruppo: g, nome: '«Riprova gli errori» apre l\'anteprima della riprova di quell\'attività, con il suo numero', ok: anteprima && new RegExp(`(^|\\D)${r.quanti}(\\D|$)`).test(testo),
+      extra: anteprima ? `«${testo.slice(0, 200)}», errori ${r.quanti}` : 'nessuna anteprima con Inizia' });
+    if (!anteprima) return;
+    await clic(tab, '[data-rv="inizia"]');
+    const q1 = await tab.attendiValore(QUESITO, (x) => !!x && x.testo !== null, REAZIONE);
+    v.push({ gruppo: g, nome: 'Inizia apre la stessa lista del riepilogo: la prima domanda e\' il primo errore di quell\'attività', ok: q1.ok && q1.valore.testo === r.lista[0].d,
+      extra: `in schermata «${q1.valore ? q1.valore.testo : null}», atteso «${r.lista[0].d}»` });
+  } finally { await c.chiudi(); }
+}
+
+/** Le righe delle sessioni: nessun colore d'esito, che cosa hanno toccato, e il gruppo ricostruito detto in parole. */
+async function c29sessioni(b, ctx, v, g) {
+  const { c, tab, righe } = await contoC29(b, ctx, v, g);
+  try {
+    const sessioni = E.sessioni(righe, { confine: 'attivita' });
+    const viste = await tab.valuta(js(`const probe = (x) => { const s = document.createElement('span'); s.style.color = 'var(' + x + ')'; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+      const esiti = ['--ok', '--warn', '--ko'].map(probe);
+      return [...document.querySelectorAll('#sessioni [data-sessione]')].filter(V).map((r) => ({ id: r.dataset.sessione, testo: r.innerText.replace(/\\s+/g, ' ').trim(),
+        colorati: [...r.querySelectorAll('*')].filter((e) => V(e) && e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && esiti.includes(getComputedStyle(e).color)).map((e) => e.textContent.trim()) }));`));
+    const difetti = [];
+    if (!viste || viste.length !== sessioni.length) difetti.push(`righe ${viste ? viste.length : 0}, sessioni ${sessioni.length}`);
+    for (const r of viste || []) {
+      const s = sessioni.find((x) => String(x.id) === r.id);
+      if (r.colorati.length) difetti.push(`${r.id}: testo nel colore d'esito ${JSON.stringify(r.colorati)}`);
+      if (!s) continue;
+      const conto = {};
+      for (const x of s.righe) { const it = QUIZ_TUTTI.find((q) => q.id === x.item_id); if (it) conto[it.t] = (conto[it.t] || 0) + 1; }
+      const primo = Object.entries(conto).sort((x, y) => y[1] - x[1])[0][0];
+      if (!r.testo.includes(leggibile(primo))) difetti.push(`${r.id}: non dice «${leggibile(primo)}» («${r.testo}»)`);
+      if (/confine ricostruito|raggruppamento da verificare/.test(r.testo)) difetti.push(`${r.id}: gergo «${r.testo}»`);
+      if (s.fonte === 'risposte' && !/ricostruit/.test(r.testo)) difetti.push(`${r.id}: ricostruita e non lo dice («${r.testo}»)`);
+    }
+    v.push({ gruppo: g, nome: 'le righe delle sessioni dicono i numeri senza colori d\'esito, che cosa hanno toccato, e il gruppo ricostruito in parole', ok: !difetti.length,
+      extra: difetti.length ? lista(difetti) : `${viste.length} righe` });
+  } finally { await c.chiudi(); }
+}
+
+/** La mappa a temi chiusi: la barra dei cinque stati di ogni tema gia' sul sommario, con i numeri di contaStati(), e la nota una volta. */
+async function c29mappa(b, ctx, v, g) {
+  const { c, tab, righe } = await contoC29(b, ctx, v, g);
+  try {
+    const oggi = E.isoLocale().slice(0, 10), sp = E.ripiega(righe).quiz;
+    const qd = E.quadro(QUIZ_TUTTI, sp, oggi, 'base', META_SITO.pesi_esame);
+    const ordine = ['mai_visto', 'debole', 'incerto', 'sistemato', 'ok'];
+    const viste = await tab.valuta(js(`return [...document.querySelectorAll('#d-mappa details.progress-theme')].map((d) => { d.open = false; const s = d.querySelector('summary');
+      const bar = [...s.querySelectorAll('[role="img"]')].find(V); return { tema: d.dataset.progressiTema, aperto: d.open, barra: bar ? bar.getAttribute('aria-label') : null }; });`));
+    const difetti = [];
+    if (!viste || viste.length !== qd.righe.length) difetti.push(`temi ${viste ? viste.length : 0}, nel quadro ${qd.righe.length}`);
+    for (const r of qd.righe) {
+      const x = (viste || []).find((y) => y.tema === r.nome);
+      const st = E.contaStati(QUIZ_TUTTI, sp, r.filtro), attesi = ordine.map((k) => st[k]);
+      const letti = x && x.barra ? (x.barra.match(/\d+/g) || []).map(Number) : null;
+      if (!letti) difetti.push(`${r.nome}: nessuna barra visibile sul tema chiuso`);
+      else if (letti.join() !== attesi.join()) difetti.push(`${r.nome}: barra ${letti.join('/')}, contaStati() ${attesi.join('/')}`);
+    }
+    v.push({ gruppo: g, nome: 'a temi chiusi ogni tema mostra la barra dei cinque stati con i numeri di contaStati() della sua riga', ok: !difetti.length, extra: difetti.length ? lista(difetti) : `${qd.righe.length} temi` });
+    const n = await tab.valuta(js(`return (document.querySelector('#v-statistiche').textContent.match(/Conta soltanto la prima risposta/g) || []).length;`));
+    v.push({ gruppo: g, nome: 'la nota «Conta soltanto la prima risposta» compare una volta sola', ok: n === 1, extra: `${n} volte` });
+  } finally { await c.chiudi(); }
+}
+
+/** I nomi e i plurali: i temi nella stessa forma in Statistiche e in Allenati, nessun «1 domande», e i verbi degli errori con il loro ambito. */
+async function c29nomi(b, ctx, v, g) {
+  const { c, tab } = await contoC29(b, ctx, v, g);
+  try {
+    const PLURALE = '(^|[^\\d.,])1 (domande|errori|risposte|quesiti|esercizi|giorni|minuti|giusti|visti)\\b';
+    const stat = await tab.valuta(js(`for (const d of document.querySelectorAll('#d-mappa details')) d.open = true;
+      const temi = Object.fromEntries([...document.querySelectorAll('#d-mappa details.progress-theme')].map((d) => [d.dataset.progressiTema, d.querySelector('summary span').innerText.trim()]));
+      const rifai = [];
+      for (const d of document.querySelectorAll('#d-mappa details.progress-theme')) {
+        const nome = d.querySelector('summary span').innerText.trim();
+        for (const b of d.querySelectorAll(':scope > .progress-action button, :scope > div > .progress-action button')) if (/^Rifai/.test(b.textContent.trim())) rifai.push({ nome, testo: b.textContent.trim() });
+        for (const s of d.querySelectorAll('.progress-voice')) { const h = s.querySelector('h3').innerText.trim(); for (const b of s.querySelectorAll('button')) if (/^Rifai/.test(b.textContent.trim())) rifai.push({ nome: h, testo: b.textContent.trim() }); }
+      }
+      const frase = [...document.querySelectorAll('#progressi-frase button')].filter(V).map((b) => b.textContent.trim());
+      return { temi, rifai, frase, plurali: (document.querySelector('#v-statistiche').innerText.match(new RegExp(${q(PLURALE)}, 'g')) || []) };`));
+    await clicPorta(tab, '#barra [data-v="allenati"]');
+    await tab.attendi(visibile('#temi [data-tema]'), REAZIONE);
+    const all = await tab.valuta(js(`return { temi: Object.fromEntries([...document.querySelectorAll('#temi [data-tema]')].filter(V).map((b) => [b.dataset.tema, (b.querySelector('span') || b).innerText.trim()])),
+      plurali: (document.querySelector('#v-allenati').innerText.match(new RegExp(${q(PLURALE)}, 'g')) || []) };`));
+    const difetti = [];
+    for (const [t, n] of Object.entries(stat.temi)) {
+      if (n !== leggibile(t)) difetti.push(`Statistiche «${n}»`);
+      if (all.temi[t] && all.temi[t] !== n) difetti.push(`«${n}» in Statistiche, «${all.temi[t]}» in Allenati`);
+    }
+    for (const [t, n] of Object.entries(all.temi)) if (n !== leggibile(t)) difetti.push(`Allenati «${n}»`);
+    v.push({ gruppo: g, nome: 'i temi nella stessa forma nelle Statistiche e in Allenati, non in maiuscolo', ok: !difetti.length && Object.keys(stat.temi).length > 0, extra: difetti.length ? lista(difetti) : JSON.stringify(stat.temi) });
+    const plur = [...stat.plurali.map((x) => `Statistiche «${x.trim()}»`), ...all.plurali.map((x) => `Allenati «${x.trim()}»`)];
+    v.push({ gruppo: g, nome: 'i plurali giusti: nessun «1 domande», «1 errori»', ok: !plur.length, extra: plur.length ? lista(plur) : '' });
+    const ambito = stat.rifai.filter((x) => !x.testo.includes(` di ${x.nome}`) || /^Rifai \d+ errori$/.test(x.testo));
+    v.push({ gruppo: g, nome: 'sulla mappa i pulsanti degli errori dicono l\'ambito: «Rifai … errori di {tema o voce}»', ok: stat.rifai.length > 0 && !ambito.length,
+      extra: ambito.length ? lista(ambito.map((x) => `«${x.testo}» su ${x.nome}`)) : `${stat.rifai.length} pulsanti; la frase: ${JSON.stringify(stat.frase)}` });
+  } finally { await c.chiudi(); }
+}
+
+async function c29(b, ctx, v, parte) {
+  const vuole = (x) => !parte || parte === x;
+  if (vuole('esame')) await fermaAlPrimo(v, (w) => c29esame(b, ctx, w, 'C-29:esame'));
+  if (vuole('piena')) await fermaAlPrimo(v, (w) => c29piena(b, ctx, w, 'C-29:piena'));
+  if (vuole('data')) await fermaAlPrimo(v, (w) => c29data(b, ctx, w, 'C-29:data'));
+  if (vuole('ultime')) await fermaAlPrimo(v, (w) => c29ultime(b, ctx, w, 'C-29:ultime'));
+  if (vuole('sessioni')) await fermaAlPrimo(v, (w) => c29sessioni(b, ctx, w, 'C-29:sessioni'));
+  if (vuole('mappa')) await fermaAlPrimo(v, (w) => c29mappa(b, ctx, w, 'C-29:mappa'));
+  if (vuole('nomi')) await fermaAlPrimo(v, (w) => c29nomi(b, ctx, w, 'C-29:nomi'));
+}
+
 const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05, 'C-06': c06, 'C-07': c07, 'C-08': c08, 'C-21': c21,
   'C-10': c10, 'C-11': c11, 'C-12': c12, 'C-13': c13, 'C-14': c14, 'C-15': c15, 'C-16': c16, 'C-17': c17, 'C-19': c19,
   // L'area 6 (P-45): la rifinitura trasversale.
@@ -9753,13 +10047,15 @@ const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05
   'C-27': c27,
   // Allenati e le preparazioni (P-126, C-4).
   'C-28': c28,
+  // La Home e le Statistiche (P-127, C-5).
+  'C-29': c29,
   // Le porte di prima arrivano al posto nuovo: le righe del menu (P-113, porte-progetto §7.7).
   'M-01': m01 };
 // I gruppi che parlano con l'API: il server accetta una sola origine (§7.3),
 // quindi girano uno alla volta sul sito principale. Gli altri girano in
 // parallelo, ognuno con il suo sito e quindi con la sua origine.
 const CON_API = new Set(['C-05', 'C-04', 'C-06', 'C-07', 'C-08', 'C-21', 'C-10', 'C-11', 'C-12', 'C-13', 'C-14', 'C-15', 'C-16', 'C-17', 'C-19',
-  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', 'C-27:avatar', 'C-28:statistiche', ...[...N01_API].map((x) => `N-01:${x}`)]);
+  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', 'C-27:avatar', 'C-28:statistiche', 'C-29:piena', 'C-29:data', 'C-29:ultime', 'C-29:sessioni', 'C-29:mappa', 'C-29:nomi', ...[...N01_API].map((x) => `N-01:${x}`)]);
 const SOLO_ALTRE = new Set(['C-14']);
 // Una parte puo' parlare con l'API anche se il suo gruppo no: T-07:conto entra
 // in un account, T-07:prova no, e gira dove c'e' posto.

@@ -1817,7 +1817,8 @@ VERIFICHE_CLIENT = {'C-01': 28, 'C-02': 16, 'C-03': 11, 'C-04': 20, 'C-05': 13, 
                     'C-26:esame': 6, 'C-26:conto': 4, 'C-26:largo': 3, 'C-26:riepilogo': 5, 'C-26:simulazione': 5, 'C-26:etichette': 3,
                     'C-27:barra': 4, 'C-27:fuoco': 2, 'C-27:ombre': 3, 'C-27:segni': 2, 'C-27:avatar': 3, 'C-27:colonna': 2,
                     'C-28:scelte': 1, 'C-28:uscite': 2, 'C-28:termina': 1, 'C-28:titolo': 5, 'C-28:statistiche': 3, 'C-28:porte': 2,
-                    'C-28:nome': 2, 'C-28:pillole': 2, 'C-28:temi': 1, 'C-28:segnali': 1, 'C-28:carta': 1, 'C-28:ricerca': 1}
+                    'C-28:nome': 2, 'C-28:pillole': 2, 'C-28:temi': 1, 'C-28:segnali': 1, 'C-28:carta': 1, 'C-28:ricerca': 1,
+                    'C-29:esame': 4, 'C-29:piena': 4, 'C-29:data': 7, 'C-29:ultime': 5, 'C-29:sessioni': 3, 'C-29:mappa': 4, 'C-29:nomi': 5}
 # Le tre scelte che fino a P-46 nessun gruppo premeva (R-ACC-63): sono parti dei
 # loro gruppi, e girano con loro, ma le verifiche portano il nome della parte e
 # hanno un controllo ciascuna, cosi' la specifica le nomina una per una.
@@ -2068,8 +2069,76 @@ ROTTURE_C28 = [
 # Sulla pagina vera, perche' la pagina di riferimento non ha la mappa delle Statistiche.
 ROTTURE_C28_APP = [
     ('«Prova N mai visti» al posto di «Allena i N mai visti»', ['C-28:statistiche'],
-     [("`Allena i ${azione.quanti} mai visti`", "`Prova ${azione.quanti} mai visti`")],
+     [("`Allena i ${n} mai visti`", "`Prova ${n} mai visti`")],
      'Prova'),
+]
+
+# P-127 (C-5): la Home e le Statistiche, in Chrome (gruppo C-29 del banco del client;
+# docs/collaudo-p120 n. 20, 21, 22, 23, 24 e decisioni 6 e 9 con la nota della 6;
+# collaudo-p121 n. 4, 9, 10, 18 e decisioni 2 e 6). C-29:esame e C-29:piena girano anche sulla
+# pagina di riferimento del client; le altre parti vogliono le Statistiche con la mappa e un
+# account, che la pagina di riferimento non ha: girano sulla pagina vera, e le loro rotture si
+# applicano a una copia della pagina vera (ROTTURE_C29_APP), come C-28:statistiche.
+PARTI_C29 = ['C-29:esame', 'C-29:piena', 'C-29:data', 'C-29:ultime', 'C-29:sessioni', 'C-29:mappa', 'C-29:nomi']
+PARTI_C29_RIF = ['C-29:esame', 'C-29:piena']
+
+ROTTURE_C29 = [
+    ('al computer il carteggio davanti alle altre parti, come prima', ['C-29:esame'],
+     [("le prove sono tre: il quiz base, il quiz vela se prendi anche la vela, e il carteggio.", "le prove sono tre: il carteggio, il quiz base e, se prendi anche la vela, il quiz vela.")],
+     'il carteggio davanti'),
+    ('il pannello del carteggio che dice «si comincia da qui»', ['C-29:esame'],
+     [("`La prova di carteggio: ${P.esercizi}", "`All'esame si comincia da qui, e va superato per andare avanti: ${P.esercizi}")],
+     'si comincia da qui'),
+    ('al telefono nessuna riga con le parti dell\'esame', ['C-29:esame'],
+     [("<p class=\"solo-telefono\" data-parti-esame>All'esame le parti sono tre: il quiz base, il quiz vela se prendi la vela, e il carteggio. Qui le prepari tutte.</p>", '')],
+     'nessuna frase nomina'),
+    ('H1 al computer con «Conserva le risposte» pieno sul mare, in cima', ['C-29:piena'],
+     [('    <section id="invito-home" hidden>\n', '    <section id="invito-home-spostato" hidden>\n'),
+      ('    <div id="home-anonima">\n', '    <section id="invito-home" hidden><p id="invito-home-n"></p><button data-account="registra">Conserva le risposte</button></section>\n    <div id="home-anonima">\n')],
+     '(H1)'),
+    ('HA al computer con due pulsanti pieni', ['C-29:piena'],
+     [('html[data-volto="carta"] #home-conto button:not([data-sim-home]){background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff}', '')],
+     '(HA)'),
+]
+
+# Sulla pagina vera, perche' la pagina di riferimento non ha le Statistiche con la mappa e l'account.
+ROTTURE_C29_APP = [
+    ('la riga della data senza i numeri di traccia()', ['C-29:data'],
+     [("  if (!S.conto || !S.banca.length) return testa;", "  return testa;")],
+     'mancano:'),
+    ('senza data la riga inventa un numero', ['C-29:data'],
+     [("Quando sai la data dell’esame, scrivila in Esame: qui vedrai quanto manca.", "Mancano 30 giorni: quando sai la data dell’esame, scrivila in Esame.")],
+     'senza numeri'),
+    ('«Riprova gli errori» anche dove non ce ne sono', ['C-29:ultime'],
+     [("const azione = p.stato === 'pronta' ? `<button", "const azione = true ? `<button")],
+     'solo dove ce ne sono'),
+    ('«Riprova gli errori» che apre la revisione invece dell\'anteprima', ['C-29:ultime'],
+     [("return RV.riprova && RV.riprova.stato === 'pronta' ? anteprimaStorica() : undefined; }", "return; }")],
+     'nessuna anteprima'),
+    ('le righe delle sessioni colorate come un voto', ['C-29:sessioni'],
+     [('<div class="n n-fatto">', '<div class="n" style="color:var(--ko)">')],
+     'colore d\'esito'),
+    ('le righe delle sessioni con il gergo «confine ricostruito»', ['C-29:sessioni'],
+     [("' · gruppo ricostruito dalle risposte'", "' · <i>confine ricostruito</i>'")],
+     'gergo'),
+    ('le righe delle sessioni che non dicono che cosa hanno toccato', ['C-29:sessioni'],
+     [("${tocca ? ` · ${esc(tocca)}` : ''}</b>", "</b>")],
+     'non dice'),
+    ('la barra dei cinque stati solo dentro il tema aperto', ['C-29:mappa'],
+     [("${barraStati(r.stati)}</summary>", "</summary>"), ("corpoRigaProgressi(r, false, true)", "corpoRigaProgressi(r)")],
+     'nessuna barra visibile'),
+    ('la nota del primo tentativo su ogni riga', ['C-29:mappa'],
+     [("${totale ? '<p class=\"note\">Conta soltanto la prima risposta", "${true ? '<p class=\"note\">Conta soltanto la prima risposta")],
+     'volte'),
+    ('i temi in maiuscolo nelle Statistiche', ['C-29:nomi'],
+     [("<summary><span>${esc(nomeLeggibile(r.nome))}</span>", "<summary><span>${esc(r.nome)}</span>")],
+     'Statistiche «'),
+    ('«1 domande nella prova»', ['C-29:nomi'],
+     [("${plurale(r.peso, 'domanda', 'domande')} nella prova", "${r.peso} domande nella prova")],
+     '1 domande'),
+    ('i pulsanti degli errori senza l\'ambito', ['C-29:nomi'],
+     [("${riga ? ` di ${nomeRiga(riga)}` : ''}`", "`")],
+     'ambito'),
 ]
 
 def difetti_dichiarati():
@@ -3061,10 +3130,10 @@ def banco_client():
     base = {'ingresso': '/', 'regime': 'porte', 'sito': {'/app': porta}, 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA}
     prove = [{'nome': 'app', 'pagina': app, 'ingresso': '/', 'scala': SCALA_CSS, 'eccezioniScala': ECCEZIONI_SCALA,
               'gruppi': GRUPPI_CLIENT + gruppi_bozza_app() + GRUPPI_RIFINITURA + gruppi_raccordo(app) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28 + ['M-01'] + GRUPPI_DEL_MENU},
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28 + PARTI_C29 + ['M-01'] + GRUPPI_DEL_MENU},
              {**base, 'nome': 'riferimento', 'pagina': rif,
               'gruppi': GRUPPI_CLIENT + ['C-19'] + GRUPPI_RIFINITURA + gruppi_raccordo(rif) + PARTI_NAV + PARTI_CONTI
-              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + ['M-01'] + GRUPPI_DEL_MENU}]
+              + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + PARTI_C29_RIF + ['M-01'] + GRUPPI_DEL_MENU}]
     applicate = {}
     for cosa, gruppi, sostituzioni in VARIANTI_CLIENT:
         variante, ok = rif, True
@@ -3074,7 +3143,7 @@ def banco_client():
         applicate['variante: ' + cosa] = ok
         if ok:
             prove.append({**base, 'nome': 'variante: ' + cosa, 'pagina': variante, 'gruppi': gruppi})
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_CLIENT + ROTTURE_RIFINITURA + ROTTURE_RACCORDO + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C29:
         rotta, ok = rif, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3083,7 +3152,7 @@ def banco_client():
         if ok and rotta != rif:
             prove.append({**base, 'nome': 'rottura: ' + cosa, 'pagina': rotta, 'gruppi': gruppi})
     # P-126: le rotture che vogliono la mappa delle Statistiche, su una copia della pagina vera.
-    for cosa, gruppi, sostituzioni, _ in ROTTURE_C28_APP:
+    for cosa, gruppi, sostituzioni, _ in ROTTURE_C28_APP + ROTTURE_C29_APP:
         rotta, ok = app, True
         for vecchio, nuovo in sostituzioni:
             ok = ok and vecchio in rotta
@@ -3544,6 +3613,55 @@ def test_statistiche_allena():
     registra_client('C-28:statistiche')
 
 
+def test_home_parti_esame():
+    """R-HOME-01 (C-29:esame, P-127): la Home al telefono e al computer nomina le parti
+    dell'esame nell'ordine quiz base, vela, carteggio, e nel testo che si vede non presenta il
+    carteggio come la prova che viene prima (P-120 n. 21, decisione 6 e la sua nota)."""
+    registra_client('C-29:esame')
+
+
+def test_home_una_piena():
+    """R-RIF-45 (C-29:piena, P-127): la Home al computer, a 1280×800, con risposte senza
+    account (H1) e con l'account (HA), ha un solo fondo pieno fra le cose che si toccano, ed e'
+    «Simula il quiz base» (P-120 n. 20)."""
+    registra_client('C-29:piena')
+
+
+def test_statistiche_mancano():
+    """R-STAT-01 (C-29:data, P-127): in testa alle Statistiche una riga dice la data
+    dell'esame, i giorni che mancano e i numeri di traccia(); senza data dice dove metterla e
+    non ha numeri (P-121 n. 4, decisione 2; R-STA-01)."""
+    registra_client('C-29:data')
+
+
+def test_statistiche_ultime():
+    """R-STAT-02 (C-29:ultime, P-127): «Le ultime attività» in testa alle Statistiche, tre
+    righe, con «Riprova gli errori» solo dove ce ne sono, che apre l'anteprima della riprova e
+    poi la stessa lista del riepilogo (P-121 n. 9, decisione 6; R-FLU-10)."""
+    registra_client('C-29:ultime')
+
+
+def test_statistiche_sessioni():
+    """R-STAT-03 (C-29:sessioni, P-127): le righe delle sessioni dicono i numeri senza
+    colori d'esito, che cosa hanno toccato, e il gruppo ricostruito in parole (P-121 n. 10,
+    P-120 n. 23 e decisione 9; R-FLU-04)."""
+    registra_client('C-29:sessioni')
+
+
+def test_statistiche_temi_chiusi():
+    """R-MAPPA-19 (C-29:mappa, P-127): a temi chiusi ogni tema mostra la barra dei cinque
+    stati con i numeri di contaStati() della sua riga, e la nota «Conta soltanto la prima
+    risposta» compare una volta (P-120 n. 22)."""
+    registra_client('C-29:mappa')
+
+
+def test_statistiche_nomi():
+    """R-STAT-04 (C-29:nomi, P-127): i temi nella stessa forma nelle Statistiche e in
+    Allenati, i plurali giusti, e sulla mappa i pulsanti degli errori con il loro ambito (P-120
+    n. 24, P-121 n. 18)."""
+    registra_client('C-29:nomi')
+
+
 def test_porte_pulsanti():
     """R-PORTE-08 (C-28:porte, P-126): le porte di Allenati e del Carteggio sono schede con
     un titolo e un pulsante che dice l'azione, non il titolo (P-120 n. 13, decisione 5)."""
@@ -3948,7 +4066,7 @@ def test_client_provato_al_contrario():
     v = out.get('riferimento', [])
     rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in v if not x['ok']]
     check('la pagina di riferimento del client passa il banco del browser', not rossi, '; '.join(rossi[:3]))
-    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF:
+    for g in GRUPPI_CLIENT + SCELTE_CLIENT + PARTI_RACCOLTE + PARTI_BOZZA + PARTI_CONTI + PARTI_PROVA + PARTI_C26 + PARTI_C27 + PARTI_C28_RIF + PARTI_C29_RIF:
         n = sum(1 for x in v if x['gruppo'] == g)
         check('il banco del browser ha eseguito %s sulla pagina di riferimento' % g,
               n >= VERIFICHE_CLIENT[g], 'troppo poche verifiche: il giro non e\' arrivato in fondo (%d su %d)' % (n, VERIFICHE_CLIENT[g]))
@@ -3967,8 +4085,8 @@ def test_client_provato_al_contrario():
         rossi = [x['nome'] + ' — ' + x.get('extra', '') for x in vv if not x['ok']]
         check('variante dei tragitti «%s»: il banco resta verde' % cosa, bool(vv) and not rossi,
               '; '.join(rossi[:3]) or 'nessuna verifica eseguita')
-    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C28_APP:
-        check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa if (cosa, gruppi, _, atteso) not in ROTTURE_C28_APP
+    for cosa, gruppi, _, atteso in ROTTURE_CLIENT + ROTTURE_CONTI + ROTTURE_PROVA + ROTTURE_C26 + ROTTURE_C27 + ROTTURE_C28 + ROTTURE_C28_APP + ROTTURE_C29 + ROTTURE_C29_APP:
+        check('rottura del client «%s»: si applica alla pagina di riferimento' % cosa if (cosa, gruppi, _, atteso) not in ROTTURE_C28_APP + ROTTURE_C29_APP
               else 'rottura del client «%s»: si applica alla pagina vera' % cosa, applicate.get(cosa),
               'il testo da sostituire non c\'e\' piu\': la rottura non romperebbe niente')
         vr = out.get('rottura: ' + cosa)
@@ -6500,6 +6618,8 @@ def main():
               test_preparazioni_scelte, test_preparazioni_uscite, test_runner_termina, test_titolo_selezione, test_statistiche_allena,
               test_porte_pulsanti, test_nome_consigliato, test_scelte_pillole, test_allenati_temi, test_segnali_riquadro,
               test_carta_in_colonna, test_ricerca_titoli,
+              test_home_parti_esame, test_home_una_piena, test_statistiche_mancano, test_statistiche_ultime,
+              test_statistiche_sessioni, test_statistiche_temi_chiusi, test_statistiche_nomi,
               test_client_condizioni, test_client_modulo_visto,
               test_client_bozza_senza_account, test_client_bozza,
               test_client_provato_al_contrario,

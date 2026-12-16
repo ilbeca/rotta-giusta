@@ -617,6 +617,10 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 .progress-voice{padding:var(--s-16);background:var(--bg)}
 .progress-voice h3{margin:0 0 var(--s-8);font-size:var(--t-16)}
 .progress-bar{display:flex;width:100%;height:16px;overflow:hidden;border-radius:8px;background:var(--bg3)}
+.progress-theme>summary{flex-wrap:wrap}.progress-theme>summary .progress-bar{flex:1 0 100%;margin-top:var(--s-8)}
+.statistiche-mancano{margin:0 0 var(--s-16)}.statistiche-mancano p{margin:0 0 var(--s-4)}
+.weak .n.n-fatto{background:var(--bg3);color:var(--ink)}
+.ultima{border-bottom:1px solid var(--line-soft);padding-bottom:var(--s-8)}.ultima .weak{border-bottom:0}.ultima .btn{width:auto}
 .progress-bar span{display:block;height:100%;min-width:0}
 .progress-bar .good{background:var(--success)}.progress-bar .retry{background:var(--danger)}.progress-bar .new{background:var(--line)}
 .progress-legend{display:flex;flex-wrap:wrap;gap:var(--s-8) var(--s-16);margin:var(--s-12) 0 0;padding:0;list-style:none;font-size:var(--t-14)}
@@ -630,7 +634,7 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 .progress-preview[hidden]{display:none}.progress-preview{margin-top:var(--s-16)}
 .progress-history{margin-top:var(--s-32)}.progress-history h2{margin-bottom:var(--s-4)}.progress-history .sub{margin-top:0}
 .progress-chart{display:flex;align-items:flex-end;gap:var(--s-4);height:52px;margin:var(--s-12) 0;max-width:520px}.progress-chart i{display:block;flex:1;min-width:3px;max-width:20px;background:var(--blue);border-radius:3px 3px 0 0}
-@media(max-width:650px){.progress-theme>summary{display:block}.progress-theme>summary .progress-weight{display:block;text-align:left;margin-top:var(--s-4)}.progress-theme,.progress-voice{padding:var(--s-16)}}
+@media(max-width:650px){.progress-theme>summary{display:flex}.progress-theme>summary>span:first-of-type{flex:1 1 calc(100% - 40px)}.progress-theme>summary .progress-weight{display:block;text-align:left;margin-top:var(--s-4)}.progress-theme,.progress-voice{padding:var(--s-16)}}
 
 /* Area 1: Percorso. L'ordine nel DOM resta anche l'ordine di lettura su ogni
    larghezza; la griglia cambia soltanto la disposizione delle schede. */
@@ -689,7 +693,7 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 #f-modo,.porte-quiz{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-16)}
 /* Le due porte di Allenati (porte-progetto §4.1): l'Allenamento consigliato pieno, Scegli tu di contorno, uno accanto all'altro al computer. */
 .porte-quiz .quiz-consiglio{grid-column:auto}.porte-quiz{margin-bottom:var(--s-32)}
-#temi .tema-porta{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-4);width:100%;margin:0;text-align:left}#temi .tema-porta span::first-letter{text-transform:uppercase}
+#temi .tema-porta{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-4);width:100%;margin:0;text-align:left}
 #temi .tema-porta small{font-size:var(--t-14);color:var(--text-soft);font-weight:var(--w-400);text-transform:none}
 .scorciatoie:not(:has(button:not([hidden]))){display:none}.scorciatoie{margin-bottom:var(--s-32)}
 #prep-controlli fieldset{border:0;padding:0;margin:var(--s-24) 0;min-width:0}
@@ -876,7 +880,7 @@ ul,ol{padding-left:var(--s-24)}
 h1{margin:0 0 var(--s-8)}
 #r-title{font-size:var(--t-20);margin:0;line-height:var(--lh-titoli)}
 .tile .lab,.tbl th{text-transform:none}
-#temi button{text-transform:lowercase}
+
 #temi button::first-letter{text-transform:uppercase}
 .mini>i{background:var(--ink)}
 .foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s-8)}
@@ -1033,9 +1037,11 @@ html[data-volto=carta] .home-primo.home-affollato #home-consiglio .btn{min-heigh
 html[data-volto=carta] .home-primo.home-affollato #home-consiglio p,html[data-volto=carta] .home-primo.home-affollato #rotta-last p{margin:0 0 var(--s-4)}
 html[data-volto=carta] .home-primo.home-affollato .home-breve{margin-top:var(--s-8)}
 html[data-volto=carta] .home-primo.home-affollato #home-consiglio,html[data-volto=carta] .home-primo.home-affollato #rotta-last,html[data-volto=carta] .home-primo.home-affollato #invito-home{padding:var(--s-12) var(--s-16);margin-top:var(--s-12)}
-html[data-volto=carta] .home-primo.home-affollato #conto-verifica .btn{display:inline-flex;width:auto;min-height:44px;margin:var(--s-8) var(--s-8) 0 0}
+html[data-volto=carta] .home-primo.home-affollato #conto-verifica .btn{display:inline-flex;width:auto;min-height:44px;margin:var(--s-8) var(--s-8) 0 0;background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
 html[data-volto=carta] .home-primo.home-affollato .home-prova{padding:0;background:transparent;border:0;box-shadow:none}
 html[data-volto=carta] .home-primo.home-affollato .home-prova h2,html[data-volto=carta] .home-primo.home-affollato #home-scandagli{display:none}
+/* Con l'invito o la proposta la scheda bianca della prova cade, e il pulsante pieno navy sul mare scuro non si distingueva piu' (1,08:1, P-127): pieno, ma chiaro. */
+html[data-volto=carta] .home-primo.home-affollato [data-sim-home]{background:var(--surface);color:var(--ink);border-color:var(--surface)}
 html[data-volto=carta] .home-primo.home-affollato #invito-home{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-8)}
 html[data-volto=carta] .home-primo.home-affollato #invito-home>h2,html[data-volto=carta] .home-primo.home-affollato #invito-home>p{grid-column:1/-1}
 html[data-volto=carta] .home-primo.home-affollato #rotta-last-card p+p,html[data-volto=carta] .home-primo.home-affollato #rotta-last-card ul,html[data-volto=carta] .home-primo.home-affollato #home-consiglio details{display:none}
@@ -1255,17 +1261,17 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 <div class="home-breve"><button class="text-btn link-freccia" data-rotta-start disabled>Allenamento consigliato</button><p id="home-breve-testo">10 domande, con la correzione dopo ogni risposta.</p></div>
 <section id="home-consiglio" hidden><h2>Allenamento consigliato</h2><p>Quiz base selezionati dalle risposte disponibili qui. La selezione non conosce lo studio che hai fatto altrove.</p><p id="home-consiglio-n"></p><details><summary>Come vengono scelte le domande?</summary><p>La selezione può includere domande da ripassare, domande mai incontrate qui e conferme. Il motivo di ciascuna compare durante l'attività.</p></details><button class="btn" data-v="statistiche">Vedi le Statistiche</button></section>
 <section class="route-section" id="rotta-last" hidden><h2 id="rotta-last-title">Le attività di questa pagina</h2><div id="rotta-last-card"></div></section>
-<section id="invito-home" class="account-invite" hidden><h2>Conserva le risposte.</h2><p id="invito-home-n"></p><p>Le risposte saranno legate alla tua email e conservate sul nostro server, in chiaro. Il titolare può leggerle per supporto e statistiche.</p><button class="btn primary" data-account="registra">Conserva le risposte</button><button class="btn" data-invito-rinuncia data-invito="rinuncia">Continua senza account</button></section>
+<section id="invito-home" class="account-invite" hidden><h2>Conserva le risposte.</h2><p id="invito-home-n"></p><p>Le risposte saranno legate alla tua email e conservate sul nostro server, in chiaro. Il titolare può leggerle per supporto e statistiche.</p><button class="btn" data-account="registra">Conserva le risposte</button><button class="btn" data-invito-rinuncia data-invito="rinuncia">Continua senza account</button></section>
 
 <p class="home-gratis home-telefono">Gratis e open source.</p>
 </div></section>
 <nav id="home-percorso" aria-label="Le tappe della Home"><a href="#home-inizio" aria-label="Inizio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Inizio</span></a><a href="#home-tappa-1" aria-label="Da dove si comincia"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Da dove si comincia</span></a><a href="#home-tappa-2" aria-label="Una domanda"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Una domanda</span></a><a href="#home-tappa-3" aria-label="Il carteggio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Il carteggio</span></a><a href="#home-tappa-4" aria-label="Quello che non torna"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Quello che non torna</span></a><a href="#home-tappa-5" aria-label="Con l’account"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Con l’account</span></a></nav><div id="home-luci"><button id="home-faro" aria-label="Il faro: leggi la sua sigla" aria-expanded="false"></button><button id="home-boa" aria-label="La boa cardinale est: leggi la sua sigla" aria-expanded="false"></button><div id="home-sigla" aria-live="polite"></div></div><div id="volto-luci"><div id="volto-luci-carta"><button type="button" id="volto-faro" data-luce-pulsante="faro" aria-expanded="false" aria-label="Il faro: leggi la sua sigla"></button><button type="button" id="volto-boa" data-luce-pulsante="boa" aria-expanded="false" aria-label="La boa cardinale est: leggi la sua sigla"></button></div><div id="volto-sigla" aria-live="polite"></div></div>
-<section class="home-pannello home-tappa" id="home-tappa-1"><div class="home-contenuto"><h2 tabindex="-1">Da dove si comincia</h2><p>All’esame le prove sono tre: il carteggio, il quiz base e, se prendi la vela, il quiz vela.<span class="solo-anonimo"> Per cominciare non serve registrarsi.</span></p><ul class="mappa"><li><b>Esame</b> — fai il quiz come all’esame, anche con la vela.</li><li><b>Allenati</b> — ti eserciti sui quiz: decide il sito, o scegli tu.</li><li><b>Carteggio</b> — fai gli esercizi e la simulazione d’esame.</li><li><b>Statistiche</b> — vedi che cosa hai fatto e dove sbagli.</li></ul><button class="text-btn link-freccia" data-home-breve data-rotta-start disabled id="volto-breve">Allenamento consigliato · 10 domande</button><div class="miniatura mini-prove" id="mini-prove" aria-hidden="true"></div></div></section>
+<section class="home-pannello home-tappa" id="home-tappa-1"><div class="home-contenuto"><h2 tabindex="-1">Da dove si comincia</h2><p>All’esame le prove sono tre: il quiz base, il quiz vela se prendi la vela, e il carteggio.<span class="solo-anonimo"> Per cominciare non serve registrarsi.</span></p><ul class="mappa"><li><b>Esame</b> — fai il quiz come all’esame, anche con la vela.</li><li><b>Allenati</b> — ti eserciti sui quiz: decide il sito, o scegli tu.</li><li><b>Carteggio</b> — fai gli esercizi e la simulazione d’esame.</li><li><b>Statistiche</b> — vedi che cosa hai fatto e dove sbagli.</li></ul><button class="text-btn link-freccia" data-home-breve data-rotta-start disabled id="volto-breve">Allenamento consigliato · 10 domande</button><div class="miniatura mini-prove" id="mini-prove" aria-hidden="true"></div></div></section>
 <section class="home-pannello home-tappa" id="home-tappa-2"><div class="home-contenuto"><h2 tabindex="-1">Come funziona una domanda</h2><p>Rispondi toccando, o con i tasti 1, 2 e 3. Vedi subito se è giusta, accanto alla risposta esatta. In Esame, invece, la correzione arriva alla fine.</p><p>Dopo un errore puoi segnare perché: «Non lo sapevo» o «Svista». Poi lo ritrovi in Allenati, fra quelle da rifare.</p><p>Con il segnalibro tieni da parte una domanda. Sul libro, la ritrovi dal suo numero.</p><div class="miniatura mini-domanda" id="mini-domanda" aria-hidden="true"></div></div></section>
 <section class="home-pannello home-tappa" id="home-tappa-3"><div class="home-contenuto"><h2 tabindex="-1">Il carteggio, al tavolo</h2><p id="volto-prova-carta"></p><p id="volto-carta"></p><p>Al telefono, senza carte, puoi allenarti a capire che tecnica serve.</p><p id="volto-esempio"></p><button class="text-btn link-freccia" data-v="carteggio">Apri il Carteggio</button><button type="button" class="contorno" data-rivedi-carta>Rivedi l’esercizio sulla carta</button></div></section>
 <section class="home-pannello home-tappa" id="home-tappa-4"><div class="home-contenuto"><h2 tabindex="-1">Quello che non torna</h2><p id="volto-banca"></p><p id="volto-note"></p><button class="text-btn link-freccia" data-info-section="difetti" data-v="info" data-profilo="info">Leggi note e fonti</button><div class="miniatura mini-oscurata" id="mini-oscurata" aria-hidden="true"></div></div></section>
 <section class="home-pannello home-tappa" id="home-tappa-5"><div class="home-contenuto"><h2 tabindex="-1">Con l’account, le risposte restano</h2><p>Ritrovi le tue risposte quando torni, anche da un altro telefono. In Statistiche vedi, argomento per argomento, che cosa hai preso, che cosa è da rifare e che cosa non hai mai visto.</p><div class="miniatura mini-schermi" id="mini-schermi" aria-hidden="true"></div></div></section>
-<section class="home-righe"><h2>Che cosa trovi qui</h2><div id="home-banca-righe"></div><a class="home-riga" href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span><b>La prova dei quiz</b><small>Quiz base, e se prendi la vela il quiz vela</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><button class="text-btn" data-come-funziona>Come funziona</button></section><section class="home-leggi"><h2>Una luce, una sigla</h2><p>Sulla carta ogni luce ha una sigla che dice come lampeggia. Tocca il faro o la boa per leggerla.</p><div id="home-carta-posto"></div></section><div id="home-carta"><div class="home-carta-in"><svg id="home-carta-svg" role="img" aria-label="Carta illustrativa: faro a settori, boa cardinale est e rotta" viewBox="0 0 600 380"><rect width="100%" height="100%" fill="#0A4F6E"/><g id="home-carta-forme">
+<section class="home-righe"><h2>Che cosa trovi qui</h2><p class="home-parti" data-parti-esame>All’esame le parti sono tre: il quiz base, il quiz vela se prendi la vela, e il carteggio. Qui le prepari tutte.</p><div id="home-banca-righe"></div><a class="home-riga" href="/?sezione=esame" data-v="esame"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span><b>La prova dei quiz</b><small>Quiz base, e se prendi la vela il quiz vela</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="home-riga" href="/?sezione=carteggio" data-v="carteggio"><svg class="ico" aria-hidden="true"><use href="#i-squadra"/></svg><span><b>Il carteggio</b><small>Esercizi sulla carta nautica, e la simulazione d’esame</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><button class="text-btn" data-come-funziona>Come funziona</button></section><section class="home-leggi"><h2>Una luce, una sigla</h2><p>Sulla carta ogni luce ha una sigla che dice come lampeggia. Tocca il faro o la boa per leggerla.</p><div id="home-carta-posto"></div></section><div id="home-carta"><div class="home-carta-in"><svg id="home-carta-svg" role="img" aria-label="Carta illustrativa: faro a settori, boa cardinale est e rotta" viewBox="0 0 600 380"><rect width="100%" height="100%" fill="#0A4F6E"/><g id="home-carta-forme">
 <defs>
 <pattern id="dis-reticolo" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/></pattern>
 <radialGradient id="dis-alone"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FFE7A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient>
@@ -1360,12 +1366,14 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 </section><section class="view" id="v-esame"><h1>Esame</h1><p class="sub">Come all'esame: la correzione arriva alla fine.</p><div class="esame-prova"><p id="esame-prova"><b>Quiz base</b> · <span class="condizioni-base"></span></p><p id="base-facoltativo"></p><button type="button" class="interruttore" id="esame-vela" role="switch" aria-checked="false" data-vela><span class="pallino" aria-hidden="true"></span><span id="esame-vela-testo">Aggiungi le domande di vela</span><span class="interruttore-stato" id="esame-vela-stato" aria-hidden="true">Spento</span></button><p id="esame-vela-riga" hidden></p><p id="esame-perche"></p></div><p id="esame-quanti" role="status"></p><p class="esame-carteggio"><a class="link-freccia" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio ha la sua Simulazione d'esame nel Carteggio</a></p><div class="note prova-avviso" id="esame-accesso" data-ruolo="avviso"></div><button class="btn primary" id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button><p id="esame-sola-vela" class="note">La sola vela, senza il quiz base, si allena in Allenati, con i quiz vela.</p><details class="card" id="esame-modulo"><summary id="esame-sommario">Che cosa stai preparando? Non l'hai detto</summary><h2>Che cosa stai preparando?</h2><p>Le scelte sono facoltative: decidono come parte la vela qui sopra, e non limitano le attività.</p><div id="esame-scelte"></div><label for="esame-data">Data d'esame (facoltativa)</label><div class="row"><input type="date" id="esame-data"><button class="btn" id="esame-rimuovi" hidden>Togli la data</button></div><p id="esame-sub"></p><p id="esame-scelte-esito" role="status"></p></details><div><h2>Com'è fatto l'esame</h2><p id="sintesi-esame">Stiamo caricando le condizioni delle prove…</p><details><summary>Approfondisci</summary><p>Le condizioni delle prove sono descritte nel DM 10 agosto 2021 n. 323, art. 6 e Allegato C; le estensioni nell'art. 7. All'esame la prova di carteggio si sostiene per prima. Il programma della categoria A è nell'Allegato A. La banca dei quesiti è l'Allegato A al DD 131/2022. La composizione della prova di carteggio del sito, un esercizio per argomento, è un'assunzione del progetto: verifica con la tua scuola. Le carte e il materiale richiesto possono dipendere dalla sede. Il sito non certifica il procedimento svolto né la preparazione alla prova pratica.</p><p>Fonti controllate nel dossier il 9 settembre 2026.</p><ul id="fonti-esame"><li><a href="https://www.gazzettaufficiale.it/eli/id/2021/09/28/21A05657/sg" target="_blank" rel="noopener">DM 10 agosto 2021 n. 323 — Gazzetta Ufficiale</a></li><li><a href="https://www.mit.gov.it/normativa/decreto-dirigenziale-numero-131-del-31052022" target="_blank" rel="noopener">DD 131 del 31 maggio 2022 — banca dei quesiti</a></li></ul></details></div><div><h2 id="esame-fatte-title">Prove di questa pagina</h2><div id="esame-fatte"></div></div>
 </section>
 <section class="view" id="v-statistiche">
-    <div id="progressi-porta"><h1>Statistiche</h1><div id="progressi-pagina"></div><button class="btn" data-v="allenati">Vai ad Allenati</button><details><summary>Perché qui manca lo storico</summary><p>Le Statistiche nel tempo descrivono le attività salvate nel tuo account. Senza account puoi fare tutte le attività e rivedere quelle della pagina aperta. Con l'account ritrovi le risposte accolte dal server anche quando torni e da un altro dispositivo. Le misure compaiono solo quando ci sono abbastanza dati.</p></details></div>
+    <div id="progressi-porta"><h1>Statistiche</h1><div class="statistiche-mancano" id="mancano-porta" data-mancano></div><div id="progressi-pagina"></div><button class="btn" data-v="allenati">Vai ad Allenati</button><details><summary>Perché qui manca lo storico</summary><p>Le Statistiche nel tempo descrivono le attività salvate nel tuo account. Senza account puoi fare tutte le attività e rivedere quelle della pagina aperta. Con l'account ritrovi le risposte accolte dal server anche quando torni e da un altro dispositivo. Le misure compaiono solo quando ci sono abbastanza dati.</p></details></div>
     <div id="progressi-contenuto" hidden>
       <h1>Statistiche</h1>
       <p class="sub">Le risposte date qui, lette come fatti. Copertura e risultati sono cose diverse.</p>
+      <div class="statistiche-mancano" id="mancano-conto" data-mancano></div>
       <div id="progressi-stato" role="status" aria-live="polite"></div>
       <div id="progressi-mappa-contenuto">
+        <section class="progress-history" id="ultime" data-ultime hidden><h2>Le ultime attività</h2><div class="card" id="ultime-righe"></div></section>
         <div id="progressi-frase"></div>
         <div class="row" id="d-kind" aria-label="Tipo di quiz"></div>
         <div class="note" id="d-totale"></div>
@@ -3266,7 +3274,7 @@ function dipingiAllenati() {
   const pesi = S.meta?.pesi_esame || {};
   const temi = [...new Set(b.filter(q => q.k === 'base').map(q => q.t))];
   temi.sort((x, y) => (pesi[y] || 0) - (pesi[x] || 0));
-  const html = temi.map(t => `<button class="btn tema-porta" data-tema="${esc(t)}"><span>${esc(t)}</span>${pesi[t] ? `<small>${pesi[t]} ${pesi[t] === 1 ? 'domanda' : 'domande'} nella prova</small>` : ''}</button>`).join('');
+  const html = temi.map(t => `<button class="btn tema-porta" data-tema="${esc(t)}"><span>${esc(nomeLeggibile(t))}</span>${pesi[t] ? `<small>${plurale(pesi[t], 'domanda', 'domande')} nella prova</small>` : ''}</button>`).join('');
   // Si ridisegnano solo se cambiano: un pulsante ricreato perde il fuoco a cui il ritorno lo restituisce.
   if (el('temi').dataset.firma !== html) { el('temi').innerHTML = html; el('temi').dataset.firma = html; }
   const pr = n && !S.caricamento ? preparaScelta(confPorta('scegli', { n: 0 }), fonteQuiz()) : null;
@@ -3740,6 +3748,8 @@ function iniziaPorta() {
  * Navigazione», «Domande segnate». I nomi dei temi come li scrive Allenati: minuscole,
  * con l'iniziale maiuscola.
  */
+/** I plurali, da una funzione sola (P-127): «1 domanda», «2 domande». */
+function plurale(n, uno, molti) { return `${n} ${n === 1 ? uno : molti}`; }
 function nomeLeggibile(t) { const x = String(t || 'Voce senza nome nel decreto').toLowerCase().replace(/unita'/g, 'unità'); return x.charAt(0).toUpperCase() + x.slice(1); }
 function titoloScelta(f, pr) {
   const nomi = (f.voci.length ? f.voci : f.temi).map(nomeLeggibile);
@@ -4581,17 +4591,28 @@ function richiestaProgressi() {
     kind: diagKind, pesi: S.meta?.pesi_esame || null };
 }
 
+/** Il nome di una riga della mappa come si legge: i temi come in Allenati, le voci come le scrive il decreto. */
+function nomeRiga(r) { return r && r.voci ? nomeLeggibile(r.nome) : r ? r.nome : ''; }
 function registraAzioneProgressi(azione, riga) {
   if (!azione) return '';
   const i = MAPPA.azioni.push({ ...azione, riga }) - 1;
-  const testo = azione.azione === 'mai visti' ? `Allena i ${azione.quanti} mai visti` : `Rifai ${azione.quanti} errori`;
+  // Il verbo dice l'ambito (P-121 n. 18): gli errori di questa riga, non quelli di sempre.
+  const n = azione.quanti;
+  const testo = azione.azione === 'mai visti' ? (n === 1 ? 'Allena il mai visto' : `Allena i ${n} mai visti`)
+    : `Rifai ${n === 1 ? 'l’errore' : `i ${n} errori`}${riga ? ` di ${nomeRiga(riga)}` : ''}`;
   return `<button class="btn" data-progressi-azione="${i}">${testo}</button>`;
 }
 
-function corpoRigaProgressi(r, totale=false) {
+/** La barra dei cinque stati di una riga, con i numeri di contaStati() (R-MAPPA-18). */
+function barraStati(st) {
+  return `<div class="progress-bar" role="img" aria-label="${STATI.map(([k,n])=>`${st[k]} ${n}`).join(', ')}">${STATI.map(([k])=>`<span class="stato-${k}" style="width:${st.totale?100*st[k]/st.totale:0}%"></span>`).join('')}</div>`;
+}
+// Sul tema chiuso la barra sta nel sommario (P-120 n. 22): `sommario` la toglie dal corpo.
+// La nota sul primo tentativo si dice una volta, sul totale.
+function corpoRigaProgressi(r, totale=false, sommario=false) {
   const st = r.stati;
   const i = MAPPA.azioni.push({allena:true, riga:r})-1;
-  return `<div class="progress-bar" role="img" aria-label="${STATI.map(([k,n])=>`${st[k]} ${n}`).join(', ')}">${STATI.map(([k])=>`<span class="stato-${k}" style="width:${st.totale?100*st[k]/st.totale:0}%"></span>`).join('')}</div><ul class="progress-legend" ${totale?'id="stati"':''}>${STATI.map(([k,n])=>`<li><i class="stato-${k}" aria-hidden="true"></i>${n} ${st[k]}</li>`).join('')}</ul><p class="progress-facts" ${totale?'id="stati-totale"':''}>Visti ${r.visti} su ${r.n}<br>${r.primo?`${r.primo.esatte} su ${r.primo.su} giusti al primo tentativo`:'Troppo poche risposte per dire come va.'}</p><p class="note">Conta soltanto la prima risposta: ripassando questo numero non migliora, si muovono gli stati.</p><div class="progress-action"><button class="btn" data-progressi-allena="${i}">Allena</button>${r.azione?registraAzioneProgressi(r.azione,r):'<span>Nessun errore da rifare qui</span>'}</div>`;
+  return `${sommario ? '' : barraStati(st)}<ul class="progress-legend" ${totale?'id="stati"':''}>${STATI.map(([k,n])=>`<li><i class="stato-${k}" aria-hidden="true"></i>${n} ${st[k]}</li>`).join('')}</ul><p class="progress-facts" ${totale?'id="stati-totale"':''}>Visti ${r.visti} su ${r.n}<br>${r.primo?`${r.primo.esatte} su ${r.primo.su} giusti al primo tentativo`:'Troppo poche risposte per dire come va.'}</p>${totale ? '<p class="note">Conta soltanto la prima risposta: ripassando, «giusti al primo tentativo» non migliora; si muovono gli stati.</p>' : ''}<div class="progress-action"><button class="btn" data-progressi-allena="${i}">Allena</button>${r.azione?registraAzioneProgressi(r.azione,r):'<span>Nessun errore da rifare qui</span>'}</div>`;
 }
 
 function dipingiMappa() {
@@ -4606,13 +4627,13 @@ function dipingiMappa() {
   document.getElementById('d-totale').innerHTML = 'In base alle ultime risposte. Ogni quesito sta in un solo stato.' + corpoRigaProgressi({...m.totale, filtro:{kind:diagKind}}, true) + `<details class="progress-help"><summary aria-label="Legenda dei cinque stati">?</summary><p>${LEGENDA_STATI}</p></details>`;
   const frase = document.getElementById('progressi-frase');
   frase.innerHTML = m.indicazione ? `<div class="card progress-hint"><h2>Dove pesa di più adesso</h2>
-    <p>In <b>${esc(m.indicazione.tema)}</b> ${m.indicazione.motivo === 'da rifare'
+    <p>In <b>${esc(nomeLeggibile(m.indicazione.tema))}</b> ${m.indicazione.motivo === 'da rifare'
       ? `hai ${m.indicazione.daRifare} risposte da rifare` : `ci sono ${m.indicazione.maiVisti} quesiti mai visti`}. È il tema con più domande d'esame ancora in ballo in questa mappa.</p>
     <div class="row">${m.indicazione.pulsanti.map((p) => registraAzioneProgressi(p, m.righe.find((r) => r.nome === m.indicazione.tema))).join('')}</div></div>` : '';
   document.getElementById('d-mappa').innerHTML = m.righe.map((r) => diagKind === 'base'
     ? `<details class="progress-theme" data-progressi-tema="${esc(r.nome)}" ${MAPPA.aperti.has(r.nome) ? 'open' : ''}>
-        <summary><span>${esc(r.nome)}</span>${r.peso != null ? `<span class="progress-weight">${r.peso} domande nella prova</span>` : ''}</summary>
-        ${corpoRigaProgressi(r)}<details class="progress-help"><summary>Che cosa significano questi stati?</summary><p>${LEGENDA_STATI}</p></details>
+        <summary><span>${esc(nomeLeggibile(r.nome))}</span>${r.peso != null ? `<span class="progress-weight">${plurale(r.peso, 'domanda', 'domande')} nella prova</span>` : ''}${barraStati(r.stati)}</summary>
+        ${corpoRigaProgressi(r, false, true)}<details class="progress-help"><summary>Che cosa significano questi stati?</summary><p>${LEGENDA_STATI}</p></details>
         <div class="progress-voices">${r.voci.map((v) => `<section class="progress-voice"><h3>${esc(v.nome)}</h3>${corpoRigaProgressi(v)}</section>`).join('')}</div></details>`
     : `<section class="progress-voice"><h2>${esc(r.nome)}</h2>${corpoRigaProgressi(r)}<details class="progress-help"><summary>Che cosa significano questi stati?</summary><p>${LEGENDA_STATI}</p></details></section>`).join('');
   if (!m.totale.visti) document.getElementById('d-totale').insertAdjacentHTML('beforeend','<p>Non ci sono risposte nel tuo account.</p>');
@@ -4631,9 +4652,9 @@ function dipingiAndamentoProgressi() {
   });
   if (serie.every((s) => !s.t.punti.length)) { el.innerHTML = '<p class="note">Ancora nessuna risposta da mostrare nel tempo.</p>'; return; }
   el.innerHTML = serie.map(({ kind, t }) => `<section><h3>Quiz ${kind}</h3>${t.punti.length
-    ? `<p>${t.risposte} risposte in ${t.punti.length} giorni${t.verdetto ? ` · ${ { su: '↑ in miglioramento', giu: '↓ in peggioramento', stabile: '→ stabile' }[t.verdetto] }` : ''}</p>
+    ? `<p>${plurale(t.risposte, 'risposta', 'risposte')} in ${plurale(t.punti.length, 'giorno', 'giorni')}${t.verdetto ? ` · ${ { su: '↑ in miglioramento', giu: '↓ in peggioramento', stabile: '→ stabile' }[t.verdetto] }` : ''}</p>
        <div class="progress-chart" aria-hidden="true">${t.punti.slice(-20).map((p) => `<i style="height:${Math.max(5, Math.round(p.acc * 100))}%"></i>`).join('')}</div>
-       <ol>${t.punti.map((p) => `<li>${giornoIt(p.g)}: ${p.c} esatte su ${p.n} risposte</li>`).join('')}</ol>`
+       <ol>${t.punti.map((p) => `<li>${giornoIt(p.g)}: ${p.c} ${p.c === 1 ? 'esatta' : 'esatte'} su ${plurale(p.n, 'risposta', 'risposte')}</li>`).join('')}</ol>`
     : '<p>Ancora nessuna risposta per questa banca.</p>'}</section>`).join('');
 }
 
@@ -4646,6 +4667,7 @@ function dipingiProveProgressi() {
 }
 
 function dipingiDiag() {
+  dipingiMancano();
   if (!S.conto) document.getElementById('progressi-pagina').innerHTML = '<h2>Le attività di questa pagina</h2>'+htmlAttivitaPagina(riepilogoDellaPagina());
   const pronto = S.conto && !S.caricamento && !S.bancaErrore && S.banca.length && S.meta
     && ARCH.lettura !== 'in_corso' && ARCH.lettura !== 'errore';
@@ -4660,7 +4682,60 @@ function dipingiDiag() {
   }
   stato.textContent = '';
   contenuto.hidden = false;
-  dipingiMappa(); dipingiProveProgressi(); dipingiAndamentoProgressi(); dipingiSessioni();
+  dipingiMappa(); dipingiUltime(); dipingiProveProgressi(); dipingiAndamentoProgressi(); dipingiSessioni();
+}
+
+/**
+ * «Che cosa mi manca prima dell'esame» (P-121 n. 4, decisione 2): una riga in testa
+ * alle Statistiche. La data e i giorni dalla data d'esame; con l'account i numeri
+ * che traccia() gia' calcola — i tre stati dell'ultima risposta e la quota fino al
+ * traguardo —, mai ricontati qui. Senza data la riga dice dove metterla e non ha
+ * numeri (R-STA-01); senza account la data vale per la pagina aperta, e la
+ * copertura cumulativa non c'e' (R-ACC-04, §7.4). Il «sei qui» del Percorso e'
+ * di P-76: non e' questo.
+ */
+function testoMancano() {
+  const oggi = S.date.oggi || today(), esame = S.date.esame;
+  const vai = '<button class="text-btn link-freccia" data-v="esame">Scrivi la data in Esame</button>';
+  if (!esame) return '<p>Quando sai la data dell’esame, scrivila in Esame: qui vedrai quanto manca.</p>' + vai;
+  const g = E.giorniTra(oggi, esame);
+  if (g < 0) return `<p>La data dell’esame che hai scritto, ${giornoIt(esame)}, è passata. Puoi cambiarla in Esame.</p>` + vai;
+  const testa = g === 0 ? `<p><b>L’esame è oggi</b>, ${giornoIt(esame)}.</p>`
+    : `<p><b>Esame il ${giornoIt(esame)}</b>: ${g === 1 ? 'manca 1 giorno' : `mancano ${g} giorni`}.</p>`;
+  if (!S.conto || !S.banca.length) return testa;
+  const t = E.traccia(S.banca, S.prog, oggi, 'base', S.date.chiusura_quiz, S.date.inizio_quiz);
+  const stati = `<p>Quiz base: ${migliaia(t.coperti)} giusti all’ultima risposta, ${migliaia(t.da_ripassare)} da rifare, ${migliaia(t.mai_visti)} mai visti.</p>`;
+  if (!t.rimanenti || g === 0) return testa + stati;
+  const traguardo = S.date.chiusura_quiz;
+  const quota = oggi <= traguardo && t.quota != null
+    ? `<p>Per vederli tutti entro il ${giornoIt(traguardo)}, quattro giorni prima dell’esame: circa ${plurale(t.quota, 'quesito', 'quesiti')} al giorno.</p>`
+    : `<p>Il traguardo dei quiz, ${giornoIt(traguardo)}, è passato: ne restano ${migliaia(t.rimanenti)}.</p>`;
+  return testa + stati + quota;
+}
+function dipingiMancano() {
+  const html = testoMancano();
+  for (const id of ['mancano-porta', 'mancano-conto']) { const e = document.getElementById(id); if (e) e.innerHTML = html; }
+}
+
+/**
+ * «Le ultime attività» (P-121 n. 9, decisione 6): le tre attivita' dei quiz piu'
+ * recenti, ognuna con «Riprova gli errori» quando ne ha. La riprova passa dal
+ * raccordo del ciclo, come dal riepilogo: riepilogoQuiz() fa l'istantanea, il
+ * tocco apre l'anteprima e poi Inizia (R-FLU-10). Un'attivita' senza errori non
+ * offre la riprova; una ambigua o ricostruita lo dice come nell'elenco.
+ */
+function dipingiUltime() {
+  const sez = document.getElementById('ultime'), box = document.getElementById('ultime-righe');
+  if (!sez || !box) return;
+  const ultime = sessioniTutte().sort((x, y) => String(y.fine).localeCompare(String(x.fine))).slice(0, 3);
+  sez.hidden = !S.conto || !ultime.length;
+  box.innerHTML = ultime.map((s) => {
+    const r = riepilogoQuiz({ id: s.id, totale: null, erroriMax: null, corrente: false }, fonteCiclo());
+    const p = r.riprova;
+    const azione = p.stato === 'pronta' ? `<button class="btn" data-ultima-riprova="${esc(s.id)}">Riprova gli errori</button>`
+      : r.errate && p.stato !== 'nessun errore' ? `<p class="note">${motivoRiprova(p)}</p>` : '';
+    return `<div class="ultima" data-ultima="${esc(s.id)}">${rigaSessione(s)}${azione}</div>`;
+  }).join('');
 }
 
 /**
@@ -4868,20 +4943,26 @@ function rigaSessione(s) {
   // `durata` e' da capo a coda, `ms` e' la somma dei tempi di risposta: qui va
   // la prima, che e' quello che si intende leggendo «22 minuti» accanto a un'ora.
   const min = Math.round((s.durata ?? s.ms ?? 0) / 60000);
-  const pc = s.n ? Math.round(100 * s.esatte / s.n) : 0;
-  const col = prova ? (prova.passed ? 'ok' : 'ko') : pc >= 80 ? 'ok' : pc >= 60 ? 'warn' : 'ko';
   const nome = (NOME_MODO[s.mode] || s.mode || 'Sessione')
     + (s.kind === 'vela' ? ' · vela' : '');
+  // Che cosa ha toccato (P-121 n. 10): i temi con piu' risposte, al piu' due, nella
+  // forma di Allenati; per la vela le voci. Si contano le righe della sessione.
+  const byId = new Map(S.banca.map((q) => [q.id, q])), conto = new Map();
+  for (const x of s.righe || []) { const it = byId.get(x.item_id); if (!it) continue; const k = it.k === 'vela' ? it.v : nomeLeggibile(it.t); conto.set(k, (conto.get(k) || 0) + 1); }
+  const temi = [...conto.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const tocca = temi.length ? temi.slice(0, 2).join(', ') + (temi.length > 2 ? ` e ${temi.length - 2 === 1 ? 'un altro argomento' : `altri ${temi.length - 2} argomenti`}` : '') : '';
   // Un allenamento non ha una soglia, quindi non ha un verdetto: si scrive che
   // cosa e' successo («18 su 25 · 9 minuti»), non se e' andata bene. Il verdetto
   // resta alle prove d'esame, che una soglia ce l'hanno davvero. E' la stessa
-  // regola della 0.11.0 per il giro delle tecniche e il tappeto.
-  const esito = prova ? `<b style="color:var(--${col})">${prova.passed ? 'Superata' : 'Non superata'}</b> · ` : '';
-  const marchio = (s.fonte === 'risposte' ? ' · <i>confine ricostruito</i>' : '')
-    + (s.ambigua ? ' · <i>raggruppamento da verificare</i>' : '');
+  // regola della 0.11.0 per il giro delle tecniche e il tappeto. Dal P-127 anche
+  // il numero e' senza colore: verde, ambra e rosso davano un voto (decisione 9).
+  const esito = prova ? `${prova.passed ? 'Superata' : 'Non superata'} · ` : '';
+  // Il confine ricostruito si dichiara (R-FLU-04), con parole di chi studia.
+  const marchio = (s.fonte === 'risposte' ? ' · gruppo ricostruito dalle risposte' : '')
+    + (s.ambigua ? ' · gruppo da verificare: le risposte non tornano con una lista sola' : '');
   return `<button class="weak riv" style="border:0;border-bottom:1px solid var(--line-soft);padding:var(--s-8) 0" data-rivedi="${esc(s.id)}" data-sessione="${esc(s.id)}">
-    <div class="n" style="color:var(--${col})">${s.esatte}<small style="color:var(--dim)">/${s.n}</small></div>
-    <div class="t"><b>${esc(nome)}</b>
+    <div class="n n-fatto">${s.esatte}<small>/${s.n}</small></div>
+    <div class="t"><b>${esc(nome)}${tocca ? ` · ${esc(tocca)}` : ''}</b>
       <span>${esito}${giornoIt(String(s.fine).slice(0, 10))} · ${String(s.inizio).slice(11, 16)}${
         min ? ` · ${min} minut${min === 1 ? 'o' : 'i'}` : ''}${marchio}</span></div>
     <span class="fr">&rsaquo;</span>
@@ -4933,7 +5014,7 @@ function testoRitornoRevisione(r) {
   if (!r) return 'Chiudi';
   if (r.corrente) return 'Torna al riepilogo';
   if (r.percorso || r.vista === 'oggi') return 'Torna alla Home';
-  if (r.vista === 'diag') return 'Torna alle Statistiche';
+  if (r.vista === 'diag' || r.vista === 'statistiche') return 'Torna alle Statistiche';
   if (r.vista === 'cart') return 'Torna al Carteggio';
   return 'Chiudi';
 }
@@ -6236,6 +6317,7 @@ document.addEventListener('click', (ev) => {
     return;
   }
   if (t.dataset.si !== undefined) return rispondiSeg(+t.dataset.si);
+  if (t.dataset.ultimaRiprova) { apriRivedi(t.dataset.ultimaRiprova, { origine: t }); return RV.riprova && RV.riprova.stato === 'pronta' ? anteprimaStorica() : undefined; }
   if (t.dataset.rivedi) return apriRivedi(t.dataset.rivedi, { percorso: t.dataset.rottaRivedi !== undefined, origine: t });
   if (t.id === 'rv-close') return chiudiRivedi();
   if (t.dataset.rvTorna !== undefined) return chiudiRivedi();
@@ -6892,7 +6974,7 @@ function dipingiHomeVolto(){
   const base=S.meta?.prove?.base,vela=S.meta?.prove?.vela,b=S.banca,pronta=b.length&&!S.bancaErrore;
   el('home-scandagli').innerHTML=base?`<div><b>${base.n}</b><span>domande</span></div><div><b>${base.minuti}′</b><span>minuti</span></div><div><b>${base.errori_max}</b><span>errori ammessi</span></div>`:'';
   const P=E.PROVA_CARTEGGIO;
-  el('volto-prova-carta').textContent=`All’esame si comincia da qui, e va superato per andare avanti: ${P.esercizi} esercizi sulla carta nautica in ${P.minuti} minuti, almeno ${P.soglia} giusti.`;
+  el('volto-prova-carta').textContent=`La prova di carteggio: ${P.esercizi} esercizi sulla carta nautica in ${P.minuti} minuti, almeno ${P.soglia} giusti.`;
   const carte=[...new Set(S.cart.map((e)=>e.carta))].sort((x,y)=>parseInt(x)-parseInt(y));
   el('volto-carta').textContent=S.cart.length
     ?`Qui trovi i ${S.cart.length} esercizi del Ministero, sulle carte ${carte.join(' e ')}. Li fai al tavolo, con squadrette e compasso, poi metti la tua risposta accanto a quella esatta e giudichi tu.`
@@ -6911,7 +6993,7 @@ function dipingiHomeVolto(){
     el('volto-note').textContent='';
   }
   // Le miniature (H-5): i numeri e i testi dalla banca e dal motore.
-  el('mini-prove').innerHTML=base&&vela?`<div><b>Carteggio</b><span>${P.esercizi} esercizi · ${P.minuti}′</span><span>almeno ${P.soglia} giusti</span></div><div><b>Quiz base</b><span>${base.n} domande · ${base.minuti}′</span><span>al più ${base.errori_max} errori</span></div><div><b>Quiz vela</b><span>${vela.n} domande · ${vela.minuti}′</span><span>al più ${vela.errori_max} ${vela.errori_max===1?'errore':'errori'}</span></div>`:'';
+  el('mini-prove').innerHTML=base&&vela?`<div><b>Quiz base</b><span>${base.n} domande · ${base.minuti}′</span><span>al più ${plurale(base.errori_max,'errore','errori')}</span></div><div><b>Quiz vela</b><span>${vela.n} domande · ${vela.minuti}′</span><span>al più ${plurale(vela.errori_max,'errore','errori')}</span></div><div><b>Carteggio</b><span>${P.esercizi} esercizi · ${P.minuti}′</span><span>almeno ${P.soglia} giusti</span></div>`:'';
   el('mini-prove').hidden=!(base&&vela);
   const corta=(q)=>q.k==='base'&&!q.f&&!q.osc&&!q.nb&&!q.nbp&&q.r.length===3&&q.d.length<=60&&q.r.every((r)=>r.length<=34);
   const dom=pronta?b.find(corta):null;
