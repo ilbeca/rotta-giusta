@@ -92,8 +92,8 @@ Quattro cose che un concorrente non potrebbe dire tutte insieme:
 - **Un numero promesso e la lista che si apre vengono dalla stessa fonte**: la
   selezione e le misure stanno solo nel motore (`site/engine.js`).
 - **Sotto le soglie dichiarate una misura non si mostra**: si dice che non c'è.
-- La struttura è Home · Allenati (Quiz, Carteggio, Segnali) · Esame ·
-  Progressi, più il Profilo (specifica §5–§7). Il ridisegno visivo è aperto
+- La struttura è Home · Esame · Allenati · Carteggio ·
+  Statistiche, più l'avatar (specifica §5–§7). Il ridisegno visivo è aperto
   (riga 39 della coda); la struttura e i vincoli no.
 
 ## Brand Commitments

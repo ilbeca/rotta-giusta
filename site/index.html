@@ -780,7 +780,9 @@ details.card summary{min-height:44px}
 .account-card input[type=radio],.account-card input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:0 0 20px;padding:0;margin:0;accent-color:var(--blue)}
 .account-actions{display:flex;flex-wrap:wrap;gap:var(--s-12);margin-top:var(--s-16)}.account-actions .btn{min-height:44px}.account-panel [role=status],.account-panel [role=alert]{margin:var(--s-12) 0;color:var(--navy)}
 .account-invite{margin-top:var(--s-24);padding:var(--s-16);border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.account-invite .btn{min-height:44px;margin:var(--s-4) var(--s-8) var(--s-4) 0}.account-warning{padding:var(--s-12);border:2px solid var(--warn);border-radius:10px;margin:var(--s-12) 0}
+.account-invite .btn{min-height:44px;margin:var(--s-4) var(--s-8) var(--s-4) 0}.account-warning{padding:var(--s-12) var(--s-16);border:1px solid var(--amber-dark);border-radius:var(--r);background:var(--amber-soft);margin:var(--s-12) 0;font-size:var(--t-14);color:var(--ink)}
+/* La striscia della conferma con il sistema di C-3: una nota, i due pulsanti larghi quanto la parola (P-128). */
+.account-warning .btn{display:inline-flex;align-items:center;width:auto;min-height:44px;margin:var(--s-8) var(--s-8) 0 0;padding:0 var(--s-16);background:var(--surface)}
 .account-invite h2{text-transform:none;font-size:var(--t-24);line-height:var(--lh-titoli);letter-spacing:0;color:var(--navy)}
 /* Nel riepilogo dei quiz l'invito sta nel primo schermo, sotto «Attività conclusa» e le tre uscite: a 20 px resta nei cinque corpi (T-13). */
 #r-fine .account-invite h2{font-size:var(--t-20)}
@@ -904,6 +906,35 @@ p.cart-memoria{font-size:var(--t-16)}
 #c-prep input[type=radio]{width:20px;height:20px;min-height:20px;flex:0 0 20px;margin:0;padding:0}
 #s-modi{margin-top:var(--s-16)}
 #info [data-info-chiudi]{margin-bottom:var(--s-8)}
+/* P-128 (C-6): l'account. Il modulo nel primo schermo, la nota e «Mostra password» in una riga,
+   «Ho dimenticato la password» e l'informativa sotto le azioni, piccoli (P-120 n. 8). */
+.account-card .nota-modulo{color:var(--text-soft)}.profilo-gruppo .profilo-porte{border-top:0;margin-top:var(--s-12);padding-top:0}.account-card .nota-modulo .text-btn{min-height:44px}
+.account-card .coda-modulo{margin-top:var(--s-8)}.account-card .coda-modulo .text-btn{min-height:44px}
+.account-card details.informativa{margin-top:var(--s-8);font-size:var(--t-14)}.account-card details.informativa summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue)}
+/* Dopo un 401 le due strade con lo stesso peso: nessuna piena (decisione 5 di P-120). */
+.account-actions.due-strade .btn{width:auto;flex:1 1 200px}
+/* Il Profilo a gruppi (P-120 n. 10): un gruppo, un titolo; le azioni che cancellano in fondo, con il colore del pericolo. */
+.account-card .profilo-ritorno{min-height:44px;margin:0 0 var(--s-8)}
+.profilo-gruppo{margin-top:var(--s-24);padding-top:var(--s-16);border-top:1px solid var(--line)}
+.profilo-gruppo:first-of-type{border-top:0;padding-top:0;margin-top:var(--s-8)}
+.profilo-gruppo h3{margin:0 0 var(--s-8);font-size:var(--t-20)}
+.account-card .profilo-email{font-weight:var(--w-700);color:var(--navy)}
+.profilo-gruppo .account-actions{margin-top:var(--s-8)}.profilo-gruppo .account-actions .btn{width:auto;flex:1 1 200px}
+.profilo-legali{margin-top:var(--s-12)}.profilo-legali a{display:inline-flex;align-items:center;min-height:44px}
+.btn.pericolo{background:var(--surface);color:var(--ko);border:1px solid var(--ko)}
+/* Info e Dati: lo stesso pannello, due modi; e i titoli con il loro stacco (P-120 n. 15, 31). */
+#info[data-modo=dati] [data-info-parte=info]{display:none}
+#info h2:not(#info-title){margin-top:var(--s-32)}
+#info details.info-tecnico{margin-top:var(--s-8)}#info details.info-tecnico summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+/* Un testo legale aperto sopra il lavoro (P-120 n. 29): dall'inizio, con «Chiudi» sempre in vista e le righe
+   del sito. */
+#legale .account-card{position:relative;padding-top:0}
+#legale [data-legale=chiudi]{position:sticky;top:var(--s-12);margin-top:var(--s-12) !important;align-items:center;z-index:1;width:auto;margin:0 0 var(--s-8) auto;display:flex;min-height:44px;padding:0 var(--s-24);box-shadow:0 0 0 var(--s-16) var(--surface)}
+#legale-testo{max-width:var(--testo-max);margin:0 auto}
+#legale-testo h1{font-size:var(--t-32)}#legale-testo [id]{scroll-margin-top:72px}
+#legale-testo h2{font-size:var(--t-20);text-transform:none;letter-spacing:0;color:var(--navy);margin:var(--s-32) 0 var(--s-8)}
+#legale-testo .indice{margin:0 0 var(--s-24);padding:var(--s-12) var(--s-16);border:1px solid var(--line);border-radius:var(--r)}#legale-testo .indice p{margin:0 0 var(--s-4);font-size:var(--t-14);font-weight:var(--w-700);color:var(--dim)}#legale-testo .indice ul{list-style:none;margin:0;padding:0}#legale-testo .indice li{margin:0}#legale-testo .indice a{display:inline-flex;min-height:44px;align-items:center;font-size:var(--t-14)}
+#legale-testo .foot{display:none}
 @media(max-width:760px){
   /* B-5a (porte-progetto §2.1, decisione 17): cinque parole, colonne larghe quanto la
      parola con un minimo di 44 px. Con cinque colonne uguali, a 320 px «Statistiche»
@@ -1433,17 +1464,20 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
 
   <section class="account-panel" id="info" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden><div class="account-card">
     <h2 id="info-title" tabindex="-1">Info e diagnostica</h2><button class="btn" data-info-chiudi>Chiudi</button>
+    <div data-info-parte="info">
     <button class="text-btn" data-v="statistiche">Vedi le Statistiche</button>
-    <p class="sub">Versione e archivio delle risposte. Quando qualcosa non torna,
+    <p class="sub">La versione del sito e le tue risposte. Quando qualcosa non torna,
       la risposta comincia da qui — e il pallino ambra sull’avatar si accende da solo.</p>
 
     <h2>Versione</h2>
     <div class="card">
       <p class="note" id="i-ver">…</p>
     </div>
+    </div>
 
-    <h2 id="info-importa" tabindex="-1">Archivio delle risposte</h2>
-    <button class="btn" data-account="porta">Accedi o apri Account</button>
+    <div data-info-parte="dati">
+    <h2 id="info-importa" tabindex="-1">Le tue risposte</h2>
+    <button class="btn" data-account="porta" id="info-accedi">Accedi o crea un account</button>
     <div class="card">
       <p class="note" id="i-archivio">…</p>
       <!-- La prova resta in memoria; l'account usa il server e una copia locale isolata. -->
@@ -1455,7 +1489,9 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
       <p class="note" style="margin-top:var(--s-12)">Senza account le risposte della pagina non vengono conservate. Con l'account le risposte sono legate alla tua email e arrivano al nostro server in chiaro. Puoi scaricare il file dei progressi e importare un file precedente.</p>
       <button class="btn" id="azzera" style="margin-top:var(--s-12)">Azzera i progressi su questo dispositivo</button>
     </div>
+    </div>
 
+    <div data-info-parte="info">
     <h2>Il sito</h2>
     <div class="card">
       <p class="note">Rotta Giusta e' software libero: il codice e' pubblicato con licenza MIT
@@ -1472,6 +1508,7 @@ html[data-volto=carta] .home-tappa .mini-risposte>span.giusta{border-color:var(-
       <summary>La banca è del 2022, la norma è andata avanti — i difetti dichiarati</summary>
       <div class="note" id="difetti-testo">…</div>
     </details>
+    </div>
   </div></section>
 
 
@@ -2027,7 +2064,10 @@ async function chiamaApi(metodo, percorso, corpo, signal) {
 function pannelloAccount(html) {
   const el = document.getElementById('account');
   S.accountOrigine ||= document.activeElement;
-  document.getElementById('account-card').innerHTML = html + (S.conto && !S.conto.verificata ? `<div data-verifica-account>${document.getElementById('conto-verifica').innerHTML}</div>` : '');
+  // La scadenza della conferma non si appende piu' a ogni pannello (P-128): sta nel Profilo, nel
+  // passo dopo la registrazione, nella Home e nel riepilogo. Appesa a tutti, nel Profilo i suoi due
+  // pulsanti comparivano due volte, e nella finestra d'uscita accanto a «Esci».
+  document.getElementById('account-card').innerHTML = html;
   el.hidden = false;
   const titolo = el.querySelector('h2');
   if (titolo) { titolo.tabIndex = -1; titolo.focus(); }
@@ -2067,16 +2107,31 @@ function ritornoModulo() {
 function moduloUnico(origine = 'intestazione', email = '') {
   if (!API) return pannelloAccount('<h2 id="account-title">Account non disponibile qui</h2><p>Scarica le risposte di questa pagina e apri <a href="https://rottagiusta.it/" target="_blank" rel="noopener">rottagiusta.it</a> per registrarti.</p><button class="btn" data-account="torna">Torna all’attività</button>');
   S.modulo = { origine, email, password: '' };
-  if (origine === 'intestazione') queueMicrotask(aggiungiPorteProfilo);
+  // L'ordine del primo schermo (P-128, C-6; P-120 n. 8): i campi, le condizioni e i 18 anni,
+  // «Continua» e il ritorno; l'informativa dopo, in un <details>. Fino a P-128 due paragrafi di
+  // informativa stavano prima di «Continua», e a 375×667 «Continua» finiva a 677–726 px.
   pannelloAccount(`<h2 id="account-title">${origine === 'invito' ? 'Conserva le risposte' : 'Accedi o crea un account'}</h2>${origine === 'invito' ? '<p>Salva le risposte di questa pagina e ritrovale quando torni.</p>' : ''}
-    <label>Email<input type="email" name="email" autocomplete="username" value="${esc(email)}"></label>
-    <label>Password<input type="password" name="password" autocomplete="${origine === 'invito' ? 'new-password' : 'current-password'}"></label>
-    <button class="btn" data-account="mostra">Mostra password</button>
-    <p>Se non hai ancora un account, lo crei con questa email e questa password. Almeno 15 caratteri: puoi usare una frase di tre o quattro parole.</p>
-    <p>L'email serve per accedere, recuperare la password e ricevere gli avvisi sull'account. Nessuna newsletter. Puoi scaricare e cancellare i tuoi dati; dopo due anni di inattività ti avvisiamo prima di cancellarli. <a href="/privacy">Come trattiamo i dati</a></p>
+    ${campiModulo(email, '', origine)}
     ${FRASE_CONDIZIONI}
     <p id="account-esito" role="status" aria-live="polite"></p>
-    <div class="account-actions"><button class="btn primary" data-account="avanti">Continua</button><button class="btn" data-account="reimposta">Ho dimenticato la password</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>`);
+    <div class="account-actions"><button class="btn primary" data-account="avanti">Continua</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>
+    ${codaModulo()}`);
+}
+/** I due campi e la nota sulla password: gli stessi nel modulo e dopo un accesso sbagliato. */
+function campiModulo(email, password, origine) {
+  return `<label>Email<input type="email" name="email" autocomplete="username" value="${esc(email)}"></label>
+    <label>Password<input type="password" name="password" autocomplete="${origine === 'invito' ? 'new-password' : 'current-password'}" value="${esc(password)}"></label>
+    <p class="nota-modulo">Se non hai ancora un account, lo crei con questa email e questa password: almeno 15 caratteri, anche una frase di tre o quattro parole. <button class="text-btn" data-account="mostra">Mostra password</button></p>`;
+}
+/**
+ * Sotto le azioni: «Ho dimenticato la password», l'informativa in un <details> e, da anonimi,
+ * una porta sola verso Info e le risposte di questa pagina. Le porte del Profilo — data,
+ * preparazione, legali — sono di chi ha l'account (P-120 n. 8): da anonimi la data e le
+ * scelte stanno in Esame, i legali nel piè di pagina.
+ */
+function codaModulo() {
+  return `<div class="account-actions coda-modulo"><button class="text-btn" data-account="reimposta">Ho dimenticato la password</button><button class="text-btn" data-profilo="info" data-profilo-info="info">Info e risposte di questa pagina</button></div>
+    <details class="informativa"><summary>Come usiamo l'email e i dati</summary><p>L'email serve per accedere, recuperare la password e ricevere gli avvisi sull'account. Nessuna newsletter. Puoi scaricare e cancellare i tuoi dati; dopo due anni di inattività ti avvisiamo prima di cancellarli. <a href="/privacy">Come trattiamo i dati</a></p></details>`;
 }
 // I nomi di ieri, per i chiamanti che restano: un modulo solo, con l'origine.
 function moduloRegistrazione(email = '') { return moduloUnico('invito', email); }
@@ -2094,16 +2149,22 @@ function avantiModulo() {
   datiModulo();
   return S.modulo.origine === 'invito' ? registraConto() : accediConto();
 }
-/** Dall'intestazione, un 401: l'account non lo si crea da solo, lo si offre (§3.2, R-ACC-87). */
+/**
+ * Dall'intestazione, un 401: l'account non lo si crea da solo, lo si offre (§3.2, R-ACC-87).
+ * Il modulo resta compilato e l'email si corregge; «Riprova» e «Crea l'account con questi dati»
+ * hanno lo stesso aspetto, e nessuno dei due e' pieno: non sappiamo se chi scrive ha sbagliato
+ * l'email o e' nuovo (decisione 5 di P-120). Non e' un errore del sito, quindi niente avviso
+ * rosso: la frase sta nello stato del modulo. Fino a P-128 il modulo spariva, la frase era un
+ * `role="alert"` e la sola azione piena era la creazione.
+ */
 function offriCreazione() {
-  const { email } = S.modulo;
+  const { email, password } = S.modulo;
   pannelloAccount(`<h2 id="account-title">Accedi o crea un account</h2>
-    <p role="alert">Non troviamo un account con questa email e questa password.</p>
-    <p>Email: ${esc(email)}</p>
-    <p>Se è la prima volta, puoi creare l'account con questi dati.</p>
+    <p id="account-esito" role="status" aria-live="polite">Non troviamo un account con questa email e questa password. Controlla l'email e la password e riprova; se è la prima volta, puoi creare l'account con questi dati.</p>
+    ${campiModulo(email, password, 'intestazione')}
     ${FRASE_CONDIZIONI}
-    <p id="account-esito" role="status" aria-live="polite"></p>
-    <div class="account-actions"><button class="btn primary" data-account="crea-dati">Crea l'account con questi dati</button><button class="btn" data-account="reimposta" data-email="${esc(email)}">Ho dimenticato la password</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>`);
+    <div class="account-actions due-strade"><button class="btn" data-account="avanti">Riprova</button><button class="btn" data-account="crea-dati">Crea l'account con questi dati</button><button class="btn" data-account="torna">${ritornoModulo()}</button></div>
+    ${codaModulo()}`);
 }
 
 async function fermaConto() {
@@ -2281,6 +2342,8 @@ async function dipingiContoStato() {
     return;
   }
   const s = await contoTx();
+  // Quante righe aspettano il server: il Profilo offre «Riprova l'invio» solo se ce ne sono (P-128).
+  S.daInviare = s.coda.daInviare.length + Object.keys(s.coda.scartate).length + (s.segnaliPendenti ? 1 : 0);
   if (S.invioErrore) {
     S.guastoInvio = true;
     el.innerHTML = `${esc(S.invioErrore)} <button class="btn" data-account="riprova">Riprova l'invio</button>`;
@@ -2369,7 +2432,7 @@ async function registraConto() {
   const panel = document.getElementById('account');
   S.dataProposta = LS.get('esame', null) || document.getElementById('esame-data')?.value || null;
   const { email = '', password = '' } = datiModulo();
-  const b = panel.querySelector('[data-account=avanti], [data-account=crea-dati]');
+  const b = panel.querySelector('[data-account=crea-dati]') || panel.querySelector('[data-account=avanti]');
   if (!b || b.disabled) return;
   b.disabled = true; esitoAccount('Creazione dell’account in corso…');
   const r = await chiamaApi('POST', '/v1/registrazione', { email, password });
@@ -2451,19 +2514,47 @@ async function salvaDataConto(valore) {
 }
 
 function pannelloConto() {
-  queueMicrotask(aggiungiPorteProfilo);
   if (!S.conto) return moduloAccesso();
-  pannelloAccount(`<h2 id="account-title">Il tuo account</h2><p>${esc(S.conto.email)}</p>
-    ${S.postaFallita ? '<p>L\'account è creato, ma non siamo riusciti a spedire la mail di conferma.</p>' : ''}
-    <p>${S.conto.verificata ? 'Email confermata' : 'Email da confermare'}</p>
-    <p>${esc(document.getElementById('conto-stato').textContent)}</p>
-    <p>Data d'esame: ${S.conto.data_esame ? esc(S.conto.data_esame) : 'non indicata'}</p>
-    <p id="account-esito" role="status" aria-live="polite"></p>
-    <div class="account-actions"><button class="btn" data-account="riprova">Riprova l'invio</button><button class="btn" data-account="modifica-data">Modifica la data d'esame</button>
-    ${S.conto.verificata ? '' : '<button class="btn" data-account="rinvia">Rimanda la mail</button><button class="btn" data-account="stato">Ho confermato: verifica lo stato</button>'}
-    <button class="btn" data-account="cambia-password">Cambia password</button><button class="btn" data-account="cambia-email">Cambia email</button>
-    <button class="btn" data-account="azzera-account">Azzera i progressi</button><button class="btn" data-account="cancella-account">Cancella l'account</button>
-    <button class="btn" data-account="esci-ovunque">Esci da tutti i dispositivi</button><button class="btn" data-account="esci">Esci</button><button class="btn" data-account="torna">Torna all’attività</button></div>`);
+  // Il Profilo a gruppi (P-128, C-6; P-120 n. 10): in testa l'account e lo stato dell'invio,
+  // poi le voci, poi l'accesso, in fondo le due azioni che cancellano, con il colore del
+  // pericolo. Fino a P-128 era un muro di undici pulsanti uguali, con «Azzera i progressi» e
+  // «Cancella l'account» come «Cambia email», «Riprova l'invio» anche senza niente da inviare, e
+  // le voci in fondo, appese dopo. «Riprova l'invio» c'e' solo con qualcosa da inviare.
+  const scade = S.conto.scade_se_non_verificata
+    ? new Date(S.conto.scade_se_non_verificata).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }) : 'una data non disponibile';
+  const conferma = S.conto.verificata ? '<p>Email confermata</p>'
+    : `<p>Conferma ${esc(S.conto.email)} entro il ${scade}: apri il link che ti abbiamo spedito. Se non lo fai, l'account e le sue risposte saranno cancellati.</p>
+      <div class="account-actions"><button class="btn" data-account="rinvia">Rimanda la mail</button><button class="btn" data-account="stato">Ho confermato: verifica lo stato</button></div>`;
+  const invio = document.getElementById('conto-stato').textContent.trim();
+  pannelloAccount(`<h2 id="account-title">Il tuo account</h2>
+    <button class="text-btn profilo-ritorno" data-account="torna">${ritornoModulo()}</button>
+    <section class="profilo-gruppo" data-profilo-gruppo="account">
+      <p class="profilo-email">${esc(S.conto.email)}</p>
+      ${S.postaFallita ? '<p>L\'account è creato, ma non siamo riusciti a spedire la mail di conferma.</p>' : ''}
+      ${conferma}
+      ${invio ? `<p>${esc(invio)}</p>` : ''}
+      <div class="account-actions" data-profilo-riprova ${S.daInviare || S.guastoInvio ? '' : 'hidden'}><button class="btn" data-account="riprova">Riprova l\'invio</button></div>
+      <p id="account-esito" role="status" aria-live="polite"></p>
+    </section>
+    <section class="profilo-gruppo" data-profilo-gruppo="voci"><h3>Profilo</h3>
+      <p class="nota-modulo">Data d'esame: ${S.conto.data_esame ? esc(S.conto.data_esame) : 'non indicata'}</p>
+      <div class="profilo-porte"><button class="btn" data-profilo-data>Data d'esame</button><button class="btn" data-profilo-scelte>Che cosa stai preparando?</button><button class="btn" data-profilo-info="dati">Dati</button><button class="btn" data-profilo-info="info" data-profilo="info">Info e diagnostica</button></div>
+      <p class="profilo-legali"><a href="/privacy">Privacy</a> · <a href="/avvertenza#condizioni">Condizioni per l'account</a> · <a href="/avvertenza">Avvertenza</a></p>
+    </section>
+    <section class="profilo-gruppo" data-profilo-gruppo="accesso"><h3>Accesso</h3>
+      <div class="account-actions"><button class="btn" data-account="cambia-password">Cambia password</button><button class="btn" data-account="cambia-email">Cambia email</button><button class="btn" data-account="esci-ovunque">Esci da tutti i dispositivi</button><button class="btn" data-account="esci">Esci</button></div>
+    </section>
+    <section class="profilo-gruppo profilo-pericolo" data-profilo-gruppo="pericolo"><h3>Cancellare</h3>
+      <p class="nota-modulo">Tutte e due chiedono la password, e non si tornano indietro. Scarica i progressi da Dati, prima.</p>
+      <div class="account-actions"><button class="btn pericolo" data-pericolo data-account="azzera-account">Azzera i progressi</button><button class="btn pericolo" data-pericolo data-account="cancella-account">Cancella l'account</button></div>
+    </section>`);
+  // Il conto delle righe da inviare può essere più fresco del pannello: un invio che
+  // fallisce per la rete riprova da solo e non ridipinge lo stato (P-128).
+  contoTx().then((st) => {
+    S.daInviare = st.coda.daInviare.length + Object.keys(st.coda.scartate).length + (st.segnaliPendenti ? 1 : 0);
+    const r = document.querySelector('#account [data-profilo-riprova]');
+    if (r) r.hidden = !(S.daInviare || S.guastoInvio);
+  }).catch(() => {});
 }
 
 async function salvaSegnali(punti) {
@@ -2710,7 +2801,11 @@ async function uscitaConto(dopoDownload = false, giaRevocata = false) {
   try { bozze = await bozzeNellaCopia(S.contoDb); }
   catch { return esitoAccount('Non riusciamo a leggere il lavoro di carteggio salvato su questo dispositivo. Riprova prima di uscire.'); }
   if ((bozze.length || (S.cprova?.b && S.cprova.b.stato !== 'salvato')) && !S.uscitaBozzeConfermata) {
-    pannelloAccount(`<h2 id="account-title">Lavoro di carteggio in corso</h2><p>Su questo dispositivo c'è del lavoro di carteggio non concluso: uscendo lo perdi.</p><div class="account-actions"><button class="btn" data-account="torna">Resta qui</button><button class="btn" data-account="copia-cart-uscita">Copia i risultati</button><button class="btn primary" data-account="scarta-cart-uscita">Scarta il lavoro ed esci</button></div>`);
+    // Con le parole di C-1 (P-123): il lavoro in corso ha un nome solo, «Prova di carteggio in corso»,
+    // e uscire chiede una scelta esplicita. Lo scarto non e' l'azione piena: e' una perdita (P-128).
+    const lavoro = bozze.slice().sort((x, y) => y.inizio - x.inizio)[0] || S.cprova?.b;
+    const t = lavoro ? testoRipresa(lavoro) : { titolo: 'Prova di carteggio in corso', riga: '', scarta: 'Scarta la prova' };
+    pannelloAccount(`<h2 id="account-title">${t.titolo}</h2><p>${t.riga ? esc(t.riga) + '. ' : ''}Sta solo in questo dispositivo: uscendo dall'account la perdi. Resta qui per finirla, o copia i risultati prima di uscire.</p><div class="account-actions"><button class="btn primary" data-account="torna">Resta qui</button><button class="btn" data-account="copia-cart-uscita">Copia i risultati</button><button class="btn pericolo" data-pericolo data-account="scarta-cart-uscita">${t.scarta} ed esci</button></div>`);
     return;
   }
   S.uscitaBozzeConfermata = false;
@@ -3030,20 +3125,25 @@ function statoArchivio() {
   const ul = ARCH.ultimaScrittura
     ? new Date(ARCH.ultimaScrittura).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
     : 'nessuna in questa apertura';
+  // Il gergo esce dal testo che si legge (P-128; P-120 n. 31): «copia di questo account in
+  // IndexedDB», «0,1 MB su 10240,1» stanno nei dettagli tecnici, chiusi, per la diagnosi.
   const dove = S.conto ? 'copia di questo account in IndexedDB, più server' : 'memoria della pagina aperta';
+  const b = (x) => `<b style="color:var(--fg)">${x}</b>`;
   el.innerHTML =
-    `risposte ai quiz <b style="color:var(--fg)">${n('q')}</b> · tecniche <b style="color:var(--fg)">${n('t')}</b> · ` +
-    `carteggio <b style="color:var(--fg)">${n('c')}</b> · prove <b style="color:var(--fg)">${n('s')}</b> · ` +
-    `${S.conto ? 'ultima scrittura locale' : 'nessun salvataggio automatico'} <b style="color:var(--fg)">${S.conto ? ul : ''}</b> · archivio in ${dove}` +
-    (ARCH.erroreLettura ? `<br><b style="color:var(--ko)">Lettura fallita (${esc(ARCH.erroreLettura)}). Questo non significa che i progressi siano stati cancellati.</b>` : '') +
+    `Su questo dispositivo: risposte ai quiz ${b(n('q'))} · tecniche ${b(n('t'))} · carteggio ${b(n('c'))} · prove ${b(n('s'))}.<br>` +
+    (S.conto ? `Le risposte stanno nel tuo account e, finché non arrivano al server, anche qui. Ultimo salvataggio qui: ${b(ul)}.`
+      : 'Restano solo finché questa pagina è aperta: niente si salva da solo.') +
+    (ARCH.erroreLettura ? `<br><b style="color:var(--ko)">Non riusciamo a leggere le risposte salvate qui (${esc(ARCH.erroreLettura)}). Questo non significa che i progressi siano stati cancellati.</b>` : '') +
     (ARCH.errore
       ? `<br><b style="color:var(--ko)">Ultima scrittura fallita (${esc(ARCH.errore)}).</b> Le risposte date da ` +
         'allora potrebbero non essere salvate: <b>scarica i progressi adesso</b>.'
-      : '');
+      : '') +
+    `<details class="info-tecnico"><summary>Dettagli tecnici</summary><span id="i-tecnico">archivio in ${dove}</span></details>`;
   ARCH.stima().then((s) => {
     if (!s || !s.quota) return;
     const mb = (x) => (x / 1048576).toFixed(1).replace('.', ',');
-    el.innerHTML += ` · spazio usato dal sito <b style="color:var(--fg)">${mb(s.usage)} MB</b> su ${mb(s.quota)} disponibili`;
+    const t = document.getElementById('i-tecnico');
+    if (t) t.innerHTML += ` · spazio usato dal sito ${mb(s.usage)} MB su ${mb(s.quota)} disponibili`;
   });
 
   DIAG.arch = !!ARCH.errore || ARCH.lettura === 'errore';
@@ -4279,8 +4379,11 @@ function testoConservazione() {
 }
 
 /** Gli avvisi del ciclo, prima di tutto il resto (§3). */
-function avvisiCiclo() {
-  return '<div class="route-alert error" data-fine-save-warning role="alert" hidden></div>' + (S.conto && !S.conto.verificata ? `<div data-verifica-account>${document.getElementById('conto-verifica').innerHTML}</div>` : '') + (!API ? '<p>Su questo indirizzo non si può creare un account. Scarica le risposte della pagina e apri <a href="https://rottagiusta.it/" target="_blank" rel="noopener">rottagiusta.it</a> per conservarle.</p>' : '');
+function avvisiCiclo(striscia = false) {
+  // La striscia della conferma sta nel riepilogo, dove una registrazione dall'invito torna, e non
+  // sopra la revisione o l'anteprima di una riprova (P-128): li' si studia. La scadenza resta
+  // detta nella Home e nel Profilo (R-ACC-47).
+  return '<div class="route-alert error" data-fine-save-warning role="alert" hidden></div>' + (striscia && S.conto && !S.conto.verificata ? `<div data-verifica-account>${document.getElementById('conto-verifica').innerHTML}</div>` : '') + (!API ? '<p>Su questo indirizzo non si può creare un account. Scarica le risposte della pagina e apri <a href="https://rottagiusta.it/" target="_blank" rel="noopener">rottagiusta.it</a> per conservarle.</p>' : '');
 }
 
 const plurDomande = (n) => (n === 1 ? '1 domanda' : `${n} domande`);
@@ -4328,7 +4431,7 @@ function htmlRiepilogo(ctx, r) {
   }
   const blocco = r.errate && p.stato !== 'pronta' && p.stato !== 'nessun errore'
     ? `<div class="route-alert error" role="alert"><div>${motivoRiprova(p)}</div></div>` : '';
-  return `<div class="ciclo">${avvisiCiclo()}${testa}${msg.map((t) => `<p>${t}</p>`).join('')}${blocco}
+  return `<div class="ciclo">${avvisiCiclo(true)}${testa}${msg.map((t) => `<p>${t}</p>`).join('')}${blocco}
     ${azioniRiepilogo(ctx, r)}
     ${testoConservazione()}
     ${(!ctx.sim || r.risposte) && !ctx.rinuncia ? invitoAccount(ctx.sim) : ''}
@@ -5277,6 +5380,8 @@ function sfondoInerte() {
 /** Versione della banca caricata e stato delle risposte in questa apertura. */
 function dipingiInfo() {
   statoArchivio();
+  // Chi e' dentro non ha bisogno di «Accedi» in Info (P-128; P-120 n. 15).
+  el('info-accedi').hidden = !!(S.conto && !S.sessioneScaduta);
   const dev = S.meta?.versione || '?';
   document.getElementById('i-ver').innerHTML = `su questo dispositivo <b>v${esc(dev)}</b><br>Dopo un aggiornamento del sito, ricarica questa pagina per prendere la nuova versione.`;
 }
@@ -6507,7 +6612,9 @@ addEventListener('keydown', (e) => {
   if (!document.getElementById('account').hidden) {
     if (e.key === 'Escape') { e.preventDefault(); chiudiAccount(); }
     if (e.key === 'Tab') {
-      const elementi = [...document.querySelectorAll('#account button:not([disabled]), #account input:not([disabled]), #account a[href], #account select:not([disabled])')].filter((x) => x.offsetParent !== null);
+      // Il <summary> dell'informativa conta, il contenuto di un <details> chiuso no (P-128).
+      const elementi = [...document.querySelectorAll('#account button:not([disabled]), #account input:not([disabled]), #account a[href], #account select:not([disabled]), #account summary')]
+        .filter((x) => x.offsetParent !== null && (!x.closest('details:not([open])') || x.matches('details:not([open]) > summary')));
       if (elementi.length && (e.shiftKey ? document.activeElement === elementi[0] || document.activeElement === document.getElementById('account-title') : document.activeElement === elementi.at(-1))) {
         e.preventDefault(); (e.shiftKey ? elementi.at(-1) : elementi[0]).focus();
       }
@@ -7142,20 +7249,35 @@ async function mostraLegale(url) {
     for(const n of contenuto.querySelectorAll('*'))for(const a of [...n.attributes])if(a.name.startsWith('on'))n.removeAttribute(a.name);
     el('legale-testo').replaceChildren(...[...contenuto.childNodes].map(n=>document.importNode(n,true)));
     const h=el('legale-testo').querySelector(url.includes('#condizioni')?'#condizioni':'h1,h2');
-    if(h){h.id=url.includes('#condizioni')?'condizioni':'legale-titolo';pannello.setAttribute('aria-labelledby',h.id);h.tabIndex=-1;h.focus();h.scrollIntoView();}
+    if(h){h.id=url.includes('#condizioni')?'condizioni':'legale-titolo';pannello.setAttribute('aria-labelledby',h.id);h.tabIndex=-1;h.focus({preventScroll:true});
+      // Dall'alto, con «Chiudi» in vista (P-128, P-120 n. 31): fino a P-128 scrollIntoView sul
+      // titolo portava «Chiudi» fuori dallo schermo. Le condizioni si aprono sul loro titolo,
+      // che scroll-margin-top tiene sotto «Chiudi».
+      for(const sc of [pannello,...pannello.querySelectorAll('.account-card')])sc.scrollTop=0;
+      if(url.includes('#'))h.scrollIntoView({block:'start'});}
   } catch {
     el('legale-testo').innerHTML=`<h2 id="legale-titolo">Non riusciamo ad aprire questo testo.</h2><p>Le risposte sono ancora in questa pagina.</p><button class="btn" data-legale="riprova">Riprova</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Apri in una nuova scheda</a>`;
   }
 }
 function apriLegale(url) {if(NAV_UI.salto){NAV_UI.rinviati.push(()=>apriLegale(url));return;}ricordaNavigazione();NAV_UI.sottoLegale={account:!el('account').hidden,info:!el('info').hidden};spingi({tipo:'legale',url,sezione:NAV_UI.sezione,segmento:NAV_UI.segmento},url);mostraLegale(url);}
 function chiudiLegale() {el('legale').hidden=true; const k=NAV_UI.pos-1;if(k>=0)saltoA(NAV_UI.pila[k]);}
-function aggiungiPorteProfilo() {
-  if(el('account').hidden || el('account').querySelector('[data-menu-profilo]'))return;
-  el('account-card').insertAdjacentHTML('beforeend',`<div data-menu-profilo class="profilo-porte"><button class="btn" data-profilo-scelte>Che cosa stai preparando?</button><button class="btn" data-profilo-scelte>Data d'esame</button><button class="btn" data-profilo-info="dati">Dati</button><button class="btn" data-profilo-info="info" data-profilo="info">Info e diagnostica</button><a href="/privacy">Privacy</a><a href="/avvertenza#condizioni">Condizioni per l'account</a><a href="/avvertenza">Avvertenza</a></div>`);
-}
 function apriProfilo() {return S.conto && !S.sessioneScaduta?pannelloConto():moduloAccesso();}
-function apriInfo() {
-  S.infoOrigine=document.activeElement;el('info').hidden=false;dipingiInfo();el('info-title').focus();
+/**
+ * Info e Dati sono lo stesso pannello in due modi (P-128; P-120 n. 15): «Dati» mostra il solo
+ * archivio delle risposte, con il suo titolo, «Info e diagnostica» tutto. Fino a P-128 «Dati»
+ * apriva Info. Aperti dal Profilo, chiudendoli si torna al Profilo con il fuoco sulla porta
+ * (P-120 n. 12): fino a P-128 il fuoco andava sul body e il Profilo non tornava.
+ */
+function apriInfo(modo='info') {
+  S.infoOrigine=document.activeElement;const i=el('info');i.dataset.modo=modo;el('info-title').textContent=modo==='dati'?'Dati':'Info e diagnostica';
+  i.hidden=false;dipingiInfo();el('info-title').focus();
+}
+function chiudiInfo() {
+  el('info').hidden=true;
+  const da=S.infoDaProfilo;S.infoDaProfilo=null;
+  if(da&&S.conto){pannelloConto();el('account').querySelector(`[data-profilo-info="${da}"]`)?.focus();return;}
+  if(da){moduloUnico(S.modulo?.origine||'intestazione');el('account').querySelector(`[data-profilo-info="${da}"]`)?.focus();return;}
+  S.infoOrigine?.focus();
 }
 function scelteConfermate() {return S.conto && campiProfilo()?{abilitazione:S.conto.abilitazione,conseguimento:S.conto.conseguimento}:NAV_UI.scelte;}
 function campiProfilo() {return ['abilitazione','conseguimento'].every(k=>S.conto?.campi_profilo?.includes(k));}
@@ -7207,15 +7329,19 @@ document.addEventListener('click',async ev=>{
   const stop=()=>{ev.preventDefault();ev.stopImmediatePropagation();};
   if(NAV_UI.salto){stop();NAV_UI.rinviati.push(()=>t.click());return;}
   if(t.matches('a') && (ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0))return;
+  // L'indice di un testo legale aperto sopra il lavoro: si scorre al titolo, l'indirizzo non cambia (P-128).
+  if(t.matches('#legale-testo a[href^="#"]')){stop();const h=el('legale-testo').querySelector(`[id="${CSS.escape(t.getAttribute('href').slice(1))}"]`);if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start'});}return;}
   if(t.matches('a[href]') && t.target!=='_blank') {
     const u=new URL(t.href,location.href);
-    if(u.origin===location.origin && ['/privacy','/avvertenza'].includes(u.pathname)){stop();return apriLegale(u.pathname+u.hash);}
+    // Il link prende il fuoco prima di aprire il testo: chiudendolo, il fuoco torna li' (P-128, P-120 n. 12).
+    if(u.origin===location.origin && ['/privacy','/avvertenza'].includes(u.pathname)){stop();t.focus({preventScroll:true});return apriLegale(u.pathname+u.hash);}
     if(u.origin===location.origin && ['/', '/app'].includes(u.pathname) && !t.dataset.v){stop();el('legale').hidden=true;el('account').hidden=true;return naviga(u.pathname+u.search+u.hash);}
   }
   if(t.dataset.legale){stop();if(t.dataset.legale==='chiudi')return chiudiLegale();return mostraLegale(voceAttuale()?.url||'/privacy');}
   if(t.dataset.v){stop();return naviga('/?sezione='+t.dataset.v);}
-  if(t.dataset.infoChiudi!==undefined){stop();el('info').hidden=true;S.infoOrigine?.focus();return;}
-  if(t.dataset.profiloInfo){stop();const origine=S.accountOrigine;el('account').hidden=true;apriInfo();S.infoOrigine=origine;return;}
+  if(t.dataset.infoChiudi!==undefined){stop();return chiudiInfo();}
+  if(t.dataset.profiloInfo){stop();const origine=S.accountOrigine,dalProfilo=!el('account').hidden;el('account').hidden=true;apriInfo(t.dataset.profiloInfo);S.infoOrigine=origine;S.infoDaProfilo=dalProfilo?t.dataset.profiloInfo:null;return;}
+  if(t.dataset.profiloData!==undefined){stop();return azioneAccount({dataset:{account:'modifica-data'}});}
   if(t.dataset.profiloScelte!==undefined){stop();return moduloScelte(false);}
   if(t.dataset.scelte){stop();return salvaScelte(t.dataset.scelte);}
   if(t.dataset.scelteAzzera){stop();return salvaScelte(t.dataset.scelteAzzera,true);}
@@ -7256,8 +7382,8 @@ document.addEventListener('submit',ev=>{
 });
 document.addEventListener('keydown',ev=>{
   const panel=[...document.querySelectorAll('[aria-modal="true"]')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden').at(-1);if(!panel||!['legale','info','uscita'].includes(panel.id))return;
-  if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();if(panel.id==='legale')chiudiLegale();else panel.hidden=true;}
-  if(ev.key==='Tab') {const a=[...panel.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(x=>x.offsetParent!==null);if(!a.length)return;const i=a.indexOf(document.activeElement);if(ev.shiftKey&&i<=0){ev.preventDefault();a.at(-1).focus();}else if(!ev.shiftKey&&(i<0||i===a.length-1)){ev.preventDefault();a[0].focus();}}
+  if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();if(panel.id==='legale')chiudiLegale();else if(panel.id==='info')chiudiInfo();else panel.hidden=true;}
+  if(ev.key==='Tab') {const a=[...panel.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent!==null&&(!x.closest('details:not([open])')||x.matches('details:not([open])>summary')));if(!a.length)return;const i=a.indexOf(document.activeElement);if(ev.shiftKey&&i<=0){ev.preventDefault();a.at(-1).focus();}else if(!ev.shiftKey&&(i<0||i===a.length-1)){ev.preventDefault();a[0].focus();}}
 },true);
 
 // Esc chiude la preparazione aperta, come il suo ritorno (P-121 n. 6, decisione 5). Le finestre,

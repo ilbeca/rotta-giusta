@@ -112,6 +112,86 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
   38 s, con la 8620 guardata libera per 90 s, verde al primo giro intero;
   guardiano verde.
 
+### Corretto — P-128 (C-6): l'account, il Profilo e le pagine legali
+
+- **Il modulo per entrare non stava nel primo schermo.** Misurato sulla pagina di `main`: aperto
+  dall'avatar a 375×667 «Continua» stava a 677–726 px e il ritorno a 815–864, sotto
+  l'informativa, la password dimenticata e sette porte del Profilo che chi non ha l'account non
+  usa; dal riepilogo, a 1280×800, il ritorno a 761–811 su 800. Ora l'ordine è: i campi, la
+  frase delle condizioni e dei 18 anni (R-ACC-75), «Continua», il ritorno; poi la password
+  dimenticata, una porta sola a Info per scaricare le risposte della pagina, e l'informativa in
+  un `<details>` chiuso, con il suo testo intatto.
+- **Dopo un accesso sbagliato il modulo si svuotava.** L'email spariva, la frase era un avviso
+  rosso (`role="alert"`) e «Crea l'account con questi dati» era l'unico pulsante pieno: la
+  strada più facile era creare un secondo account con un'email scritta male. Ora i dati restano
+  scritti e l'email si corregge; «Riprova» e la creazione hanno lo stesso peso, nessuno pieno.
+  L'account nasce ancora solo dal tocco che lo dice (R-ACC-87).
+- **La striscia della conferma copriva la revisione**: ogni pannello e ogni ciclo la portavano.
+  Ora sta nella Home, nel Profilo e nel riepilogo, dove torna chi si è appena registrato e la
+  scadenza va detta dal primo momento (R-ACC-47); non sopra il runner né la revisione.
+- **Il Profilo è a gruppi**: l'account in testa — email, conferma con la sua scadenza, stato
+  dell'invio —, poi le voci, poi l'accesso, e in fondo «Azzera i progressi» e «Cancella
+  l'account» con il testo e il bordo di `--ko`, con la conferma con la password di sempre. Prima
+  le due azioni distruttive stavano in mezzo, come le altre. «Riprova l'invio» compare solo
+  quando c'è qualcosa da inviare: prima c'era anche con tutto confermato. **Trovato
+  facendolo:** quando l'invio fallisce per la rete la pagina riprova da sola e non ridipinge lo
+  stato, quindi il Profilo aperto subito dopo non sapeva della riga in coda: ora il conto si
+  rilegge dalla copia all'apertura.
+- **Le porte vanno dove dicono.** «Dati» apriva Info intero; ora apre il solo pannello dei dati,
+  con il suo titolo. Info non offre più «Accedi o crea un account» a chi è dentro. Il Profilo
+  aperto dalla Home dice «Torna alla Home», non «Torna all'attività». Chiudendo Info, Dati o un
+  testo legale aperti dal Profilo si torna al Profilo, con il fuoco sulla porta: prima il
+  Profilo non tornava e il fuoco cadeva sul body.
+- **Info parla a chi studia.** Diceva «archivio in copia di questo account in IndexedDB, più
+  server · spazio usato dal sito 0,1 MB su 10240,1 disponibili»; ora «Su questo dispositivo:
+  risposte ai quiz N · tecniche N · carteggio N · prove N» e dove stanno, in parole. Il
+  dettaglio tecnico sta in «Dettagli tecnici», chiusi. Il pallino ambra e «ultima scrittura
+  fallita» restano (R-STA-05).
+- **Le pagine legali hanno l'aspetto del sito.** `/privacy` e `/avvertenza` avevano il tema scuro
+  di prima del ridisegno, il carattere di sistema, i titoli a 13 px in maiuscolo e righe fino a
+  103 caratteri. Ora il fondo bianco e l'inchiostro della Regata, Manrope dal file del sito, i
+  titoli a 20 px, righe sotto i 75 caratteri, e in testa «In questa pagina», un indice con un
+  link per ogni titolo. **Il testo non è cambiato**: sono stati aggiunti l'indice e gli `id` dei
+  titoli; l'ancora `#condizioni` resta una, sul titolo delle condizioni. Aperte sopra il lavoro
+  si aprono dall'inizio — le condizioni dal loro titolo — con «Chiudi» in vista: prima la
+  finestra scorreva fino al titolo e «Chiudi» finiva sopra lo schermo.
+- **Uscire con una prova di carteggio in corso** dice «Prova di carteggio in corso», con le
+  parole di C-1, e offre «Resta qui», «Copia i risultati» e «Scarta la prova ed esci», non pieno.
+  Prima: «lavoro di carteggio non concluso» e «Scarta il lavoro ed esci».
+- **`PRODUCT.md`**: la riga del menu dice Home · Esame · Allenati · Carteggio · Statistiche, più
+  l'avatar. Nient'altro.
+- **Prima i controlli, rossi sulla pagina di `main`.** Un gruppo nuovo del banco del client,
+  C-30, in otto parti — modulo, sbagliato, striscia, profilo, porte, info, legali, uscita —,
+  ognuna rossa al primo passo con il difetto qui sopra. Modulo, sbagliato, legali e uscita
+  girano anche sulla pagina di riferimento del client, che ha imparato il modulo nuovo, il
+  `401` che tiene i dati, i legali come finestre dall'inizio e l'uscita con le parole nuove; le
+  altre quattro vogliono il Profilo e Info della pagina vera, e le loro rotture si applicano a
+  una sua copia. C-15 e C-19 cercano la frase nuova dell'uscita; N-01 chiude la finestra a cui
+  si torna dopo aver scaricato le risposte; C-08 riprova dal modulo rimasto compilato, con
+  «Riprova». **Senza account le scelte si dicono in Esame**, non più dal Profilo del modulo: il
+  banco di N-01:storage e N-01:esame ci passa, e la pagina di riferimento ha imparato a salvarle
+  da Esame come la pagina vera.
+- **Trovato dalla suite, e corretto:** con l'informativa chiusa in fondo al modulo, Tab dal suo
+  `<summary>` usciva dalla finestra e il fuoco cadeva sul body (T-05). La trappola del fuoco
+  conta ora il `<summary>` e salta il contenuto di un `<details>` chiuso, nelle due pagine. E la
+  frase sotto la password era a 14 px con i margini fuori scala (T-13): ora è testo corrente.
+- **Provato al contrario:** diciannove rotture, tutte rosse per il loro motivo — dieci della
+  pagina di riferimento, sei di una copia della pagina vera e tre dei file legali. Otto rotture
+  vecchie seguono il testo nuovo senza cambiare che cosa rompono: il 401 che distingue l'email
+  sconosciuta, il modulo sotto il riepilogo, «Il tuo esame» senza account, l'offerta senza le
+  condizioni, le due ancore ripetute dell'avvertenza, la data in sessionStorage e «Scelte
+  salvate» senza account.
+- Specifica: il §5.2, il §5.4 e il §7.8 dicono l'account com'è; entrano R-ACC-90…95, R-ARCH-22 e
+  R-BOZZA-11. Il §9.4 e il §12 di `docs/account-client-progetto.md` hanno la frase nuova
+  dell'uscita.
+- **Guardato:** schermate prima e dopo in `docs/collaudo-c6/`, a 375×667, 375×812 e 1280×800, senza
+  account e con due account di prova sul server in locale, uno confermato e uno no.
+- **Suite:** motore 240/244 con i quattro skip previsti e server 89/89, con Node 26.13 (motore e
+  server non toccati; la LTS 24 non c'è sul disco); dati 289; specifica **1.402** (erano 1.370);
+  interfaccia **8.466** (erano 8.256) in 6 min 50 s, con la 8620 guardata libera per 90 s; il
+  primo giro intero aveva 38 rossi nei gruppi vecchi, quelli corretti qui sopra, il secondo 6 (le
+  rotture delle scelte), il terzo nessuno; guardiano verde.
+
 ## [0.39.0] — 2026-12-15
 
 **Allenati si legge meglio, e il sito ha un aspetto solo.** Nelle preparazioni

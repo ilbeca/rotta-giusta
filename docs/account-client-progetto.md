@@ -788,9 +788,13 @@ scarto con la sua conferma.
 
 **Uscita e altre schede.** «Esci» (§10) conta, oltre alle righe pendenti, **le
 bozze della copia** — di qualunque scheda, perché stanno lì — e il testo non
-ancora confermato di questa scheda. Con del lavoro: «Su questo dispositivo c'è
-del lavoro di carteggio non concluso: uscendo lo perdi.», con «Resta qui»,
-«Copia i risultati» e «Scarta il lavoro ed esci», che è lo scarto esplicito.
+ancora confermato di questa scheda. Con del lavoro: «Prova di carteggio in
+corso» (o «Esercizi di carteggio in corso»), «… Sta solo in questo dispositivo:
+uscendo dall'account la perdi. Resta qui per finirla, o copia i risultati prima di
+uscire.», con «Resta qui», «Copia i risultati» e «Scarta la prova ed esci», che è
+lo scarto esplicito e non è pieno. *Fino a P-128 (C-6) la frase era «Su questo
+dispositivo c'è del lavoro di carteggio non concluso: uscendo lo perdi.», con
+«Scarta il lavoro ed esci»: ora usa le parole di C-1 (R-BOZZA-11).*
 Una lettura fallita delle bozze non vale «nessuna». **Il conteggio si rifà
 dentro il lucchetto esclusivo dell'uscita**, con le altre schede ferme e prima
 della richiesta di uscita: una bozza scritta da un'altra scheda fra il primo
@@ -1696,7 +1700,7 @@ nome della parte, come quelle di P-46:
   `POST /v1/uscita`; il lavoro resta dopo una ricarica; «Scarta la bozza» chiede
   conferma e senza conferma non cancella; confermata, la bozza non torna.
 - **`C-19:schede`** — la scheda che esce vede il lavoro dell'altra e non esce in
-  silenzio; con «Scarta il lavoro ed esci» la copia sparisce, il runner
+  silenzio; con «Scarta la prova ed esci» la copia sparisce, il runner
   dell'altra scheda si ferma, e scrivendoci **non ricrea la copia**; entrato B
   nella stessa finestra, il lavoro di A non c'è.
 

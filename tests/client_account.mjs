@@ -1601,7 +1601,8 @@ async function c08accesso(b, ctx, v, g) {
       await tab.attendi(js(`return V(${campo('Email')});`), REAZIONE);
       await imposta(tab, 'Email', email);
       await imposta(tab, 'Password', password);
-      if (!await clicca(tab, 'Continua')) await clicca(tab, 'Accedi');
+      // Dopo un 401 il modulo resta compilato e offre «Riprova» (P-128, C-6).
+      if (!await clicca(tab, 'Continua') && !await clicca(tab, 'Riprova')) await clicca(tab, 'Accedi');
       await finche(() => richiesteA(tab, 'POST', '/v1/accesso').length > n, REAZIONE);
       await tab.attendi(js(`return !M().innerText.includes('Accesso in corso');`), REAZIONE);
       return tab.valuta(js(`return M().innerText;`));
@@ -2803,7 +2804,9 @@ const GUASTO_BOZZA = 'Non riusciamo a conservare il testo in questo dispositivo.
 const OFFERTA = 'Prova di carteggio in corso';
 const SCARTA = 'Scarta la prova', SCARTA_SI = 'Sì, scarta la prova';
 const SCADUTO = 'Il tempo della prova è scaduto. Confronta i risultati che avevi scritto';
-const USCITA_BOZZA = 'Su questo dispositivo c\'è del lavoro di carteggio non concluso';
+// Dal P-128 la finestra d'uscita usa le parole di C-1: il titolo «Prova di carteggio in corso», e lo scarto
+// «Scarta la prova ed esci». Fino ad allora: «Su questo dispositivo c'è del lavoro di carteggio non concluso», «Scarta il lavoro ed esci».
+const USCITA_BOZZA = 'uscendo dall\'account la perdi';
 const SCARTO = 'Scarti la prova?';
 // Il nome della verifica che dimostra il difetto di oggi: la dichiarazione in
 // docs/eccezioni-interfaccia.md lo cita parola per parola.
@@ -3092,7 +3095,7 @@ async function c19schede(b, ctx, v, g) {
     const vede = await t2.attendi(testoVisibile(USCITA_BOZZA), REAZIONE);
     v.push({ gruppo: g, nome: 'la scheda che esce conta il lavoro dell\'altra scheda, e non esce in silenzio', ok: vede && !richiesteA(t2, 'POST', '/v1/uscita').length,
       extra: !vede ? `«${USCITA_BOZZA}» non compare nella scheda che esce: in schermata ${await t2.valuta(inSchermata)}` : 'e\' partita una POST /v1/uscita' });
-    await clicca(t2, 'Scarta il lavoro ed esci');
+    await clicca(t2, 'Scarta la prova ed esci');
     const uscita = await finche(async () => copieAccount(await c.conservato(ctx.sito, t2)).length === 0, USCITA);
     const fermo = await t1.attendi(`!(${runnerC})`, REAZIONE);
     await scriviC(t1, 'scritto dopo l\'uscita');
@@ -7423,7 +7426,9 @@ async function uidPagina(tab, c) {
   const n = c.scaricati().length;
   if (!await clic(tab, '[data-dati="scarica"]')) return null;
   const f = await scaricato(c, n);
-  await esc(tab);
+  // Chiuso Info, la pagina torna all'origine vera — il modulo o il Profilo da cui si e' aperto (P-128,
+  // P-120 n. 12) —, e il banco chiude anche quello.
+  for (let i = 0; i < 3 && await tab.valuta(modaleVisibile); i++) { await esc(tab); await pausa(200); }
   await tab.attendi(`!(${modaleVisibile})`, REAZIONE);
   return f ? uidDi(f.dati) : null;
 }
@@ -7688,14 +7693,9 @@ async function n01storage(b, ctx, v, g) {
       await clic(tab, '[data-ciclo="ritorno"]');
       await tocca(tab, null, '#barra [data-v="esame"]');
       await tab.valuta(js(`const d = document.querySelector('#esame-data'); d.value = ${q(data)}; d.dispatchEvent(new Event('change', { bubbles: true })); return true;`));
-      await tocca(tab, null, '#conto-porta'); await tab.attendi(modaleVisibile, REAZIONE);
-      await clicca(tab, 'Che cosa stai preparando?');
-      await tab.attendi(js(`return !!M().querySelector('[name="abilitazione"]')`), REAZIONE);
-      await tab.valuta(js(`M().querySelector('[name="abilitazione"][value="vela"]').click(); M().querySelector('[name="conseguimento"][value="prima"]').click(); return true;`));
-      await clicca(tab, testi(ctx).salvaData);
-      const applicate = await tab.attendi(testoVisibile('Scelte applicate a questa pagina'), REAZIONE) && !await tab.valuta(testoVisibile('Scelte salvate'));
+      // Da P-128 le scelte senza account si dicono in Esame, non nel modulo (sceltePagina()).
+      const applicate = await sceltePagina(tab, ctx, 'vela', 'prima') && !await tab.valuta(testoVisibile('Scelte salvate'));
       w.push({ gruppo: g, nome: 'senza account le scelte valgono per la pagina: «Scelte applicate a questa pagina», mai «Scelte salvate»', ok: applicate, extra: await tab.valuta(inSchermata) });
-      await esc(tab);
       await tocca(tab, null, '#barra [data-v="allenati"]');
       await tab.valuta(js(`const f = document.querySelector('[data-ricerca]'); f.elements.numero.value = ${q(numero)}; return true;`));
       await tocca(tab, null, '[data-ricerca] button');
@@ -8167,23 +8167,25 @@ const statoSelettore = js(`const s = [...document.querySelectorAll(${q(SELETTORE
   return { acceso: s.getAttribute('aria-checked'), testo: s.textContent.replace(/\s*(Acceso|Spento)\s*$/, '').trim(), acceso_perche: t.includes('Acceso perché hai detto che prepari anche la vela'),
     spento_perche: t.includes('Spento perché hai detto solo motore'), url: location.pathname + location.search, stato: JSON.stringify(history.state) };`);
 
-/** Le scelte dal Profilo, senza account: «Scelte applicate a questa pagina», poi la finestra si chiude. */
+/**
+ * Le scelte senza account, da Esame: «Scelte applicate a questa pagina». Fino a P-128 il banco
+ * passava dal Profilo del modulo; da P-128 (C-6) il modulo di chi non ha l'account non porta
+ * le porte del Profilo, e le scelte si dicono in Esame, nel «Che cosa stai preparando?» chiuso.
+ */
 async function sceltePagina(tab, ctx, ab, cons) {
-  await tocca(tab, null, '#conto-porta'); await tab.attendi(modaleVisibile, REAZIONE);
-  await clicca(tab, 'Che cosa stai preparando?');
-  if (!await tab.attendi(js(`return !!M().querySelector('[name="abilitazione"]')`), REAZIONE)) return false;
-  await tab.valuta(js(`M().querySelector('[name="abilitazione"][value=${q(ab)}]').click(); M().querySelector('[name="conseguimento"][value=${q(cons)}]').click(); return true;`));
-  await clicca(tab, testi(ctx).salvaData);
-  const ok = await tab.attendi(testoVisibile('Scelte applicate a questa pagina'), REAZIONE);
-  if (await tab.valuta(modaleVisibile)) { await esc(tab); await tab.attendi(`!(${modaleVisibile})`, REAZIONE); }
+  await tocca(tab, null, '#barra [data-v="esame"]');
+  if (!await tab.attendi(js(`return !!document.querySelector('#esame-scelte [name="e-abilitazione"]')`), REAZIONE)) return false;
+  await tab.valuta(js(`const d = document.querySelector('#esame-modulo'); d.open = true; document.querySelector('#esame-scelte-esito').textContent = '';
+    d.querySelector('[name="e-abilitazione"][value=${q(ab)}]').click(); d.querySelector('[name="e-conseguimento"][value=${q(cons)}]').click(); return true;`));
+  await clic(tab, '[data-scelte="esame"]');
+  const ok = await tab.attendi(js(`const e = document.querySelector('#esame-scelte-esito'); return !!e && V(e) && e.textContent.includes('Scelte applicate a questa pagina');`), REAZIONE);
+  await tab.valuta(js(`document.querySelector('#esame-modulo').open = false; return true;`));
   return ok;
 }
-/** La scelta di abilitazione che la finestra delle scelte mostra adesso, senza cambiarla. */
+/** La scelta di abilitazione che Esame mostra adesso, senza cambiarla. */
 async function abilitazioneDetta(tab) {
-  await tocca(tab, null, '#conto-porta'); await tab.attendi(modaleVisibile, REAZIONE);
-  await clicca(tab, 'Che cosa stai preparando?');
-  const r = await tab.attendiValore(js(`const x = M().querySelector('[name="abilitazione"]'); if (!x) return undefined; const c = M().querySelector('[name="abilitazione"]:checked'); return c ? c.value : null;`), (x) => x !== undefined, REAZIONE);
-  await esc(tab); await tab.attendi(`!(${modaleVisibile})`, REAZIONE);
+  await tocca(tab, null, '#barra [data-v="esame"]');
+  const r = await tab.attendiValore(js(`const x = document.querySelector('#esame-scelte [name="e-abilitazione"]'); if (!x) return undefined; const c = document.querySelector('#esame-scelte [name="e-abilitazione"]:checked'); return c ? c.value : null;`), (x) => x !== undefined, REAZIONE);
   return r.valore;
 }
 /** Esame dalla barra, o dalla Home con «Simula il quiz base»: lo stato del selettore. */
@@ -10019,6 +10021,394 @@ async function c29(b, ctx, v, parte) {
   if (vuole('nomi')) await fermaAlPrimo(v, (w) => c29nomi(b, ctx, w, 'C-29:nomi'));
 }
 
+// --- C-30: l'account, il Profilo e le pagine legali (P-128, C-6) ----------------------------
+//
+// Le due analisi del 13 dicembre 2026 hanno trovato, nell'account, quello che i controlli di
+// prima lasciavano passare. Dall'avatar a 375×667 «Continua» stava a 677–726 px, sotto due
+// paragrafi di informativa, e il ritorno a 815–864; dal riepilogo «Torna al risultato» stava a
+// 761–811 px anche a 1280×800; da anonimi il modulo portava sette porte del Profilo (P-120 n. 8).
+// R-ACC-75 e 76 guardano la frase e la finestra, non dove sta «Continua». Dopo un accesso
+// sbagliato il modulo spariva: l'email non si correggeva, «Crea l'account con questi dati» era
+// l'azione piena e la frase era un avviso rosso, `role="alert"` (n. 9, decisione 5). Con un
+// account da confermare la striscia della conferma stava sopra la revisione di un'attivita'
+// (`docs/collaudo-c5/`). Il Profilo era un muro di pulsanti uguali, con «Azzera i progressi» e
+// «Cancella l'account» come «Cambia email» e «Riprova l'invio» anche senza niente da inviare
+// (n. 10); «Dati» apriva Info, la data aveva due porte verso due pannelli, Info offriva
+// «Accedi o apri Account» a chi era dentro, e chiudendo Info il fuoco andava sul body (n. 12,
+// 15). Info diceva «copia di questo account in IndexedDB» e «0,1 MB su 10240,1» (n. 31). Le
+// pagine legali avevano il tema scuro di prima, righe da 89–101 caratteri, titoli a 13 px in
+// maiuscolo e nessun indice, e aperte sopra il lavoro partivano gia' scorse, con «Chiudi» a −36
+// px (n. 29, decisione 7). E l'uscita dall'account con un carteggio in corso diceva «Lavoro di
+// carteggio in corso», con «Scarta il lavoro ed esci» come azione piena (lasciata da C-1).
+//
+// Il contratto (docs/specifica.md §5.2, §5.4, §7.8): il modulo unico ha campi, la frase delle
+// condizioni, `[data-account="avanti"]` «Continua», poi l'informativa in un `<details>`, e il
+// ritorno `[data-account="torna"]`; dopo un 401 i campi restano, «Riprova» e «Crea l'account con
+// questi dati» hanno lo stesso aspetto, nessun `[role="alert"]`. La striscia della conferma
+// (`#conto-verifica`, `[data-verifica-account]`) sta nella Home, nel Profilo e nel riepilogo,
+// mai sopra un runner o una revisione. Nel Profilo le azioni distruttive hanno
+// `[data-pericolo]`, e le porte `[data-profilo-data]`, `[data-profilo-scelte]`,
+// `[data-profilo-info="dati"|"info"]`. Le pagine legali hanno un indice (`nav` con un link per
+// ogni `h2`). Il Profilo, Info e i dati con l'account stanno solo nella pagina vera: quelle parti
+// girano li', e le loro rotture su una sua copia.
+
+/** Il pulsante (o link) visibile che combacia, nel primo schermo e senza niente sopra. */
+const inVista = (sel) => js(`const m = M(); const e = [...m.querySelectorAll(${q(sel)})].find(V);
+  if (!e) return { ok: false, perche: 'non c\\'e\\'' };
+  const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (r.top < 0 || r.bottom > innerHeight) return { ok: false, perche: '«' + e.textContent.trim().slice(0, 30) + '» a ' + Math.round(r.top) + '–' + Math.round(r.bottom) + ' px su ' + innerHeight };
+  const s = document.elementFromPoint(x, y);
+  return { ok: !!s && (s === e || e.contains(s)), perche: s ? 'sopra c\\'e\\' ' + s.tagName + (s.id ? '#' + s.id : '') : 'niente' };`);
+const PORTE_PROFILO = '[data-menu-profilo], [data-profilo-scelte], [data-profilo-data], [data-profilo="scelte"], [data-account="modifica-data"]';
+const PIENO = `const lum = (c) => { const m = c.match(/[\\d.]+/g); if (!m) return 1; const [r, g, b] = m.map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const sotto = (e) => { for (let x = e.parentElement; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (!/rgba\\(.*, 0\\)|transparent/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+  const pieno = (e) => { const c = getComputedStyle(e).backgroundColor; if (/rgba\\(.*, 0\\)|transparent/.test(c)) return false; const a = lum(c), b = lum(sotto(e)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3; };`;
+
+/** Il modulo unico nel primo schermo, dall'avatar e dal riepilogo; l'informativa in un details; da anonimi niente porte del Profilo. */
+async function c30modulo(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.dimensioni(375, 667);
+    await tab.vai(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await clic(tab, '#conto-porta');
+    const aperto = await tab.attendi(js(`return V(M().querySelector('[data-account="avanti"]'));`), REAZIONE);
+    await pausa(300);
+    const cont = await tab.valuta(inVista('[data-account="avanti"]')), torna = await tab.valuta(inVista('[data-account="torna"]'));
+    v.push({ gruppo: g, nome: 'dall\'avatar a 375×667 «Continua» e il ritorno stanno nel primo schermo, senza niente sopra', ok: aperto && cont.ok && torna.ok,
+      extra: !aperto ? 'il modulo non si apre' : `Continua: ${cont.perche}; ritorno: ${torna.perche}` });
+    const cond = await tab.valuta(js(`const m = M(); const l = [...m.querySelectorAll('a')].find((a) => V(a) && new URL(a.href, location.href).hash === '#condizioni');
+      const p = m.querySelector('[data-account="avanti"]'); if (!l || !p) return { ok: false, perche: l ? 'niente Continua' : 'nessun link alle condizioni' };
+      const r = l.getBoundingClientRect(); const frase = l.closest('p, div, label') || l;
+      return { ok: !!(l.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING) && r.top >= 0 && r.bottom <= innerHeight && /\\b18\\s+anni\\b/.test(frase.innerText),
+        perche: 'link a ' + Math.round(r.top) + '–' + Math.round(r.bottom) + ' px; «' + frase.innerText.trim().slice(0, 80) + '»' };`));
+    v.push({ gruppo: g, nome: 'la frase delle condizioni e dei 18 anni sta prima di «Continua», nel primo schermo', ok: cond.ok, extra: cond.perche });
+    const info = await tab.valuta(js(`const m = M(); const p = m.querySelector('[data-account="avanti"]');
+      const priv = [...m.querySelectorAll('a')].filter((a) => new URL(a.href, location.href).pathname === '/privacy');
+      const prima = priv.filter((a) => V(a) && !!(a.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const d = priv.map((a) => a.closest('details')).find(Boolean);
+      return { ok: !prima.length && !!d && !d.open && !!(p.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING),
+        perche: prima.length ? 'l\\'informativa con «' + prima[0].textContent.trim() + '» si legge prima di Continua' : !d ? 'nessun <details> con l\\'informativa' : d.open ? 'il details e\\' aperto' : 'il details sta prima di Continua' };`));
+    v.push({ gruppo: g, nome: 'l\'informativa sta dopo «Continua», in un <details> chiuso', ok: info.ok, extra: info.perche });
+    const porte = await tab.valuta(js(`return [...M().querySelectorAll(${q(PORTE_PROFILO)})].filter(V).map((e) => e.textContent.trim().slice(0, 30));`));
+    v.push({ gruppo: g, nome: 'da anonimi il modulo non porta le porte del Profilo', ok: !porte.length, extra: lista(porte) });
+  } finally { await c.chiudi(); }
+  // Dal riepilogo, a 375×667 e a 1280×800.
+  for (const [w, h] of [[375, 667], [1280, 800]]) {
+    const d = await b.nuovoContesto();
+    try {
+      const tab = await d.apri(null);
+      await tab.dimensioni(375, 812);
+      await tab.vai(ctx.sito + ingresso(ctx));
+      const giro = [];
+      const fatto = await unaRisposta(tab, giro, g);
+      const invito = !!fatto && await clicca(tab, 'Crea un account e salva');
+      await tab.dimensioni(w, h);
+      const aperto = invito && await tab.attendi(js(`return V(M().querySelector('[data-account="avanti"]'));`), REAZIONE);
+      await pausa(300);
+      const cont = await tab.valuta(inVista('[data-account="avanti"]')), torna = await tab.valuta(inVista('[data-account="torna"]'));
+      const testo = torna.ok ? await tab.valuta(js(`return M().querySelector('[data-account="torna"]').textContent.trim();`)) : '';
+      v.push({ gruppo: g, nome: `dal riepilogo a ${w}×${h} «Continua» e «Torna al risultato» stanno nel primo schermo`, ok: aperto && cont.ok && torna.ok && testo === 'Torna al risultato',
+        extra: !fatto ? lista(giro.filter((x) => !x.ok).map((x) => x.extra)) : !aperto ? 'dal riepilogo il modulo non si apre' : `Continua: ${cont.perche}; ritorno: ${torna.perche} «${testo}»` });
+    } finally { await d.chiudi(); }
+  }
+}
+
+/** Dopo un accesso sbagliato: il modulo resta compilato, nessun avviso rosso, le due strade con lo stesso peso, e l'email si corregge. */
+async function c30sbagliato(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.dimensioni(375, 812);
+    await tab.vai(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await clic(tab, '#conto-porta');
+    await tab.attendi(js(`return V(${campo('Email')});`), REAZIONE);
+    const email = `c30-sbagliata-${++serie}@esempio.it`;
+    await imposta(tab, 'Email', email);
+    await imposta(tab, 'Password', ESISTENTE.password);
+    await clicca(tab, 'Continua');
+    const detto = await tab.attendi(testoVisibile(NESSUN_ACCOUNT), REAZIONE);
+    v.push({ gruppo: g, nome: 'un accesso sbagliato dice che non trova l\'account', ok: detto, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    const campi = await tab.valuta(js(`const m = M(); const e = m.querySelector('[name=email]'), p = m.querySelector('[name=password]');
+      return { email: e && V(e) && !e.disabled && !e.readOnly ? e.value : null, password: p && V(p) ? p.value.length : null };`));
+    v.push({ gruppo: g, nome: 'il modulo resta compilato: l\'email e la password scritte, e l\'email si corregge', ok: campi.email === email && campi.password === ESISTENTE.password.length,
+      extra: JSON.stringify(campi) });
+    const alert = await tab.valuta(js(`return [...M().querySelectorAll('[role="alert"]')].filter((e) => V(e) && e.textContent.trim()).map((e) => e.textContent.trim().slice(0, 60));`));
+    v.push({ gruppo: g, nome: 'nessun avviso rosso (role="alert") per un accesso che non trova l\'account', ok: !alert.length, extra: lista(alert) });
+    const peso = await tab.valuta(js(`${PIENO} const m = M(); const bs = [...m.querySelectorAll('button')].filter(V);
+      const r = bs.find((x) => x.textContent.trim() === 'Riprova'), c = bs.find((x) => x.textContent.trim() === ${q(CREA_DATI)});
+      if (!r || !c) return { ok: false, perche: 'pulsanti ' + bs.map((x) => x.textContent.trim()).join(' · ') };
+      const f = (x) => { const s = getComputedStyle(x); return [s.backgroundColor, s.color, s.borderTopColor, s.borderTopWidth, s.fontWeight, s.fontSize].join(' '); };
+      return { ok: f(r) === f(c) && !pieno(r) && !pieno(c), perche: 'Riprova ' + f(r) + (pieno(r) ? ' (pieno)' : '') + ' / Crea ' + f(c) + (pieno(c) ? ' (pieno)' : '') };`));
+    v.push({ gruppo: g, nome: `«Riprova» e «${CREA_DATI}» con lo stesso peso, nessuno dei due pieno`, ok: peso.ok, extra: peso.perche });
+    await imposta(tab, 'Email', ESISTENTE.email);
+    await imposta(tab, 'Password', ESISTENTE.password);
+    await clicca(tab, 'Riprova');
+    const dentroOra = await tab.attendi(nellaPagina('Account'), REAZIONE);
+    v.push({ gruppo: g, nome: 'corretta l\'email, «Riprova» entra; e nessun account nasce con l\'email sbagliata', ok: dentroOra && !ctx.conto(email) && !richiesteA(tab, 'POST', '/v1/registrazione').length,
+      extra: !dentroOra ? `l'intestazione non dice «Account»: ${await tab.valuta(inSchermata)}` : `account con l'email sbagliata: ${!!ctx.conto(email)}; registrazioni ${richiesteA(tab, 'POST', '/v1/registrazione').length}` });
+  } finally { await c.chiudi(); }
+}
+
+/** La striscia della conferma che sta sopra, in vista: nessuna se `nessuna`. */
+const strisciaSopra = js(`return [...document.querySelectorAll('#conto-verifica, [data-verifica-account]')].filter(V).filter((e) => {
+  const r = e.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight || !e.textContent.trim()) return false;
+  const s = document.elementFromPoint(r.left + r.width / 2, Math.max(0, r.top) + Math.min(10, r.height / 2)); return !!s && (s === e || e.contains(s));
+}).map((e) => e.textContent.trim().slice(0, 50));`);
+
+/** La striscia della conferma: nella Home e nel Profilo, mai sopra un runner o una revisione. */
+async function c30striscia(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c30s');
+  const frase = `Conferma ${U.email} entro il`;
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.dimensioni(375, 812);
+    await tab.vai(ctx.sito + ingresso(ctx));
+    v.push({ gruppo: g, nome: 'si entra con un account da confermare', ok: await dentro(tab, U), extra: await tab.valuta(inSchermata) });
+    const home = await tab.attendiValore(strisciaSopra, (x) => x.some((t) => t.includes(frase)), REAZIONE);
+    v.push({ gruppo: g, nome: 'nella Home la striscia dice la scadenza', ok: home.ok, extra: lista(home.valore || []) });
+    await clic(tab, '#conto-porta');
+    await tab.attendi(modaleVisibile, REAZIONE);
+    const prof = await tab.valuta(js(`return M().innerText;`));
+    v.push({ gruppo: g, nome: 'nel Profilo la scadenza si legge', ok: (prof || '').includes(frase), extra: (prof || '').slice(0, 200) });
+    await esc(tab); await tab.attendi(`!(${modaleVisibile})`, REAZIONE);
+    const giro = [];
+    const fatto = await avviaPrima(tab) && await rispondiQuiz(tab, giro, g, '');
+    const nelRunner = fatto ? await tab.valuta(strisciaSopra) : null;
+    v.push({ gruppo: g, nome: 'nel runner la striscia non c\'e\'', ok: !!fatto && !nelRunner.length, extra: !fatto ? lista(giro.filter((x) => !x.ok).map((x) => x.extra)) : lista(nelRunner) });
+    if (!fatto) return;
+    await chiudiQuiz(tab, giro, g, '');
+    const rv = await clic(tab, RIVEDI) && await tab.attendi(js(`return document.querySelector('#rivedi').classList.contains('on') && V(document.querySelector('#rv-body'));`), REAZIONE);
+    await pausa(300);
+    const nellaRev = rv ? await tab.valuta(strisciaSopra) : null;
+    v.push({ gruppo: g, nome: 'nella revisione la striscia non c\'e\'', ok: rv && !nellaRev.length, extra: !rv ? 'la revisione non si apre' : lista(nellaRev) });
+  } finally { await c.chiudi(); }
+}
+
+/** L'ordine dei gruppi del Profilo e le azioni distruttive in fondo, del colore del pericolo. */
+const PROFILO = js(`const m = M(); const bs = [...m.querySelectorAll('button, a')].filter((x) => V(x) && x.dataset.account !== 'torna');
+  const t = (x) => x.textContent.trim(); const ko = (() => { const s = document.createElement('span'); s.style.color = 'var(--ko)'; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; })();
+  const ultime = bs.slice(-2).map((x) => ({ t: t(x), colore: getComputedStyle(x).color, bordo: getComputedStyle(x).borderTopColor, pericolo: x.hasAttribute('data-pericolo') }));
+  const pos = (re) => bs.findIndex((x) => re.test(t(x)));
+  const email = [...m.querySelectorAll('*')].filter((x) => V(x) && [...x.childNodes].some((n) => n.nodeType === 3 && /@/.test(n.textContent)))[0];
+  const dopoEmail = (x) => !!x && !!email && !!(email.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return { ko, ultime, bottoni: bs.map(t), riprova: bs.some((x) => /^Riprova l.invio$/.test(t(x))),
+    ordine: { email: !!email, voci: pos(/^Data d.esame$/), esci: pos(/^Esci$/), azzera: pos(/^Azzera i progressi$/), cancella: pos(/^Cancella l.account$/), vociDopoEmail: dopoEmail(bs[pos(/^Data d.esame$/)]) } };`);
+
+async function c30profilo(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c30p');
+  ctx.conferma(U.email);
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.dimensioni(375, 812);
+    await tab.vai(ctx.sito + ingresso(ctx));
+    v.push({ gruppo: g, nome: 'si entra con un account confermato', ok: await dentro(tab, U), extra: await tab.valuta(inSchermata) });
+    await clic(tab, '#conto-porta');
+    const p = await tab.attendiValore(PROFILO, (x) => !!x && x.bottoni.length > 3, REAZIONE);
+    const x = p.valore;
+    const o = x && x.ordine;
+    v.push({ gruppo: g, nome: 'il Profilo a gruppi: in testa l\'account, poi le voci, poi l\'accesso, in fondo le due azioni distruttive', ok: !!o && o.email && o.vociDopoEmail && o.voci >= 0 && o.voci < o.esci && o.esci < o.azzera && o.azzera < o.cancella && o.cancella === x.bottoni.length - 1,
+      extra: x ? `pulsanti ${x.bottoni.join(' · ')}` : 'il Profilo non si apre' });
+    const rossi = x && x.ultime.length === 2 && x.ultime.every((u) => u.colore === x.ko && u.bordo === x.ko && u.pericolo);
+    v.push({ gruppo: g, nome: '«Azzera i progressi» e «Cancella l\'account» con il testo e il bordo del pericolo (--ko)', ok: !!rossi, extra: x ? JSON.stringify(x.ultime) + ' --ko ' + x.ko : '' });
+    v.push({ gruppo: g, nome: 'con tutto confermato «Riprova l\'invio» non c\'e\'', ok: !!x && !x.riprova, extra: x ? x.bottoni.join(' · ') : '' });
+    await esc(tab); await tab.attendi(`!(${modaleVisibile})`, REAZIONE);
+    // Una risposta che non parte: la coda ha una riga, e «Riprova l'invio» c'e'.
+    await tab.intercetta(`${ctx.api}/v1/righe*`, (r) => (r.method === 'POST' ? { fallisci: 'InternetDisconnected' } : null));
+    const giro = [];
+    const fatto = await avviaPrima(tab) && await rispondiQuiz(tab, giro, g, '');
+    if (fatto) await chiudiQuiz(tab, giro, g, '');
+    await clic(tab, '#conto-porta');
+    const q2 = await tab.attendiValore(PROFILO, (y) => !!y && y.riprova, REAZIONE);
+    v.push({ gruppo: g, nome: 'con una risposta da inviare «Riprova l\'invio» c\'e\'', ok: !!fatto && q2.ok, extra: !fatto ? lista(giro.filter((y) => !y.ok).map((y) => y.extra)) : q2.valore ? q2.valore.bottoni.join(' · ') : '' });
+  } finally { await c.chiudi(); }
+}
+
+/** Il titolo della finestra in cima. */
+const TITOLO_FINESTRA = js(`const m = M(); if (m === document) return null; const h = [...m.querySelectorAll('h1, h2')].find(V); return h ? h.textContent.trim() : null;`);
+/** Il fuoco: che cosa e', in parole. */
+const FUOCO = js(`const a = document.activeElement; return !a || a === document.body ? 'body' : a.tagName + ' «' + (a.textContent || a.value || '').trim().slice(0, 40) + '»' + (a.dataset.profiloInfo ? ' [' + a.dataset.profiloInfo + ']' : '');`);
+
+/** Ogni porta del Profilo apre il suo pannello, e chiudendo Info, Dati o un legale si torna al Profilo con il fuoco sulla porta. */
+async function c30porte(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c30o');
+  ctx.conferma(U.email);
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.dimensioni(375, 812);
+    await tab.vai(ctx.sito + ingresso(ctx));
+    v.push({ gruppo: g, nome: 'si entra con un account', ok: await dentro(tab, U), extra: await tab.valuta(inSchermata) });
+    const profilo = async () => { await clic(tab, '#conto-porta'); return tab.attendiValore(TITOLO_FINESTRA, (x) => x === 'Il tuo account', REAZIONE); };
+    const p0 = await profilo();
+    const ritorno = await tab.valuta(js(`const b = M().querySelector('[data-account="torna"]'); return b ? b.textContent.trim() : null;`));
+    v.push({ gruppo: g, nome: 'il Profilo aperto dalla Home dice «Torna alla Home»', ok: p0.ok && ritorno === 'Torna alla Home', extra: `«${ritorno}»` });
+    const casi = [['Data d\'esame', 'Data d\'esame'], ['Che cosa stai preparando?', 'Che cosa stai preparando?'], ['Dati', 'Dati'], ['Info e diagnostica', 'Info e diagnostica']];
+    const male = [];
+    for (const [porta, titolo] of casi) {
+      await profilo();
+      await clicca(tab, porta);
+      const t = await tab.attendiValore(TITOLO_FINESTRA, (x) => x === titolo, REAZIONE);
+      if (!t.ok) male.push(`«${porta}» apre «${t.valore}»`);
+      await esc(tab); await pausa(200);
+      if (await tab.valuta(modaleVisibile)) { await esc(tab); await pausa(200); }
+    }
+    v.push({ gruppo: g, nome: 'ogni porta del Profilo apre il suo pannello: Data d\'esame, Che cosa stai preparando?, Dati, Info e diagnostica', ok: !male.length, extra: lista(male) });
+    await tab.attendi(`!(${modaleVisibile})`, REAZIONE);
+    await profilo();
+    await clicca(tab, 'Info e diagnostica');
+    await tab.attendiValore(TITOLO_FINESTRA, (x) => x === 'Info e diagnostica', REAZIONE);
+    const accedi = await tab.valuta(js(`return [...M().querySelectorAll('button, a')].filter((b) => V(b) && /Accedi/.test(b.textContent)).map((b) => b.textContent.trim());`));
+    v.push({ gruppo: g, nome: 'Info non offre «Accedi» a chi e\' dentro', ok: !accedi.length, extra: lista(accedi) });
+    const ritorni = [];
+    for (const [porta, chiudi] of [['Info e diagnostica', 'Chiudi'], ['Dati', 'esc'], ['Privacy', 'Chiudi']]) {
+      if (await tab.valuta(TITOLO_FINESTRA) !== 'Il tuo account') { await esc(tab); await pausa(200); if (await tab.valuta(modaleVisibile)) { await esc(tab); await pausa(200); } await profilo(); }
+      await clicca(tab, porta);
+      await tab.attendiValore(TITOLO_FINESTRA, (x) => !!x && x !== 'Il tuo account' && !/Caricamento/.test(x), REAZIONE);
+      await pausa(300);
+      if (chiudi === 'esc') await tab.tasto('Escape'); else await clicca(tab, chiudi);
+      const t = await tab.attendiValore(TITOLO_FINESTRA, (x) => x === 'Il tuo account', REAZIONE);
+      await pausa(200);
+      const f = await tab.valuta(FUOCO);
+      if (!t.ok || !f.includes(porta)) ritorni.push(`da «${porta}» (${chiudi}): finestra «${t.valore}», fuoco ${f}`);
+    }
+    v.push({ gruppo: g, nome: 'chiudendo Info, Dati o un legale aperti dal Profilo si torna al Profilo, con il fuoco sulla porta', ok: !ritorni.length, extra: lista(ritorni) });
+  } finally { await c.chiudi(); }
+}
+
+/** Il gergo che Info non dice piu' in vista. */
+const GERGO = /IndexedDB|localStorage|\bMB\b|chiave locale|sim_uid|\buid\b/;
+async function c30info(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c30i');
+  ctx.conferma(U.email);
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.dimensioni(375, 812);
+    await tab.vai(ctx.sito + ingresso(ctx));
+    v.push({ gruppo: g, nome: 'si entra con un account', ok: await dentro(tab, U), extra: await tab.valuta(inSchermata) });
+    await clic(tab, '#conto-porta');
+    await tab.attendi(modaleVisibile, REAZIONE);
+    await clicca(tab, 'Info e diagnostica');
+    await tab.attendiValore(TITOLO_FINESTRA, (x) => x === 'Info e diagnostica', REAZIONE);
+    await pausa(500);
+    const x = await tab.valuta(js(`const m = M(); const t = m.innerText; const g = t.match(${GERGO});
+      const h2 = [...m.querySelectorAll('h2')].filter(V).slice(1);
+      const stacco = h2.map((h) => { let p = h.previousElementSibling; while (p && !V(p)) p = p.previousElementSibling; return p ? Math.round(h.getBoundingClientRect().top - p.getBoundingClientRect().bottom) : 99; });
+      return { gergo: g ? t.slice(Math.max(0, g.index - 40), g.index + 40).replace(/\\s+/g, ' ') : null, stacco, titoli: h2.map((h) => h.textContent.trim()) };`));
+    v.push({ gruppo: g, nome: 'Info parla a chi studia: niente IndexedDB, MB, chiavi in vista', ok: !x.gergo, extra: x.gergo ? `«…${x.gergo}…»` : '' });
+    const attaccati = x.titoli.filter((t, i) => x.stacco[i] < 24).map((t, i) => `«${t}» a ${x.stacco[x.titoli.indexOf(t)]} px`);
+    v.push({ gruppo: g, nome: 'i titoli di Info hanno il loro stacco: almeno 24 px da quello che sta sopra', ok: !attaccati.length, extra: lista(attaccati) });
+  } finally { await c.chiudi(); }
+}
+
+/** Le righe di un testo: caratteri per riga misurati con un Range per parola, e la riga piu' lunga. */
+const RIGHE_LEGALE = (radice) => js(`const r = document.querySelector(${q(radice)}); if (!r) return null; let max = 0, dove = '';
+  for (const e of r.querySelectorAll('p, li')) { if (!V(e)) continue; const righe = new Map();
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) { const re = /\\S+/g; let m; while ((m = re.exec(n.textContent))) { const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      const b = rg.getClientRects()[0]; if (!b) continue; const k = Math.round(b.top / 4); righe.set(k, (righe.get(k) || 0) + m[0].length + 1); } }
+    for (const [, n] of righe) if (n - 1 > max) { max = n - 1; dove = e.textContent.trim().slice(0, 40); } }
+  return { max, dove };`);
+const ASPETTO_LEGALE = (radice) => js(`const r = document.querySelector(${q(radice)}); if (!r) return null;
+  const h2 = [...r.querySelectorAll('h2')].filter(V); const nav = [...r.querySelectorAll('nav')].find(V);
+  const link = nav ? [...nav.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)) : [];
+  const ids = h2.map((h) => h.id);
+  const cs = getComputedStyle(document.body);
+  return { h2: h2.map((h) => ({ t: h.textContent.trim().slice(0, 30), px: getComputedStyle(h).fontSize, maiuscolo: getComputedStyle(h).textTransform })),
+    indice: !!nav && !!h2.length && ids.every((id) => !!id && link.includes(id)) && !!(nav.compareDocumentPosition(h2[0]) & Node.DOCUMENT_POSITION_FOLLOWING), voci: link.length,
+    fondo: cs.backgroundColor, colore: cs.color, font: getComputedStyle(r.querySelector('p') || r).fontFamily };`);
+
+/** Le pagine legali con l'aspetto del sito, da sole e sopra il lavoro, dall'inizio con «Chiudi» in vista. */
+async function c30legali(b, ctx, v, g) {
+  for (const [w, h] of [[375, 812], [1280, 800]]) {
+    for (const p of ['/privacy', '/avvertenza']) {
+      const c = await b.nuovoContesto();
+      try {
+        const tab = await c.apri(null);
+        await tab.dimensioni(w, h);
+        await tab.vai(ctx.sito + p);
+        await tab.attendi(js(`return document.fonts.check('16px Manrope') && !!document.querySelector('h2');`), CARICO);
+        await pausa(300);
+        const a = await tab.valuta(ASPETTO_LEGALE('main')), r = await tab.valuta(RIGHE_LEGALE('main'));
+        const difetti = [];
+        if (!a) difetti.push('niente main');
+        else {
+          const h2 = a.h2.filter((x) => x.px !== '20px' || x.maiuscolo !== 'none');
+          if (h2.length) difetti.push(`h2 ${h2.map((x) => `«${x.t}» ${x.px} ${x.maiuscolo}`).join(', ')}`);
+          if (!a.indice) difetti.push(`nessun indice in testa con un link per ogni h2 (voci ${a.voci})`);
+          if (a.fondo !== 'rgb(255, 255, 255)' || a.colore !== 'rgb(11, 37, 48)') difetti.push(`colori ${a.fondo} / ${a.colore}`);
+          if (!/^"?Manrope/.test(a.font)) difetti.push(`carattere ${a.font}`);
+        }
+        if (!r || r.max > 75) difetti.push(`righe fino a ${r ? r.max : '?'} caratteri («${r ? r.dove : ''}…»)`);
+        v.push({ gruppo: g, nome: `${p} da sola a ${w}×${h}: i colori e il carattere del sito, h2 a 20 px, un indice, righe sotto i 75 caratteri`, ok: !difetti.length, extra: lista(difetti) });
+      } finally { await c.chiudi(); }
+    }
+  }
+  // Sopra il lavoro, dal modulo: dall'inizio, con «Chiudi» in vista; per #condizioni l'ancora e «Chiudi» in vista.
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(null);
+    await tab.dimensioni(375, 812);
+    await tab.vai(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    for (const [quale, sel, ancora] of [['/privacy', 'a[href="/privacy"]', null], ['/avvertenza#condizioni', 'a[href="/avvertenza#condizioni"]', '#condizioni']]) {
+      await clic(tab, '#conto-porta');
+      await tab.attendi(js(`return V(M().querySelector('[data-account="avanti"]'));`), REAZIONE);
+      await tab.valuta(js(`for (const d of M().querySelectorAll('details')) d.open = true; return true;`));
+      await tab.valuta(js(`const a = [...M().querySelectorAll(${q(sel)})][0]; if (a) a.click(); return !!a;`));
+      const aperto = await tab.attendi(js(`const l = document.querySelector('#legale'); return V(l) && !!l.querySelector('h2') && !/Caricamento/.test(l.innerText);`), REAZIONE);
+      await pausa(400);
+      const chiudi = await tab.valuta(inVista('[data-legale="chiudi"]'));
+      const capo = await tab.valuta(js(`const l = document.querySelector('#legale'); const t = ${ancora ? `l.querySelector(${q(ancora)})` : `[...l.querySelectorAll('h1, h2')].find(V)`};
+        if (!t) return { ok: false, perche: 'nessun titolo' }; const r = t.getBoundingClientRect(); return { ok: r.top >= 0 && r.bottom <= innerHeight, perche: '«' + t.textContent.trim().slice(0, 30) + '» a ' + Math.round(r.top) + ' px' };`));
+      const h2 = await tab.valuta(js(`return [...document.querySelectorAll('#legale h2')].filter(V).map((h) => getComputedStyle(h).fontSize).filter((x) => x !== '20px');`));
+      v.push({ gruppo: g, nome: `${quale} aperto sopra il lavoro: ${ancora ? 'all\'ancora' : 'dall\'inizio'}, con «Chiudi» in vista e gli h2 a 20 px`, ok: aperto && chiudi.ok && capo.ok && !h2.length,
+        extra: !aperto ? 'il testo non si apre' : `Chiudi: ${chiudi.perche}; titolo: ${capo.perche}${h2.length ? '; h2 ' + h2.join(', ') : ''}` });
+      await clicca(tab, 'Chiudi');
+      await tab.attendi(js(`return !V(document.querySelector('#legale'));`), REAZIONE);
+      if (await tab.valuta(modaleVisibile)) { await esc(tab); await tab.attendi(`!(${modaleVisibile})`, REAZIONE); }
+    }
+  } finally { await c.chiudi(); }
+}
+
+const USCITA_PROVA = 'Scarta la prova ed esci';
+/** L'uscita dall'account con una prova di carteggio in corso: con le parole di C-1, e la scelta esplicita. */
+async function c30uscita(b, ctx, v, g) {
+  const U = await nuovoAccount(ctx, 'c30u');
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    const p = await provaConTesto(tab, v, g, U, 'uscita');
+    if (!p) return;
+    await tab.attendi(testoVisibile(SALVATO), REAZIONE);
+    await esciDa(tab);
+    const detto = await tab.attendi(testoVisibile(OFFERTA), REAZIONE);
+    const x = await tab.valuta(js(`${PIENO} const m = M(); const bs = [...m.querySelectorAll('button')].filter(V);
+      const s = bs.find((b) => b.textContent.trim() === ${q(USCITA_PROVA)});
+      return { bottoni: bs.map((b) => b.textContent.trim()), scartaPieno: s ? pieno(s) : null, testo: m.innerText.replace(/\\s+/g, ' ').slice(0, 200) };`));
+    v.push({ gruppo: g, nome: `con una prova in corso «Esci» dice «${OFFERTA}», e offre «Resta qui» e «${USCITA_PROVA}» senza farlo pieno`,
+      ok: detto && x.bottoni.includes('Resta qui') && x.scartaPieno === false && !richiesteA(tab, 'POST', '/v1/uscita').length,
+      extra: `«${x.testo}» — pulsanti ${x.bottoni.join(' · ')}${x.scartaPieno ? ' (lo scarto e\' pieno)' : ''}` });
+  } finally { await c.chiudi(); }
+}
+
+async function c30(b, ctx, v, parte) {
+  const vuole = (x) => { if (parte && parte !== x) return false; ctx.avanza(2 * 3600 * 1000); return true; };
+  if (vuole('modulo')) await fermaAlPrimo(v, (w) => c30modulo(b, ctx, w, 'C-30:modulo'));
+  if (vuole('sbagliato')) await fermaAlPrimo(v, (w) => c30sbagliato(b, ctx, w, 'C-30:sbagliato'));
+  if (vuole('striscia')) await fermaAlPrimo(v, (w) => c30striscia(b, ctx, w, 'C-30:striscia'));
+  if (vuole('profilo')) await fermaAlPrimo(v, (w) => c30profilo(b, ctx, w, 'C-30:profilo'));
+  if (vuole('porte')) await fermaAlPrimo(v, (w) => c30porte(b, ctx, w, 'C-30:porte'));
+  if (vuole('info')) await fermaAlPrimo(v, (w) => c30info(b, ctx, w, 'C-30:info'));
+  if (vuole('legali')) await fermaAlPrimo(v, (w) => c30legali(b, ctx, w, 'C-30:legali'));
+  if (vuole('uscita')) await fermaAlPrimo(v, (w) => c30uscita(b, ctx, w, 'C-30:uscita'));
+}
+
 const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05, 'C-06': c06, 'C-07': c07, 'C-08': c08, 'C-21': c21,
   'C-10': c10, 'C-11': c11, 'C-12': c12, 'C-13': c13, 'C-14': c14, 'C-15': c15, 'C-16': c16, 'C-17': c17, 'C-19': c19,
   // L'area 6 (P-45): la rifinitura trasversale.
@@ -10049,13 +10439,16 @@ const GRUPPI = { 'C-01': c01, 'C-02': c02, 'C-03': c03, 'C-04': c04, 'C-05': c05
   'C-28': c28,
   // La Home e le Statistiche (P-127, C-5).
   'C-29': c29,
+  // L'account, il Profilo e le pagine legali (P-128, C-6).
+  'C-30': c30,
   // Le porte di prima arrivano al posto nuovo: le righe del menu (P-113, porte-progetto §7.7).
   'M-01': m01 };
 // I gruppi che parlano con l'API: il server accetta una sola origine (§7.3),
 // quindi girano uno alla volta sul sito principale. Gli altri girano in
 // parallelo, ognuno con il suo sito e quindi con la sua origine.
 const CON_API = new Set(['C-05', 'C-04', 'C-06', 'C-07', 'C-08', 'C-21', 'C-10', 'C-11', 'C-12', 'C-13', 'C-14', 'C-15', 'C-16', 'C-17', 'C-19',
-  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', 'C-27:avatar', 'C-28:statistiche', 'C-29:piena', 'C-29:data', 'C-29:ultime', 'C-29:sessioni', 'C-29:mappa', 'C-29:nomi', ...[...N01_API].map((x) => `N-01:${x}`)]);
+  'T-02', 'T-03', 'T-04', 'T-07:conto', 'T-15:stati', 'E-01', 'P-01', 'C-23:coda', 'C-24', 'C-25:home', 'C-26:conto', 'C-27:avatar', 'C-28:statistiche', 'C-29:piena', 'C-29:data', 'C-29:ultime', 'C-29:sessioni', 'C-29:mappa', 'C-29:nomi',
+  'C-30:sbagliato', 'C-30:striscia', 'C-30:profilo', 'C-30:porte', 'C-30:info', 'C-30:uscita', ...[...N01_API].map((x) => `N-01:${x}`)]);
 const SOLO_ALTRE = new Set(['C-14']);
 // Una parte puo' parlare con l'API anche se il suo gruppo no: T-07:conto entra
 // in un account, T-07:prova no, e gira dove c'e' posto.
@@ -10178,6 +10571,8 @@ async function corsia(k, cartella, portaApi = PORTA_API) {
     segnaliDi: (email) => Object.fromEntries(api.db.prepare('SELECT modo, migliore, giocate FROM segnali s JOIN account a ON a.id = s.account_id WHERE a.email = ?')
       .all(email).map((x) => [x.modo, { migliore: x.migliore, giocate: x.giocate }])),
     dataEsame: (email, d) => api.db.prepare('UPDATE account SET data_esame = ? WHERE email = ?').run(d, email),
+    // --- per C-30 (P-128): un account confermato, come dopo il link della mail.
+    conferma: (email) => api.db.prepare('UPDATE account SET email_verificata_il = ? WHERE email = ?').run(new Date(orologio.t).toISOString(), email),
     // --- per C-10:avvio (P-86): quali raccolte il server della corsia ha accese.
     raccolte: () => api.raccolte(),
     // --- per la parte che prova una raccolta (P-88): la accende, o la spegne

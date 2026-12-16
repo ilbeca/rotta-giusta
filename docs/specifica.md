@@ -1139,11 +1139,11 @@ restano il titolo dell'attività, il comando di uscita e l'avatar.
 | Preparazione dei Segnali | Allenati, il riquadro «extra banca» | Allenati |
 | Runner e confronto | Inizia, mai l'ingresso in una sezione, mai un indirizzo | il gestore di uscita del §7.5 |
 | Riepilogo, revisione, riprova | la conclusione, o un'attività esistente | revisione → riepilogo → origine, con il tentativo conservato |
-| Il modulo unico, «Accedi o crea un account» | l'avatar; dai tre posti dell'invito, «Conserva le risposte» | l'origine vera, detta nel pulsante (R-ACC-88) |
-| Profilo e i suoi pannelli: account, data d'esame, «che cosa stai preparando?», Dati, Info e diagnostica, note legali | l'avatar con l'account, `#profilo`, sopra ogni superficie, anche il runner; il timer continua | l'origine |
+| Il modulo unico, «Accedi o crea un account» | l'avatar; dai tre posti dell'invito, «Conserva le risposte» | l'origine vera, detta nel pulsante (R-ACC-88), che sta subito dopo «Continua», nel primo schermo (R-ACC-90) |
+| Profilo e i suoi pannelli: account, data d'esame, «che cosa stai preparando?», Dati, Info e diagnostica, note legali | l'avatar con l'account, `#profilo`, sopra ogni superficie, anche il runner; il timer continua | l'origine; da Info, Dati e un legale aperti dal Profilo, il Profilo con il fuoco sulla porta (R-ACC-94) |
 | Ricerca per numero | Allenati | Allenati, con la casella e il risultato |
 | «Com'è fatto l'esame», sintesi e approfondimento | Esame | lo stesso punto di Esame |
-| Privacy, condizioni, avvertenza | i link canonici, sopra qualunque origine | lo stesso modulo, lavoro, scorrimento e fuoco |
+| Privacy, condizioni, avvertenza | i link canonici, sopra qualunque origine, dall'inizio — o dall'ancora delle condizioni — con «Chiudi» in vista e un indice (R-ARCH-22) | lo stesso modulo, lavoro, scorrimento e fuoco |
 | «Segnala un problema» | sotto il quesito, nel runner e nella revisione | lo stesso quesito, senza una risposta scritta |
 
 **Dove sono finite le viste e i segmenti di prima**, perché nessuna superficie
@@ -1217,7 +1217,7 @@ controllo esegue (R-NAV-04, R-PORTE-01, R-PORTE-02).
 | «Le sessioni che hai fatto» | Statistiche | `sessioni()` con il confine dell'attività; ogni riga dice i numeri senza colori d'esito e che cosa ha toccato — i temi con più risposte —, e un gruppo ricostruito lo dice in parole; ogni riga si riapre (R-STAT-03). Con l'account; senza, «Le attività di questa pagina» da `riepilogoPagina()` (R-ARCH-19) |
 | «Che cosa non torna, e lo diciamo» | la Home, in tutti gli stati | I numeri si contano dalla banca caricata |
 | Scarica / ricarica / azzera i progressi | Profilo → Dati | Con l'account: scaricare è l'export del server, e dice quante risposte da inviare non contiene (R-ACC-56); ricaricare porta un file nell'account, con l'anteprima dei conteggi del motore (R-ACC-50); azzerare chiede la password e vale su tutti i dispositivi (R-ACC-15). Senza account: si scaricano o si azzerano le risposte della pagina aperta, e un file non si carica. In tutti e due, un import dice quante righe ha preso, quante aveva già, **quante ha scartato** |
-| Accedi / Account | l'avatar nell'intestazione, anche nel runner | «Accedi» senza account apre il modulo unico, «Accedi o crea un account», con «Continua», che prova prima l'accesso; dopo un `401` offre «Crea l'account con questi dati», con le condizioni prima (R-ACC-87). «Account» con l'account: email, verifica, stato dell'invio, data d'esame, trasferimenti, uscita, azzeramento, cancellazione |
+| Accedi / Account | l'avatar nell'intestazione, anche nel runner | «Accedi» senza account apre il modulo unico, «Accedi o crea un account», con «Continua», che prova prima l'accesso; dopo un `401` tiene i dati scritti e offre, con lo stesso peso, «Riprova» e «Crea l'account con questi dati», con le condizioni prima (R-ACC-87, R-ACC-91). «Account» con l'account apre il Profilo a gruppi: in testa l'email, la conferma e lo stato dell'invio, con «Riprova l'invio» solo se c'è da inviare; poi le voci, poi l'accesso, in fondo «Azzera i progressi» e «Cancella l'account» nel colore del pericolo (R-ACC-93) |
 | «Senza account non resta niente» | accanto a «Inizia» in ogni preparazione, Esame compreso, e nel riepilogo | R-ACC-02, R-RIF-21 |
 | L'invito a registrarsi | tre posti, e nessun altro: la Home con risposte senza account, il risultato di una simulazione, i riepiloghi delle attività | Con i vantaggi che esistono; «Conserva le risposte» apre il modulo unico, che prova prima la registrazione; «Continua senza account» lo chiude senza chiedere altro (R-ACC-03, ADR-006). Nel risultato di una simulazione la frase è «Conserva questa prova e ritrovala quando torni», senza la seconda metà dell'ADR-006 fino a P-76 (A-6, deciso il 15 ottobre 2026) |
 | Lo stato dell'invio | Account, e Profilo → Info | Da inviare, in corso, confermate, non accolte con il motivo: dalla coda del motore, non da un conto della pagina |
@@ -1810,10 +1810,37 @@ con il tema. Mai una barra di copertura, mai righe nell'archivio (§4.5).
 
 **Ci si arriva da.** L'avatar, sopra ogni superficie, anche il runner: il
 pannello comune dell'account, `aria-modal`, con il fuoco confinato, Esc e il
-ritorno alla porta. Le voci: account (email, verifica, invio, Esci), Data
-d'esame, Che cosa stai preparando?, Dati, Info e diagnostica, Privacy,
-Condizioni per l'account, Avvertenza. Queste porte volontarie non sono inviti
-(ADR-006).
+ritorno alla porta, che sta in cima e nomina l'origine — «Torna alla Home» dalla
+Home. Queste porte volontarie non sono inviti (ADR-006).
+
+**Il Profilo a gruppi** (P-128, C-6; P-120 n. 10 e 32). In testa l'account:
+l'email, la conferma dell'indirizzo con la sua scadenza, lo stato dell'invio, e
+«Riprova l'invio» solo quando c'è qualcosa da inviare. Poi le voci: Data d'esame,
+Che cosa stai preparando?, Dati, Info e diagnostica, Privacy · Condizioni per
+l'account · Avvertenza. Poi l'accesso: Cambia password, Cambia email, Esci da
+tutti i dispositivi, Esci. In fondo, separate, le due azioni che non si tornano
+indietro, «Azzera i progressi» e «Cancella l'account», con il testo e il bordo
+del pericolo e la conferma con la password di sempre (R-ACC-93). Ogni porta va
+dove dice: Dati è il pannello dei dati e non Info, Data d'esame un pannello solo;
+chiudendo Info, Dati o un legale aperti dal Profilo si torna al Profilo con il
+fuoco sulla porta (R-ACC-94). Senza account il modulo non porta le porte del
+Profilo: resta «Info e risposte di questa pagina», per scaricare le risposte
+della pagina aperta (R-ACC-90).
+
+**La striscia della conferma** sta nella Home, nel Profilo e nel riepilogo, dove
+torna chi si è appena registrato; non sopra il runner né sopra la revisione. La
+scadenza si dice dal primo momento (R-ACC-47, R-ACC-92).
+
+**Uscire con una prova in corso** (R-BOZZA-11): la finestra dice «Prova di
+carteggio in corso», con le parole di C-1, e offre «Resta qui», «Copia i
+risultati» e «Scarta la prova ed esci», che non è pieno; uscire non scarta niente
+senza quella scelta (R-BOZZA-06).
+
+**Le pagine legali** (R-ARCH-22; P-120 n. 31): da sole, `/privacy` e
+`/avvertenza` hanno i colori e il carattere del sito, i titoli a 20 px, righe
+sotto i 75 caratteri e in testa «In questa pagina», un indice con un link per
+ogni titolo; sopra il lavoro si aprono dall'inizio — le condizioni dal loro
+titolo — con «Chiudi» sempre in vista. Il testo non è cambiato.
 
 **L'onboarding**, dopo la creazione o l'accesso e **dopo** che le righe della
 pagina sono nell'account: «Che cosa stai preparando?», due scelte facoltative
@@ -1825,11 +1852,15 @@ server (R-ACC-55). I due campi del profilo sono sul server da P-83 (15 ottobre
 con l'account non promette la persistenza.
 
 **Info e diagnostica.** La versione che gira su questo dispositivo, letta da
-`meta.json`. L'archivio, nei due stati: senza account le righe della pagina
-aperta, dette come tali; con l'account la copia del dispositivo, lo stato
-dell'invio — da inviare, in corso, confermate, non accolte con il motivo — e la
-riga «ultima scrittura fallita». Le fonti e le anomalie della banca. Nessun
-controllo offline (ADR-005).
+`meta.json`. L'archivio, nei due stati, in parole: «Su questo dispositivo:
+risposte ai quiz N · tecniche N · carteggio N · prove N», e con l'account che le
+risposte stanno nell'account e, finché non arrivano al server, anche qui; senza
+account che restano solo finché la pagina è aperta. Lo stato dell'invio — da
+inviare, in corso, confermate, non accolte con il motivo — e la riga «ultima
+scrittura fallita» restano, con il pallino ambra (R-STA-05). Dove sta l'archivio
+e quanto spazio usa sono in «Dettagli tecnici», chiusi: niente IndexedDB né MB in
+vista (R-ACC-95). Le fonti e le anomalie della banca. A chi è dentro Info non
+offre «Accedi». Nessun controllo offline (ADR-005).
 
 **Dati.** Senza account: scarica o azzera le risposte della pagina aperta, e
 nessun import. Con l'account: scarica i progressi dal server, con quante
@@ -1954,6 +1985,7 @@ colonna: «scoperto, perché …» è una risposta accettabile, «—» no.
 | R-ARCH-18 | `site/sw.js` resta pubblicato, senza guscio, senza nome di cache e senza gestore di `fetch`, e si disinstalla: almeno fino al 3 ottobre 2028 (ADR-005) | `test_dati.py::test_sw` |
 | R-ARCH-19 | «Le attività di questa pagina» vengono da un conto solo, nel motore: `riepilogoPagina()` compone `sessioni()` con il confine dell'attività, `attivitaCarteggio()` per tipo, `rigaDiRisposta()` e `validaRiga()` — nessun secondo ritaglio —; conta le risposte per tipo e a parte i tag e i segnalibri, prende ogni `uid` una volta, conta le righe rotte senza farle entrare, dichiara le attività ricostruite e ambigue e i riferimenti che la banca non ha, e non legge né conta la riga d'avvio (R-PREV-02, R-PREV-08) | `test_engine.mjs::riepilogoPagina: conta risposte e gesti a parte` |
 | R-ARCH-20 | Senza account una risposta entra una volta sola nello specchio della pagina: dopo una risposta, lo specchio che la pagina passa alle selezioni dei quiz — `coda()`, `mirata()`, `daAllenare()`, `estraiNuoviPrima()` — è quello di `E.ripiega()` sulle righe che passa a `riepilogoPagina()`, campo per campo. È R-ARCH-01 vista dalla pagina: P-81 l'aveva trovata applicata due volte, `n: 2` contro `n: 1`, e l'ha corretta prima della merge. Nessun numero in schermata lo dice senza account, e il banco lo legge da quegli argomenti, con `/engine.js` servito con le cinque funzioni rivestite (C-23:specchio, P-89); provato al contrario sulla pagina vera con il difetto rimesso e su una rottura della pagina di riferimento | `test_interfaccia.py::test_client_specchio` |
+| R-ARCH-22 | `/privacy` e `/avvertenza`, da sole a 375×812 e 1280×800, hanno il fondo bianco e il testo `--ink`, Manrope dal file del sito, gli h2 a 20 px senza maiuscolo, in testa un indice con un link per ogni h2, e righe al più di 75 caratteri; aperte sopra il lavoro si aprono dall'inizio, o dal titolo delle condizioni, con «Chiudi» in vista e gli h2 a 20 px (P-120 n. 31). Il testo non cambia; l'ancora `#condizioni` resta una, sul titolo (R-ACC-75). Sulla pagina di `main` era rosso: tema scuro, h2 a 13 px in maiuscolo, nessun indice, righe fino a 103 caratteri, e sopra il lavoro «Chiudi» fuori dallo schermo. In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con due rotture della pagina e tre del sito (C-30:legali, P-128) | `test_interfaccia.py::test_legali_aspetto` |
 | R-ARCH-21 | Un indirizzo che il sito non ha risponde 404 con `site/404.html`: meta viewport, il marchio e «Vai alla Home» verso `/`, le quattro sezioni, indirizzi puliti (R-ARCH-05), nessuno script e nessuna risorsa da altri host (P-121 n. 15, decisione 10). Fino a P-125 era «404 Not Found» in testo semplice, senza un link e largo 981 px su un telefono. Su `.pages.dev`, finché è acceso, un indirizzo che non c'è smette di rispondere 200 con la Home: Pages usa anche lui il `404.html`. La pagina in produzione si vede solo dopo il rilascio | `test_dati.py::test_pagina_non_trovata` |
 
 **L'offline se ne va (P-60).** L'ADR-005 ha tolto l'offline, e con lui
@@ -2388,6 +2420,12 @@ controllo in `test_server.mjs`.
 | R-ACC-86 | Dalla pagina vera, con il server com'è nel codice, un file con una riga d'avvio importato nell'account: le risposte arrivano, la riga d'avvio no, la finestra la dice scartata con il suo motivo, e sta fra le righe non importate da scaricare; con la raccolta accesa la stessa riga arriva com'era (C-10:avvio). Dal P-88 i due versi girano su ogni pagina, accesi e spenti dalla parte sul server della sua corsia: fino ad allora il verso lo decideva la pagina, spento per quella vera e acceso per quelle di riferimento | `test_interfaccia.py::test_client_import_avvio` |
 | R-ACC-87 | Per accedere e per creare l'account c'è un pulsante solo nell'intestazione, un modulo solo, «Accedi o crea un account», e un pulsante pieno solo, «Continua», senza «Accedi» o «Crea un account» accanto; la strada la trova il sito nell'ordine dell'origine: dall'intestazione prima l'accesso — un account che c'è entra, senza una registrazione —, dal riepilogo, «Conserva le risposte», prima la registrazione. Dopo un `401` dall'intestazione si dice «Non troviamo un account con questa email e questa password.» e si offre «Crea l'account con questi dati», con le condizioni e i 18 anni visibili prima; l'account non nasce da solo — nessuna registrazione partita e nessun account sul server dopo il `401` —, e toccata l'offerta nasce con i dati scritti (C-24:intestazione, esistente, invito, con le richieste all'API e il database del server; cinque rotture). Sulla pagina vera e sulla pagina di riferimento, che deve fare almeno le stesse verifiche (da P-118) | `test_interfaccia.py::test_client_modulo_unico` |
 | R-ACC-88 | Il ritorno del modulo unico nomina l'origine vera: «Torna alla Home» dalla Home, «Torna alle Statistiche» dalle Statistiche, «Torna al risultato» dal riepilogo; mai «Torna al riepilogo» senza un riepilogo (C-24:ritorno, una rottura) | `test_interfaccia.py::test_client_modulo_ritorno` |
+| R-ACC-90 | Il modulo unico ha «Continua» e il ritorno nel primo schermo: dall'avatar a 375×667, e dal riepilogo a 375×667 e 1280×800 con «Torna al risultato»; la frase delle condizioni e dei 18 anni (R-ACC-75) sta prima di «Continua», nel primo schermo; l'informativa dopo, in un `<details>` chiuso; e da anonimi il modulo non porta le porte del Profilo (P-120 n. 29, P-121 n. 3). Sulla pagina di `main` era rosso: dall'avatar a 375×667 «Continua» a 677–726 px e il ritorno a 815–864, e sette porte del Profilo sotto. In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con tre rotture (C-30:modulo, P-128) | `test_interfaccia.py::test_modulo_primo_schermo` |
+| R-ACC-91 | Dopo un accesso che non trova l'account il modulo resta compilato, l'email si corregge, la frase non è un `role="alert"`, e «Riprova» e «Crea l'account con questi dati» hanno lo stesso peso, nessuno pieno; corretta l'email, «Riprova» entra e nessun account nasce con l'email sbagliata. R-ACC-87 resta: l'account nasce solo dal tocco che lo dice (P-120 n. 30). Sulla pagina di `main` era rosso: i campi sparivano, la frase era un avviso rosso e «Crea l'account…» era il solo pulsante pieno. In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con tre rotture (C-30:sbagliato, P-128) | `test_interfaccia.py::test_accesso_sbagliato` |
+| R-ACC-92 | La striscia della conferma dell'indirizzo dice la scadenza nella Home e nel Profilo, e non sta sopra il runner né sopra la revisione (P-120 n. 9; R-ACC-47). Sulla pagina di `main` era rosso: la striscia copriva la revisione. In Chrome, con un account da confermare sul server in locale, sulla pagina vera, con una rottura (C-30:striscia, P-128) | `test_interfaccia.py::test_striscia_conferma` |
+| R-ACC-93 | Il Profilo è a gruppi: l'account in testa, poi le voci, poi l'accesso, e in fondo «Azzera i progressi» e «Cancella l'account» con il testo e il bordo di `--ko`; «Riprova l'invio» solo quando c'è qualcosa da inviare (P-120 n. 10, 32). Sulla pagina di `main` era rosso: le voci in fondo, le due azioni distruttive in mezzo e come le altre, «Riprova l'invio» con niente da inviare. In Chrome, con un account sul server in locale, sulla pagina vera, con due rotture (C-30:profilo, P-128) | `test_interfaccia.py::test_profilo_gruppi` |
+| R-ACC-94 | Le porte del Profilo vanno dove dicono: Data d'esame, Che cosa stai preparando?, Dati e Info e diagnostica aprono il loro pannello, e «Dati» non è Info; Info non offre «Accedi» a chi è dentro; il Profilo dalla Home dice «Torna alla Home»; chiudendo Info, Dati o un legale aperti dal Profilo si torna al Profilo, con il fuoco sulla porta (P-120 n. 12, 15; P-121 n. 12, 16). Allarga R-RIF-06 al ritorno fra due finestre. Sulla pagina di `main` era rosso: «Torna all'attività» dalla Home, «Dati» apriva Info, e chiuso Info il fuoco cadeva sul body. In Chrome, sulla pagina vera, con due rotture (C-30:porte, P-128) | `test_interfaccia.py::test_profilo_porte` |
+| R-ACC-95 | Info parla a chi studia: nel testo che si vede nessun «IndexedDB», «MB» né chiave della copia, che stanno in «Dettagli tecnici», chiusi; i titoli di Info hanno almeno 24 px da quello che sta sopra (R-RIF-24, 25; P-120 n. 15). Il pallino ambra e «ultima scrittura fallita» restano (R-STA-05). Sulla pagina di `main` era rosso: «archivio in copia di questo account in IndexedDB, più server · spazio usato dal sito 0,1 MB». In Chrome, sulla pagina vera, con una rottura (C-30:info, P-128) | `test_interfaccia.py::test_info_parole` |
 | R-ACC-89 | Il pulsante dell'avatar porta la stessa icona con e senza account, una sagoma di persona, mai l'icona di Info (P-121 n. 17), e il pallino dei guasti gli sta accanto (R-STA-05). Sulla pagina di `main` era rosso: senza account ⓘ, con l'account nessuna icona, perché `textContent` sul pulsante la toglieva. In Chrome, con un account sul server degli account in locale e due rotture (C-27:avatar, P-125) | `test_interfaccia.py::test_avatar_icona` |
 
 R-ACC-20 e R-ACC-24 sono i primi requisiti del server con un controllo che si
@@ -2733,6 +2771,7 @@ pubblicato ha la bozza dalla v0.29.0, il rilascio degli account.
 | R-BOZZA-07 | Il banco della bozza è provato contro sé stesso: la pagina di riferimento passa C-19 intero, e ciascuna delle sue rotture lo fa fallire nominando il difetto | `test_interfaccia.py::test_client_provato_al_contrario` |
 | R-BOZZA-08 | Il vicolo cieco della prova interrotta non c'è (P-121 n. 1): senza account, dal runner con del testo, l'uscita porta al Carteggio — da P-126 dice «Termina», con il nome accessibile «Termina e torna al Carteggio» (R-NAV-17) —, `/?sezione=carteggio`, senza la preparazione aperta; lì, a 375×812, «Riprendi la prova» è nel primo schermo con niente sopra; nella preparazione della simulazione «Riprendi la prova» sta nel primo schermo al posto di «Inizia la prova»; e riapre il runner con il testo scritto. In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con due rotture (C-25:ritorno, P-123) | `test_interfaccia.py::test_carteggio_ripresa` |
 | R-BOZZA-09 | Con una prova in corso nella copia dell'account, `/` resta `/` e mostra la Home (P-121 n. 2, decisione 1): «Riprendi la prova» in testa, nel primo schermo a 375×812; il runner non si riapre da solo (§7.6); toccata, la ripresa riapre la prova dove era. Con due rotture: la pagina che salta al Carteggio, la prova che si riapre da sola (C-25:home, P-123) | `test_interfaccia.py::test_carteggio_home_ripresa` |
+| R-BOZZA-11 | Uscendo dall'account con una prova di carteggio in corso la finestra dice «Prova di carteggio in corso», con le parole di C-1, offre «Resta qui» e «Scarta la prova ed esci», che non è pieno, e nessuna richiesta di uscita parte senza la scelta (R-BOZZA-06). Sulla pagina di `main` era rosso: «Lavoro di carteggio in corso» e «Scarta il lavoro ed esci». In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con due rotture (C-30:uscita, P-128) | `test_interfaccia.py::test_uscita_carteggio` |
 | R-BOZZA-10 | All'apertura di un esercizio della carta, e passando al successivo, il fuoco è nel runner e non su un campo: sul titolo «Esercizio i di n». Al telefono la tastiera non si apre da sola (P-120 n. 6). Con una rottura (C-25:fuoco, P-123) | `test_interfaccia.py::test_carteggio_fuoco` |
 
 **Che cosa questi controlli non vedono**, per esteso nel §12 del progetto del
@@ -4228,3 +4267,14 @@ successo, ed è il motivo per cui questo file esiste.
   Allenati, i plurali giusti, e «Rifai i N errori di …». Il §5.4, il §7.1 e il §7.4 dicono la
   pagina com'è; entrano R-HOME-01, R-RIF-45, R-STAT-01…04 e R-MAPPA-19, il gruppo C-29 del
   banco del client.
+
+- **16 dicembre 2026 — l'account, il Profilo e le pagine legali (P-128, C-6).** Il modulo unico
+  ha «Continua» e il ritorno nel primo schermo e l'informativa chiusa sotto; dopo un `401` i
+  dati restano scritti, con «Riprova» e la creazione allo stesso peso; la striscia della
+  conferma non copre il runner né la revisione; il Profilo è a gruppi, con le due azioni
+  distruttive in fondo nel colore del pericolo e «Riprova l'invio» solo se c'è da inviare; le
+  porte vanno dove dicono, e chiudendo Info, Dati o un legale si torna al Profilo; Info parla
+  senza gergo; le pagine legali hanno l'aspetto del sito e un indice, e sopra il lavoro si
+  aprono dall'inizio con «Chiudi» in vista; l'uscita con una prova in corso usa le parole di
+  C-1. Il §5.2, il §5.4 e il §7.8 dicono l'account com'è; entrano R-ACC-90…95, R-ARCH-22 e
+  R-BOZZA-11, il gruppo C-30 del banco del client.
