@@ -376,8 +376,11 @@ consigliato, e «Vedi i Progressi» diventa **«Vedi le Statistiche»**.
 
 **Pannello 1 — Da dove si comincia.**
 - **Titolo:** Da dove si comincia
-- **Testo:** All'esame le prove sono tre: il carteggio, il quiz base e, se
-  prendi la vela, il quiz vela. Per cominciare non serve registrarsi.
+- **Testo:** All'esame le prove sono tre: il quiz base, il quiz vela se prendi
+  la vela, e il carteggio. Per cominciare non serve registrarsi. *(Corretto da
+  P-127, 16 dicembre 2026: diceva «il carteggio, il quiz base e, se prendi la
+  vela, il quiz vela»; l'ordine è quello della nota della decisione 6 di P-120,
+  §7.15.)*
 - **La mappa, quattro righe:**
   - **Esame** — fai il quiz come all'esame, anche con la vela.
   - **Allenati** — ti eserciti sui quiz: decide il sito, o scegli tu.
@@ -1903,6 +1906,32 @@ hanno il loro titolo, «Riconosci fanali e segnali», e sopra il titolo di
 Allenati non c'è. **«Prova N mai visti»** della frase delle Statistiche è
 «Allena i N mai visti», e apre Scegli tu con l'origine «da Statistiche» come
 Rifai e Allena (corregge la scelta della nota di P-119 qui sopra).
+
+### 7.15 Nota di P-127 (C-5), 16 dicembre 2026: la Home e le Statistiche, come sono ora
+
+- **Le parti dell'esame, nella Home.** Dove la Home le elenca l'ordine è quiz
+  base, vela, carteggio, e il carteggio non è «la prima prova»: il sito serve anche
+  chi fa l'esame entro le 12 miglia (nota della decisione 6 di P-120). Al
+  telefono «Che cosa trovi qui» ha una frase che nomina le tre parti e una riga
+  per il Carteggio accanto a quella di Esame; al computer il pannello 1 ha il
+  testo del §2.5 corretto, la miniatura «Le prove dell'esame» va nello stesso
+  ordine, e il pannello 3 dice «La prova di carteggio: 4 esercizi sulla carta
+  nautica in 60 minuti, almeno 3 giusti» invece di «All'esame si comincia da
+  qui, e va superato per andare avanti». Che all'esame il carteggio venga per
+  primo lo dice soltanto l'approfondimento di «Com'è fatto l'esame» (R-ESAME-02,
+  R-HOME-01).
+- **Un'azione piena sola, al computer.** In H1 «Conserva le risposte» è di
+  contorno; «Simula il quiz base», che sul mare scuro era navy a 1,08:1 e quindi
+  non pieno, ha il fondo chiaro della carta. Con l'account non confermato i due
+  pulsanti della striscia della conferma sono di contorno sul mare (R-RIF-45):
+  è il minimo che la misura chiede, e la striscia è di C-6.
+- **Le Statistiche** hanno in testa la riga di che cosa manca prima
+  dell'esame e, con l'account, «Le ultime attività» (R-STAT-01, R-STAT-02); le
+  sessioni senza colori e con che cosa hanno toccato (R-STAT-03); la barra dei
+  cinque stati sul tema chiuso (R-MAPPA-19); i temi come in Allenati, i plurali
+  da `plurale()` e «Rifai i N errori di {tema o voce}» (R-STAT-04). Le selezioni
+  non cambiano: «Rifai» e «Allena» aprono Scegli tu con `sceltaDaRiga()` come da
+  B-5b.
 
 ## 8. Che cosa questo progetto non vede, e non decide
 

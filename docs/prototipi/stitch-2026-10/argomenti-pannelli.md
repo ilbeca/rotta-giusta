@@ -102,6 +102,10 @@ passo, e a che cosa servono le tre sezioni.
 - **Testo:** All'esame le prove sono tre: il carteggio, il quiz base e, se
   prendi anche la vela, il quiz vela. Per cominciare non serve registrarsi:
   bastano dieci domande.
+  *(Nella pagina dal 16 dicembre 2026, P-127: «All’esame le prove sono tre: il
+  quiz base, il quiz vela se prendi la vela, e il carteggio.» L'ordine segue la
+  nota della decisione 6 di P-120; la mappa è quella del §2.5 di
+  `docs/porte-progetto.md`.)*
 - **La mappa, tre righe:**
   - **Allenati** — ti eserciti su quiz, carteggio e segnali, un argomento alla
     volta o sugli errori.
@@ -154,6 +158,10 @@ superata, che si fa al tavolo e non al telefono, e che il giudizio è suo.
 - **Titolo:** Il carteggio, al tavolo
 - **Testo:** All'esame si comincia da qui, e va superato per andare avanti: **4**
   esercizi sulla carta nautica in **60** minuti, almeno **3** giusti.
+  *(Nella pagina dal 16 dicembre 2026, P-127: «La prova di carteggio: **4**
+  esercizi sulla carta nautica in **60** minuti, almeno **3** giusti.» Il sito non
+  presenta il carteggio come la prova che viene prima: lo dice una volta sola
+  «Com'è fatto l'esame», in Esame.)*
 - **Testo:** Qui trovi i **135** esercizi del Ministero, sulle carte **5/D** e
   **42/D**. Li fai al tavolo, con squadrette e compasso, poi metti la tua
   risposta accanto a quella esatta e giudichi tu.

@@ -106,6 +106,7 @@ html[data-volto="carta"] #v-home h2.grande{font-size:var(--t-44);line-height:var
 html[data-volto="carta"] #v-home section>p,html[data-volto="carta"] #v-home li,html[data-volto="carta"] #home-anonima>p{font-size:var(--t-16)}
 html[data-volto="carta"] .scheda{background:#fff;color:var(--ink);border-radius:14px;padding:var(--s-24);max-width:var(--testo-max);margin:var(--s-16) 0 0}
 html[data-volto="carta"] #v-home button:not([data-ruolo="principale"]){color:var(--ink)}
+html[data-volto="carta"] #home-conto button:not([data-sim-home]){background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff}
 html[data-volto="carta"] .scandagli{display:flex}
 /* Sopra una preparazione o un'attivita' la carta non c'e' (main e' nascosto): il fondo torna chiaro. */
 html[data-volto="carta"] body:has(> [data-preparazione]:not([hidden])),html[data-volto="carta"] body.in-attivita{background:#fff;color:#111}
@@ -292,6 +293,7 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
       <button data-invito="rinuncia">Continua senza account</button>
     </section>
     <section id="esito-riquadro" hidden></section>
+    <p class="solo-telefono" data-parti-esame>All'esame le parti sono tre: il quiz base, il quiz vela se prendi la vela, e il carteggio. Qui le prepari tutte.</p>
   </section>
   <nav id="percorso" aria-label="Le tappe della Home">
     <a href="#tappa-1" aria-label="Inizio"><svg aria-hidden="true" viewBox="0 0 13 13"><polygon points="6.5,1 12,12 1,12"/></svg><span class="nome">Inizio</span></a>
@@ -310,7 +312,7 @@ html[data-volto="carta"] #barra a[aria-current="page"]{color:#fff;border-bottom-
   </div>
   <section id="tappa-2" class="solo-volto">
     <h2 tabindex="-1">Da dove si comincia</h2>
-    <p>All'esame le prove sono tre: il carteggio, il quiz base e, se prendi anche la vela, il quiz vela. <span class="solo-anonimo">Per cominciare non serve registrarsi: bastano dieci domande.</span></p>
+    <p>All'esame le prove sono tre: il quiz base, il quiz vela se prendi anche la vela, e il carteggio. <span class="solo-anonimo">Per cominciare non serve registrarsi: bastano dieci domande.</span></p>
     <ul class="mappa">
       <li><b>Allenati</b> — ti eserciti su quiz, carteggio e segnali, un argomento alla volta o sugli errori.</li>
       <li><b>Esame</b> — fai le prove come all'esame, nell'ordine in cui le sostieni.</li>
@@ -1243,7 +1245,7 @@ function dipingiVolto() {
   const base = S.meta && S.meta.prove && S.meta.prove.base;
   $('scandagli').innerHTML = base ? `<div><b>${base.n}</b><span>domande</span></div><div><b>${base.minuti}′</b><span>minuti</span></div><div><b>${base.errori_max}</b><span>errori ammessi</span></div>` : '';
   const P = E.PROVA_CARTEGGIO;
-  $('volto-prova-carta').textContent = `All'esame si comincia da qui, e va superato per andare avanti: ${P.esercizi} esercizi sulla carta nautica in ${P.minuti} minuti, almeno ${P.soglia} giusti.`;
+  $('volto-prova-carta').textContent = `La prova di carteggio: ${P.esercizi} esercizi sulla carta nautica in ${P.minuti} minuti, almeno ${P.soglia} giusti.`;
   const carte = [...new Set(S.cart.map((e) => e.carta))].sort((x, y) => parseInt(x) - parseInt(y));
   $('volto-carta').textContent = S.cart.length
     ? `Qui trovi i ${S.cart.length} esercizi del Ministero, sulle carte ${carte.join(' e ')}. Li fai al tavolo, con squadrette e compasso, poi metti la tua risposta accanto a quella esatta e giudichi tu.`
