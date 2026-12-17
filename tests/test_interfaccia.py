@@ -1814,7 +1814,7 @@ VERIFICHE_CLIENT = {'C-01': 28, 'C-02': 16, 'C-03': 11, 'C-04': 20, 'C-05': 13, 
                     'C-19:uscita': 4, 'C-19:schede': 4, 'F-01': 21, 'C-20': 5, 'C-22': 8, 'C-10:avvio': 6,
                     'C-23:specchio': 5, 'C-23:coda': 5,
                     'C-25:ritorno': 5, 'C-25:home': 5, 'C-25:fuoco': 3, 'C-25:testi': 3, 'C-25:esito': 5,
-                    'C-26:esame': 6, 'C-26:conto': 4, 'C-26:largo': 3, 'C-26:riepilogo': 5, 'C-26:simulazione': 5, 'C-26:etichette': 3,
+                    'C-26:esame': 6, 'C-26:conto': 4, 'C-26:largo': 3, 'C-26:riepilogo': 5, 'C-26:simulazione': 5, 'C-26:uscite': 5, 'C-26:etichette': 3,
                     'C-27:barra': 4, 'C-27:fuoco': 2, 'C-27:ombre': 3, 'C-27:segni': 2, 'C-27:avatar': 3, 'C-27:colonna': 2,
                     'C-28:scelte': 1, 'C-28:uscite': 2, 'C-28:termina': 1, 'C-28:titolo': 5, 'C-28:statistiche': 3, 'C-28:porte': 2,
                     'C-28:nome': 2, 'C-28:pillole': 2, 'C-28:temi': 1, 'C-28:segnali': 1, 'C-28:carta': 1, 'C-28:ricerca': 1,
@@ -1907,7 +1907,7 @@ ROTTURE_PROVA = [
 # (n. 26), il tempo e la consegna della simulazione (n. 27), il seguito del risultato (P-121
 # n. 19), le etichette rimaste (P-120 n. 34). Dopo un errore al telefono e' di T-10, Esame con
 # la vela accesa di T-12. Ogni parte ha la sua rottura, rossa per il suo motivo.
-PARTI_C26 = ['C-26:esame', 'C-26:conto', 'C-26:largo', 'C-26:riepilogo', 'C-26:simulazione', 'C-26:etichette']
+PARTI_C26 = ['C-26:esame', 'C-26:conto', 'C-26:largo', 'C-26:riepilogo', 'C-26:simulazione', 'C-26:uscite', 'C-26:etichette']
 _ESAME_RIGA = ('  <p><a class="da-solo" href="/?sezione=carteggio" data-v="carteggio" data-esame-carteggio>Il carteggio ha la sua Simulazione d\'esame nel Carteggio →</a></p>\n'
                '  <p id="esame-accesso" data-ruolo="avviso"></p>\n'
                '  <button id="esame-start" data-ruolo="principale" disabled>Inizia la prova</button>')
@@ -1951,6 +1951,23 @@ ROTTURE_C26 = [
     ('il risultato della simulazione senza «Rifai la simulazione»', ['C-26:simulazione'],
      [("    ${u.sim && !fase ? '<p><button data-ciclo=\"rifai\">Rifai la simulazione</button></p>' : ''}", '')],
      'Rifai la simulazione'),
+    # P-129 (R-UX-11): il risultato di una simulazione al telefono, con le uscite nel primo
+    # schermo sopra la barra delle sezioni. La prima rottura e' il difetto della
+    # pagina vera — la barra sopra le uscite perche' qualcosa le spinge giu': qui l'invito a
+    # conservare la prova messo prima di loro —, la seconda e' quella di prima della pagina
+    # di riferimento: il risultato in fondo al runner, sotto la domanda; la terza rimette la
+    # barra delle sezioni sul risultato al telefono.
+    ('il risultato della simulazione con l\'invito a conservare la prova prima delle uscite', ['C-26:uscite'],
+     [("      ${uscite}\n      ${M ? '<p>Le domande senza risposta", "      ${invito}${uscite}\n      ${M ? '<p>Le domande senza risposta"),
+      ("      ${conservazione}${invito}<p>Puoi concludere qui.</p>`;\n  } else {\n    delete", "      ${conservazione}<p>Puoi concludere qui.</p>`;\n  } else {\n    delete")],
+     'a 375×812'),
+    ('il risultato della simulazione in fondo al runner, sotto la domanda', ['C-26:uscite'],
+     [('#quizrun:has(> #r-fine.on[data-sim]) > :not(#r-fine){display:none}', '')],
+     'a 375×812'),
+    ('la barra delle sezioni sul risultato della simulazione, al telefono', ['C-26:uscite'],
+     [('#quizrun:has(> #r-fine.on[data-sim]) > :not(#r-fine){display:none}',
+       '#quizrun:has(> #r-fine.on[data-sim]) > :not(#r-fine){display:none}\n@media (max-width: 899px){body.in-attivita:has(#r-fine.on[data-sim]) #barra{display:grid}}')],
+     'la barra delle sezioni non c\'e\''),
     ('dalle tecniche il ritorno «Torna ad Allenati · Carteggio»', ['C-26:etichette'],
      [("  $('prep-carta-chiudi').setAttribute('aria-label', ritornoDi(origine));", "  $('prep-carta-chiudi').setAttribute('aria-label', che === 'tecniche' ? 'Torna ad Allenati · Carteggio' : ritornoDi(origine));")],
      'Torna al Carteggio'),
@@ -3889,6 +3906,16 @@ def test_simulazione_tempo_consegna():
     registra_client('C-26:simulazione')
 
 
+def test_risultato_simulazione_uscite():
+    """R-UX-11 (C-26:uscite, P-129): consegnata una simulazione base con una risposta
+    sbagliata, senza account, a 375×812 ogni uscita del risultato — la piena, le altre due e
+    «Rifai la simulazione» — sta nel primo schermo con il centro sotto il dito; a 375×667
+    almeno la piena e il ritorno all'origine; e al telefono la barra delle sezioni non c'e' sul
+    risultato, come nel runner. Sulla pagina di `main` era rosso: la piena a 747–797 px sotto
+    la barra (742–812), le altre a 809–981 su 812."""
+    registra_client('C-26:uscite')
+
+
 def test_ritorno_tecniche():
     """R-UX-10 (C-26:etichette, P-124): dalla preparazione di «Che tecnica serve?» il
     ritorno dice «Torna al Carteggio», dove la preparazione sta, e ci torna (P-120 n. 34)."""
@@ -4741,17 +4768,17 @@ ROTTURE_RACCORDO = [
      [('      const riga = avvioProva({ simUid, kind, prova, righe, io: S.io });',
        '      const riga = avvioProva({ simUid, kind, prova, righe: [], io: S.io });')], 'fra le prove'),
     ('una percentuale nel riepilogo', ['P-01:visto'],
-     [('      if (riga) await archivia(riga);', "      if (riga) { await archivia(riga); S.previsto = E.PREVISIONI['regola-semplice-1'].probabilita(riga.stime['regola-semplice-1']); }"), ("${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${uscite}${conservazione}${invito}<p>Puoi concludere qui.</p>`;", "${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${uscite}${conservazione}${invito}${S.previsto != null ? `<p>Ti davamo il ${Math.round(S.previsto * 100)}% di superarla.</p>` : ''}<p>Puoi concludere qui.</p>`;")],
+     [('      if (riga) await archivia(riga);', "      if (riga) { await archivia(riga); S.previsto = E.PREVISIONI['regola-semplice-1'].probabilita(riga.stime['regola-semplice-1']); }"), ("${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${conservazione}${invito}<p>Puoi concludere qui.</p>`;", "${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${conservazione}${invito}${S.previsto != null ? `<p>Ti davamo il ${Math.round(S.previsto * 100)}% di superarla.</p>` : ''}<p>Puoi concludere qui.</p>`;")],
      'riepilogo di una simulazione'),
     # Una frase che cambia con la previsione, senza numeri ne' parole da previsione:
     # la prende solo il confronto con la stessa simulazione senza riga d'avvio.
     ('una frase che dipende dalla previsione nel riepilogo', ['P-01:visto'],
-     [('      if (riga) await archivia(riga);', '      if (riga) { await archivia(riga); S.previsto = riga.stime; }'), ("${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${uscite}${conservazione}${invito}<p>Puoi concludere qui.</p>`;", "${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${uscite}${conservazione}${invito}${S.previsto ? '<p>Ci sei quasi.</p>' : ''}<p>Puoi concludere qui.</p>`;")],
+     [('      if (riga) await archivia(riga);', '      if (riga) { await archivia(riga); S.previsto = riga.stime; }'), ("${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${conservazione}${invito}<p>Puoi concludere qui.</p>`;", "${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${conservazione}${invito}${S.previsto ? '<p>Ci sei quasi.</p>' : ''}<p>Puoi concludere qui.</p>`;")],
      'lo stesso con e senza riga d\'avvio'),
     # E una che la prende solo la parola: la previsione detta anche senza riga
     # d'avvio, quindi uguale nei due casi, cifre a parte.
     ('la previsione detta anche senza riga d\'avvio', ['P-01:visto'],
-     [("${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${uscite}${conservazione}${invito}<p>Puoi concludere qui.</p>`;", "${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${uscite}${conservazione}${invito}${u.sim ? `<p>Ti davamo il ${Math.round(E.PREVISIONI['regola-semplice-1'].probabilita({ superate: 0, n: 0 }) * 100)}% di superarla.</p>` : ''}<p>Puoi concludere qui.</p>`;")],
+     [("${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${conservazione}${invito}<p>Puoi concludere qui.</p>`;", "${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}\n      ${conservazione}${invito}${u.sim ? `<p>Ti davamo il ${Math.round(E.PREVISIONI['regola-semplice-1'].probabilita({ superate: 0, n: 0 }) * 100)}% di superarla.</p>` : ''}<p>Puoi concludere qui.</p>`;")],
      'non dice una previsione'),
     ('«1 risposte da inviare» per una riga d\'avvio', ['P-01:conti'],
      [('    const d = daInviare(righe, coda);', '    const d = { ...daInviare(righe, coda), risposte: coda.daInviare.length };')],
@@ -6764,7 +6791,7 @@ def main():
               test_client_specchio, test_client_coda_segnalibro,
               test_carteggio_ripresa, test_carteggio_home_ripresa, test_carteggio_fuoco, test_carteggio_testi, test_carteggio_esito,
               test_esame_testi, test_esame_con_account, test_runner_al_computer, test_riepilogo_titolo_uscite,
-              test_simulazione_tempo_consegna, test_ritorno_tecniche,
+              test_simulazione_tempo_consegna, test_risultato_simulazione_uscite, test_ritorno_tecniche,
               test_preparazioni_scelte, test_preparazioni_uscite, test_runner_termina, test_titolo_selezione, test_statistiche_allena,
               test_porte_pulsanti, test_nome_consigliato, test_scelte_pillole, test_allenati_temi, test_segnali_riquadro,
               test_carta_in_colonna, test_ricerca_titoli,

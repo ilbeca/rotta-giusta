@@ -41,6 +41,13 @@ a.da-solo, label {display:inline-block}
 .view:not(.on), #quizrun:not(.on), #rivedi:not(.on), #r-fine:not(.on), #cartrun:not(.on), #c-fine:not(.on), #segrun:not(.on), #sr-fine:not(.on) {display:none}
 /* Nel runner la barra delle sezioni sparisce; titolo, uscita e avatar restano (ridisegno §2). */
 body.in-attivita #barra, body.in-attivita main {display:none}
+/* P-129: il risultato di una simulazione prende il posto del runner, in cima, e la
+   barra delle sezioni resta nascosta, come nella pagina vera al telefono; l'esito, i
+   valori su due colonne e le uscite stanno nel primo schermo. */
+#quizrun:has(> #r-fine.on[data-sim]) > :not(#r-fine){display:none}
+#r-fine[data-sim] ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-8);list-style:none;padding:0;margin:var(--s-8) 0}
+#r-fine[data-sim] h1{margin:var(--s-8) 0;font-size:var(--t-24)}
+#r-fine[data-sim] p{margin:var(--s-8) 0}
 #quizrun, #cartrun, #segrun, #rivedi {background:#fff}
 [role="tab"][aria-selected="true"] {font-weight:700}
 #r-fig img {max-width:100%; max-height:34vh}
@@ -1679,14 +1686,18 @@ function riepilogo() {
     const prove = S.meta && S.meta.prove && S.meta.prove[u.kind];
     const max = prove ? prove.errori_max : (u.kind === 'vela' ? 1 : 4);
     const superata = r.risposte === u.n && u.n - r.corrette <= max;
+    // P-129: l'esito accanto a «Prova consegnata.», i valori su due colonne, e le
+    // uscite subito sotto; la frase sulle domande senza risposta dopo le uscite.
+    $('r-fine').dataset.sim = '1';
     $('r-fine').innerHTML = `<h1 tabindex="-1">Simulazione quiz ${u.kind} conclusa</h1>
+      <p><strong>${superata ? 'Prova superata' : 'Prova non superata'}</strong> ${u.tempo ? 'Tempo scaduto. La prova è stata consegnata.' : 'Prova consegnata.'}</p>
       <p>Esito di questa prova, non una previsione dell'esame.</p>
       <ul><li>Risposte corrette: ${r.corrette} su ${u.n}</li><li>Risposte errate: ${r.errate}</li><li>Domande senza risposta: ${M}</li><li>Errori ammessi: ${max}</li></ul>
-      <p><strong>${superata ? 'Prova superata' : 'Prova non superata'}</strong></p>
-      <p>${u.tempo ? 'Tempo scaduto. La prova è stata consegnata.' : 'Prova consegnata.'}</p>
+      ${uscite}
       ${M ? '<p>Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.</p>' : ''}
-      ${uscite}${conservazione}${invito}<p>Puoi concludere qui.</p>`;
+      ${conservazione}${invito}<p>Puoi concludere qui.</p>`;
   } else {
+    delete $('r-fine').dataset.sim;
     const nome = `${TITOLI_MODO[u.mode] || 'Quiz'} · Quiz ${u.kind || 'base'}`;
     $('r-fine').innerHTML = `<h1 tabindex="-1">${M ? 'Attività interrotta' : 'Attività conclusa'}</h1>
       <p>${esc(nome)}</p>${u.titolo ? `<p>${esc(u.titolo)}</p>` : ''}

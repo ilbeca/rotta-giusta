@@ -747,6 +747,18 @@ h2{color:var(--ink)}.sub{color:var(--text-soft)}
 .ciclo-seguito{display:flex;flex-wrap:wrap;gap:var(--s-8) var(--s-24);margin-top:var(--s-16)}
 .ciclo-azioni .btn{min-height:48px;font-size:var(--t-16);white-space:normal}
 .ciclo-azioni .note{margin:0}
+/* Il risultato di una simulazione (P-129): l'esito accanto a «Prova consegnata.», i
+   valori su due colonne, le uscite subito sotto. Al telefono stanno nel primo schermo
+   (R-UX-11). */
+.ciclo-sim h1{margin-top:0}
+.ciclo-sim .ciclo-esito{margin-top:var(--s-12)}
+.ciclo-sim .ciclo-esito .ciclo-verdetto{margin:0 var(--s-8) 0 0}
+.ciclo-sim .ciclo-valori{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:var(--s-12)}
+.ciclo-sim .ciclo-valori li{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:var(--s-8) var(--s-12);font-size:var(--t-14);line-height:var(--lh-testo)}
+.ciclo-sim .ciclo-valori strong{line-height:var(--lh-titoli)}
+.ciclo-sim .ciclo-azioni{margin-top:var(--s-16);gap:var(--s-8)}
+.ciclo-sim .ciclo-nome{font-size:var(--t-14)}
+@media(max-width:650px){.ciclo.ciclo-sim h1{font-size:var(--t-24)}}
 @media(min-width:760px){.ciclo-valori{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.ciclo-azioni{display:flex;flex-wrap:wrap;align-items:center}.ciclo-azioni .btn{width:auto;padding:0 var(--s-24)}.ciclo-azioni .note{flex:1 0 100%}}
 .riprova-avviso{flex:1 0 100%;color:var(--navy);font-weight:var(--w-600)}
 .runner-dialog{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:var(--s-24);background:color-mix(in srgb,var(--navy) 55%,transparent)}
@@ -808,6 +820,11 @@ a{text-underline-offset:3px}::selection{background:#bddff0;color:#0b1f33}
 main.preparazione-sopra{display:none}[data-preparazione]{width:calc(100% - 36px);max-width:900px;margin:var(--s-32) auto;padding:var(--s-24);background:var(--surface);border:1px solid var(--line);border-radius:12px}[data-preparazione] h2{margin-top:0}.in-attivita main,.in-attivita [data-preparazione]{display:none!important}
 /* Durante il runner restano titolo, uscita e avatar; la barra torna al risultato. */
 .in-attivita:not(.attivita-conclusa) #barra{display:none!important}
+/* P-129: al telefono, sul risultato di una simulazione, la barra resta nascosta come nel
+   runner. In fondo allo schermo copriva l'azione piena, e con l'account la riga dello stato
+   dell'invio spingeva il ritorno sotto di lei a 375×667. Le uscite del risultato portano a
+   Esame e alla sua preparazione, e il marchio e l'avatar restano in alto. */
+@media(max-width:760px){.in-attivita:has(#r-fine.on .ciclo-sim) #barra{display:none!important}}
 .in-attivita > #conto-stato{display:none}
 [data-stato-client]{flex-shrink:0;font-size:var(--t-14);flex-wrap:wrap}
 .client-status{padding:var(--s-12) 0;color:var(--text-soft)}
@@ -4404,12 +4421,13 @@ function htmlRiepilogo(ctx, r) {
   let testa;
   const msg = [];
   if (ctx.sim) {
+    // P-129: al telefono le uscite stanno nel primo schermo. L'esito sta subito sotto il titolo, accanto a «Prova consegnata.»; i
+    // quattro valori su due colonne; le frasi di spiegazione scendono sotto le uscite.
     testa = `<h1 tabindex="-1">Simulazione quiz ${ctx.kind} conclusa</h1>
+      <p class="ciclo-esito"><span class="ciclo-verdetto ${r.superata ? 'ok' : 'ko'}">${r.superata ? 'Prova superata' : 'Prova non superata'}</span> ${ctx.stato === 'scaduta' ? 'Tempo scaduto. La prova è stata consegnata.' : 'Prova consegnata.'}</p>
       <p class="ciclo-nome">Esito di questa prova, non una previsione dell'esame.</p>
       ${valori([['Risposte corrette', `${r.corrette} su ${ctx.totale}`], ['Risposte errate', r.errate],
-                ['Domande senza risposta', M], ['Errori ammessi', ctx.erroriMax]])}
-      <p class="ciclo-verdetto ${r.superata ? 'ok' : 'ko'}">${r.superata ? 'Prova superata' : 'Prova non superata'}</p>
-      <p>${ctx.stato === 'scaduta' ? 'Tempo scaduto. La prova è stata consegnata.' : 'Prova consegnata.'}</p>`;
+                ['Domande senza risposta', M], ['Errori ammessi', ctx.erroriMax]])}`;
     if (M) msg.push('Le domande senza risposta non entrano nella riprova degli errori. Puoi esercitarle scegliendo un argomento.');
   } else {
     testa = `<h1 tabindex="-1">${ctx.stato === 'parziale' ? 'Attività interrotta' : 'Attività conclusa'}</h1>
@@ -4431,8 +4449,13 @@ function htmlRiepilogo(ctx, r) {
   }
   const blocco = r.errate && p.stato !== 'pronta' && p.stato !== 'nessun errore'
     ? `<div class="route-alert error" role="alert"><div>${motivoRiprova(p)}</div></div>` : '';
-  return `<div class="ciclo">${avvisiCiclo(true)}${testa}${msg.map((t) => `<p>${t}</p>`).join('')}${blocco}
+  const frasi = msg.map((t) => `<p>${t}</p>`).join('');
+  // Nella simulazione le frasi vengono dopo le uscite (P-129); nel riepilogo di un
+  // allenamento restano dove erano. Il blocco di una riprova che non si apre resta
+  // sopra le uscite, perche' spiega perche' la riprova non c'e'.
+  return `<div class="ciclo${ctx.sim ? ' ciclo-sim' : ''}">${avvisiCiclo(true)}${testa}${ctx.sim ? '' : frasi}${blocco}
     ${azioniRiepilogo(ctx, r)}
+    ${ctx.sim ? frasi : ''}
     ${testoConservazione()}
     ${(!ctx.sim || r.risposte) && !ctx.rinuncia ? invitoAccount(ctx.sim) : ''}
     <p>Puoi concludere qui.</p></div>`;
@@ -4469,7 +4492,9 @@ function azioniRiepilogo(ctx, r) {
   const seguito = [];
   if (ctx.basePrecedente && CICLO.contesti.has(String(ctx.basePrecedente))) seguito.push('<button class="text-btn link-freccia" data-ciclo="base">Rivedi il quiz base</button>');
   if (ctx.sim && !fase) seguito.push('<button class="text-btn link-freccia" data-ciclo="rifai">Rifai la simulazione</button>');
-  return `<div class="ciclo-azioni">${prima}${nota}${altre.join('')}</div>${seguito.length ? `<div class="ciclo-seguito">${seguito.join('')}</div>` : ''}`;
+  // La nota del quiz base non superato viene dopo le uscite (P-129): fra la prima e le
+  // altre spingeva il ritorno sotto il primo schermo al telefono.
+  return `<div class="ciclo-azioni">${prima}${altre.join('')}${nota}</div>${seguito.length ? `<div class="ciclo-seguito">${seguito.join('')}</div>` : ''}`;
 }
 
 /** Porta in primo piano una superficie del runner, e la sola: le altre non
