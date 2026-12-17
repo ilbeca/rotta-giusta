@@ -11,6 +11,26 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+### Verificato — la v0.40.0, in linea
+
+- **Il tag e la pagina.** `v0.40.0` è un tag annotato su `d42ef60`, pushato con
+  `main` con il sì dell'autore del 17 dicembre. «Build now» su statichost.eu
+  l'ha premuto l'autore; `rottagiusta.it` ha servito la 0.40.0 un minuto dopo,
+  `.pages.dev` già prima. Da fuori `meta.json` dice 0.40.0 sui due indirizzi;
+  la Home, la porta `/app`, `404.html`, `engine.js`, `meta.json`, `quiz.json`,
+  `concetti.json`, `sw.js`, privacy, avvertenza e manifest sono identici byte
+  per byte a `v0.40.0:site/` sui due indirizzi. `/`, `/app` e le quattro
+  `/?sezione=…` rispondono 200, `/allenati` 404 con `site/404.html`.
+- **Il server.** `rg-aggiorna v0.40.0 d42ef60…` lanciato dalla regia, con
+  `rg-aggiorna` e `rg-torna` uguali a quelli del repo (SHA-256). La copia di
+  prima è `aggiorna-20261217T134704Z.db`, con `integrity_check` ok, 235 righe,
+  2 account, schema 6. Da fuori `GET /v1/salute` dice 0.40.0, schema 6/6, la
+  stessa epoca e le sole scelte di preparazione accese; il CORS espone
+  `Retry-After` al sito e a nessun'altra origine. `/var/lib/rg/precedente` dice
+  `v0.39.0`.
+- **Non guardato:** il modulo d'accesso, il Profilo e le pagine legali sul sito
+  pubblicato in un browser, e la pagina con l'account vero dopo l'aggiornamento.
+
 ## [0.40.0] — 2026-12-17
 
 **La Home e le Statistiche dicono le cose nell'ordine giusto, e l'account si
