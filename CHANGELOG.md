@@ -11,6 +11,23 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 
 ## [Unreleased]
 
+## [0.40.0] — 2026-12-17
+
+**La Home e le Statistiche dicono le cose nell'ordine giusto, e l'account si
+usa senza fatica.** La Home elenca le parti dell'esame come quiz base, vela e
+carteggio, e non presenta più il carteggio come la prova da cui si comincia;
+al computer ha un solo pulsante pieno, «Simula il quiz base». Le Statistiche
+dicono in testa quanti giorni mancano all'esame e, con l'account, quanto resta
+da fare; mostrano le ultime tre attività con «Riprova gli errori», le sessioni
+senza colori da voto, i cinque stati già sul tema chiuso e i nomi dei temi come
+in Allenati. Il modulo per entrare sta nel primo schermo, e dopo un accesso
+sbagliato i dati restano scritti; il Profilo è a gruppi, con «Azzera i
+progressi» e «Cancella l'account» in fondo; Info parla senza gergo; la privacy
+e l'avvertenza hanno l'aspetto del sito e un indice, con il testo invariato.
+Il server non cambia: si porta allo stesso tag con `rg-aggiorna` perché
+`GET /v1/salute` dica la versione nuova. Le voci che seguono sono il lavoro di
+questi giorni, com'è stato scritto allora.
+
 ### Verificato — la v0.39.0, in linea
 
 - **Il tag e la pagina.** `v0.39.0` è un tag annotato su `f241ac3`, pushato con
