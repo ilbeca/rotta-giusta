@@ -286,6 +286,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 55 | **L'analisi di tutte le superfici con impeccable e poi taste** (procedura A di `docs/procedure-disegno.md`), sul sito della v0.37.0: ogni sezione, ogni preparazione, il runner, il riepilogo, il modulo dell'account, il Profilo, le pagine legali | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-120**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`0fc680e`, merge `36aa548`): `docs/collaudo-p120/`, 39 difetti, nove decisioni per l'autore, 42 fotografie. Il più grave, riprodotto dalla regia col motore vero: nelle Statistiche i cinque stati di ogni tema e di ogni voce contano tutta la banca (la pagina passa `tema`/`voce` al singolare, `contaStati()` legge `temi`/`voci`; Navigazione 322 quesiti, stati 1472), e R-MAPPA-18 non lo vede perché confronta con la stessa chiamata |
 | 56 | **L'analisi della struttura e della navigazione**, per compiti e non per pagine: impeccable (critique sui percorsi, con le persone), `intent:organize` e `intent:journey`, sui dodici compiti del §7.6 di `docs/porte-progetto.md` e sulle porte secondarie, nei tre stati della Home | Claude | un worktree da `main`, in sola lettura su `site/` | la riga 55 fusa (deciso dall'autore il 13 dicembre 2026: dopo P-120, per non analizzare due volte le stesse cose) | **P-121**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`f5f1c4f`, merge `bda7905`): `docs/collaudo-p121/`, 25 compiti, 20 difetti (4 P1), dieci decisioni per l'autore. Accanto, il parere di un advisor su un altro modello (`parere-advisor-2026-12-13.md`): la navigazione, come rifare il banco di utenti simulati (taratura, test dei nomi, primo tocco, poi i giri) e altri controlli senza persone. Il banco `~/bot-ux` è rimasto sul MacBook Air: va portato qui prima di rifarlo |
 | 57 | **Le Statistiche dicono i cinque stati di ogni tema e di ogni voce, non quelli di tutta la banca** (il P0 di P-120, decisione 2 dell'autore: prima di tutto e da solo). Prima un controllo rosso che non usi lo stesso oracolo del raccordo — per esempio la somma dei cinque stati di ogni riga uguale ai suoi quesiti —, perché R-MAPPA-18 è verde confrontando con la stessa chiamata; poi la correzione del filtro (`tema`/`voce` al singolare di `quadro()` contro `temi`/`voci` letti da `contaStati()`); poi un rilascio PATCH | Claude | un worktree da `main` | niente | **P-122**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`93da9a8`, merge `f988b72`) e **rilasciato** nella v0.37.1 (`51e85c0`): sito e server degli account in linea |
+| 58 | **Il risultato di una simulazione al telefono**: le uscite nel primo schermo. Seguito di C-2, trovato da C-3 e rimisurato dalla regia il 17 dicembre 2026 sulla v0.40.0: a 375×812 «Riprova questo quesito», l'unica piena, sta a 748–797 px e le altre tre uscite sotto (fino a 981); a 375×667 nessuna uscita è nel primo schermo | Claude | un worktree da `main` | niente: la riga 54 è chiusa | **P-129**, scritto il 17 dicembre 2026 |
 | — | Decisioni e passi dell'autore | l'autore | — | — | §4, «Dopo P-59», «Dopo P-64», «Dopo il traguardo» e le voci non barrate |
 
 **Dal 18 novembre 2026 l'ordine è quello di `docs/piano-2026-11.md`**,
@@ -10093,6 +10094,103 @@ rosso che davano, le scelte che hai preso e perché (dove sta la striscia
 della conferma, i gruppi del Profilo, il peso delle due strade dopo un 401,
 le parole di Info e dell'indice dei legali), le prove al contrario, le
 schermate, le suite con i numeri, che cosa resta all'autore.
+```
+
+### P-129 — Claude: il risultato di una simulazione al telefono
+
+**Dove:** un worktree da `main` aggiornato. Ha la penna di `site/index.html` e
+di `docs/specifica.md`. **Nasce da:** un seguito di C-2, trovato da C-3
+(CHANGELOG, «Corretto — P-125 (C-3)», ultimo punto) e lasciato aperto alla
+chiusura della riga 54. **Aspetta:** niente: la riga 54 è chiusa e la v0.40.0
+è in linea. **Sblocca:** niente; un rilascio PATCH, se l'autore lo vuole.
+Riga 58. Scritto il 17 dicembre 2026.
+
+**Misurato dalla regia il 17 dicembre 2026**, sulla pagina di `main` (v0.40.0)
+servita da `strumenti/serve.py`, senza account: Esame, una risposta data,
+«Avanti», «Consegna la prova», «Consegna». Il risultato scorre in `#r-fine`,
+che va da 70 px al fondo dello schermo. A **375×812**: il titolo
+«Simulazione quiz base conclusa» 106–183 px (77 px, su due righe); «Esito di
+questa prova, non una previsione dell'esame.» 187–233; l'elenco dei valori
+249–493 (244 px, quattro righe da 55 px: corrette, errate, senza risposta,
+errori ammessi); «Prova non superata» 509–548; poi tre paragrafi, «Prova
+consegnata.» 560–584, «Le domande senza risposta non entrano nella riprova
+degli errori…» 596–665, «Puoi rivedere le risposte o riprovare gli errori…»
+677–724; le uscite «Riprova questo quesito» (piena) 748–797, «Rivedi gli
+errori» 809–858, «Torna alla Home» 870–919 e «Rifai la simulazione» 935–981.
+Sotto, l'avviso «Senza account le risposte valgono solo finché questa
+pagina…» 993–1086, l'invito «Conserva questa prova» 1110–1689 — che ripete
+«Senza account, chiudendo o ricaricando la pagina perdi…» — e «Puoi concludere
+qui.» 1701–1724. A **375×667** le stesse posizioni: nessuna uscita è nel
+primo schermo.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-129: il risultato di una simulazione dei quiz al telefono. Al
+telefono le uscite stanno sotto il primo schermo, e chi ha appena consegnato
+una prova deve scorrere per sapere che cosa può fare. Tocchi soltanto il
+risultato di una simulazione (quiz base, quiz vela, le due fasi di «Base e
+vela»); il riepilogo di un allenamento lo tocchi solo se una regola comune lo
+porta con sé, e allora lo dici e lo misuri anche lì. Non tocchi il runner, la
+preparazione, Esame, il Carteggio né l'account.
+
+Leggi AGENTS.md; nella specifica il §7.5 («La fine di un'attività»), R-UX-06,
+R-UX-09, R-FLU-01, R-FLU-10, R-FLU-28, R-ACC-02, R-ACC-03, R-RIF-19,
+R-RIF-20, R-RIF-21; il §4.2 e il §4.3 di docs/area-3-progetto.md (le frasi
+ammesse del riepilogo e della simulazione); in docs/collaudo-c2/README.md le
+schermate *-sim-risultato-*; nel CHANGELOG l'ultimo punto di «Corretto —
+P-125 (C-3)»; in docs/prossime-sessioni.md, sopra questo prompt, le misure
+della regia.
+
+Che cosa deve essere vero dopo:
+
+1. A 375×812 tutte le uscite del risultato stanno nel primo schermo, con il
+   centro sotto il dito: la piena, le altre due del riepilogo e «Rifai la
+   simulazione». A 375×667 almeno l'azione piena e il ritorno all'origine
+   (oggi niente).
+2. Che cosa il risultato dice non cambia: l'esito («Prova non superata» o
+   superata, con il numero), corrette, errate, senza risposta ed errori
+   ammessi, «non una previsione dell'esame», le domande senza risposta fuori
+   dalla riprova, al più tre uscite con una sola piena (R-UX-09), «Rifai la
+   simulazione» che riapre Esame (R-FLU-28), l'invito nel risultato con la
+   frase di A-6 (R-ACC-03), e la frase «senza account» alla fine
+   dell'attività (R-ACC-02). Cambia dove sta e quanto spazio prende.
+3. La strada la scegli tu, misurando: per esempio i quattro valori su due
+   colonne o in una riga sola, il titolo su una riga, i tre paragrafi fusi in
+   uno o portati sotto le uscite, l'esito accanto al titolo. Scrivi nel
+   resoconto le strade provate con le loro misure, e perché quella scelta.
+4. Guarda e dimmi, senza deciderlo da solo: la frase «senza account» compare
+   due volte, nell'avviso sotto le uscite e dentro l'invito; e «Puoi
+   concludere qui.» in fondo. Se una delle due ripetizioni si può togliere
+   senza rompere R-ACC-02 o R-ACC-03, proponilo; se no dillo.
+
+Come: prima il controllo, rosso sulla pagina di oggi con i numeri del rosso
+scritti — un controllo nuovo nel banco del client, accanto a C-26:simulazione,
+che consegna una simulazione a 375×812 e a 375×667 senza account e misura le
+uscite nel primo schermo come fa R-RIF-20, con l'elemento sopra il centro
+(elementFromPoint); poi la pagina; poi la prova al contrario, con almeno una
+rottura della pagina di riferimento del client (la pagina di riferimento
+impara quello che la pagina vera fa) rossa per il suo motivo. Il requisito
+nuovo nella specifica, con il suo controllo, e il §7.5 che dice la pagina
+com'è.
+
+Guarda, non leggere: il risultato di una simulazione non superata (una
+risposta e consegna), di una superata, di «Base e vela» alla fine della base e
+della vela, a 375×812, 375×667 e 1280×800, prima e dopo, senza account e con
+un account di prova sul server degli account in locale. Schermate in
+docs/collaudo-p129/ con un README breve che le cita e dice che cosa l'autore
+deve guardare.
+
+Suite intera prima del commit: motore, server, dati, interfaccia (con la 8620
+guardata libera per 90 s), specifica, guardiano. Voce in fondo a
+[Unreleased] del CHANGELOG che dice il perché e i numeri prima e dopo. Un
+commit, per nome. Niente numero di versione, niente tag, niente push.
+
+Resoconto: le misure prima e dopo, il controllo nuovo e il rosso che dava, le
+strade provate e quella scelta, la prova al contrario, le schermate, le suite
+con i numeri, e le due ripetizioni del punto 4 con la tua proposta.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
