@@ -286,7 +286,7 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 55 | **L'analisi di tutte le superfici con impeccable e poi taste** (procedura A di `docs/procedure-disegno.md`), sul sito della v0.37.0: ogni sezione, ogni preparazione, il runner, il riepilogo, il modulo dell'account, il Profilo, le pagine legali | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-120**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`0fc680e`, merge `36aa548`): `docs/collaudo-p120/`, 39 difetti, nove decisioni per l'autore, 42 fotografie. Il più grave, riprodotto dalla regia col motore vero: nelle Statistiche i cinque stati di ogni tema e di ogni voce contano tutta la banca (la pagina passa `tema`/`voce` al singolare, `contaStati()` legge `temi`/`voci`; Navigazione 322 quesiti, stati 1472), e R-MAPPA-18 non lo vede perché confronta con la stessa chiamata |
 | 56 | **L'analisi della struttura e della navigazione**, per compiti e non per pagine: impeccable (critique sui percorsi, con le persone), `intent:organize` e `intent:journey`, sui dodici compiti del §7.6 di `docs/porte-progetto.md` e sulle porte secondarie, nei tre stati della Home | Claude | un worktree da `main`, in sola lettura su `site/` | la riga 55 fusa (deciso dall'autore il 13 dicembre 2026: dopo P-120, per non analizzare due volte le stesse cose) | **P-121**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`f5f1c4f`, merge `bda7905`): `docs/collaudo-p121/`, 25 compiti, 20 difetti (4 P1), dieci decisioni per l'autore. Accanto, il parere di un advisor su un altro modello (`parere-advisor-2026-12-13.md`): la navigazione, come rifare il banco di utenti simulati (taratura, test dei nomi, primo tocco, poi i giri) e altri controlli senza persone. Il banco `~/bot-ux` è rimasto sul MacBook Air: va portato qui prima di rifarlo |
 | 57 | **Le Statistiche dicono i cinque stati di ogni tema e di ogni voce, non quelli di tutta la banca** (il P0 di P-120, decisione 2 dell'autore: prima di tutto e da solo). Prima un controllo rosso che non usi lo stesso oracolo del raccordo — per esempio la somma dei cinque stati di ogni riga uguale ai suoi quesiti —, perché R-MAPPA-18 è verde confrontando con la stessa chiamata; poi la correzione del filtro (`tema`/`voce` al singolare di `quadro()` contro `temi`/`voci` letti da `contaStati()`); poi un rilascio PATCH | Claude | un worktree da `main` | niente | **P-122**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`93da9a8`, merge `f988b72`) e **rilasciato** nella v0.37.1 (`51e85c0`): sito e server degli account in linea |
-| 58 | **Il risultato di una simulazione al telefono**: le uscite nel primo schermo. Seguito di C-2, trovato da C-3 e rimisurato dalla regia il 17 dicembre 2026 sulla v0.40.0: a 375×812 «Riprova questo quesito», l'unica piena, sta a 748–797 px e le altre tre uscite sotto (fino a 981); a 375×667 nessuna uscita è nel primo schermo | Claude | un worktree da `main` | niente: la riga 54 è chiusa | **P-129**, scritto il 17 dicembre 2026 |
+| 58 | **Il risultato di una simulazione al telefono**: le uscite nel primo schermo. Seguito di C-2, trovato da C-3 e rimisurato dalla regia il 17 dicembre 2026 sulla v0.40.0: a 375×812 «Riprova questo quesito», l'unica piena, sta a 748–797 px sotto la barra delle sezioni (742–812), che la copre, e le altre tre uscite sotto (fino a 981); a 375×667 nessuna uscita è nel primo schermo, e nemmeno in Safari su un iPhone 17e nel Simulatore iOS | Claude | un worktree da `main` | niente: la riga 54 è chiusa | **P-129**, scritto il 17 dicembre 2026 |
 | — | Decisioni e passi dell'autore | l'autore | — | — | §4, «Dopo P-59», «Dopo P-64», «Dopo il traguardo» e le voci non barrate |
 
 **Dal 18 novembre 2026 l'ordine è quello di `docs/piano-2026-11.md`**,
@@ -10120,8 +10120,22 @@ errori» 809–858, «Torna alla Home» 870–919 e «Rifai la simulazione» 935
 Sotto, l'avviso «Senza account le risposte valgono solo finché questa
 pagina…» 993–1086, l'invito «Conserva questa prova» 1110–1689 — che ripete
 «Senza account, chiudendo o ricaricando la pagina perdi…» — e «Puoi concludere
-qui.» 1701–1724. A **375×667** le stesse posizioni: nessuna uscita è nel
-primo schermo.
+qui.» 1701–1724. **Sopra il risultato resta la barra delle sezioni**, fissa in
+fondo, 742–812 (z-index 45, ma `#r-fine` sta sotto di lei): sul centro di
+«Riprova questo quesito» `elementFromPoint` restituisce la barra. Il primo
+schermo del risultato finisce quindi a 742 px, e **nessuna uscita ci sta**:
+la piena è coperta per intero. Lo scorrimento arriva comunque all'ultima riga
+(`padding-bottom` 32 px basta). A **375×667** le stesse posizioni, con la
+barra a 597.
+
+**E nel Simulatore iOS**, lo stesso giorno: Safari vero su un iPhone 17e
+(iOS 27.2), con il sito servito in locale. Le barre di Safari tolgono altro
+spazio: il risultato si vede fra l'intestazione del sito (circa 116 px CSS) e
+la barra delle sezioni (circa 675), circa 560 px contro i 672 della misura in
+Chrome a 375×812, e sotto la barra delle sezioni c'è ancora quella di Safari.
+Al primo schermo si leggono il titolo, l'elenco dei valori, «Prova non
+superata» e «Prova consegnata.»; le uscite si trovano solo scorrendo. Le
+schermate sono nei risultati della sessione di regia, non nel repo.
 
 ```
 Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
@@ -10147,9 +10161,13 @@ della regia.
 Che cosa deve essere vero dopo:
 
 1. A 375×812 tutte le uscite del risultato stanno nel primo schermo, con il
-   centro sotto il dito: la piena, le altre due del riepilogo e «Rifai la
-   simulazione». A 375×667 almeno l'azione piena e il ritorno all'origine
-   (oggi niente).
+   centro sotto il dito e niente sopra: la piena, le altre due del
+   riepilogo e «Rifai la simulazione». A 375×667 almeno l'azione piena e il
+   ritorno all'origine. Il primo schermo finisce dove comincia la barra
+   delle sezioni, che oggi copre la piena: decidi tu, e scrivi perché, se la
+   barra sul risultato resta (e allora il risultato le lascia il suo spazio)
+   o se sparisce come nel runner (§7.5: «Nel runner la barra delle sezioni
+   sparisce»).
 2. Che cosa il risultato dice non cambia: l'esito («Prova non superata» o
    superata, con il numero), corrette, errate, senza risposta ed errori
    ammessi, «non una previsione dell'esame», le domande senza risposta fuori
@@ -10179,7 +10197,10 @@ com'è.
 Guarda, non leggere: il risultato di una simulazione non superata (una
 risposta e consegna), di una superata, di «Base e vela» alla fine della base e
 della vela, a 375×812, 375×667 e 1280×800, prima e dopo, senza account e con
-un account di prova sul server degli account in locale. Schermate in
+un account di prova sul server degli account in locale. Se la sessione ha
+il Simulatore iOS, guarda il risultato anche in Safari su un iPhone 17e, con
+il sito servito da strumenti/serve.py: è la misura più vicina a un telefono
+vero, con le barre di Safari; se non ce l'ha, dillo. Schermate in
 docs/collaudo-p129/ con un README breve che le cita e dice che cosa l'autore
 deve guardare.
 
