@@ -289,6 +289,8 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 58 | **Il risultato di una simulazione al telefono**: le uscite nel primo schermo. Seguito di C-2, trovato da C-3 e rimisurato dalla regia il 17 dicembre 2026 sulla v0.40.0: a 375×812 «Riprova questo quesito», l'unica piena, sta a 748–797 px sotto la barra delle sezioni (742–812), che la copre, e le altre tre uscite sotto (fino a 981); a 375×667 nessuna uscita è nel primo schermo, e nemmeno in Safari su un iPhone 17e nel Simulatore iOS | Claude | un worktree da `main` | niente: la riga 54 è chiusa | **P-129**, scritto il 17 dicembre 2026, **fuso** il 18 (`ccc08e9`, merge `4dffccd`): le uscite nel primo schermo a 375×812, e la barra delle sezioni che sparisce sul risultato di una simulazione al telefono (R-UX-11, C-26:uscite). Guardato dalla regia in Safari su un iPhone 17e nel Simulatore iOS. Non ancora rilasciato. Per l'autore: la frase «senza account» che compare due volte, e «Puoi concludere qui.» |
 | 59 | **I testi del sito, letti tutti**: titoli, pulsanti, frasi, avvisi, con una tabella «oggi / proposta» per l'autore. Nota dell'autore del 18 dicembre 2026: ci sono ancora molti segni di «AI slop», titoli compresi («Revisione della simulazione quiz base»); P-120 non aveva usato `clarify`, il passo di impeccable sui testi | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-130**, scritto il 18 dicembre 2026 |
 | 60 | **I testi nella pagina**: le proposte di P-130 che l'autore sceglie, con i controlli che cercano quelle frasi e la specifica | Claude | un worktree da `main` | la riga 59 fusa, e le scelte dell'autore | da scrivere allora |
+| 61 | **Il rework della grafica**, dagli esempi alle bozze: la grafica di oggi all'autore «sembra fatta da un'AI» (18 dicembre 2026); il riferimento è GreenWay di V. Alipov. Due direzioni, quattro schermate, niente `site/` | Claude, con l'autore | un worktree da `main`, solo `docs/prototipi/rework-2026-12/` | niente; insieme alle righe 59 e 62 | **P-131**, scritto il 18 dicembre 2026 |
+| 62 | **Le barche isometriche, come farle**: Blender, FreeCAD, ChatGPT o Nano Banana, pixel o render; una prova uguale per tutte, poi la ricetta | Claude, con l'autore | un worktree da `main`, solo `docs/prototipi/isometrico-2026-12/` | niente; lo stile finale lo dà la riga 61 | **P-132**, scritto il 18 dicembre 2026 |
 | — | Decisioni e passi dell'autore | l'autore | — | — | §4, «Dopo P-59», «Dopo P-64», «Dopo il traguardo» e le voci non barrate |
 
 **Dal 18 novembre 2026 l'ordine è quello di `docs/piano-2026-11.md`**,
@@ -10322,6 +10324,179 @@ commit, per nome. Niente versione, niente tag, niente push.
 
 Resoconto: quanti testi letti, quanti da cambiare, i cinque peggiori con la
 proposta, che cosa non hai potuto far comparire, i dubbi per l'autore.
+```
+
+### P-131 — Claude: il rework della grafica, dagli esempi alle bozze
+
+**Dove:** un worktree da `main` aggiornato; scrive soltanto in
+`docs/prototipi/rework-2026-12/`. **Nasce da:** l'autore, il 18 dicembre 2026:
+«sono ancora poco convinto della grafica», «sembra fatto da un'AI, parti da
+una raccolta di esempi». Gli piace lo stile di GreenWay, il concept di V.
+Alipov per la patente di guida. **Aspetta:** niente. **Sblocca:** la scelta
+dell'autore, poi il progetto e i controlli. Riga 61. Si lavora **con l'autore
+presente**: è un ragionamento, non un incarico da finire da soli. Scritto il
+18 dicembre 2026.
+
+**Gli esempi.** Cinque schermate di GreenWay, date dall'autore, stanno fuori
+dal repo in `~/Software/rotta-giusta-riferimenti/greenway/` (`1.webp`…`5.webp`),
+e **non entrano nel repo**, che è pubblico: sono opera di altri. Le pagine:
+<https://dribbble.com/shots/26892978-GreenWay-Driving-Test-App-Onboarding> e
+<https://dribbble.com/shots/26873346-GreenWay-Driving-Theory-Tests-Mobile-App>.
+Dribbble dà una pagina vuota al lettore automatico; in Chrome si leggono. La
+palette che la pagina dichiara: `#E6E3D9 #E6D3BC #C5BEAE #0E0E0C #5E5D5A
+#484A21 #7E8153`. Se ne era già scritto il 4 ottobre, in
+`docs/idee-dopo-gli-account.md`, «Un riferimento visivo: GreenWay».
+
+**Letto dalla regia sulle schermate**, da verificare: un fondo chiaro e caldo
+e un solo colore forte; un'immagine per schermata, e il resto quasi vuoto;
+titoli di due o tre parole; testo in una riga sotto il titolo; pulsante nero
+unico in fondo, sempre nello stesso posto; righe con icona, nome e freccia al
+posto di riquadri pieni di frasi; numeri grandi. Non ci serve tutto: la serie
+«Passed», i grafici senza soglie e «unlocked your next learning step»
+contraddicono le nostre regole sui numeri.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-131: il rework della grafica. All'autore la grafica di oggi
+sembra fatta da un'AI. Ottobre ha già prodotto quattordici direzioni e poi la
+Regata, e ogni giro è partito dalle nostre regole: la pagina è corretta e non
+ha convinto. Questa volta parti da esempi che gli piacciono. Non tocchi site/,
+tests/, la specifica, la coda: scrivi soltanto docs/prototipi/rework-2026-12/
+e la voce del CHANGELOG.
+
+Parla con l'autore in parole semplici, una domanda alla volta, e fermati ai
+tre punti segnati FERMATI. Guardate insieme: mostragli le immagini.
+
+Leggi AGENTS.md, PRODUCT.md, docs/filosofia.md, docs/procedure-disegno.md;
+I-27, I-29 e I-30 in docs/idee-dopo-gli-account.md (perché ottobre è andato
+com'è andato); il README di docs/prototipi/redesign-2026-10-claude/ per non
+rifare una direzione già vista; in docs/prossime-sessioni.md quello che sta
+sopra questo prompt. Guarda le cinque schermate di GreenWay e il sito vero,
+servito con strumenti/serve.py, a 375 px.
+
+1. La diagnosi, corta: che cosa fa sembrare il sito di oggi «fatto da
+   un'AI», guardando la Home, Allenati, una domanda dopo un errore e il
+   risultato di una simulazione accanto a GreenWay. Cose concrete che si
+   vedono e si contano (quanti riquadri, quante frasi, quanti stili di
+   pulsante, dove cade l'occhio), non aggettivi.
+2. La raccolta: 12–16 esempi oltre a GreenWay, diversi fra loro — app di
+   quiz e di studio, app nautiche e meteo, qualcosa fuori settore —, da
+   Mobbin se il connettore c'è, da Dribbble, dall'App Store. Di ognuno il
+   link e una riga su che cosa prenderemmo. Le immagini non entrano nel
+   repo: link nel README, e mostrale all'autore nella conversazione.
+   FERMATI: quali sì, quali no, e perché.
+3. Dai sì ricava cinque o sei principi per noi, in una frase ciascuno, e
+   l'elenco delle nostre regole che li ostacolano (scala dei corpi, colori
+   per ruolo, pesi, D-01…D-36, la decisione 8 sulle ombre…): per ciascuna
+   proponi se tenerla o cambiarla. Le regole di accessibilità e quelle di
+   onestà sui numeri e sui dati restano. FERMATI: conferma dell'autore.
+4. Le bozze: due direzioni davvero diverse, HTML autoconsistenti, quattro
+   schermate ciascuna — Home, Allenati, una domanda dopo un errore, il
+   risultato di una simulazione — con dati veri della banca e testi corti
+   (i titoli di oggi sono in revisione in P-130: scrivili semplici). Le
+   illustrazioni isometriche con le barche le prepara P-132: lascia il
+   posto con una sagoma dichiarata, nella misura giusta, e scrivi quali
+   soggetti servono. Guardale in Chrome a 375×812 e 375×667, a 1280×800, e
+   in Safari nel Simulatore iOS su un iPhone 17e se c'è. FERMATI: quale, o
+   nessuna.
+5. Se una piace, ritoccala con lui finché non la approva, poi scrivi nel
+   README che cosa cambia rispetto al sito di oggi, regola per regola, e
+   l'ordine in cui si potrebbe portare nella pagina.
+
+Da ogni esempio si prende l'idea, mai un elemento riconoscibile: niente
+illustrazioni, icone o composizioni copiate. Nessuna risorsa da altri host
+nelle bozze; un carattere nuovo solo con una licenza che permetta di servirlo
+da noi, dichiarata.
+
+Commit per nome quando l'autore approva un punto. Guardiano verde prima di
+ogni commit. Niente versione, niente tag, niente push.
+
+Resoconto: la direzione scelta, i principi, le regole da cambiare, i soggetti
+per P-132, che cosa resta da decidere.
+```
+
+### P-132 — Claude: le barche isometriche, come farle
+
+**Dove:** un worktree da `main` aggiornato; scrive soltanto in
+`docs/prototipi/isometrico-2026-12/`. **Nasce da:** l'autore, il 18 dicembre
+2026: vorrebbe un tema isometrico, barche dentro un contesto, ed è indeciso
+fra pixel e render; chiede di ragionare su come farle: Blender, FreeCAD,
+ChatGPT, Nano Banana. **Aspetta:** niente; lo stile finale lo dà P-131.
+**Sblocca:** le immagini per la direzione scelta. Riga 62. Si lavora **con
+l'autore presente**. Scritto il 18 dicembre 2026.
+
+**Guardato dalla regia lo stesso giorno.** Blender non è installato su questo
+Mac, e il suo server MCP non parte; FreeCAD non risulta fra le applicazioni;
+ChatGPT c'è. Le cinque immagini dell'autore sono tutte renderizzate (fuori dal
+repo, `~/Software/rotta-giusta-riferimenti/greenway/`): un esempio pixelato
+manca ancora. L'ipotesi della regia, da mettere alla prova: **modelli 3D in
+Blender, costruiti da script**, con un generatore di immagini soltanto per gli
+schizzi. La ragione è che le immagini devono essere una famiglia — stessa
+angolazione, stessa luce, stessi colori — e giuste per chi studia: fanali, boe
+e vele sbagliate in un sito di patente nautica sono un errore, non un
+dettaglio. E dallo stesso modello si può provare sia il render sia il pixel,
+rimpicciolendo e riducendo i colori: la scelta non va fatta al buio.
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-132: illustrazioni isometriche con barche in un contesto, per
+Rotta Giusta. L'autore è indeciso fra pixel e render, e vuole ragionare su
+come crearle. Non tocchi site/, tests/, la specifica, la coda: scrivi
+soltanto docs/prototipi/isometrico-2026-12/ e la voce del CHANGELOG.
+
+Parla con l'autore in parole semplici, una domanda alla volta, e mostragli
+le immagini. Leggi AGENTS.md, PRODUCT.md, README.md (la provenienza di ogni
+cosa pubblicata) e, in docs/prossime-sessioni.md, quello che sta sopra
+questo prompt.
+
+1. Le strade, confrontate per quello che serve a noi: Blender con script,
+   FreeCAD, ChatGPT, Nano Banana, e se vale una scena isometrica disegnata
+   da codice (SVG o WebGL). Per ciascuna: coerenza fra dieci immagini,
+   esattezza nautica, quanto è facile cambiare un dettaglio dopo, costo,
+   licenza delle immagini in un repo pubblico, che cosa serve installare.
+   Prezzi e licenze si leggono oggi alla fonte, con il link. Cerca 6–8
+   esempi isometrici con barche o porti, metà pixel e metà render, e
+   mostrali: link nel README, immagini non nel repo. Di' anche con onestà
+   quale delle due strade rischia di più di sembrare «fatta da un'AI».
+   FERMATI: quali esempi gli piacciono, e con quali strade fare la prova.
+2. La prova, uguale per tutte: una barca a vela di circa 10 metri ormeggiata
+   in un porticciolo, con un molo e un faro, vista isometrica, fondo
+   trasparente. Prima di installare Blender o un altro programma, o di
+   scaricare qualcosa, chiedi il sì all'autore con nome, fonte e dimensione.
+   I generatori di immagini li usa l'autore nei suoi account con un prompt
+   che scrivi tu, oppure un connettore già presente: niente chiavi, niente
+   account nuovi, niente spese. Se una strada non si può provare dillo, non
+   simularla.
+3. Dallo stesso modello 3D, se c'è, due versioni: render morbido e pixel
+   (rimpicciolito, pochi colori, bordi netti). Mettile accanto a 343 px di
+   larghezza, come starebbero in un telefono, e a 96 px, come in una riga di
+   elenco. FERMATI: pixel o render.
+4. L'esattezza, controllata e scritta: verde a dritta e rosso a sinistra;
+   boe della regione A dell'IALA; bandiere, vele e manovre che stanno in
+   piedi; niente scritte generate. Quello di cui non sei sicuro lo chiedi
+   all'autore, che ha la patente.
+5. Con la scelta fatta, la ricetta per farne altre uguali: angolazione,
+   luce, colori, scala, nomi dei file, peso massimo per il telefono (proponi
+   tu un tetto misurato), lo script o il prompt che le rifà, e una lista dei
+   soggetti utili al sito. Poi un secondo soggetto fatto con la ricetta, per
+   vedere se regge.
+
+Nel repo entrano soltanto cose nostre: script, modelli e immagini prodotti
+qui, con la provenienza scritta accanto, e senza file pesanti: se un modello
+supera qualche MB chiedi alla regia. Lo stile finale lo decide l'autore con
+P-131, che prepara le schermate.
+
+Commit per nome quando l'autore approva un punto. Guardiano verde prima di
+ogni commit. Niente versione, niente tag, niente push.
+
+Resoconto: le strade provate con le loro immagini, la scelta, la ricetta, che
+cosa è stato installato, che cosa resta da decidere.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
