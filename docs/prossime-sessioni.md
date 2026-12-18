@@ -287,6 +287,8 @@ un'informazione che vive solo in chat, e la regia la rimanda indietro.
 | 56 | **L'analisi della struttura e della navigazione**, per compiti e non per pagine: impeccable (critique sui percorsi, con le persone), `intent:organize` e `intent:journey`, sui dodici compiti del §7.6 di `docs/porte-progetto.md` e sulle porte secondarie, nei tre stati della Home | Claude | un worktree da `main`, in sola lettura su `site/` | la riga 55 fusa (deciso dall'autore il 13 dicembre 2026: dopo P-120, per non analizzare due volte le stesse cose) | **P-121**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`f5f1c4f`, merge `bda7905`): `docs/collaudo-p121/`, 25 compiti, 20 difetti (4 P1), dieci decisioni per l'autore. Accanto, il parere di un advisor su un altro modello (`parere-advisor-2026-12-13.md`): la navigazione, come rifare il banco di utenti simulati (taratura, test dei nomi, primo tocco, poi i giri) e altri controlli senza persone. Il banco `~/bot-ux` è rimasto sul MacBook Air: va portato qui prima di rifarlo |
 | 57 | **Le Statistiche dicono i cinque stati di ogni tema e di ogni voce, non quelli di tutta la banca** (il P0 di P-120, decisione 2 dell'autore: prima di tutto e da solo). Prima un controllo rosso che non usi lo stesso oracolo del raccordo — per esempio la somma dei cinque stati di ogni riga uguale ai suoi quesiti —, perché R-MAPPA-18 è verde confrontando con la stessa chiamata; poi la correzione del filtro (`tema`/`voce` al singolare di `quadro()` contro `temi`/`voci` letti da `contaStati()`); poi un rilascio PATCH | Claude | un worktree da `main` | niente | **P-122**, scritto il 13 dicembre 2026, **fuso** lo stesso giorno (`93da9a8`, merge `f988b72`) e **rilasciato** nella v0.37.1 (`51e85c0`): sito e server degli account in linea |
 | 58 | **Il risultato di una simulazione al telefono**: le uscite nel primo schermo. Seguito di C-2, trovato da C-3 e rimisurato dalla regia il 17 dicembre 2026 sulla v0.40.0: a 375×812 «Riprova questo quesito», l'unica piena, sta a 748–797 px sotto la barra delle sezioni (742–812), che la copre, e le altre tre uscite sotto (fino a 981); a 375×667 nessuna uscita è nel primo schermo, e nemmeno in Safari su un iPhone 17e nel Simulatore iOS | Claude | un worktree da `main` | niente: la riga 54 è chiusa | **P-129**, scritto il 17 dicembre 2026 |
+| 59 | **I testi del sito, letti tutti**: titoli, pulsanti, frasi, avvisi, con una tabella «oggi / proposta» per l'autore. Nota dell'autore del 18 dicembre 2026: ci sono ancora molti segni di «AI slop», titoli compresi («Revisione della simulazione quiz base»); P-120 non aveva usato `clarify`, il passo di impeccable sui testi | Claude | un worktree da `main`, in sola lettura su `site/` | niente | **P-130**, scritto il 18 dicembre 2026 |
+| 60 | **I testi nella pagina**: le proposte di P-130 che l'autore sceglie, con i controlli che cercano quelle frasi e la specifica | Claude | un worktree da `main` | la riga 59 fusa, e le scelte dell'autore | da scrivere allora |
 | — | Decisioni e passi dell'autore | l'autore | — | — | §4, «Dopo P-59», «Dopo P-64», «Dopo il traguardo» e le voci non barrate |
 
 **Dal 18 novembre 2026 l'ordine è quello di `docs/piano-2026-11.md`**,
@@ -10212,6 +10214,114 @@ commit, per nome. Niente numero di versione, niente tag, niente push.
 Resoconto: le misure prima e dopo, il controllo nuovo e il rosso che dava, le
 strade provate e quella scelta, la prova al contrario, le schermate, le suite
 con i numeri, e le due ripetizioni del punto 4 con la tua proposta.
+```
+
+### P-130 — Claude: i testi del sito, letti tutti e riscritti in una tabella
+
+**Dove:** un worktree da `main` aggiornato, in sola lettura su tutto tranne
+`docs/testi-2026-12.md` e il CHANGELOG. **Nasce da:** l'autore, il 18 dicembre
+2026: la grafica contiene ancora molti segni di «AI slop», **titoli compresi**;
+il suo esempio è «Revisione della simulazione quiz base», che «non è semplice
+ed elegante, potrebbe essere "Rivediamo i risultati"». **Aspetta:** niente.
+**Sblocca:** la riga 60, i testi nella pagina, dopo le scelte dell'autore.
+Riga 59. Scritto il 18 dicembre 2026.
+
+**Trovato dalla regia lo stesso giorno.** P-120 ha usato di impeccable
+`critique`, `audit` e `detect`; il passo sui testi, `clarify`, nei suoi
+documenti non compare, quindi nessuno ha letto i testi del sito con quel
+metodo. La regia ha fatto all'autore sette proposte, che sono un punto di
+partenza e non decisioni: «Revisione della simulazione quiz base» e «Revisione
+dell'attività» → «Rivedi le risposte»; «Riprova gli errori di questa attività»
+→ «Riprova gli errori»; «Simulazione quiz base conclusa» → «Com'è andata»;
+«Esiti autovalutati» → «Come ti sei giudicato»; «Riconoscimento concluso» →
+«Hai finito»; «Archivio azzerato altrove» → «Hai azzerato i progressi da un
+altro dispositivo».
+
+```
+Questo prompt è per Claude, in un worktree da main aggiornato. Se sei un
+altro agente, o sei nel checkout principale ~/Software/rotta-giusta,
+fermati e dillo, senza scrivere niente.
+
+Sessione P-130: i testi del sito. Leggi tutti i testi che chi studia vede,
+e proponi come riscrivere quelli che suonano burocratici, gonfi o scritti da
+un'AI. Consegni una tabella «oggi / proposta» per l'autore. Non cambi la
+pagina, i test, la specifica né i dati: scrivi soltanto
+docs/testi-2026-12.md e la voce del CHANGELOG.
+
+Leggi AGENTS.md; docs/filosofia.md e PRODUCT.md (il tono, e a chi parliamo);
+docs/procedure-disegno.md; nella specifica il §1, il §7 e le decisioni chiuse
+del §10 sui nomi (Q-NAV, Q-STATI); il §10 di docs/porte-progetto.md; «Le
+decisioni dell'autore» in docs/collaudo-p120/README.md e
+docs/collaudo-p121/README.md; in docs/idee-dopo-gli-account.md I-22…I-27 (le
+letture da fuori e le regole per i testi); in docs/prossime-sessioni.md, sopra
+questo prompt, l'esempio dell'autore e le proposte della regia.
+
+Gli strumenti: impeccable con clarify, e la skill design:ux-copy se la
+sessione le ha. Non installare niente. Se la skill scrittura-italiana è
+nell'elenco della sessione usala come rilettura finale, se no dillo e vai
+avanti. Le regole di una skill in inglese non valgono da sole per l'italiano:
+quando ne segui una, la frase deve suonare bene ad alta voce in italiano.
+
+1. L'inventario, dalla pagina e non solo dal codice. Servi il sito con
+   strumenti/serve.py, percorri ogni superficie a 375 e a 1280 px, senza
+   account e con un account di prova sul server degli account in locale:
+   le cinque sezioni, ogni preparazione, i tre runner, i risultati, la
+   revisione e la riprova, il Carteggio dalla preparazione al confronto, il
+   modulo dell'account, il Profilo e i suoi pannelli, Info e Dati, gli
+   avvisi, gli errori, gli stati vuoti, le conferme, 404.html e la porta
+   /app. Poi confronta con le stringhe di site/index.html: quelle che non
+   hai saputo far comparire le elenchi a parte, lette solo nel codice.
+   Titoli, sottotitoli, pulsanti, etichette, frasi, title e aria-label.
+2. Il giudizio, riga per riga: va bene, o perché no. I segni da cercare:
+   il nome di una funzione al posto di una frase («Revisione della…»,
+   «Riconoscimento concluso»); i nomi in -zione dove basta un verbo; la
+   stessa cosa detta due volte fra titolo e testo, o fra due avvisi; due
+   nomi per la stessa cosa in due punti; parole che sa solo chi ha scritto
+   il sito; frasi che spiegano il sito invece di aiutare a studiare; titoli
+   tutti con la stessa cadenza; pulsanti che non dicono che cosa succede.
+   Quello che va bene resta com'è: non riscrivere per cambiare.
+3. La proposta: una per testo, più corta o uguale, in italiano parlato e
+   corretto, con il tu. Dove la scelta è vera, una seconda alternativa.
+   Preferisci togliere una frase a riscriverla. Niente esclamativi, niente
+   entusiasmo finto, niente slogan. Un titolo che cambia si porta dietro il
+   pulsante che ci arriva e il ritorno: stesse parole per la stessa cosa.
+4. Che cosa non si tocca, o si segnala soltanto: i quesiti, le risposte e
+   gli esercizi del decreto; privacy e avvertenza, la frase delle condizioni
+   e dei 18 anni e ogni frase che dice che cosa conserviamo (si possono
+   proporre, segnate «contenuto legale, decide l'autore»); i nomi già decisi
+   — le cinque sezioni, le parole dei cinque stati, «Allenamento
+   consigliato», «Scegli tu», «Simulazione d'esame» —: se uno ti sembra
+   sbagliato lo dici a parte, con il perché, senza metterlo fra le proposte.
+   Nessuna proposta cambia un fatto, un numero, o toglie un avviso che la
+   specifica vuole.
+5. Per ogni proposta, che cosa la tiene ferma: il requisito e il controllo
+   che cerca quella frase (i banchi leggono molti testi parola per parola:
+   per esempio FRASI_RIEPILOGO e USCITE_RIEPILOGO in tests/client_account.mjs,
+   C-18, T-12, C-25…C-30), cercati con grep e nominati. È quello che la
+   sessione dopo dovrà cambiare insieme alla pagina.
+
+La consegna, docs/testi-2026-12.md: in testa, in dieci righe, che cosa hai
+trovato e i cinque testi peggiori; poi una tabella per superficie con numero,
+dove sta, oggi, proposta, perché in poche parole, che cosa la tiene ferma;
+le proposte che toccano un nome usato in più punti raggruppate in una riga
+sola con tutti i punti; poi i testi che vanno bene, contati e non elencati;
+poi gli elenchi a parte (letti solo nel codice, contenuto legale, nomi
+decisi). In fondo, un glossario: una parola per cosa. L'autore deve poter
+rispondere con i numeri delle righe.
+
+Prima di consegnare rileggi le proposte ad alta voce, tutte di fila: se
+suonano tutte uguali fra loro, quello è lo slop che cercavi. E guardale nella
+pagina: con le proposte dei titoli messe al posto di quelle di oggi nel
+browser, senza toccare i file, a 375 px, controlla quante righe occupano
+(nessun titolo finisce con una parola sola, D-36). Tre o quattro schermate
+prima e dopo in docs/testi-2026-12/, citate nel documento.
+
+Suite: guardiano, dati e specifica; le altre non servono, perché niente di
+quello che leggono cambia. Voce in fondo a [Unreleased] del CHANGELOG. Un
+commit, per nome. Niente versione, niente tag, niente push.
+
+Resoconto: quanti testi letti, quanti da cambiare, i cinque peggiori con la
+proposta, che cosa non hai potuto far comparire, i dubbi per l'autore.
 ```
 
 ### I segnaposto — i prompt che non si possono ancora scrivere
