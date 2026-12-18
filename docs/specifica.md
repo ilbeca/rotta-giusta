@@ -1726,6 +1726,26 @@ simulazione conclusa «Rifai la simulazione», che riapre Esame, cioè la
 preparazione, non un runner nuovo (P-121 n. 19, R-FLU-28). Il risultato non
 dice «la prima prova è il carteggio» (nota della decisione 6 di P-120).
 
+**Il risultato di una simulazione al telefono** (P-129, R-UX-11). Chi ha appena
+consegnato vede, senza scorrere, che cosa può fare. In cima il titolo, l'esito
+(«Prova superata» o «Prova non superata») accanto a «Prova consegnata.» — o
+«Tempo scaduto. La prova è stata consegnata.» —, «Esito di questa prova, non una
+previsione dell'esame.» e i quattro valori su due colonne; subito sotto le
+uscite e le righe di seguito; dopo, le frasi di spiegazione («Le domande senza
+risposta non entrano nella riprova degli errori…», «Puoi rivedere le risposte…»),
+la frase della conservazione, l'invito e «Puoi concludere qui.». In «Base e
+vela» la nota del quiz base non superato viene dopo le uscite. **Al telefono la
+barra delle sezioni non torna sul risultato di una simulazione**, come nel runner:
+in fondo allo schermo copriva l'azione piena, e con l'account la riga dello stato
+dell'invio, in testa al risultato, spingeva il ritorno sotto di lei a 375×667. Le
+uscite portano a Esame e alla sua preparazione, e il marchio e l'avatar restano in
+alto; sul riepilogo di un allenamento, sull'anteprima di una riprova e al computer
+la barra c'è come prima. A 375×812 tutte le uscite stanno nel primo schermo, a
+375×667 almeno l'azione piena e il ritorno. Fino a P-129 i valori stavano uno sotto l'altro,
+l'esito sotto di loro e le frasi prima delle uscite: la piena finiva a 747–797
+px, sotto la barra (742–812), e le altre fuori dallo schermo. Il riepilogo di un
+allenamento non è cambiato.
+
 ### 7.6 Il runner del carteggio
 
 **Con l'account il testo regge una ricarica; senza, resta finché la pagina è
@@ -2323,6 +2343,7 @@ liste, perché una lista in un prompt è una regola da ricordare.
 | R-UX-08 | Nel testo che si vede del Carteggio nessun codice interno (Q-CART…) e nessuna frase che presenti il carteggio come la prova che viene prima o che decide il resto («prima prova», «eliminatoria», «propedeutico»): il sito non si costruisce sul carteggio, anche per chi fa l'esame entro le 12 miglia (nota della decisione 6 di P-120). Nella preparazione della simulazione nessun «Q-CART4» e le condizioni una volta sola; «Che tecnica serve?» spiegata una volta, senza parole spezzate a metà (nessun `overflow-wrap: anywhere`). In Chrome a 375×812, con due rotture (C-25:testi, P-123; P-120 n. 16, 33). «Com'è fatto l'esame» non lo guarda: è di C-2, ed è R-ESAME-02 | `test_interfaccia.py::test_carteggio_testi` |
 | R-UX-09 | Il riepilogo dei quiz dice com'è andata (P-120 n. 26): «Attività conclusa» a chi ha risposto a tutte, anche premendo «Termina», «Attività interrotta» solo a chi si è fermato prima; le uscite `[data-ciclo]` e `[data-fase]` sono tre al più, una sola con `data-ruolo="principale"`, con un errore e senza; le frasi restano quelle di R-UX-06, la riprova quella di R-FLU-10. Sulla pagina di `main` era rosso: «Attività interrotta» dopo l'unica domanda risposta, e cinque uscite. In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con due rotture (C-26:riepilogo, P-124) | `test_interfaccia.py::test_riepilogo_titolo_uscite` |
 | R-UX-10 | Dalla preparazione di «Che tecnica serve?» il ritorno torna al Carteggio, dove la preparazione sta, e lo dice: da P-126 «← Carteggio» in cima, con il nome accessibile «Torna al Carteggio» (R-NAV-16; P-120 n. 34): fino a P-124 diceva «Torna ad Allenati · Carteggio», il nome di prima del menu nuovo. In Chrome, con una rottura (C-26:etichette, P-124) | `test_interfaccia.py::test_ritorno_tecniche` |
+| R-UX-11 | Il risultato di una simulazione dei quiz, al telefono, ha le uscite nel primo schermo (P-129): consegnata una simulazione base con una risposta sbagliata, senza account, a 375×812 ogni uscita `[data-ciclo]` e `[data-fase]` di `#r-fine` — la piena, le altre due del riepilogo e «Rifai la simulazione» — sta intera nel primo schermo, com'è appena consegnata e senza scorrere, con il centro sotto il dito (`elementFromPoint`); a 375×667 almeno l'azione piena e il ritorno all'origine; e al telefono la barra delle sezioni non c'è sul risultato, come nel runner. Quello che il risultato dice non cambia (R-UX-06, R-UX-09, R-FLU-28, R-ACC-02, R-ACC-03): cambia dove sta. Sulla pagina di `main` era rosso: «Riprova questo quesito» a 747–797 px con sopra la barra (742–812), «Rivedi gli errori» a 809–858, il ritorno a 870–919 e «Rifai la simulazione» a 935–981 su 812. In Chrome, sulla pagina vera e sulla pagina di riferimento del client, con tre rotture — l'invito prima delle uscite, il risultato in fondo al runner, la barra rimessa sul risultato (C-26:uscite). Non vede il caso con l'account, guardato a mano: la riga dello stato dell'invio porta il ritorno a 603–652 px a 375×667, sopra il fondo dello schermo | `test_interfaccia.py::test_risultato_simulazione_uscite` |
 
 ### 9.9 L'accesso
 
@@ -4278,3 +4299,10 @@ successo, ed è il motivo per cui questo file esiste.
   aprono dall'inizio con «Chiudi» in vista; l'uscita con una prova in corso usa le parole di
   C-1. Il §5.2, il §5.4 e il §7.8 dicono l'account com'è; entrano R-ACC-90…95, R-ARCH-22 e
   R-BOZZA-11, il gruppo C-30 del banco del client.
+
+- **17 dicembre 2026 — il risultato di una simulazione al telefono (P-129).** Le uscite del
+  risultato stavano sotto il primo schermo, e la barra delle sezioni copriva la piena. Ora
+  l'esito sta accanto a «Prova consegnata.», i valori su due colonne, e le uscite subito
+  sotto; le frasi di spiegazione dopo. Al telefono la barra delle sezioni non torna sul
+  risultato, come nel runner. Il §7.5 dice il
+  risultato com'è; entra R-UX-11, la parte C-26:uscite del banco del client.

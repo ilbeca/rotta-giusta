@@ -8767,6 +8767,7 @@ async function c26(b, ctx, v, parte) {
   if (vuole('largo')) await fermaAlPrimo(v, (w) => c26largo(b, ctx, w, 'C-26:largo'));
   if (vuole('riepilogo')) await fermaAlPrimo(v, (w) => c26riepilogo(b, ctx, w, 'C-26:riepilogo'));
   if (vuole('simulazione')) await fermaAlPrimo(v, (w) => c26simulazione(b, ctx, w, 'C-26:simulazione'));
+  if (vuole('uscite')) await fermaAlPrimo(v, (w) => c26uscite(b, ctx, w, 'C-26:uscite'));
   if (vuole('etichette')) await fermaAlPrimo(v, (w) => c26etichette(b, ctx, w, 'C-26:etichette'));
 }
 
@@ -8930,6 +8931,74 @@ async function c26simulazione(b, ctx, v, g) {
     await clicca(tab, 'Rifai la simulazione');
     const esame = await tab.attendi(js(`return V(document.querySelector('#v-esame')) && V(document.querySelector('#esame-start')) && !V(document.querySelector('#r-fine'));`), REAZIONE);
     v.push({ gruppo: g, nome: '«Rifai la simulazione» riapre Esame, la sua preparazione', ok: esame, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+  } finally { await c.chiudi(); }
+}
+
+// --- C-26:uscite: il risultato di una simulazione al telefono (P-129, R-UX-11) --------------
+//
+// Misurato dalla regia il 17 dicembre 2026 sulla v0.40.0: a 375×812 il risultato del
+// quiz base metteva le uscite a 748–981 px, e la barra delle sezioni, fissa in fondo da
+// 742, copriva per intero l'azione piena — elementFromPoint sul suo centro dava la barra.
+// Chi ha appena consegnato doveva scorrere per sapere che cosa poteva fare. Il contratto
+// (docs/specifica.md §7.5): a 375×812 ogni uscita del risultato — [data-ciclo] e
+// [data-fase] in #r-fine, cioe' le tre del riepilogo e «Rifai la simulazione» — intera nel
+// primo schermo, con il centro sotto il dito; a 375×667 almeno l'azione piena
+// (data-ruolo="principale") e il ritorno all'origine ([data-ciclo="ritorno"]). Il risultato
+// si guarda com'e' appena consegnato, senza scorrere: e' cosi' che lo vede chi ha finito.
+// E al telefono la barra delle sezioni non c'e' sul risultato, come nel runner (§7.5).
+// Come R-RIF-20, il centro sotto il dito; diversamente da R-RIF-20, ogni uscita e non solo
+// la prima, perche' qui le uscite sono la risposta a «e adesso?».
+const USCITE_FINE = (solo) => js(`const f = document.querySelector('#r-fine.on'); if (!V(f)) return null;
+  f.scrollTop = 0;
+  const W = innerWidth, H = innerHeight;
+  const tutte = [...f.querySelectorAll('[data-ciclo], [data-fase]')].filter(V);
+  const scelte = ${solo ? `tutte.filter((b) => b.getAttribute('data-ruolo') === 'principale' || b.getAttribute('data-ciclo') === 'ritorno')` : 'tutte'};
+  return scelte.map((b) => {
+    const r = b.getBoundingClientRect(), x = Math.min(W - 1, Math.max(0, r.left + r.width / 2)), y = r.top + r.height / 2;
+    const t = b.textContent.replace(/\\s+/g, ' ').trim();
+    if (r.top < 0 || r.bottom > H) return { t, p: b.getAttribute('data-ruolo') === 'principale', ritorno: b.getAttribute('data-ciclo') === 'ritorno', ok: false, perche: 'sta a ' + Math.round(r.top) + '–' + Math.round(r.bottom) + ' px su ' + H };
+    const e = document.elementFromPoint(x, y);
+    const ok = !!e && (e === b || b.contains(e));
+    return { t, p: b.getAttribute('data-ruolo') === 'principale', ritorno: b.getAttribute('data-ciclo') === 'ritorno', ok, perche: ok ? Math.round(r.top) + '–' + Math.round(r.bottom) : 'a ' + Math.round(r.top) + '–' + Math.round(r.bottom) + ' px ha sopra ' + (e ? e.tagName + (e.id ? '#' + e.id : '') + (e.closest('#barra') ? ' (la barra delle sezioni)' : '') : 'niente') };
+  });`);
+
+/** Il risultato di una simulazione, appena consegnata, con le uscite nel primo schermo. */
+async function c26uscite(b, ctx, v, g) {
+  const c = await b.nuovoContesto();
+  try {
+    const tab = await c.apri(ctx.sito + ingresso(ctx));
+    await tab.attendi(PRONTO, CARICO);
+    await tab.dimensioni(375, 812);
+    const aperta = await apriSim(tab, 'base');
+    v.push({ gruppo: g, nome: 'una simulazione base si apre', ok: !!aperta, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!aperta) return;
+    // Una risposta sbagliata: il caso misurato dalla regia, con la riprova come azione piena,
+    // tre uscite e «Rifai la simulazione», e tutti i paragrafi del risultato.
+    const q1 = await quesitoInSchermata(tab);
+    await sceglieSim(tab, q1 ? (q1.it.x + 1) % q1.it.r.length : 0);
+    await clic(tab, '#r-close');
+    await tab.attendi(visibile('[data-consegna="si"]'), REAZIONE);
+    await clic(tab, '[data-consegna="si"]');
+    const fine = await tab.attendi(RIEPILOGO, REAZIONE);
+    v.push({ gruppo: g, nome: 'consegnata con una risposta sbagliata, il risultato si apre', ok: fine, extra: `in schermata: ${await tab.valuta(inSchermata)}` });
+    if (!fine) return;
+    const dice = (xs) => xs.map((x) => `«${x.t}» ${x.perche}`).join('; ') || 'nessuna uscita';
+    const a812 = await tab.valuta(USCITE_FINE(false));
+    const rifai = (a812 || []).some((x) => x.t === 'Rifai la simulazione');
+    v.push({ gruppo: g, nome: 'a 375×812 ogni uscita del risultato, «Rifai la simulazione» compresa, sta nel primo schermo con il centro sotto il dito',
+      ok: !!a812 && a812.length >= 3 && rifai && a812.every((x) => x.ok), extra: a812 ? dice(a812) : 'il risultato non si vede' });
+    // Al telefono la barra delle sezioni non torna sul risultato di una simulazione, come nel
+    // runner: in fondo copriva la piena, e con l'account la riga dello stato dell'invio
+    // spingeva il ritorno sotto di lei a 375×667 (P-129).
+    const barra = await tab.valuta(js(`const b = document.querySelector('#barra'); if (!V(b)) return null; const r = b.getBoundingClientRect(); return Math.round(r.top) + '–' + Math.round(r.bottom);`));
+    v.push({ gruppo: g, nome: 'al telefono la barra delle sezioni non c\'e\' sul risultato della simulazione', ok: barra === null,
+      extra: barra ? `la barra sta a ${barra} px su 812` : 'nascosta' });
+    await tab.dimensioni(375, 667);
+    // Due frame, perche' il risultato si ridispone alla misura nuova.
+    await tab.valuta(js(`return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));`));
+    const a667 = await tab.valuta(USCITE_FINE(true));
+    v.push({ gruppo: g, nome: 'a 375×667 l\'azione piena e il ritorno all\'origine stanno nel primo schermo con il centro sotto il dito',
+      ok: !!a667 && a667.some((x) => x.p) && a667.some((x) => x.ritorno) && a667.every((x) => x.ok), extra: a667 ? dice(a667) : 'il risultato non si vede' });
   } finally { await c.chiudi(); }
 }
 

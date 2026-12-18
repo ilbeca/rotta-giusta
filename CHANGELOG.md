@@ -31,6 +31,54 @@ dell'autore. Dalla 0.19.0 in poi è la storia di questo sito.
 - **Non guardato:** il modulo d'accesso, il Profilo e le pagine legali sul sito
   pubblicato in un browser, e la pagina con l'account vero dopo l'aggiornamento.
 
+### Corretto — P-129: il risultato di una simulazione al telefono
+
+- **Chi aveva appena consegnato una prova doveva scorrere per sapere che cosa
+  poteva fare.** Misurato dalla regia e rifatto qui sulla v0.40.0, a 375×812 senza
+  account: il titolo su due righe a 32 px, l'esito sotto quattro valori in colonna
+  da 55 px l'uno, tre paragrafi, e solo allora le uscite — «Riprova questo
+  quesito» a 747–797 px, sotto la barra delle sezioni fissa in fondo (742–812),
+  «Rivedi gli errori» a 809–858, il ritorno a 870–919, «Rifai la simulazione» a
+  935–981. A 375×667 nessuna uscita nel primo schermo. In «Base e vela», alla fine
+  della base, il ritorno stava a 951–1001; con l'account, per la riga dello stato
+  dell'invio in testa, tutto altri 45–65 px più giù.
+- **Ora l'esito sta subito sotto il titolo, accanto a «Prova consegnata.»**, poi
+  «Esito di questa prova, non una previsione dell'esame.», i quattro valori su due
+  colonne e le uscite; le frasi di spiegazione («Le domande senza risposta non
+  entrano nella riprova…», «Puoi rivedere le risposte…») scendono sotto le uscite,
+  e in «Base e vela» la nota del quiz base non superato viene dopo i pulsanti. Al
+  telefono il titolo del risultato è a 24 px. Quello che il risultato dice non
+  cambia: cambiano posto e spazio. Dopo: senza account le uscite stanno a 424–650
+  px, tutte nel primo schermo anche a 375×667 (la vela, con cinque uscite, fino a
+  704 a 375×812); con l'account il ritorno a 583–632 a 812 e a 603–652 a 667.
+- **Al telefono la barra delle sezioni non torna sul risultato di una
+  simulazione**, come nel runner. Le strade provate: tenere la barra e compattare
+  soltanto — senza account bastava (il ritorno a 539–588 contro la barra a 597),
+  ma con l'account, a 375×667, il ritorno finiva a 603–652, sotto la barra, e
+  nella vela «Rifai la simulazione» la toccava anche a 812; ridurre ancora (titolo
+  più piccolo, valori senza riquadri) avrebbe tolto leggibilità per pochi pixel.
+  Le uscite portano a Esame e alla sua preparazione, e marchio e avatar restano in
+  alto. Il riepilogo di un allenamento, l'anteprima di una riprova e il computer
+  non cambiano.
+- **Prima il controllo, rosso sulla pagina di `main`**: C-26:uscite nel banco del
+  client consegna una simulazione base con una risposta sbagliata e guarda, senza
+  scorrere, ogni uscita con `elementFromPoint` sul centro. Sulla v0.40.0: «la piena
+  a 747–797 px ha sopra la barra delle sezioni; Rivedi gli errori a 809–858 su
+  812; Torna a Esame a 870–919; Rifai la simulazione a 935–981». Poi la pagina, poi
+  la pagina di riferimento del client, che impara il risultato in cima e senza
+  barra. **Provato al contrario su tre rotture**, rosse ognuna per il suo motivo:
+  l'invito a conservare la prova prima delle uscite, il risultato in fondo al
+  runner (com'era la pagina di riferimento), e la barra rimessa sul risultato. Tre
+  rotture di P-01 che toccavano il testo spostato seguono la forma nuova.
+- Specifica: il §7.5 dice il risultato com'è; entra R-UX-11. Schermate prima e dopo
+  in `docs/collaudo-p129/`, a 375×812, 375×667 e 1280×800, senza account e con un
+  account confermato sul server in locale. **Non guardato:** Safari su iPhone — il
+  Simulatore iOS non rispondeva (CoreSimulatorService interrotto).
+- **Suite:** interfaccia **8.496** (erano 8.466) in 6 min 44 s, con la 8620 guardata
+  libera per 90 s, verde al primo giro intero; specifica **1.406** (erano 1.402); dati
+  289; motore 240/244 con i quattro skip previsti e server 89/89, con Node 26.13
+  (motore e server non toccati; la LTS 24 non c'è sul disco); guardiano verde.
+
 ## [0.40.0] — 2026-12-17
 
 **La Home e le Statistiche dicono le cose nell'ordine giusto, e l'account si
